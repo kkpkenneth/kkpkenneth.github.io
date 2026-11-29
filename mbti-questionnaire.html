@@ -1,0 +1,1077 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MBTI Personality Questionnaire</title>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --primary: #3b82f6;
+      --primary-dark: #2563eb;
+      --primary-light: #eff6ff;
+      --accent: #0f766e;
+      --warn: #d97706;
+      --warn-bg: #fffbeb;
+      --radius: 16px;
+      --shadow: 0 8px 24px rgba(15, 23, 42, 0.07);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 16px;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 640px;
+    }
+
+    .screen {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 28px;
+      box-shadow: var(--shadow);
+      animation: fadeIn 0.22s ease;
+    }
+
+    .screen.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Start Screen */
+    .start-badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.07em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 14px;
+    }
+
+    .start-title {
+      font-size: 1.85rem;
+      font-weight: 800;
+      line-height: 1.2;
+      margin-bottom: 12px;
+    }
+
+    .start-desc {
+      color: var(--muted);
+      font-size: 0.98rem;
+      margin-bottom: 22px;
+    }
+
+    .dim-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-bottom: 22px;
+    }
+
+    .dim-pill {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 0.86rem;
+    }
+
+    .dim-pill strong {
+      display: block;
+      color: var(--text);
+      font-size: 0.92rem;
+    }
+
+    .dim-pill span {
+      color: var(--muted);
+      font-size: 0.8rem;
+    }
+
+    .start-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 12px;
+      padding: 12px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 24px;
+    }
+
+    .toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      color: var(--text);
+      font-weight: 500;
+      user-select: none;
+    }
+
+    .toggle-label input {
+      accent-color: var(--primary);
+      width: 17px;
+      height: 17px;
+      cursor: pointer;
+    }
+
+    /* Quiz Screen */
+    .quiz-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .dim-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--primary-dark);
+      background: var(--primary-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .quiz-top-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .mini-toggle {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .progress-wrap {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .progress-bar-bg {
+      flex: 1;
+      height: 8px;
+      background: var(--border);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-bar-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--primary);
+      border-radius: 999px;
+      transition: width 0.25s ease;
+    }
+
+    .progress-text {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      min-width: 56px;
+      text-align: right;
+    }
+
+    .question-num {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+
+    .question-text {
+      font-size: 1.22rem;
+      font-weight: 700;
+      color: var(--text);
+      margin-bottom: 20px;
+      min-height: 3.1em;
+    }
+
+    .options {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-bottom: 26px;
+    }
+
+    .option-btn {
+      width: 100%;
+      text-align: left;
+      background: var(--surface);
+      border: 2px solid var(--border);
+      border-radius: 12px;
+      padding: 15px 16px;
+      font-family: inherit;
+      font-size: 0.98rem;
+      color: var(--text);
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      transition: border-color 0.15s ease, background 0.15s ease, transform 0.1s ease;
+      line-height: 1.45;
+    }
+
+    .option-btn:hover {
+      border-color: #93c5fd;
+      background: #f8fafc;
+    }
+
+    .option-btn:active {
+      transform: scale(0.99);
+    }
+
+    .option-btn.selected {
+      border-color: var(--primary);
+      background: var(--primary-light);
+    }
+
+    .option-key {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 6px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--muted);
+      margin-top: 1px;
+    }
+
+    .option-btn.selected .option-key {
+      background: var(--primary);
+      border-color: var(--primary);
+      color: #ffffff;
+    }
+
+    .option-text {
+      flex: 1;
+    }
+
+    .letter-tag {
+      font-weight: 700;
+      color: var(--primary-dark);
+      margin-left: 4px;
+      white-space: nowrap;
+    }
+
+    body.hide-letters .letter-tag {
+      display: none;
+    }
+
+    .quiz-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 16px;
+      border-top: 1px solid var(--border);
+    }
+
+    .nav-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-align: center;
+    }
+
+    /* Buttons */
+    .btn {
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      padding: 12px 22px;
+      border-radius: 10px;
+      border: none;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .btn-primary:hover:not(:disabled) {
+      background: var(--primary-dark);
+    }
+
+    .btn-secondary {
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-secondary:hover:not(:disabled) {
+      background: #cbd5e1;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 14px 24px;
+      font-size: 1.02rem;
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.8rem;
+      border-radius: 6px;
+      margin-top: 8px;
+    }
+
+    /* Results Screen */
+    .type-banner {
+      text-align: center;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 22px;
+    }
+
+    .type-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--muted);
+      font-weight: 700;
+    }
+
+    .type-code {
+      font-size: 2.8rem;
+      font-weight: 800;
+      color: var(--primary-dark);
+      letter-spacing: 0.08em;
+      margin: 4px 0;
+    }
+
+    .type-name {
+      font-size: 1.12rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .type-desc {
+      margin-top: 8px;
+      font-size: 0.94rem;
+      color: var(--muted);
+    }
+
+    .dim-row {
+      margin-bottom: 18px;
+    }
+
+    .dim-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.86rem;
+      font-weight: 600;
+      margin-bottom: 6px;
+      gap: 8px;
+    }
+
+    .dim-bar {
+      display: flex;
+      height: 12px;
+      border-radius: 999px;
+      overflow: hidden;
+      background: var(--border);
+    }
+
+    .dim-bar-left {
+      background: var(--primary);
+      transition: width 0.35s ease;
+    }
+
+    .dim-bar-right {
+      background: var(--accent);
+      transition: width 0.35s ease;
+    }
+
+    .tie-box {
+      margin-top: 8px;
+      padding: 10px 12px;
+      background: var(--warn-bg);
+      border: 1px solid #fcd34d;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      color: #92400e;
+    }
+
+    .result-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: center;
+      margin-top: 24px;
+      padding-top: 18px;
+      border-top: 1px solid var(--border);
+    }
+
+    @media (max-width: 520px) {
+      .screen {
+        padding: 20px 18px;
+      }
+      .start-title {
+        font-size: 1.5rem;
+      }
+      .dim-grid {
+        grid-template-columns: 1fr;
+      }
+      .question-text {
+        font-size: 1.1rem;
+        min-height: auto;
+      }
+      .nav-hint {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="app-shell">
+    <!-- START SCREEN -->
+    <section class="screen active" id="startScreen">
+      <div class="start-badge">40 Questions · 4 Dimensions</div>
+      <h1 class="start-title">MBTI Personality Questionnaire</h1>
+      <p class="start-desc">
+        Answer one question at a time to discover your four-letter MBTI preference. Each pair has 10 forced-choice questions, giving every letter 10 answer options.
+      </p>
+
+      <div class="dim-grid">
+        <div class="dim-pill">
+          <strong>E vs. I</strong>
+          <span>Extraversion · Introversion (10)</span>
+        </div>
+        <div class="dim-pill">
+          <strong>S vs. N</strong>
+          <span>Sensing · Intuition (10)</span>
+        </div>
+        <div class="dim-pill">
+          <strong>T vs. F</strong>
+          <span>Thinking · Feeling (10)</span>
+        </div>
+        <div class="dim-pill">
+          <strong>J vs. P</strong>
+          <span>Judging · Perceiving (10)</span>
+        </div>
+      </div>
+
+      <div class="start-options">
+        <label class="toggle-label">
+          <input type="checkbox" id="startToggleLetters" checked />
+          Show letter tags at the end of answers
+        </label>
+      </div>
+
+      <button type="button" class="btn btn-primary btn-full" id="startBtn">
+        Start Questionnaire
+      </button>
+    </section>
+
+    <!-- QUIZ SCREEN -->
+    <section class="screen" id="quizScreen">
+      <div class="quiz-top">
+        <span class="dim-tag" id="dimTag">Extraversion (E) vs. Introversion (I)</span>
+        <div class="quiz-top-right">
+          <label class="toggle-label mini-toggle">
+            <input type="checkbox" id="quizToggleLetters" checked />
+            Letter tags
+          </label>
+        </div>
+      </div>
+
+      <div class="progress-wrap">
+        <div class="progress-bar-bg">
+          <div class="progress-bar-fill" id="progressFill"></div>
+        </div>
+        <div class="progress-text" id="progressText">1 / 40</div>
+      </div>
+
+      <div class="question-num" id="questionNum">Question 1 of 40</div>
+      <div class="question-text" id="questionText"></div>
+
+      <div class="options" id="optionsContainer"></div>
+
+      <div class="quiz-nav">
+        <button type="button" class="btn btn-secondary" id="prevBtn">Back</button>
+        <span class="nav-hint">Keys: A / B · ← / →</span>
+        <button type="button" class="btn btn-primary" id="nextBtn">Next</button>
+      </div>
+    </section>
+
+    <!-- RESULTS SCREEN -->
+    <section class="screen" id="resultsScreen" aria-live="polite">
+      <div class="type-banner">
+        <div class="type-label">Your MBTI Result</div>
+        <div class="type-code" id="resultType">----</div>
+        <div class="type-name" id="resultTitle"></div>
+        <p class="type-desc" id="resultDesc"></p>
+      </div>
+
+      <div id="dimensionBreakdown"></div>
+
+      <div class="result-actions">
+        <button type="button" class="btn btn-secondary" id="reviewBtn">Review Answers</button>
+        <button type="button" class="btn btn-primary" id="retakeBtn">Retake Questionnaire</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const SECTIONS = [
+      {
+        id: "EI",
+        title: "Extraversion (E) vs. Introversion (I)",
+        left: { code: "E", name: "Extraversion" },
+        right: { code: "I", name: "Introversion" },
+        questions: [
+          {
+            q: "After a long, tiring week, you prefer to recharge by:",
+            a: "Meeting up with friends or going somewhere lively",
+            b: "Spending quiet time alone or with one close person"
+          },
+          {
+            q: "At a social gathering where you know few people, you usually:",
+            a: "Initiate conversations and mingle with different groups",
+            b: "Wait for others to approach you or stick near someone you know"
+          },
+          {
+            q: "When working through a tricky problem, you find it easier to:",
+            a: "Talk it out loud with someone to clarify your thoughts",
+            b: "Think it through quietly on your own before sharing"
+          },
+          {
+            q: "In group discussions or meetings, you tend to:",
+            a: "Speak up quickly and build ideas in real time",
+            b: "Listen first and speak once your thoughts are fully formed"
+          },
+          {
+            q: "Your ideal weekend has:",
+            a: "Several social plans and activities with different people",
+            b: "Plenty of unscheduled downtime to yourself"
+          },
+          {
+            q: "When you meet someone new, you generally:",
+            a: "Share about yourself easily and keep the conversation flowing",
+            b: "Keep things private until you know them better"
+          },
+          {
+            q: "In a work or study environment, you prefer:",
+            a: "Collaborative spaces with active energy and frequent interaction",
+            b: "Quiet, independent spaces with minimal interruptions"
+          },
+          {
+            q: "Regarding friendships, you gravitate toward:",
+            a: "A wide circle of acquaintances and friends",
+            b: "A small circle of close, deep friendships"
+          },
+          {
+            q: "When the phone rings unexpectedly, your first instinct is to:",
+            a: "Answer it right away to see what is going on",
+            b: "Let it ring or prefer that they sent a text instead"
+          },
+          {
+            q: "People who know you well would describe you as:",
+            a: "Outgoing, expressive, and easy to get to know",
+            b: "Reserved, reflective, and private"
+          }
+        ]
+      },
+      {
+        id: "SN",
+        title: "Sensing (S) vs. Intuition (N)",
+        left: { code: "S", name: "Sensing" },
+        right: { code: "N", name: "Intuition" },
+        questions: [
+          {
+            q: "When learning a new skill, you prefer to start with:",
+            a: "Step-by-step instructions and hands-on practice",
+            b: "The overarching theory and how the concepts connect"
+          },
+          {
+            q: "You trust information most when it is based on:",
+            a: "Direct observation, facts, and past experience",
+            b: "Patterns, underlying meanings, and future possibilities"
+          },
+          {
+            q: "When reading or listening to a story, you pay more attention to:",
+            a: "Concrete details, exact events, and what literally happened",
+            b: "Hidden themes, symbolism, and what it implies"
+          },
+          {
+            q: "In everyday life, your mind spends more time focused on:",
+            a: "What is real and happening in the present moment",
+            b: "What could happen next or how things might be reimagined"
+          },
+          {
+            q: "When giving directions or explaining a process, you tend to:",
+            a: "Give specific landmarks, exact steps, and literal details",
+            b: "Give a general overview and let the other person fill in the gaps"
+          },
+          {
+            q: "You are more drawn to work that:",
+            a: "Produces tangible, practical results using proven methods",
+            b: "Involves innovation, brainstorming, and untested ideas"
+          },
+          {
+            q: "When someone describes a new idea, your first question is usually:",
+            a: '"How will this actually work in practice?"',
+            b: '"What else could this lead to?"'
+          },
+          {
+            q: "You prefer books, movies, or conversations that are:",
+            a: "Grounded in reality and relatable everyday life",
+            b: 'Abstract, speculative, or full of "what if" scenarios'
+          },
+          {
+            q: "When remembering a past trip or event, you recall:",
+            a: "Specific sights, sounds, foods, and chronological details",
+            b: "The overall vibe, impressions, and what the experience meant to you"
+          },
+          {
+            q: "You consider it a bigger compliment to be called:",
+            a: "Practical and grounded",
+            b: "Imaginative and visionary"
+          }
+        ]
+      },
+      {
+        id: "TF",
+        title: "Thinking (T) vs. Feeling (F)",
+        left: { code: "T", name: "Thinking" },
+        right: { code: "F", name: "Feeling" },
+        questions: [
+          {
+            q: "When making an important decision, you rely more heavily on:",
+            a: "Objective logic, pros and cons, and consistency",
+            b: "Personal values and how the outcome affects the people involved"
+          },
+          {
+            q: "When a friend comes to you with a problem, your first instinct is to:",
+            a: "Analyze the situation and suggest practical solutions",
+            b: "Empathize with how they feel and offer emotional support"
+          },
+          {
+            q: "In a disagreement, you believe it is more important to:",
+            a: "Find the objective truth, even if it feels uncomfortable",
+            b: "Preserve harmony and ensure everyone feels respected"
+          },
+          {
+            q: "When giving feedback on someone's work, you tend to be:",
+            a: "Direct and focused on what needs fixing",
+            b: "Tactful and focused on encouraging their effort first"
+          },
+          {
+            q: "You are more easily convinced by an argument that is:",
+            a: "Backed by solid reasoning and data",
+            b: "Rooted in human impact and shared values"
+          },
+          {
+            q: "When enforcing a rule, you lean toward:",
+            a: "Applying it fairly and consistently to everyone",
+            b: "Making exceptions based on individual circumstances"
+          },
+          {
+            q: "In a team setting, you value a leader who is primarily:",
+            a: "Competent, decisive, and impartial",
+            b: "Supportive, approachable, and attentive to morale"
+          },
+          {
+            q: "When you make a mistake, you are more likely to feel frustrated about:",
+            a: "The flaw in your reasoning or execution",
+            b: "Letting someone down or causing hurt feelings"
+          },
+          {
+            q: "You prefer to be seen by others as:",
+            a: "Fair-minded and logical",
+            b: "Warm and compassionate"
+          },
+          {
+            q: "When evaluating a tough choice, you ask yourself:",
+            a: '"Does this make the most sense?"',
+            b: '"Does this feel right for the people involved?"'
+          }
+        ]
+      },
+      {
+        id: "JP",
+        title: "Judging (J) vs. Perceiving (P)",
+        left: { code: "J", name: "Judging" },
+        right: { code: "P", name: "Perceiving" },
+        questions: [
+          {
+            q: "Before going on a vacation, you prefer to:",
+            a: "Plan an itinerary with booked lodging and daily activities",
+            b: "Keep the schedule loose and decide what to do as you go"
+          },
+          {
+            q: "When facing a deadline, you usually:",
+            a: "Work steadily ahead of time to finish early",
+            b: "Do your best work under the pressure of the final stretch"
+          },
+          {
+            q: "Your workspace or living area is typically:",
+            a: "Neat, organized, and has a set place for everything",
+            b: "Flexible and lived-in, even if it looks cluttered to others"
+          },
+          {
+            q: "When a plan changes at the last minute, you generally feel:",
+            a: "Annoyed or stressed because your schedule is disrupted",
+            b: "Unbothered or even excited by the spontaneity"
+          },
+          {
+            q: "Regarding to-do lists and schedules, you:",
+            a: "Rely on them and feel satisfied checking items off",
+            b: "Use them loosely or ignore them once something more interesting comes up"
+          },
+          {
+            q: "When making everyday choices, you prefer to:",
+            a: "Settle on a decision quickly so you can move forward",
+            b: "Keep your options open as long as possible"
+          },
+          {
+            q: "You prefer to approach big projects by:",
+            a: "Breaking them into milestones and finishing one before starting the next",
+            b: "Jumping between parts as inspiration strikes"
+          },
+          {
+            q: "At the end of a workday, you feel best when:",
+            a: "Tasks are wrapped up and clearly closed out",
+            b: "You had the freedom to explore ideas without rigid structure"
+          },
+          {
+            q: "Rules, routines, and set structures generally make you feel:",
+            a: "Grounded and productive",
+            b: "Restricted and boxed in"
+          },
+          {
+            q: "When starting something new, you tend to:",
+            a: "Establish a clear plan before taking the first step",
+            b: "Dive in and adapt as you learn"
+          }
+        ]
+      }
+    ];
+
+    const TYPE_INFO = {
+      ISTJ: ["The Inspector", "Practical, fact-minded, and reliable, valuing order, traditions, and follow-through."],
+      ISFJ: ["The Protector", "Warm, conscientious, and attentive to details, dedicated to supporting the people they care about."],
+      INFJ: ["The Advocate", "Insightful, principled, and future-oriented, driven by deep personal values and quiet conviction."],
+      INTJ: ["The Architect", "Strategic, independent, and analytical, focused on long-term systems and big-picture improvement."],
+      ISTP: ["The Virtuoso", "Observant, hands-on, and adaptable, skilled at troubleshooting and understanding how things work."],
+      ISFP: ["The Adventurer", "Gentle, artistic, and present-focused, valuing authenticity, aesthetics, and personal freedom."],
+      INFP: ["The Mediator", "Idealistic, empathetic, and imaginative, guided by strong inner values and creative curiosity."],
+      INTP: ["The Logician", "Curious, inventive, and objective, drawn to theories, patterns, and untangling complex problems."],
+      ESTP: ["The Entrepreneur", "Energetic, pragmatic, and action-oriented, thriving in fast-moving situations and real-time problem solving."],
+      ESFP: ["The Entertainer", "Spontaneous, lively, and people-centered, bringing warmth and enthusiasm to shared experiences."],
+      ENFP: ["The Campaigner", "Enthusiastic, creative, and empathetic, energized by new possibilities and meaningful human connections."],
+      ENTP: ["The Debater", "Quick-witted, resourceful, and intellectually playful, eager to challenge assumptions and explore fresh angles."],
+      ESTJ: ["The Executive", "Organized, decisive, and results-driven, skilled at coordinating people, processes, and practical goals."],
+      ESFJ: ["The Consul", "Sociable, caring, and structured, committed to harmony, community, and practical support."],
+      ENFJ: ["The Protagonist", "Charismatic, empathetic, and organized, naturally focused on mentoring others and aligning groups."],
+      ENTJ: ["The Commander", "Bold, strategic, and efficient, energized by organizing ambitious plans and leading them to completion."]
+    };
+
+    const QUESTIONS = [];
+    SECTIONS.forEach((sec, secIdx) => {
+      sec.questions.forEach((item) => {
+        QUESTIONS.push({
+          sectionIndex: secIdx,
+          sectionId: sec.id,
+          sectionTitle: sec.title,
+          q: item.q,
+          options: [
+            { key: "A", text: item.a, code: sec.left.code },
+            { key: "B", text: item.b, code: sec.right.code }
+          ]
+        });
+      });
+    });
+
+    const TOTAL = QUESTIONS.length;
+    let currentIndex = 0;
+    const answers = new Array(TOTAL).fill(null);
+    let advanceTimer = null;
+
+    const startScreen = document.getElementById("startScreen");
+    const quizScreen = document.getElementById("quizScreen");
+    const resultsScreen = document.getElementById("resultsScreen");
+
+    const startToggleLetters = document.getElementById("startToggleLetters");
+    const quizToggleLetters = document.getElementById("quizToggleLetters");
+
+    const dimTag = document.getElementById("dimTag");
+    const progressFill = document.getElementById("progressFill");
+    const progressText = document.getElementById("progressText");
+    const questionNum = document.getElementById("questionNum");
+    const questionText = document.getElementById("questionText");
+    const optionsContainer = document.getElementById("optionsContainer");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    function showScreen(screenEl) {
+      [startScreen, quizScreen, resultsScreen].forEach((s) => s.classList.remove("active"));
+      screenEl.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function syncLetterToggle(checked) {
+      startToggleLetters.checked = checked;
+      quizToggleLetters.checked = checked;
+      document.body.classList.toggle("hide-letters", !checked);
+    }
+
+    startToggleLetters.addEventListener("change", (e) => syncLetterToggle(e.target.checked));
+    quizToggleLetters.addEventListener("change", (e) => syncLetterToggle(e.target.checked));
+
+    function renderQuestion() {
+      const item = QUESTIONS[currentIndex];
+      const answeredCount = answers.filter((a) => a !== null).length;
+
+      dimTag.textContent = item.sectionTitle;
+      progressText.textContent = `${currentIndex + 1} / ${TOTAL}`;
+      progressFill.style.width = `${Math.round(((currentIndex + 1) / TOTAL) * 100)}%`;
+      questionNum.textContent = `Question ${currentIndex + 1} of ${TOTAL}`;
+      questionText.textContent = item.q;
+
+      optionsContainer.innerHTML = "";
+      item.options.forEach((opt) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "option-btn" + (answers[currentIndex] === opt.code ? " selected" : "");
+        btn.innerHTML = `
+          <span class="option-key">${opt.key}</span>
+          <span class="option-text">${opt.text} <span class="letter-tag">(${opt.code})</span></span>
+        `;
+        btn.addEventListener("click", () => selectOption(opt.code));
+        optionsContainer.appendChild(btn);
+      });
+
+      prevBtn.disabled = currentIndex === 0;
+      const isLast = currentIndex === TOTAL - 1;
+      const allAnswered = answeredCount === TOTAL;
+
+      if (isLast) {
+        nextBtn.textContent = "See Results";
+        nextBtn.disabled = !allAnswered;
+      } else {
+        nextBtn.textContent = "Next";
+        nextBtn.disabled = answers[currentIndex] === null;
+      }
+    }
+
+    function selectOption(code) {
+      if (advanceTimer) {
+        clearTimeout(advanceTimer);
+        advanceTimer = null;
+      }
+
+      answers[currentIndex] = code;
+      renderQuestion();
+
+      if (currentIndex < TOTAL - 1) {
+        advanceTimer = setTimeout(() => {
+          currentIndex++;
+          renderQuestion();
+        }, 200);
+      }
+    }
+
+    function showResults() {
+      const tallies = {};
+      SECTIONS.forEach((sec) => {
+        tallies[sec.left.code] = 0;
+        tallies[sec.right.code] = 0;
+      });
+
+      answers.forEach((code) => {
+        if (code && tallies.hasOwnProperty(code)) {
+          tallies[code]++;
+        }
+      });
+
+      let typeCode = "";
+      let hasTie = false;
+      const breakdownEl = document.getElementById("dimensionBreakdown");
+      breakdownEl.innerHTML = "";
+
+      SECTIONS.forEach((sec, secIdx) => {
+        const lCode = sec.left.code;
+        const rCode = sec.right.code;
+        const lCount = tallies[lCode];
+        const rCount = tallies[rCode];
+        const isTie = lCount === rCount;
+
+        if (isTie) {
+          hasTie = true;
+          typeCode += "X";
+        } else {
+          typeCode += lCount > rCount ? lCode : rCode;
+        }
+
+        const lPct = lCount * 10;
+        const rPct = rCount * 10;
+
+        const row = document.createElement("div");
+        row.className = "dim-row";
+        row.innerHTML = `
+          <div class="dim-labels">
+            <span>${sec.left.name} (${lCode}): ${lCount}/10 (${lPct}%)</span>
+            <span>${sec.right.name} (${rCode}): ${rCount}/10 (${rPct}%)</span>
+          </div>
+          <div class="dim-bar">
+            <div class="dim-bar-left" style="width: ${lPct}%"></div>
+            <div class="dim-bar-right" style="width: ${rPct}%"></div>
+          </div>
+        `;
+
+        if (isTie) {
+          const tieBox = document.createElement("div");
+          tieBox.className = "tie-box";
+          tieBox.innerHTML = `
+            <div>5–5 tie in ${lCode}/${rCode}: revisit this section and change the one question you feel most strongly about to break the tie.</div>
+          `;
+          const jumpBtn = document.createElement("button");
+          jumpBtn.type = "button";
+          jumpBtn.className = "btn btn-secondary btn-sm";
+          jumpBtn.textContent = `Review ${lCode} vs. ${rCode} Section`;
+          jumpBtn.addEventListener("click", () => {
+            currentIndex = secIdx * 10;
+            showScreen(quizScreen);
+            renderQuestion();
+          });
+          tieBox.appendChild(jumpBtn);
+          row.appendChild(tieBox);
+        }
+
+        breakdownEl.appendChild(row);
+      });
+
+      document.getElementById("resultType").textContent = typeCode;
+      if (hasTie) {
+        document.getElementById("resultTitle").textContent = "Tie Detected (X marks a 5–5 split)";
+        document.getElementById("resultDesc").textContent =
+          "Use the review button under any tied pair to adjust one answer, then view your full four-letter profile.";
+      } else {
+        const [title, desc] = TYPE_INFO[typeCode] || ["", ""];
+        document.getElementById("resultTitle").textContent = title;
+        document.getElementById("resultDesc").textContent = desc;
+      }
+
+      showScreen(resultsScreen);
+    }
+
+    document.getElementById("startBtn").addEventListener("click", () => {
+      currentIndex = 0;
+      showScreen(quizScreen);
+      renderQuestion();
+    });
+
+    prevBtn.addEventListener("click", () => {
+      if (advanceTimer) clearTimeout(advanceTimer);
+      if (currentIndex > 0) {
+        currentIndex--;
+        renderQuestion();
+      }
+    });
+
+    nextBtn.addEventListener("click", () => {
+      if (advanceTimer) clearTimeout(advanceTimer);
+      if (currentIndex < TOTAL - 1) {
+        if (answers[currentIndex] !== null) {
+          currentIndex++;
+          renderQuestion();
+        }
+      } else {
+        if (answers.every((a) => a !== null)) {
+          showResults();
+        }
+      }
+    });
+
+    document.getElementById("reviewBtn").addEventListener("click", () => {
+      currentIndex = 0;
+      showScreen(quizScreen);
+      renderQuestion();
+    });
+
+    document.getElementById("retakeBtn").addEventListener("click", () => {
+      answers.fill(null);
+      currentIndex = 0;
+      showScreen(startScreen);
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (!quizScreen.classList.contains("active")) return;
+      const key = e.key.toLowerCase();
+      const item = QUESTIONS[currentIndex];
+
+      if (key === "a" || key === "1") {
+        selectOption(item.options[0].code);
+      } else if (key === "b" || key === "2") {
+        selectOption(item.options[1].code);
+      } else if (e.key === "ArrowLeft" && currentIndex > 0) {
+        if (advanceTimer) clearTimeout(advanceTimer);
+        currentIndex--;
+        renderQuestion();
+      } else if (e.key === "ArrowRight") {
+        if (currentIndex < TOTAL - 1 && answers[currentIndex] !== null) {
+          if (advanceTimer) clearTimeout(advanceTimer);
+          currentIndex++;
+          renderQuestion();
+        } else if (currentIndex === TOTAL - 1 && answers.every((a) => a !== null)) {
+          showResults();
+        }
+      }
+    });
+  </script>
+</body>
+</html>

@@ -57,10 +57,10 @@ function renderObstacleSVG(obsKey) {
 }
 
 function renderQuizPicSVG(questionIndex) {
-  if (typeof FOOD_VOCAB_QUESTIONS === 'undefined' || !FOOD_VOCAB_QUESTIONS[questionIndex]) {
+  if (typeof VISUAL_QUESTIONS === 'undefined' || !VISUAL_QUESTIONS[questionIndex]) {
     return '<svg viewBox="0 0 16 16"></svg>';
   }
-  const art = FOOD_VOCAB_QUESTIONS[questionIndex].pixelArt;
+  const art = VISUAL_QUESTIONS[questionIndex].pixelArt;
   if (!art || !Array.isArray(art.grid) || !art.palette) return '<svg viewBox="0 0 16 16"></svg>';
 
   let rects = '';
@@ -157,8 +157,8 @@ function getActiveStudioTargetArt() {
     return OBSTACLE_DEFS[obsKey];
   } else if (state.studio.editTarget === 'QUIZ_PIC') {
     const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-    if (typeof FOOD_VOCAB_QUESTIONS !== 'undefined' && FOOD_VOCAB_QUESTIONS[qIdx]) {
-      return FOOD_VOCAB_QUESTIONS[qIdx].pixelArt;
+    if (typeof VISUAL_QUESTIONS !== 'undefined' && VISUAL_QUESTIONS[qIdx]) {
+      return VISUAL_QUESTIONS[qIdx].pixelArt;
     }
     return null;
   } else {
@@ -192,15 +192,15 @@ function populateStudioSelectorDropdown() {
     }
   } else if (state.studio.editTarget === 'QUIZ_PIC') {
     if (labelEl) labelEl.textContent = '1. SELECT 16x16 QUIZ IMAGE:';
-    if (typeof FOOD_VOCAB_QUESTIONS !== 'undefined') {
-      FOOD_VOCAB_QUESTIONS.forEach((qObj, idx) => {
+    if (typeof VISUAL_QUESTIONS !== 'undefined') {
+      VISUAL_QUESTIONS.forEach((qObj, idx) => {
         const ansLabel = qObj.options && qObj.options[qObj.answer || 0] ? qObj.options[qObj.answer || 0] : `Item #${idx + 1}`;
         const opt = document.createElement('option');
         opt.value = String(idx);
         opt.textContent = `#${idx + 1} ${ansLabel.toUpperCase()} (${qObj.type})`;
         sel.appendChild(opt);
       });
-      if (state.studio.selectedQuizPicIndex === undefined || !FOOD_VOCAB_QUESTIONS[state.studio.selectedQuizPicIndex]) {
+      if (state.studio.selectedQuizPicIndex === undefined || !VISUAL_QUESTIONS[state.studio.selectedQuizPicIndex]) {
         state.studio.selectedQuizPicIndex = 0;
       }
       sel.value = String(state.studio.selectedQuizPicIndex);
@@ -302,7 +302,7 @@ function initSpriteStudio() {
         }
       } else if (state.studio.editTarget === 'QUIZ_PIC') {
         const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-        const qObj = (typeof FOOD_VOCAB_QUESTIONS !== 'undefined') ? FOOD_VOCAB_QUESTIONS[qIdx] : null;
+        const qObj = (typeof VISUAL_QUESTIONS !== 'undefined') ? VISUAL_QUESTIONS[qIdx] : null;
         if (qObj && Array.isArray(qObj.options)) {
           const ansIdx = qObj.answer || 0;
           qObj.options[ansIdx] = e.target.value.trim() || 'Answer';
@@ -331,7 +331,7 @@ function initSpriteStudio() {
       if (state.studio.editTarget === 'OBSTACLE') return;
       if (state.studio.editTarget === 'QUIZ_PIC') {
         const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-        const qObj = (typeof FOOD_VOCAB_QUESTIONS !== 'undefined') ? FOOD_VOCAB_QUESTIONS[qIdx] : null;
+        const qObj = (typeof VISUAL_QUESTIONS !== 'undefined') ? VISUAL_QUESTIONS[qIdx] : null;
         if (qObj) {
           qObj.type = e.target.value;
           const ansLabel = qObj.options[qObj.answer || 0] || `Item #${qIdx + 1}`;
@@ -491,7 +491,7 @@ function renderStudioEditor() {
     if (walkCheckbox) walkCheckbox.checked = Boolean(art.walkable);
   } else if (mode === 'QUIZ_PIC') {
     const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-    const qObj = (typeof FOOD_VOCAB_QUESTIONS !== 'undefined') ? FOOD_VOCAB_QUESTIONS[qIdx] : null;
+    const qObj = (typeof VISUAL_QUESTIONS !== 'undefined') ? VISUAL_QUESTIONS[qIdx] : null;
     if (qObj) {
       if (nameInput) nameInput.value = qObj.options[qObj.answer || 0] || '';
       const typeSelect = document.getElementById('studioMonsterTypeSelect');
@@ -614,7 +614,7 @@ function refreshStudioVisualsOnly() {
   } else if (mode === 'QUIZ_PIC') {
     const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
     if (livePrev) livePrev.innerHTML = renderQuizPicSVG(qIdx);
-    const qObj = (typeof FOOD_VOCAB_QUESTIONS !== 'undefined') ? FOOD_VOCAB_QUESTIONS[qIdx] : null;
+    const qObj = (typeof VISUAL_QUESTIONS !== 'undefined') ? VISUAL_QUESTIONS[qIdx] : null;
     if (codeArea && qObj && qObj.pixelArt) {
       codeArea.value = `{ type: '${qObj.type}', difficulty: ${qObj.difficulty || 1}, q: ${JSON.stringify(qObj.q)}, options: ${JSON.stringify(qObj.options)}, answer: ${qObj.answer || 0},\n  pixelArt: { palette: ${JSON.stringify(qObj.pixelArt.palette)}, grid: ${JSON.stringify(qObj.pixelArt.grid)} } },`;
     }

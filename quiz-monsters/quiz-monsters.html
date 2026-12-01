@@ -41,6 +41,9 @@
       <button id="menuMuteToggleBtn" type="button" class="pixel-btn bg-rose-700 hover:bg-rose-600 text-white text-[8px] sm:text-[9px] px-2.5 py-1.5 font-bold">
         SFX: ON
       </button>
+      <button id="toggleRosterModalBtn" type="button" class="pixel-btn bg-amber-500 hover:bg-amber-400 text-slate-950 text-[8px] sm:text-[9px] px-3 py-1.5 font-bold">
+        HINT
+      </button>
       <button id="openSettingsModalBtn" type="button" class="pixel-btn bg-blue-600 hover:bg-blue-500 text-white text-[8px] sm:text-[9px] px-3 py-1.5 font-bold">
         SETTINGS
       </button>
@@ -566,8 +569,9 @@
           <strong class="text-sky-900 block mb-1">Version 10.0 (Latest Update)</strong>
           - Complete 1,025 National Dex (Gen 1 through Gen 9 Paldea) with 60 FPS offscreen canvas caching &amp; O(1) lookup optimization.<br>
           - 16x16 Visual Vocabulary Clue Pop-up Window (VISUAL_QUESTIONS) for the 4th move slot (Wild Move) + 3rd Studio tab.<br>
+          - Visual National Roster Toggle (ALL / CAUGHT / MISSING) in the top bar.<br>
           - South America Region (100 Dex) &amp; Antarctica Region (110 Dex) with Paradise Bay and respawning Ultra Beasts &amp; Paradox Bosses.<br>
-          - Custom 4-Letter Pokémon Call System (1st, 3rd, 4th-last, and 2nd-last letters), Yellow Area Completion Asterisk (*), Ultra-Compact Save Codes (QM9:...) &amp; Country Chef / Nurse full party healing.
+          - Custom 4-Letter Pokémon Call System (1st, 3rd, 4th-last, and 2nd-last letters), Silver (*) / Gold (**) Area Completion Asterisks, Ultra-Compact Save Codes (QM9:...) &amp; Country Chef / Nurse full party healing.
         </div>
 
         <div class="bg-amber-50 border-l-4 border-amber-600 p-2 rounded">
@@ -699,15 +703,56 @@
     </div>
   </div>
 
+  <!-- MODAL 8: CURRENT AREA HINT (CAUGHT VS MISSING) -->
+  <div id="rosterModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4">
+    <div class="w-full max-w-2xl retro-box p-3 sm:p-5 flex flex-col gap-3 max-h-[85vh]">
+      <div class="flex flex-wrap items-center justify-between border-b-2 border-slate-300 pb-2 gap-2">
+        <div>
+          <h2 id="rosterAreaTitle" class="text-xs sm:text-sm font-bold text-slate-900">AREA HINT</h2>
+          <p id="rosterStatsText" class="text-[8px] sm:text-[9px] text-slate-600 mt-0.5"></p>
+        </div>
+        <div class="flex flex-wrap items-center gap-1.5">
+          <button id="rosterFilterAllBtn" type="button" class="pixel-btn bg-indigo-600 text-white text-[8px] px-2.5 py-1 font-bold">ALL</button>
+          <button id="rosterFilterCaughtBtn" type="button" class="pixel-btn bg-slate-700 text-slate-200 text-[8px] px-2.5 py-1 font-bold">CAUGHT</button>
+          <button id="rosterFilterMissingBtn" type="button" class="pixel-btn bg-slate-700 text-slate-200 text-[8px] px-2.5 py-1 font-bold">MISSING</button>
+          <button id="closeRosterModalBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
+        </div>
+      </div>
+
+      <div id="rosterSpriteGrid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-2.5 overflow-y-auto pr-1 max-h-[60vh]"></div>
+    </div>
+  </div>
+
+  <!-- MODAL 9: LEGENDARY RIDDLE CHALLENGE -->
+  <div id="legendaryRiddleModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="w-full max-w-md retro-box p-4 sm:p-5 flex flex-col gap-3 text-center border-4 border-amber-400 shadow-2xl">
+      <div class="flex items-center justify-center">
+        <span class="bg-amber-400 text-slate-950 text-[8px] sm:text-[9px] px-2.5 py-1 rounded border-2 border-slate-950 font-bold">ANCIENT GUARDIAN RIDDLE</span>
+      </div>
+      <h2 id="riddleLegendaryName" class="text-xs sm:text-sm font-bold text-indigo-900"></h2>
+      <p id="riddlePromptText" class="text-[10px] sm:text-xs text-slate-800 leading-relaxed bg-amber-50 p-3 rounded border border-amber-300 italic min-h-[4rem] flex items-center justify-center"></p>
+
+      <div class="flex flex-col gap-2">
+        <input id="riddleAnswerInput" type="text" autocomplete="off" placeholder="Type your answer here..." class="w-full border-2 border-slate-800 rounded px-3 py-2 text-xs bg-white text-slate-900 font-bold text-center" />
+        <span id="riddleFeedbackMsg" class="text-[9px] font-bold text-red-600 min-h-[1rem]"></span>
+      </div>
+
+      <div class="flex items-center justify-center gap-2 pt-2 border-t border-slate-300">
+        <button id="submitRiddleBtn" type="button" class="pixel-btn bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-bold px-5 py-2">SUBMIT ANSWER</button>
+        <button id="cancelRiddleBtn" type="button" class="pixel-btn bg-slate-600 hover:bg-slate-500 text-white text-[9px] font-bold px-4 py-2">FLEE</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODULAR SCRIPT LOAD ORDER -->
-  <script src="questions.js"></script>
+  <script src="questions.js?v=11"></script>
   <script src="monsters.js"></script>
   <script src="obstacle.js"></script>
   <script src="evolution.js"></script>
   <script src="maps.js"></script>
   <script src="overworld.js"></script>
-  <script src="battle.js"></script>
-  <script src="studio.js"></script>
+  <script src="battle.js?v=11"></script>
+  <script src="studio.js?v=11"></script>
   <script src="audio.js"></script>
   <script src="characters.js"></script>
 
@@ -783,6 +828,19 @@
           targetY: 9 * SAFE_TILE_SIZE,
           pixelX: 13 * SAFE_TILE_SIZE,
           pixelY: 9 * SAFE_TILE_SIZE,
+          hopOffsetY: 0,
+          dir: 'down'
+        },
+
+        eggWorld: {
+          gridX: 13,
+          gridY: 8,
+          startX: 13 * SAFE_TILE_SIZE,
+          startY: 8 * SAFE_TILE_SIZE,
+          targetX: 13 * SAFE_TILE_SIZE,
+          targetY: 8 * SAFE_TILE_SIZE,
+          pixelX: 13 * SAFE_TILE_SIZE,
+          pixelY: 8 * SAFE_TILE_SIZE,
           hopOffsetY: 0,
           dir: 'down'
         },
@@ -997,6 +1055,126 @@
           }
         }, 1250);
       };
+    }
+
+    /********************************************************************
+     * VISUAL POKEMON ROSTER MODAL (ALL / CAUGHT / MISSING)
+     ********************************************************************/
+    let _rosterFilterMode = 'ALL'; // 'ALL' | 'CAUGHT' | 'MISSING'
+
+    function renderPokemonRosterModal() {
+      const grid = document.getElementById('rosterSpriteGrid');
+      const statsEl = document.getElementById('rosterStatsText');
+      const titleEl = document.getElementById('rosterAreaTitle');
+      if (!grid || typeof MONSTER_SPECIES === 'undefined') return;
+
+      const mapObj = (typeof getCurrentMap === 'function')
+        ? getCurrentMap()
+        : (typeof WORLD_MAPS !== 'undefined' ? WORLD_MAPS[window.state.currentMapId] : null);
+
+      const areaName = mapObj ? mapObj.name.replace(/\s*\([^)]*\)\s*/g, '').toUpperCase() : 'CURRENT AREA';
+      if (titleEl) titleEl.textContent = `AREA HINT: ${areaName}`;
+
+      // Collect unique Pokémon in the current area (wild encounters + overworld NPCs)
+      const areaEntries = new Map();
+      if (mapObj) {
+        if (Array.isArray(mapObj.encounters)) {
+          mapObj.encounters.forEach(id => {
+            const key = (id || '').toLowerCase();
+            if (key && !areaEntries.has(key)) areaEntries.set(key, 'WILD');
+          });
+        }
+        if (Array.isArray(mapObj.npcs)) {
+          mapObj.npcs.forEach(npc => {
+            if (npc.isMonster || npc.monsterId) {
+              const key = (npc.monsterId || npc.id || '').toLowerCase().replace(/^overworld_/, '');
+              if (key) areaEntries.set(key, npc.isLegendary ? 'LEGENDARY' : 'NPC');
+            }
+          });
+        }
+        if (Array.isArray(mapObj.pokeNpcs)) {
+          mapObj.pokeNpcs.forEach(p => {
+            const key = (p.speciesId || p.monsterId || p.id || '').toLowerCase().replace(/^overworld_/, '');
+            if (key && !areaEntries.has(key)) areaEntries.set(key, 'NPC');
+          });
+        }
+      }
+
+      const areaSpecies = [];
+      areaEntries.forEach((sourceTag, key) => {
+        const sp = findSpeciesObject(key);
+        if (sp && sp.id.toLowerCase() === key) {
+          areaSpecies.push({ sp, sourceTag });
+        }
+      });
+
+      const caughtSet = new Set((window.state.dex || []).map(m => (m.id || '').toLowerCase()));
+      const total = areaSpecies.length;
+      const caughtCount = areaSpecies.filter(item => caughtSet.has(item.sp.id.toLowerCase())).length;
+
+      if (statsEl) {
+        statsEl.textContent = `CAUGHT: ${caughtCount}/${total} | MISSING: ${total - caughtCount}`;
+      }
+
+      const btnAll = document.getElementById('rosterFilterAllBtn');
+      const btnCaught = document.getElementById('rosterFilterCaughtBtn');
+      const btnMissing = document.getElementById('rosterFilterMissingBtn');
+      if (btnAll) btnAll.className = `pixel-btn text-[8px] px-2.5 py-1 font-bold ${_rosterFilterMode === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-200'}`;
+      if (btnCaught) btnCaught.className = `pixel-btn text-[8px] px-2.5 py-1 font-bold ${_rosterFilterMode === 'CAUGHT' ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'}`;
+      if (btnMissing) btnMissing.className = `pixel-btn text-[8px] px-2.5 py-1 font-bold ${_rosterFilterMode === 'MISSING' ? 'bg-rose-600 text-white' : 'bg-slate-700 text-slate-200'}`;
+
+      const filtered = areaSpecies.filter(({ sp }) => {
+        const isCaught = caughtSet.has(sp.id.toLowerCase());
+        if (_rosterFilterMode === 'CAUGHT' && !isCaught) return false;
+        if (_rosterFilterMode === 'MISSING' && isCaught) return false;
+        return true;
+      });
+
+      grid.innerHTML = '';
+      if (filtered.length === 0) {
+        grid.innerHTML = '<div class="col-span-full text-center text-[10px] text-slate-600 py-6 font-bold">No Pokemon in this filter for this area.</div>';
+        return;
+      }
+
+      const frag = document.createDocumentFragment();
+      filtered.forEach(({ sp, sourceTag }) => {
+        const isCaught = caughtSet.has(sp.id.toLowerCase());
+        const card = document.createElement('div');
+        card.className = `rounded border-2 p-2 flex flex-col items-center text-center gap-1 ${
+          isCaught
+            ? 'bg-emerald-50 border-emerald-600 text-slate-900'
+            : 'bg-slate-200 border-slate-400 text-slate-500'
+        }`;
+        card.innerHTML = `
+          <div class="w-full flex items-center justify-between text-[7px] font-bold">
+            <span class="px-1 rounded ${sourceTag === 'BOSS' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-white'}">${sourceTag}</span>
+          </div>
+          <div class="w-14 h-14 rounded p-1 border ${isCaught ? 'bg-slate-900 border-emerald-700' : 'bg-slate-800 border-slate-600'} flex items-center justify-center">
+            <div class="w-full h-full ${isCaught ? '' : 'grayscale opacity-35 brightness-50'}">
+              ${typeof renderMonsterSVG === 'function' ? renderMonsterSVG(sp) : ''}
+            </div>
+          </div>
+          <div class="text-[8px] font-bold truncate w-full">${isCaught ? sp.name : '???'}</div>
+        `;
+        frag.appendChild(card);
+      });
+
+      grid.appendChild(frag);
+    }
+
+    function togglePokemonRosterModal() {
+      const modal = document.getElementById('rosterModal');
+      if (!modal) return;
+      if (typeof sfx !== 'undefined') sfx.blip();
+      const isHidden = modal.classList.contains('hidden');
+      if (isHidden) {
+        renderPokemonRosterModal();
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      } else {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
     }
 
     /********************************************************************
@@ -1322,6 +1500,14 @@
         document.getElementById('overworldDexModal').classList.remove('flex');
       });
 
+      // Roster Modal Controls
+      bindClick('toggleRosterModalBtn', togglePokemonRosterModal);
+      bindClick('closeRosterModalBtn', togglePokemonRosterModal);
+      bindClick('rosterFilterAllBtn', () => { sfx.blip(); _rosterFilterMode = 'ALL'; renderPokemonRosterModal(); });
+      bindClick('rosterFilterCaughtBtn', () => { sfx.blip(); _rosterFilterMode = 'CAUGHT'; renderPokemonRosterModal(); });
+      bindClick('rosterFilterMissingBtn', () => { sfx.blip(); _rosterFilterMode = 'MISSING'; renderPokemonRosterModal(); });
+      document.getElementById('rosterSearchInput')?.addEventListener('input', () => renderPokemonRosterModal());
+
       const settingsModal = document.getElementById('settingsModal');
       const loadCodeModal = document.getElementById('loadCodeModal');
       const saveCodeModal = document.getElementById('saveCodeModal');
@@ -1479,7 +1665,7 @@
         const endHold = () => { window.state.keysHeld[dir] = false; };
         btn.addEventListener('mousedown', startHold);
         btn.addEventListener('touchstart', startHold, { passive: false });
-        btn.addEventListener('mouseup', endHold);
+        window.addEventListener('mouseup', endHold);
         window.addEventListener('touchend', endHold);
       });
 

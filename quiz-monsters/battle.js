@@ -3,7 +3,8 @@
  * Trivia Combat Engine, Auto-Switch on Faint, Fainted Partner Block,
  * Professor Oak Older-Duplicate Transfer (Zero Duplicate Species in Dex),
  * Letter-Extracted Pokemon Calls (1st, 3rd, 4th-last, 2nd-last),
- * 300->1 HP Linear Catch Rate & EXP Bar Animation
+ * VISUAL_QUESTIONS 16x16 Clue Pop-up, 300->1 HP Linear Catch Rate
+ * & EXP Bar Animation
  ********************************************************************/
 
 function createMonsterInstance(template) {
@@ -573,20 +574,25 @@ function startElementalTriviaAttack(elementType, difficulty = 2, isVisual = fals
 }
 
 function pickVisualVocabularyQuestion(elementType = null) {
-  const pool = (typeof FOOD_VOCAB_QUESTIONS !== 'undefined' && FOOD_VOCAB_QUESTIONS.length > 0)
-    ? FOOD_VOCAB_QUESTIONS
-    : (typeof DEFAULT_QUESTIONS !== 'undefined' ? DEFAULT_QUESTIONS : []);
+  const rawPool = (typeof VISUAL_QUESTIONS !== 'undefined' && Array.isArray(VISUAL_QUESTIONS))
+    ? VISUAL_QUESTIONS
+    : [];
 
-  let filtered = pool;
+  const visualPool = rawPool.filter(q => q && q.pixelArt && Array.isArray(q.pixelArt.grid));
+  if (visualPool.length === 0) {
+    return pickRandomQuestion(elementType, 1);
+  }
+
+  let filtered = visualPool;
   if (elementType) {
-    const typeMatch = pool.filter(q => q.type === elementType);
+    const typeMatch = visualPool.filter(q => q.type === elementType);
     if (typeMatch.length > 0) filtered = typeMatch;
   }
 
   const chosen = filtered[Math.floor(Math.random() * filtered.length)];
   const indexedOptions = chosen.options.map((text, idx) => ({
     text,
-    isCorrect: idx === chosen.answer
+    isCorrect: idx === (chosen.answer || 0)
   }));
 
   for (let i = indexedOptions.length - 1; i > 0; i--) {
@@ -596,19 +602,28 @@ function pickVisualVocabularyQuestion(elementType = null) {
   return { chosen, indexedOptions };
 }
 
-function renderQuestionPixelArtSVG(pixelArt) {
-  if (!pixelArt || !Array.isArray(pixelArt.grid) || !pixelArt.palette) return '';
-  let rects = '';
+function renderQuestionPixelArtCanvas(pixelArt, size = 64) {
+  const cvs = document.createElement('canvas');
+  cvs.width = size;
+  cvs.height = size;
+  cvs.style.width = `${size}px`;
+  cvs.style.height = `${size}px`;
+  cvs.style.display = 'block';
+  cvs.style.imageRendering = 'pixelated';
+
+  const ctx = cvs.getContext('2d');
+  const scale = size / 16;
   for (let y = 0; y < 16; y++) {
-    const row = pixelArt.grid[y] || '';
+    const row = (pixelArt.grid && pixelArt.grid[y]) || '';
     for (let x = 0; x < 16; x++) {
       const ch = row.charAt(x);
-      if (ch && ch !== '.' && pixelArt.palette[ch]) {
-        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pixelArt.palette[ch]}"/>`;
+      if (ch && ch !== '.' && pixelArt.palette && pixelArt.palette[ch]) {
+        ctx.fillStyle = pixelArt.palette[ch];
+        ctx.fillRect(x * scale, y * scale, scale, scale);
       }
     }
   }
-  return `<svg viewBox="0 0 16 16" class="w-full h-full" shape-rendering="crispEdges" style="image-rendering: pixelated;">${rects}</svg>`;
+  return cvs;
 }
 
 function launchQuizQuestion(elementType, difficulty, durationSeconds, isVisual = false) {
@@ -627,7 +642,9 @@ function launchQuizQuestion(elementType, difficulty, durationSeconds, isVisual =
 
   const tInfo = ELEMENT_TYPES[elementType] || { name: elementType, subject: 'General', badgeClass: 'bg-slate-700' };
   const contextBadge = document.getElementById('quizContextBadge');
-  contextBadge.textContent = `${tInfo.name} - ${tInfo.subject.toUpperCase()}`;
+  contextBadge.textContent = isVisual
+    ? `${tInfo.name} - 16x16 VISUAL CLUE`
+    : `${tInfo.name} - ${tInfo.subject.toUpperCase()}`;
   contextBadge.className = `text-[9px] sm:text-[10px] px-2 py-1 rounded text-white font-bold ${tInfo.badgeClass}`;
 
   const diff = chosen.difficulty || difficulty;
@@ -647,24 +664,23 @@ function launchQuizQuestion(elementType, difficulty, durationSeconds, isVisual =
   const qBox = qTextEl ? qTextEl.parentElement : null;
 
   if (qBox) {
-    qBox.className = 'bg-slate-100 border-2 border-slate-300 rounded p-2.5 sm:p-3 flex items-center justify-between gap-3';
+    qBox.className = 'bg-slate-100 border-2 border-slate-300 rounded p-2.5 sm:p-3 flex items-center justify-start gap-3';
     let popupEl = document.getElementById('quizPixelPopupWindow');
-    if (chosen.pixelArt) {
+    if (chosen && chosen.pixelArt && Array.isArray(chosen.pixelArt.grid)) {
       if (!popupEl) {
         popupEl = document.createElement('div');
         popupEl.id = 'quizPixelPopupWindow';
-        popupEl.className = 'retro-box-dark p-1.5 flex flex-col items-center shrink-0 shadow-lg border-2 border-amber-400';
         qBox.insertBefore(popupEl, qTextEl);
       }
-      popupEl.classList.remove('hidden');
-      popupEl.innerHTML = `
-        <span class="text-[6px] text-amber-300 font-bold mb-0.5 tracking-tighter">16x16 CLUE</span>
-        <div class="w-14 h-14 sm:w-16 sm:h-16 bg-slate-950 rounded border border-slate-700 p-1">
-          ${renderQuestionPixelArtSVG(chosen.pixelArt)}
-        </div>
-      `;
+      popupEl.className = 'retro-box-dark p-1.5 flex flex-col items-center shrink-0 shadow-lg border-2 border-amber-400';
+      popupEl.innerHTML = '<span class="text-[6px] text-amber-300 font-bold mb-1 tracking-tighter">16x16 CLUE</span>';
+      const frame = document.createElement('div');
+      frame.className = 'bg-slate-950 rounded border border-slate-700 p-0.5 flex items-center justify-center';
+      frame.appendChild(renderQuestionPixelArtCanvas(chosen.pixelArt, 64));
+      popupEl.appendChild(frame);
     } else if (popupEl) {
-      popupEl.classList.add('hidden');
+      popupEl.className = 'hidden';
+      popupEl.innerHTML = '';
     }
   }
   if (qTextEl) {
@@ -1156,24 +1172,11 @@ function getMonsterHabitatName(monsterId, monsterName) {
         });
       }
     }
-    if (typeof EVOLUTION_CHAINS !== 'undefined') {
-      Object.values(EVOLUTION_CHAINS).forEach(chain => {
-        const list = Array.isArray(chain) ? chain : [chain];
-        list.forEach(c => {
-          const targets = Array.isArray(c.to) ? c.to : [c.to];
-          targets.forEach(t => {
-            if (t && !_habitatLookupCache.has(t.toLowerCase())) {
-              _habitatLookupCache.set(t.toLowerCase(), 'Evolve Only');
-            }
-          });
-        });
-      });
-    }
   }
 
   const cleanId = (monsterId || '').toLowerCase();
   const cleanName = (monsterName || '').toLowerCase();
-  return _habitatLookupCache.get(cleanId) || _habitatLookupCache.get(cleanName) || 'Wild / Special';
+  return _habitatLookupCache.get(cleanId) || _habitatLookupCache.get(cleanName) || 'Unknown';
 }
 
 function ensureOverworldDexSearchBarInDOM() {

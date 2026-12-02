@@ -867,7 +867,7 @@ const WORLD_MAPS = {
     name: 'Teal Forest',
     subtitle: 'N: Cobalt Boreal • S: Emerald Swamp • W: Magenta Shrubland • E: Beige Village',
     theme: { groundA: '#3f6212', groundB: '#365314', path: '#a16207', grass: '#14532d', grassTip: '#22c55e', tree: '#052e16', treeTop: '#15803d' },
-    encounters: ['bulbasaur', 'caterpie', 'exeggcute'],
+    encounters: ['bulbasaur', 'caterpie', 'weedle', 'exeggcute'],
     rows: [
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT",
       "T.TTTT..GGGG.PP.GGGG..TTTT.T",

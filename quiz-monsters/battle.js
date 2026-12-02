@@ -673,7 +673,7 @@ function launchQuizQuestion(elementType, difficulty, durationSeconds, isVisual =
         qBox.insertBefore(popupEl, qTextEl);
       }
       popupEl.className = 'retro-box-dark p-1.5 flex flex-col items-center shrink-0 shadow-lg border-2 border-amber-400';
-      popupEl.innerHTML = '<span class="text-[6px] text-amber-300 font-bold mb-1 tracking-tighter">16x16 CLUE</span>';
+      popupEl.innerHTML = '<span class="text-[6px] text-amber-300 font-bold mb-1 tracking-tighter"></span>';
       const frame = document.createElement('div');
       frame.className = 'bg-slate-950 rounded border border-slate-700 p-0.5 flex items-center justify-center';
       frame.appendChild(renderQuestionPixelArtCanvas(chosen.pixelArt, 64));

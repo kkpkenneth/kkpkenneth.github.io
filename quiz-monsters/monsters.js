@@ -1164,7 +1164,7 @@ const DEFAULT_MONSTER_PIXELS = {
     "................"
   ]},
   squirtle: { palette: { p: '#3b82f6', d: '#a16207', l: '#93c5fd', s: '#fef08a', b: '#0f172a' }, grid: [
-    "................","................","................","......pppppp....","......pppppp....","......bppppb....","......pppppp....",".....pssssssp...",".....dssssssd...",".....dssssssd...",".....dssssssd...",".....dssssssd...","......p....p....","................","................","................"
+    "................","................","................","......pppppp....","......pbppbp....","......pppppp....","......pppppp....",".....dssssssd...",".....dppssppd...",".....dsddddsd...",".....dssssssd.p.",".....dpsssspdpp.","......p....p....","................","................","................"
   ]},
   wartortle: { palette: { p: '#60a5fa', d: '#92400e', l: '#eff6ff', s: '#fde047', b: '#0f172a' }, grid: [
     "................",
@@ -1302,7 +1302,7 @@ const DEFAULT_MONSTER_PIXELS = {
     "................",".....llll.......","....llllll......",".....lppppl.....",".....lpbppl.....","..ssssdldsssss..", ".sssssdldsssss..", ".....dppppd.....", "....dppppd......",".....dddd.......",".....l..l.......","................","................","................","................","................"
   ]},
   ekans: { palette: { p: '#a855f7', d: '#facc15', l: '#ecfccb', s: '#0f172a', b: '#0f172a' }, grid: [
-    "................","................","................","................","...pppppdpp.....","...ppsppdpp.....","...pppppdppp....",".....ddddppp....","........pppp....",".......ppps.....",".....pdddds..d..","....ppppppsppp..","....ppppppppp...","................","................","................"
+    "................","................","................","................","...pppppdpp.....","...ppsppdpp.....","...pppppdppp....",".....ddddppp....","........pppp....",".......ppp......",".....pdddd...d..","....pppppp.ppp..","....ppppppppp...","................","................","................"
   ]},
   arbok: { palette: { p: '#581c87', d: '#3b0764', l: '#facc15', s: '#ef4444', b: '#0f172a' }, grid: [
     "................","................",".....pppppp.....","....pppppppp....","...pplsssslpp...", "...ppsbllbspp...", "...pppppppppp...", "....dddddddd....",".....pppppp.....","...pppppppppp...", "..pppppppppppp..","................","................","................","................","................"
@@ -4096,6 +4096,49 @@ poochyena: { palette: { p: '#94a3b8', d: '#1e293b', l: '#ef4444', b: '#0f172a' }
   meloetta: { palette: { p: '#f8fafc', d: '#22c55e', l: '#1e293b', s: '#38bdf8', b: '#0f172a' }, grid: [
     "...dddddddddd...","..dddddddddddd..","..ddppppppppdd..","..ddppsbbsppdd..","...ddppppppdd...","....llllllll....","...llllllllll...","....pp....pp....","................","................","................","................","................","................","................","................"
   ]},
+
+  reshiram: {
+    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', b: '#0f172a', s: '#38bdf8', t: '#f97316' },
+    grid: [
+      "....l......l....",
+      "...plp....plp...",
+      "..ppplppppplpp..",
+      ".pppppsppsppppp.",
+      ".pppppppppppppp.",
+      "lppdppppppppdppl",
+      "lppdppbbbbppdppl",
+      ".ppdppppppppdpp.",
+      "..ddppppppppdd..",
+      "...dppppppppd...",
+      "..ddppdttdppdd..",
+      ".dddppdttdppddd.",
+      "..dd..dddd..dd..",
+      "......d..d......",
+      ".....dd..dd.....",
+      "................"
+    ]
+  },
+  zekrom: {
+    palette: { p: '#1e293b', d: '#0f172a', l: '#475569', b: '#020617', s: '#ef4444', t: '#38bdf8' },
+    grid: [
+      "......t..t......",
+      ".....lpttpl.....",
+      "..llppppppppll..",
+      ".lppppsppsppppl.",
+      ".pppppppppppppp.",
+      "dppdppppppppdppd",
+      "dppdppbbbbppdppd",
+      ".ppdppppppppdpp.",
+      "..ddppppppppdd..",
+      "...dppppppppd...",
+      "..ddppdttdppdd..",
+      ".dddppdttdppddd.",
+      "..dd..dddd..dd..",
+      "......d..d......",
+      ".....dd..dd.....",
+      "................"
+    ]
+  },
 
   // --- KALOS (#659 - #721) ---
   bunnelby: { palette: { p: '#a8a29e', d: '#57534e', l: '#fef3c7', s: '#f472b6', b: '#0f172a' }, grid: [

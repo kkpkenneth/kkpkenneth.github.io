@@ -307,8 +307,612 @@ const VISUAL_QUESTIONS = [
   { type: 'NORMAL', difficulty: 1, q: 'What bird is this?', options: ['Chicken / Rooster', 'Duck', 'Owl', 'Crow'], answer: 0,
     pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#facc15', t: '#ffffff' }, grid: [".....bllb.......","....bllllb......","...bppppppb.....","...bppbpppb.....","...bpppppssb....","...bpppllbbb....","..bppppppppppb..",".bppppddddppppb.","..bdddddddddddb.","....ss....ss....","...sss....sss...","................","................","................","................","................"] } },
   { type: 'ICE', difficulty: 1, q: 'What bird is this?', options: ['Penguin', 'Duck', 'Owl', 'Seagull'], answer: 0,
-    pixelArt: { palette: { p: '#1e293b', d: '#0f172a', l: '#f8fafc', b: '#0f172a', s: '#facc15', t: '#f97316' }, grid: ["....bbbbbbbb....","...bppppppppb...","..bpppbppbpppb..","..bppppssppppb..",".bppppllllppppb.","bppllllllllllppb","bppllllllllllppb",".bpllllllllllpb.","..bdddddddddddb.","...ttt....ttt...","................","................","................","................","................","................"] } }
+    pixelArt: { palette: { p: '#1e293b', d: '#0f172a', l: '#f8fafc', b: '#0f172a', s: '#facc15', t: '#f97316' }, grid: ["....bbbbbbbb....","...bppppppppb...","..bpppbppbpppb..","..bppppssppppb..",".bppppllllppppb.","bppllllllllllppb","bppllllllllllppb",".bpllllllllllpb.","..bdddddddddddb.","...ttt....ttt...","................","................","................","................","................","................"] } },
+    // --- WORLD FLAGS (50 QUESTIONS: #124 - #173) ---
+  // 124. Japan
+  { type: 'FIRE', difficulty: 1, q: 'Which country flag is this?', options: ['Japan', 'China', 'South Korea', 'Thailand'], answer: 0,
+    pixelArt: { palette: { p: '#ffffff', d: '#dc2626', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppddddppppb.",".bpppddddddpppb.",".bpppddddddpppb.",".bpppddddddpppb.",".bpppddddddpppb.",".bppppddddppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 125. France
+  { type: 'WATER', difficulty: 1, q: 'Which country flag is this?', options: ['France', 'Italy', 'Russia', 'Netherlands'], answer: 0,
+    pixelArt: { palette: { p: '#1d4ed8', d: '#ffffff', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 126. Italy
+  { type: 'GRASS', difficulty: 1, q: 'Which country flag is this?', options: ['Italy', 'France', 'Mexico', 'Ireland'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#ffffff', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 127. Germany
+  { type: 'STEEL', difficulty: 1, q: 'Which country flag is this?', options: ['Germany', 'Belgium', 'Spain', 'Austria'], answer: 0,
+    pixelArt: { palette: { p: '#1e293b', d: '#dc2626', l: '#facc15', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 128. Ireland
+  { type: 'GRASS', difficulty: 1, q: 'Which country flag is this?', options: ['Ireland', 'Italy', 'India', 'France'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#ffffff', l: '#f97316', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 129. Belgium
+  { type: 'DARK', difficulty: 1, q: 'Which country flag is this?', options: ['Belgium', 'Germany', 'France', 'Romania'], answer: 0,
+    pixelArt: { palette: { p: '#1e293b', d: '#facc15', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 130. Netherlands
+  { type: 'WATER', difficulty: 1, q: 'Which country flag is this?', options: ['Netherlands', 'France', 'Russia', 'Poland'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#1d4ed8', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 131. Russia
+  { type: 'ICE', difficulty: 1, q: 'Which country flag is this?', options: ['Russia', 'Netherlands', 'France', 'Ukraine'], answer: 0,
+    pixelArt: { palette: { p: '#ffffff', d: '#2563eb', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 132. Ukraine
+  { type: 'ELECTRIC', difficulty: 1, q: 'Which country flag is this?', options: ['Ukraine', 'Sweden', 'Poland', 'Germany'], answer: 0,
+    pixelArt: { palette: { p: '#2563eb', d: '#facc15', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bddddddddddddb.",".bddddddddddddb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 133. Poland
+  { type: 'NORMAL', difficulty: 1, q: 'Which country flag is this?', options: ['Poland', 'Indonesia', 'Austria', 'Japan'], answer: 0,
+    pixelArt: { palette: { p: '#ffffff', d: '#dc2626', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bddddddddddddb.",".bddddddddddddb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 134. Indonesia
+  { type: 'FIRE', difficulty: 1, q: 'Which country flag is this?', options: ['Indonesia', 'Poland', 'Singapore', 'Japan'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bddddddddddddb.",".bddddddddddddb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 135. Austria
+  { type: 'ROCK', difficulty: 1, q: 'Which country flag is this?', options: ['Austria', 'Germany', 'Poland', 'Switzerland'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 136. Hungary
+  { type: 'GRASS', difficulty: 1, q: 'Which country flag is this?', options: ['Hungary', 'Italy', 'Bulgaria', 'Mexico'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#16a34a', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 137. Bulgaria
+  { type: 'GRASS', difficulty: 1, q: 'Which country flag is this?', options: ['Bulgaria', 'Hungary', 'Russia', 'Italy'], answer: 0,
+    pixelArt: { palette: { p: '#ffffff', d: '#16a34a', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 138. Estonia
+  { type: 'ICE', difficulty: 1, q: 'Which country flag is this?', options: ['Estonia', 'Finland', 'Ukraine', 'Germany'], answer: 0,
+    pixelArt: { palette: { p: '#2563eb', d: '#1e293b', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 139. Lithuania
+  { type: 'GRASS', difficulty: 1, q: 'Which country flag is this?', options: ['Lithuania', 'Germany', 'Colombia', 'Ghana'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#16a34a', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 140. Romania
+  { type: 'ELECTRIC', difficulty: 1, q: 'Which country flag is this?', options: ['Romania', 'France', 'Belgium', 'Spain'], answer: 0,
+    pixelArt: { palette: { p: '#1d4ed8', d: '#facc15', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 141. Spain
+  { type: 'FIRE', difficulty: 1, q: 'Which country flag is this?', options: ['Spain', 'Portugal', 'Germany', 'Italy'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#facc15', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 142. Portugal
+  { type: 'WATER', difficulty: 1, q: 'Which country flag is this?', options: ['Portugal', 'Spain', 'Italy', 'Brazil'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#dc2626', l: '#facc15', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bpppppdddddddb.",".bpppppdddddddb.",".bppppllddddddb.",".bppppllddddddb.",".bppppllddddddb.",".bppppllddddddb.",".bpppppdddddddb.",".bpppppdddddddb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 143. Sweden
+  { type: 'ELECTRIC', difficulty: 1, q: 'Which country flag is this?', options: ['Sweden', 'Norway', 'Finland', 'Ukraine'], answer: 0,
+    pixelArt: { palette: { p: '#2563eb', d: '#facc15', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppdpppppppb.",".bppppdpppppppb.",".bppppdpppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bppppdpppppppb.",".bppppdpppppppb.",".bppppdpppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 144. Finland
+  { type: 'ICE', difficulty: 1, q: 'Which country flag is this?', options: ['Finland', 'Sweden', 'Norway', 'Denmark'], answer: 0,
+    pixelArt: { palette: { p: '#ffffff', d: '#1d4ed8', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppdpppppppb.",".bppppdpppppppb.",".bppppdpppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bppppdpppppppb.",".bppppdpppppppb.",".bppppdpppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 145. Denmark
+  { type: 'FIRE', difficulty: 1, q: 'Which country flag is this?', options: ['Denmark', 'Sweden', 'Switzerland', 'Norway'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppdpppppppb.",".bppppdpppppppb.",".bppppdpppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bppppdpppppppb.",".bppppdpppppppb.",".bppppdpppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 146. Norway
+  { type: 'ICE', difficulty: 1, q: 'Which country flag is this?', options: ['Norway', 'Iceland', 'Sweden', 'Denmark'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#1d4ed8', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bpppdlldpppppb.",".bpppdlldpppppb.",".bddddllddddddb.",".bllllllllllllb.",".bddddllddddddb.",".bpppdlldpppppb.",".bpppdlldpppppb.",".bpppdlldpppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 147. Iceland
+  { type: 'ICE', difficulty: 1, q: 'Which country flag is this?', options: ['Iceland', 'Norway', 'Finland', 'Sweden'], answer: 0,
+    pixelArt: { palette: { p: '#1d4ed8', d: '#ffffff', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bpppdlldpppppb.",".bpppdlldpppppb.",".bddddllddddddb.",".bllllllllllllb.",".bddddllddddddb.",".bpppdlldpppppb.",".bpppdlldpppppb.",".bpppdlldpppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 148. Switzerland
+  { type: 'ROCK', difficulty: 1, q: 'Which country flag is this?', options: ['Switzerland', 'Denmark', 'Austria', 'England'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bpppppddpppppb.",".bpppppddpppppb.",".bpppddddddpppb.",".bpppddddddpppb.",".bpppppddpppppb.",".bpppppddpppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 149. England
+  { type: 'STEEL', difficulty: 1, q: 'Which country flag is this?', options: ['England', 'Switzerland', 'Denmark', 'France'], answer: 0,
+    pixelArt: { palette: { p: '#ffffff', d: '#dc2626', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bpppppddpppppb.",".bpppppddpppppb.",".bpppppddpppppb.",".bddddddddddddb.",".bddddddddddddb.",".bpppppddpppppb.",".bpppppddpppppb.",".bpppppddpppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 150. United States
+  { type: 'FLYING', difficulty: 1, q: 'Which country flag is this?', options: ['United States', 'Canada', 'United Kingdom', 'Australia'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#1d4ed8', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bddddppppppppb.",".bddldllllllllb.",".bddddppppppppb.",".bdlddllllllllb.",".bppppppppppppb.",".bllllllllllllb.",".bppppppppppppb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 151. Greece
+  { type: 'WATER', difficulty: 1, q: 'Which country flag is this?', options: ['Greece', 'Finland', 'Argentina', 'Israel'], answer: 0,
+    pixelArt: { palette: { p: '#2563eb', d: '#2563eb', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bddldppppppppb.",".bllllplllllllb.",".bddldppppppppb.",".bddddllllllllb.",".bppppppppppppb.",".bllllllllllllb.",".bppppppppppppb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 152. Chile
+  { type: 'ROCK', difficulty: 1, q: 'Which country flag is this?', options: ['Chile', 'United States', 'Peru', 'Cuba'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#1d4ed8', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bddddllllllllb.",".bddldllllllllb.",".bddldllllllllb.",".bddddllllllllb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 153. Brazil
+  { type: 'GRASS', difficulty: 1, q: 'Which country flag is this?', options: ['Brazil', 'Argentina', 'Portugal', 'Colombia'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#facc15', l: '#1d4ed8', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppddddppppb.",".bppdddlllddppb.",".bpddddllllddpb.",".bpddddllllddpb.",".bppdddlllddppb.",".bppppddddppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 154. Argentina
+  { type: 'FLYING', difficulty: 1, q: 'Which country flag is this?', options: ['Argentina', 'Uruguay', 'Greece', 'Brazil'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#ffffff', l: '#facc15', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bdddddlllddddb.",".bdddddlllddddb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 155. Colombia
+  { type: 'ELECTRIC', difficulty: 1, q: 'Which country flag is this?', options: ['Colombia', 'Spain', 'Romania', 'Germany'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#1d4ed8', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 156. Peru
+  { type: 'GROUND', difficulty: 1, q: 'Which country flag is this?', options: ['Peru', 'Canada', 'Austria', 'Poland'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 157. Canada
+  { type: 'ICE', difficulty: 1, q: 'Which country flag is this?', options: ['Canada', 'Peru', 'United States', 'Switzerland'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bpppddddddpppb.",".bpppddppddpppb.",".bpppdppppdpppb.",".bpppdppppdpppb.",".bpppddppddpppb.",".bpppddddddpppb.",".bpppddppddpppb.",".bpppddddddpppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 158. Mexico
+  { type: 'GROUND', difficulty: 1, q: 'Which country flag is this?', options: ['Mexico', 'Italy', 'Brazil', 'Spain'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#ffffff', l: '#dc2626', b: '#0f172a', s: '#92400e', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppddddllllb.",".bppppddddllllb.",".bppppdssdllllb.",".bppppdssdllllb.",".bppppdssdllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 159. Bangladesh
+  { type: 'GRASS', difficulty: 1, q: 'Which country flag is this?', options: ['Bangladesh', 'Japan', 'Pakistan', 'India'], answer: 0,
+    pixelArt: { palette: { p: '#15803d', d: '#dc2626', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bpppddddpppppb.",".bppddddddppppb.",".bppddddddppppb.",".bppddddddppppb.",".bppddddddppppb.",".bpppddddpppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 160. Palau
+  { type: 'WATER', difficulty: 1, q: 'Which country flag is this?', options: ['Palau', 'Japan', 'Ukraine', 'Sweden'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#facc15', l: '#ffffff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bpppddddpppppb.",".bppddddddppppb.",".bppddddddppppb.",".bppddddddppppb.",".bppddddddppppb.",".bpppddddpppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 161. India
+  { type: 'PSYCHIC', difficulty: 1, q: 'Which country flag is this?', options: ['India', 'Ireland', 'Mexico', 'Thailand'], answer: 0,
+    pixelArt: { palette: { p: '#f97316', d: '#ffffff', l: '#16a34a', b: '#0f172a', s: '#1d4ed8', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bdddddssdddddb.",".bdddddssdddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 162. Nigeria
+  { type: 'GRASS', difficulty: 1, q: 'Which country flag is this?', options: ['Nigeria', 'Ireland', 'Italy', 'Brazil'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#ffffff', l: '#16a34a', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bppppddddllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 163. Egypt
+  { type: 'GROUND', difficulty: 1, q: 'Which country flag is this?', options: ['Egypt', 'Germany', 'Yemen', 'Iraq'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#1e293b', b: '#0f172a', s: '#facc15', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bdddddssdddddb.",".bdddddssdddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 164. Thailand
+  { type: 'FIGHTING', difficulty: 1, q: 'Which country flag is this?', options: ['Thailand', 'Costa Rica', 'Netherlands', 'France'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#1d4ed8', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bddddddddddddb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 165. Czechia
+  { type: 'STEEL', difficulty: 1, q: 'Which country flag is this?', options: ['Czechia', 'Poland', 'Philippines', 'Russia'], answer: 0,
+    pixelArt: { palette: { p: '#ffffff', d: '#dc2626', l: '#1d4ed8', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".blpppppppppppb.",".bllppppppppppb.",".blllpppppppppb.",".bllllppppppppb.",".bllllddddddddb.",".bllldddddddddb.",".bllddddddddddb.",".bldddddddddddb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 166. Philippines
+  { type: 'WATER', difficulty: 1, q: 'Which country flag is this?', options: ['Philippines', 'Czechia', 'Thailand', 'Malaysia'], answer: 0,
+    pixelArt: { palette: { p: '#1d4ed8', d: '#dc2626', l: '#ffffff', b: '#0f172a', s: '#facc15', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".blpppppppppppb.",".bllppppppppppb.",".blslpppppppppb.",".blsslppppppppb.",".blsslddddddddb.",".blsldddddddddb.",".bllddddddddddb.",".bldddddddddddb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 167. Bahamas
+  { type: 'WATER', difficulty: 1, q: 'Which country flag is this?', options: ['Bahamas', 'Jamaica', 'Cuba', 'Barbados'], answer: 0,
+    pixelArt: { palette: { p: '#06b6d4', d: '#facc15', l: '#1e293b', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".blpppppppppppb.",".bllppppppppppb.",".blllpppppppppb.",".bllllddddddddb.",".bllllddddddddb.",".blllpppppppppb.",".bllppppppppppb.",".blpppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 168. Tanzania
+  { type: 'GROUND', difficulty: 1, q: 'Which country flag is this?', options: ['Tanzania', 'Brazil', 'Kenya', 'South Africa'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#2563eb', l: '#1e293b', b: '#0f172a', s: '#facc15', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bpppppppppsllb.",".bppppppppsllsb.",".bpppppppsllsdb.",".bppppppsllsddb.",".bppppsllsddddb.",".bppsllsddddddb.",".bpllsddddddddb.",".bllsdddddddddb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 169. Trinidad & Tobago
+  { type: 'FIRE', difficulty: 1, q: 'Which country flag is this?', options: ['Trinidad & Tobago', 'Jamaica', 'Japan', 'Poland'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#dc2626', l: '#1e293b', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bllsdddddddddb.",".bsllsddddddddb.",".bpsllsdddddddb.",".bppsllsddddddb.",".bpppsllsdddddb.",".bppppllsdddddb.",".bpppppsllsdddb.",".bppppppsllsddb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 170. Vietnam
+  { type: 'DRAGON', difficulty: 1, q: 'Which country flag is this?', options: ['Vietnam', 'China', 'Japan', 'Turkey'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#facc15', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bpppppddpppppb.",".bpppddddddpppb.",".bppppddddppppb.",".bppppddddppppb.",".bpppddppddpppb.",".bppppppppppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 171. China
+  { type: 'DRAGON', difficulty: 1, q: 'Which country flag is this?', options: ['China', 'Vietnam', 'Japan', 'South Korea'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#facc15', l: '#dc2626', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppdpppppppb.",".bpddppdppppppb.",".bpddppdppppppb.",".bppppdpppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 172. Luxembourg
+  { type: 'FAIRY', difficulty: 1, q: 'Which country flag is this?', options: ['Luxembourg', 'Netherlands', 'France', 'Russia'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#ffffff', l: '#38bdf8', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 173. Bolivia
+  { type: 'ROCK', difficulty: 1, q: 'Which country flag is this?', options: ['Bolivia', 'Lithuania', 'Ghana', 'Peru'], answer: 0,
+    pixelArt: { palette: { p: '#dc2626', d: '#facc15', l: '#16a34a', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bddddddddddddb.",".bddddddddddddb.",".bllllllllllllb.",".bllllllllllllb.",".bllllllllllllb.",".bbbbbbbbbbbbbb.","................","................","................"] } },
   // Add more image/pixel-art questions here following the same structure
+    // --- SHAPES, CLOCKS, DICE, MATH & ARROWS (50 QUESTIONS: #174 - #223) ---
+  // 174. Circle
+  { type: 'NORMAL', difficulty: 1, q: 'What shape is this?', options: ['Circle', 'Square', 'Triangle', 'Diamond'], answer: 0,
+    pixelArt: { palette: { p: '#3b82f6', d: '#1d4ed8', l: '#93c5fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".....bbbbbb.....","...bbppppppbb...","..bppppppppppb..",".bppppppppppppb.",".bppppppppppppb.","bppppppppppppppb","bppppppppppppppb","bppppppppppppppb","bppppppppppppppb",".bppppppppppppb.",".bppppppppppppb.","..bppppppppppb..","...bbppppppbb...",".....bbbbbb.....","................"] } },
+  // 175. Square
+  { type: 'ROCK', difficulty: 1, q: 'What shape is this?', options: ['Square', 'Circle', 'Triangle', 'Pentagon'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#fca5a5', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................"] } },
+  // 176. Rectangle
+  { type: 'STEEL', difficulty: 1, q: 'What shape is this?', options: ['Rectangle', 'Square', 'Circle', 'Triangle'], answer: 0,
+    pixelArt: { palette: { p: '#10b981', d: '#047857', l: '#6ee7b7', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................","................",".bbbbbbbbbbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................","................","................"] } },
+  // 177. Triangle
+  { type: 'ELECTRIC', difficulty: 1, q: 'What shape is this?', options: ['Triangle', 'Square', 'Circle', 'Star'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................",".......bb.......","......bppb......","......bppb......",".....bppppb.....",".....bppppb.....","....bppppppb....","....bppppppb....","...bppppppppb...","...bppppppppb...","..bppppppppppb..",".bppppppppppppb.",".bbbbbbbbbbbbbb.","................","................"] } },
+  // 178. Diamond
+  { type: 'ICE', difficulty: 1, q: 'What shape is this?', options: ['Diamond', 'Circle', 'Square', 'Heart'], answer: 0,
+    pixelArt: { palette: { p: '#06b6d4', d: '#0e7490', l: '#a5f3fc', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".......bb.......","......bppb......",".....bppppb.....","....bppppppb....","...bppppppppb...","..bppppppppppb..",".bppppppppppppb.",".bppppppppppppb.","..bppppppppppb..","...bppppppppb...","....bppppppb....",".....bppppb.....","......bppb......",".......bb.......","................"] } },
+  // 179. Oval
+  { type: 'FAIRY', difficulty: 1, q: 'What shape is this?', options: ['Oval', 'Circle', 'Square', 'Triangle'], answer: 0,
+    pixelArt: { palette: { p: '#ec4899', d: '#be185d', l: '#fbcfe8', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.","bppppppppppppppb","bppppppppppppppb","bppppppppppppppb","bppppppppppppppb",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................","................"] } },
+  // 180. Ring
+  { type: 'PSYCHIC', difficulty: 1, q: 'What shape is this?', options: ['Ring', 'Square', 'Triangle', 'Star'], answer: 0,
+    pixelArt: { palette: { p: '#a855f7', d: '#7e22ce', l: '#e9d5ff', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".....bbbbbb.....","...bbppppppbb...","..bppppppppppb..",".bppppbbbbppppb.",".bpppbb..bbpppb.","bpppbb....bbpppb","bpppbb....bbpppb","bpppbb....bbpppb","bpppbb....bbpppb",".bpppbb..bbpppb.",".bppppbbbbppppb.","..bppppppppppb..","...bbppppppbb...",".....bbbbbb.....","................"] } },
+  // 181. Cross / Plus
+  { type: 'FIGHTING', difficulty: 1, q: 'What shape is this?', options: ['Cross', 'Triangle', 'Circle', 'Diamond'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#fca5a5', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".....bbbbbb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".bbbbbppppbbbbb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bppppppppppppb.",".bbbbbppppbbbbb.",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bbbbbb.....","................"] } },
+  // 182. Crescent Moon
+  { type: 'DARK', difficulty: 1, q: 'What shape is this?', options: ['Crescent', 'Circle', 'Square', 'Star'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","......bbbbb.....","....bbpppppb....","...bppppppbb....","..bppppppb......",".bppppppb.......",".bpppppb........",".bpppppb........",".bpppppb........",".bppppppb.......","..bppppppb......","...bppppppbb....","....bbpppppb....","......bbbbb.....","................","................"] } },
+  // 183. Star
+  { type: 'FAIRY', difficulty: 1, q: 'What shape is this?', options: ['Star', 'Circle', 'Square', 'Hexagon'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".......bb.......","......bppb......","......bppb......",".....bppppb.....",".bbbbbppppbbbbb.",".bppppppppppppb.","..bppppppppppb..","...bppppppppb...","....bppppppb....","...bppppppppb...","...bpppbbpppb...","..bpppbb..bppb..","..bppb....bppb..","..bbb......bbb..","................"] } },
+  // 184. Clock 1:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['1:00', '2:00', '3:00', '6:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppsppplpppb","bppppppspplppppb","bppppppsplpppppb","bppppppbbppppppb","bppppppppppppppb",".bppppppppppppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 185. Clock 2:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['2:00', '3:00', '4:00', '8:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppsppplpppb","bppppppspllppppb","bppppppbbppppppb","bppppppppppppppb",".bppppppppppppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 186. Clock 3:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['3:00', '9:00', '6:00', '12:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppspppppppb","bppppppspppppppb","bppppppbllllpppb","bppppppppppppppb",".bppppppppppppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 187. Clock 4:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['4:00', '5:00', '2:00', '10:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppspppppppb","bppppppspppppppb","bppppppbbppppppb","bppppppppllppppb",".bppppppppplppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 188. Clock 5:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['5:00', '4:00', '7:00', '11:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppspppppppb","bppppppspppppppb","bppppppbbppppppb","bppppppplppppppb",".bppppppplppppb.",".bpppppppplpppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 189. Clock 6:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['6:00', '12:00', '3:00', '9:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppspppppppb","bppppppspppppppb","bppppppbbppppppb","bpppppplpppppppb",".bppppplppppppb.",".bppppplppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 190. Clock 7:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['7:00', '5:00', '8:00', '1:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppspppppppb","bppppppspppppppb","bppppppbbppppppb","bppppplppppppppb",".bpppplpppppppb.",".bppplppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 191. Clock 8:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['8:00', '7:00', '10:00', '4:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppspppppppb","bppppppspppppppb","bppppppbbppppppb","bppppllppppppppb",".bpplpppppppppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 192. Clock 9:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['9:00', '3:00', '6:00', '12:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppspppppppb","bppppppspppppppb","bppplllbbppppppb","bppppppppppppppb",".bppppppppppppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 193. Clock 10:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['10:00', '11:00', '8:00', '2:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bpplpppspppppppb","bppplppspppppppb","bppppppbbppppppb","bppppppppppppppb",".bppppppppppppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 194. Clock 11:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['11:00', '10:00', '1:00', '5:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bpppplpspppppppb","bppppplspppppppb","bppppplspppppppb","bppppppbbppppppb","bppppppppppppppb",".bppppppppppppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 195. Clock 12:00
+  { type: 'ELECTRIC', difficulty: 1, q: 'What time is shown on this clock?', options: ['12:00', '6:00', '3:00', '9:00'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#2563eb', t: '#facc15' }, grid: ["................","....bbbbbbbb....","..bbppppppppbb..",".bppppppppppppb.",".bpppppsppppppb.","bppppppspppppppb","bppppppplppppppb","bppppppplppppppb","bppppppbbppppppb","bppppppppppppppb",".bppppppppppppb.",".bppppppppppppb.","..bbppppppppbb..","....bbbbbbbb....","................","................"] } },
+  // 196. Die 1
+  { type: 'NORMAL', difficulty: 1, q: 'What number is on this die?', options: ['1', '2', '3', '5'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bpppplllpppb..","..bpppplllpppb..","..bpppplllpppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................"] } },
+  // 197. Die 2
+  { type: 'NORMAL', difficulty: 1, q: 'What number is on this die?', options: ['2', '1', '3', '4'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bpbbpppppppb..","..bpbbpppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bpppppppbbpb..","..bpppppppbbpb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................"] } },
+  // 198. Die 3
+  { type: 'NORMAL', difficulty: 1, q: 'What number is on this die?', options: ['3', '2', '5', '6'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bpbbpppppppb..","..bpbbpppppppb..","..bppppppppppb..","..bppppbbppppb..","..bppppbbppppb..","..bppppppppppb..","..bpppppppbbpb..","..bpppppppbbpb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................"] } },
+  // 199. Die 4
+  { type: 'NORMAL', difficulty: 1, q: 'What number is on this die?', options: ['4', '2', '5', '6'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bpbbppppbbpb..","..bpbbppppbbpb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bppppppppppb..","..bpbbppppbbpb..","..bpbbppppbbpb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................"] } },
+  // 200. Die 5
+  { type: 'NORMAL', difficulty: 1, q: 'What number is on this die?', options: ['5', '4', '6', '3'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bpbbppppbbpb..","..bpbbppppbbpb..","..bppppppppppb..","..bppppbbppppb..","..bppppbbppppb..","..bppppppppppb..","..bpbbppppbbpb..","..bpbbppppbbpb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................"] } },
+  // 201. Die 6
+  { type: 'NORMAL', difficulty: 1, q: 'What number is on this die?', options: ['6', '4', '5', '3'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bpbbppppbbpb..","..bpbbppppbbpb..","..bppppppppppb..","..bpbbppppbbpb..","..bpbbppppbbpb..","..bppppppppppb..","..bpbbppppbbpb..","..bpbbppppbbpb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................"] } },
+  // 202. Addition (+)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What math symbol is this?', options: ['Addition (+)', 'Subtraction (-)', 'Division (÷)', 'Equals (=)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","......bbbb......","......bppb......","......bppb......","......bppb......","..bbbbbppbbbbb..","..bppppppppppb..","..bppppppppppb..","..bbbbbppbbbbb..","......bppb......","......bppb......","......bppb......","......bbbb......","................","................"] } },
+  // 203. Subtraction (-)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What math symbol is this?', options: ['Subtraction (-)', 'Addition (+)', 'Multiplication (×)', 'Equals (=)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................","................","................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................","................","................","................","................"] } },
+  // 204. Multiplication (×)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What math symbol is this?', options: ['Multiplication (×)', 'Addition (+)', 'Division (÷)', 'Subtraction (-)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbb......bbb..","..bppb....bppb..","...bppb..bppb...","....bppbbppb....",".....bppppb.....","......bppb......","......bppb......",".....bppppb.....","....bppbbppb....","...bppb..bppb...","..bppb....bppb..","..bbb......bbb..","................","................"] } },
+  // 205. Division (÷)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What math symbol is this?', options: ['Division (÷)', 'Multiplication (×)', 'Addition (+)', 'Equals (=)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","......bbbb......","......bppb......","......bppb......","......bbbb......","..bbbbbbbbbbbb..","..bppppppppppb..","..bppppppppppb..","..bbbbbbbbbbbb..","......bbbb......","......bppb......","......bppb......","......bbbb......","................","................"] } },
+  // 206. Equals (=)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What math symbol is this?', options: ['Equals (=)', 'Subtraction (-)', 'Addition (+)', 'Greater Than (>)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bppppppppppb..","..bbbbbbbbbbbb..","................","................","................"] } },
+  // 207. Percent (%)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What symbol is this?', options: ['Percent (%)', 'Division (÷)', 'Equals (=)', 'Plus (+)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbbb.....bbb..","..bppb....bppb..","..bppb...bppb...","..bbbb..bppb....",".......bppb.....","......bppb......",".....bppb.......","....bppb..bbbb..","...bppb...bppb..","..bppb....bppb..","..bbb.....bbbb..","................","................","................"] } },
+  // 208. Greater Than (>)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What math symbol is this?', options: ['Greater Than (>)', 'Less Than (<)', 'Equals (=)', 'Plus (+)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","...bbb..........","...bppb.........","....bppb........",".....bppb.......","......bppb......",".......bppb.....","......bppb......",".....bppb.......","....bppb........","...bppb.........","...bbb..........","................","................","................"] } },
+  // 209. Less Than (<)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What math symbol is this?', options: ['Less Than (<)', 'Greater Than (>)', 'Equals (=)', 'Minus (-)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..........bbb...",".........bppb...","........bppb....",".......bppb.....","......bppb......",".....bppb.......","......bppb......",".......bppb.....","........bppb....",".........bppb...","..........bbb...","................","................","................"] } },
+  // 210. Question Mark (?)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What symbol is this?', options: ['Question Mark (?)', 'Exclamation (!)', 'Percent (%)', 'Number (#)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","....bbbbbbbb....","...bppppppppb...","...bppb..bppb...","...bbb...bppb...","........bppb....",".......bppb.....","......bppb......","......bppb......","......bbbb......","................","......bbbb......","......bppb......","......bppb......","......bbbb......","................"] } },
+  // 211. Exclamation Mark (!)
+  { type: 'PSYCHIC', difficulty: 1, q: 'What symbol is this?', options: ['Exclamation Mark (!)', 'Question Mark (?)', 'Plus (+)', 'Minus (-)'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","......bbbb......","......bppb......","......bppb......","......bppb......","......bppb......","......bppb......","......bppb......","......bppb......","......bbbb......","................","......bbbb......","......bppb......","......bppb......","......bbbb......","................"] } },
+  // 212. Spade
+  { type: 'DARK', difficulty: 1, q: 'What playing card suit is this?', options: ['Spade', 'Heart', 'Club', 'Diamond'], answer: 0,
+    pixelArt: { palette: { p: '#1e293b', d: '#020617', l: '#475569', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".......bb.......","......bppb......",".....bppppb.....","....bppppppb....","...bppppppppb...","..bppppppppppb..",".bppppppppppppb.",".bppppppppppppb.","..bpppbbbbpppb..","...bbb.bppb.bb..","......bppb......",".....bppppb.....",".....bbbbbb.....","................","................"] } },
+  // 213. Club
+  { type: 'DARK', difficulty: 1, q: 'What playing card suit is this?', options: ['Club', 'Spade', 'Heart', 'Diamond'], answer: 0,
+    pixelArt: { palette: { p: '#1e293b', d: '#020617', l: '#475569', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".....bbbbbb.....","....bppppppb....","....bppppppb....",".....bppppb.....",".bbbbbppppbbbbb.","bppppppppppppppb","bppppppppppppppb",".bbbbbbppbbbbbb.","......bppb......","......bppb......",".....bppppb.....",".....bbbbbb.....","................","................","................"] } },
+  // 214. Up Arrow
+  { type: 'FLYING', difficulty: 1, q: 'What direction does this arrow point?', options: ['Up', 'Down', 'Left', 'Right'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".......bb.......","......bppb......",".....bppppb.....","....bppppppb....","...bppppppppb...","..bppppppppppb..",".bppppppppppppb.",".bbbbbppppbbbbb.",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bbbbbb.....","................","................"] } },
+  // 215. Down Arrow
+  { type: 'GROUND', difficulty: 1, q: 'What direction does this arrow point?', options: ['Down', 'Up', 'Left', 'Right'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#fca5a5', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................",".....bbbbbb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".bbbbbppppbbbbb.",".bppppppppppppb.","..bppppppppppb..","...bppppppppb...","....bppppppb....",".....bppppb.....","......bppb......",".......bb.......","................","................"] } },
+  // 216. Left Arrow
+  { type: 'ELECTRIC', difficulty: 1, q: 'What direction does this arrow point?', options: ['Left', 'Right', 'Up', 'Down'], answer: 0,
+    pixelArt: { palette: { p: '#3b82f6', d: '#1d4ed8', l: '#93c5fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","......bb........",".....bppb.......","....bpppb.......","...bppppbbbbbbb.","..bpppppppppppb.",".bppppppppppppb.",".bppppppppppppb.","..bpppppppppppb.","...bppppbbbbbbb.","....bpppb.......",".....bppb.......","......bb........","................","................"] } },
+  // 217. Right Arrow
+  { type: 'ELECTRIC', difficulty: 1, q: 'What direction does this arrow point?', options: ['Right', 'Left', 'Up', 'Down'], answer: 0,
+    pixelArt: { palette: { p: '#f59e0b', d: '#b45309', l: '#fde047', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","........bb......",".......bppb.....",".......bpppb....",".bbbbbbbppppb...",".bpppppppppppb..",".bppppppppppppb.",".bppppppppppppb.",".bpppppppppppb..",".bbbbbbbppppb...",".......bpppb....",".......bppb.....","........bb......","................","................"] } },
+  // 218. Checkmark
+  { type: 'GRASS', difficulty: 1, q: 'What icon is this?', options: ['Checkmark', 'Cross (X)', 'Arrow', 'Star'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","............bbb.","...........bppb.","..........bppb..",".........bppb...","........bppb....",".bbb...bppb.....",".bppb.bppb......","..bppbppb.......","...bpppb........","....bppb........",".....bb.........","................","................","................"] } },
+  // 219. Cross (X)
+  { type: 'FIRE', difficulty: 1, q: 'What icon is this?', options: ['Cross (X)', 'Checkmark', 'Plus (+)', 'Circle'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#fca5a5', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","..bbb......bbb..","..bppb....bppb..","...bppb..bppb...","....bppbbppb....",".....bppppb.....","......bppb......","......bppb......",".....bppppb.....","....bppbbppb....","...bppb..bppb...","..bppb....bppb..","..bbb......bbb..","................","................"] } },
+  // 220. Play Button
+  { type: 'ELECTRIC', difficulty: 1, q: 'What media icon is this?', options: ['Play', 'Pause', 'Stop', 'Rewind'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","...bbb..........","...bppb.........","...bppppb.......","...bppppppb.....","...bppppppppb...","...bppppppppppb.","...bppppppppppb.","...bppppppppb...","...bppppppb.....","...bppppb.......","...bppb.........","...bbb..........","................","................"] } },
+  // 221. Pause Button
+  { type: 'STEEL', difficulty: 1, q: 'What media icon is this?', options: ['Pause', 'Play', 'Stop', 'Fast Forward'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","...bbbb..bbbb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bbbb..bbbb...","................","................"] } },
+  // 222. Stop Button
+  { type: 'FIRE', difficulty: 1, q: 'What media icon is this?', options: ['Stop', 'Play', 'Pause', 'Record'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#fca5a5', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","................","...bbbbbbbbbb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bbbbbbbbbb...","................","................","................"] } },
+  // 223. Wi-Fi Signal
+  { type: 'ELECTRIC', difficulty: 1, q: 'What icon is this?', options: ['Wi-Fi', 'Battery', 'Bluetooth', 'Volume'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#facc15' }, grid: ["................","................","....bbbbbbbb....","..bbppppppppbb..",".bppb......bppb.",".bbb..bbbb..bbb.","....bbppppbb....","...bppb..bppb...","...bbb....bbb...","......bbbb......",".....bppppb.....",".....bbbbbb.....","......bbbb......","......bppb......","......bbbb......","................"] } },
+    // --- NATURE, WEATHER, OBJECTS & VEHICLES (50 QUESTIONS: #224 - #273) ---
+  // 224. Sun
+  { type: 'FIRE', difficulty: 1, q: 'What is this?', options: ['Sun', 'Moon', 'Star', 'Cloud'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#f97316', l: '#fef08a', b: '#0f172a', s: '#ffffff', t: '#eab308' }, grid: [".......dd.......","..d....dd....d..","...d..bbbb..d...","....bbppppbb....","...bpllllpppb...","..bplllppppppb..","ddbplppppppppbdd","ddbppppppppppbdd","..bppppppppppb..","...bppppppppb...","....bbppppbb....","...d..bbbb..d...","..d....dd....d..",".......dd.......","................","................"] } },
+  // 225. Cloud
+  { type: 'FLYING', difficulty: 1, q: 'What is this?', options: ['Cloud', 'Snowman', 'Sheep', 'Rock'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', b: '#0f172a', s: '#94a3b8', t: '#e2e8f0' }, grid: ["................","................","......bbbb......","....bbllllbb....","...bllppppppb...","..bppppppppppb..",".bbppppppppppbb.","bppppppppppppppb","bppppppppppppddb","bpppppppppppdddb",".bddddddddddddb.","..bbbbbbbbbbbb..","................","................","................","................"] } },
+  // 226. Rain Cloud
+  { type: 'WATER', difficulty: 1, q: 'What is this?', options: ['Rain Cloud', 'Sun', 'Volcano', 'Rainbow'], answer: 0,
+    pixelArt: { palette: { p: '#94a3b8', d: '#475569', l: '#cbd5e1', b: '#0f172a', s: '#38bdf8', t: '#0284c7' }, grid: ["................","......bbbb......","....bbllllbb....","...bllppppppb...",".bbppppppppppbb.","bppppppppppppppb","bpppppppppppdddb",".bddddddddddddb.","..bbbbbbbbbbbb..","................","...ss..ss..ss...","...ss..ss..ss...","..ss..ss..ss....","..ss..ss..ss....","................","................"] } },
+  // 227. Lightning Bolt
+  { type: 'ELECTRIC', difficulty: 1, q: 'What is this?', options: ['Lightning Bolt', 'Arrow', 'Sword', 'Fire'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#fef9c3', b: '#0f172a', s: '#ffffff', t: '#eab308' }, grid: ["........bbbb....",".......bllpb....","......bllppb....",".....bllpppb....","....bllppppb....","...bpppppppbbb..","...bppppppppppb.","....bbbbbbpppb..","........bpppb...",".......bpppb....","......bppdb.....",".....bppdb......","....bppdb.......","....bddb........","....bbb.........","................"] } },
+  // 228. Snowflake
+  { type: 'ICE', difficulty: 1, q: 'What is this?', options: ['Snowflake', 'Star', 'Flower', 'Spider'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#e0f2fe', b: '#0f172a', s: '#ffffff', t: '#7dd3fc' }, grid: [".......pp.......","..p....pp....p..","...p..lttl..p...","....p..pp..p....","..p..p.pp.p..p..","...pp..pp..pp...","..lttppppppttl..","ppppppplllpppppp","..lttppppppttl..","...pp..pp..pp...","..p..p.pp.p..p..","....p..pp..p....","...p..lttl..p...","..p....pp....p..",".......pp.......","................"] } },
+  // 229. Fire / Flame
+  { type: 'FIRE', difficulty: 1, q: 'What is this?', options: ['Fire / Flame', 'Water Drop', 'Leaf', 'Mountain'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#f97316', l: '#facc15', b: '#0f172a', s: '#fef08a', t: '#b91c1c' }, grid: [".......bb.......","......bppb......",".....bppppb.....","....bpppddpb....","...bpppddddpb...","...bppddllldpb..","..bppddllllldpb.","..bppddllssldpb.","..bppddllssldpb.","..bppddllllldpb.","...bppdddddpdb..","...bpppddddppb..","....bbppppppbb..","......bbbbbb....","................","................"] } },
+  // 230. Mountain
+  { type: 'ROCK', difficulty: 1, q: 'What is this?', options: ['Mountain', 'Volcano', 'Tent', 'Pyramid'], answer: 0,
+    pixelArt: { palette: { p: '#64748b', d: '#334155', l: '#f8fafc', b: '#0f172a', s: '#cbd5e1', t: '#94a3b8' }, grid: ["................",".......bb.......","......bllb......",".....bllllb.....",".....bllllb.....","....bllssllb....","...bllppppllb...","...bppppppppb...","..bppppppppddb..",".bppppppppppddb.",".bppppppppppdddb","bpppppppppppdddb","bdddddddddddddddb","bbbbbbbbbbbbbbbb","................","................"] } },
+  // 231. Volcano
+  { type: 'FIRE', difficulty: 1, q: 'What is this?', options: ['Volcano', 'Mountain', 'Tree', 'Tent'], answer: 0,
+    pixelArt: { palette: { p: '#78350f', d: '#ef4444', l: '#facc15', b: '#0f172a', s: '#f97316', t: '#451a03' }, grid: [".....dd..dd.....","....dls..sld....",".....ddllld.....",".....bddddb.....","....bpdssdpb....","....bppddppb....","...bppppppppb...","...bpppddpppb...","..bppppppppptb..",".bppppppppppptb.",".bpppppppppppttb","bppppppppppppttb","bttttttttttttttb","bbbbbbbbbbbbbbbb","................","................"] } },
+  // 232. Pine Tree
+  { type: 'GRASS', difficulty: 1, q: 'What is this?', options: ['Pine Tree', 'Cactus', 'Mushroom', 'Broccoli'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#14532d', l: '#4ade80', b: '#0f172a', s: '#78350f', t: '#451a03' }, grid: [".......bb.......","......bppb......",".....bplppb.....","....bplpppdb....",".....bbppbb.....","....bplpppdb....","...bplppppddb...","..bplppppppddb..","....bbbppbbb....","...bplppppddb...","..bplppppppddb..",".bddddddddddddb.","..bbbbssssbbbb..","......bsstb.....","......bsstb.....","......bbbb......"] } },
+  // 233. Cactus
+  { type: 'GROUND', difficulty: 1, q: 'What is this?', options: ['Cactus', 'Tree', 'Carrot', 'Broccoli'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#facc15', t: '#14532d' }, grid: ["......bbbb......",".....bplpdb.....",".....bplpdb..bb.","..bb.bplpdb.bppb",".bppb.bplpdbbppb",".bppb.bplpdbbppb",".bppbbbplpdbbppb","..bppppplpppdb..","...bbbbplpdbbb..","......bplpdb....","......bplpdb....","......bplpdb....","......bplpdb....",".....bbdddbbb...","................","................"] } },
+  // 234. Flower
+  { type: 'FAIRY', difficulty: 1, q: 'What is this?', options: ['Flower', 'Sun', 'Star', 'Butterfly'], answer: 0,
+    pixelArt: { palette: { p: '#f472b6', d: '#db2777', l: '#facc15', b: '#0f172a', s: '#22c55e', t: '#15803d' }, grid: [".....bbbbbb.....","....bppppppb....","..bbbppppppbbb..",".bppppbbbbppppb.",".bpppblsslbpppb.",".bpppblsslbpppb.","..bbbpbssbpbbb..","....bppppppb....",".....bbssbb.....",".......bsb......","....bb.bsb.bb...","...bssbbsbbssb..","....bbbbsbbbb...",".......bsb......",".......bbb......","................"] } },
+  // 235. Leaf
+  { type: 'GRASS', difficulty: 1, q: 'What is this?', options: ['Leaf', 'Feather', 'Fish', 'Water Drop'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#4ade80', t: '#14532d' }, grid: [".........bbbbb..",".......bbplllpb.","......bplllpppb.",".....bplllpdppb.","....bplllpdpppb.","...bplllpdppppb.","...bpllpdppppdb.","..bpllpdppppddb.","..bplpdppppdddb.","..bpppddddddddb.","..bbpddddddddb..",".bddbbbbbbbbb...","bddb............","bbb.............","................","................"] } },
+  // 236. Crown
+  { type: 'DRAGON', difficulty: 1, q: 'What is this?', options: ['Crown', 'Hat', 'Castle', 'Mountain'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#0f172a', s: '#ef4444', t: '#38bdf8' }, grid: ["................","................",".bb....bb....bb.","bppb..bppb..bppb","bppb..bppb..bppb","bppbbbbppbbbbppb","bppppppppppppppb","bplpppppppppppdb","bpppsppptpppsppb","bppppppppppppddb","bdddddddddddddddb",".bbbbbbbbbbbbbb.","................","................","................","................"] } },
+  // 237. Key
+  { type: 'STEEL', difficulty: 1, q: 'What is this?', options: ['Key', 'Sword', 'Spoon', 'Wrench'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#b45309', l: '#fef08a', b: '#0f172a', s: '#ffffff', t: '#ca8a04' }, grid: ["................","................","................","..bbbb..........",".bllllb.........","bpbbppbbbbbbbbb.","bpbbpppppppppppb","bpbbppbbbbbbpppb",".bddddb...bpbppb","..bbbb....bpbppb","..........bb.bb.","................","................","................","................","................"] } },
+  // 238. Padlock
+  { type: 'STEEL', difficulty: 1, q: 'What is this?', options: ['Padlock', 'Bag', 'House', 'Bell'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#b45309', l: '#cbd5e1', b: '#0f172a', s: '#94a3b8', t: '#fef08a' }, grid: [".....bbbbbb.....","....bllllllb....","...bllbbbbllb...","...blb....blb...","...blb....blb...","..bbbbbbbbbbbb..","..bppppppppppb..","..bptttttppppb..","..bppppbbppppb..","..bppppbbppppb..","..bppppbbppppb..","..bppppppppddb..","..bdddddddddddb.","..bbbbbbbbbbbb..","................","................"] } },
+  // 239. Sword
+  { type: 'STEEL', difficulty: 1, q: 'What is this?', options: ['Sword', 'Key', 'Pencil', 'Arrow'], answer: 0,
+    pixelArt: { palette: { p: '#cbd5e1', d: '#64748b', l: '#ffffff', b: '#0f172a', s: '#facc15', t: '#78350f' }, grid: [".......bb.......","......blpb......","......blpb......","......blpb......","......blpb......","......blpb......","......blpb......","......blpb......","......blpb......","...bbbbbbbbbb...","...bssssssssb...","...bbbbttbbbb...","......bttb......","......bttb......","......bssb......",".......bb......."] } },
+  // 240. Shield
+  { type: 'FIGHTING', difficulty: 1, q: 'What is this?', options: ['Shield', 'Heart', 'Badge', 'Plate'], answer: 0,
+    pixelArt: { palette: { p: '#3b82f6', d: '#1e3a8a', l: '#facc15', b: '#0f172a', s: '#93c5fd', t: '#ffffff' }, grid: ["..bbbbbbbbbbbb..",".bllllllllllllb.",".blpppppppppplb.",".blpppllllppplb.",".blpppppppppplb.",".blppllllllpllb.",".blpppppppppplb.","..blppppppppdb..","..blppppppppdb..","...blppppppdb...","....blppppdb....",".....blppdb.....","......bldb......",".......bb.......","................","................"] } },
+  // 241. Book
+  { type: 'PSYCHIC', difficulty: 1, q: 'What is this?', options: ['Book', 'Brick', 'Chocolate', 'Phone'], answer: 0,
+    pixelArt: { palette: { p: '#2563eb', d: '#1e3a8a', l: '#f8fafc', b: '#0f172a', s: '#facc15', t: '#93c5fd' }, grid: ["..bbbbbbbbbbbb..",".bdpppppppppppb.",".bdpppssssppppb.",".bdpppssssppppb.",".bdpppppppppppb.",".bdpppppppppppb.",".bdpppppppppppb.",".bdpppppppppppb.",".bdpppppppppppb.",".bdpppppppppppb.",".bdbbbbbbbbbbbb.",".bdlllllllllllb.",".bdlllllllllllb.","..bbbbbbbbbbbb..","................","................"] } },
+  // 242. Pencil
+  { type: 'NORMAL', difficulty: 1, q: 'What is this?', options: ['Pencil', 'Candle', 'Rocket', 'Carrot'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#f472b6', b: '#0f172a', s: '#fed7aa', t: '#94a3b8' }, grid: [".....bbbbbb.....",".....bllllb.....",".....bllllb.....",".....bttttb.....",".....bppppb.....",".....bplpdb.....",".....bplpdb.....",".....bplpdb.....",".....bplpdb.....",".....bplpdb.....",".....bssssb.....","......bssb......","......bppb......",".......bb.......",".......bb.......","................"] } },
+  // 243. Hammer
+  { type: 'FIGHTING', difficulty: 1, q: 'What is this?', options: ['Hammer', 'Wrench', 'Axe', 'Key'], answer: 0,
+    pixelArt: { palette: { p: '#94a3b8', d: '#475569', l: '#cbd5e1', b: '#0f172a', s: '#78350f', t: '#451a03' }, grid: ["................","..bbbbbbbbbbbb..",".bllllllllllllb.",".bppppppppppppb.",".bddddddddddddb.","..bbbbbssbbbbb..","......bsst......","......bsst......","......bsst......","......bsst......","......bsst......","......bsst......","......bsst......","......bsst......","......bbbb......","................"] } },
+  // 244. Umbrella
+  { type: 'WATER', difficulty: 1, q: 'What is this?', options: ['Umbrella', 'Mushroom', 'Tree', 'Parachute'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#fca5a5', b: '#0f172a', s: '#78350f', t: '#ffffff' }, grid: [".......bb.......","....bbbbbbbb....","..bbplppppppbb..",".bplppppppppddb.","bplppppppppppddb","bppppppppppppddb","bbbbbbbbbbbbbbbb",".......bsb......",".......bsb......",".......bsb......",".......bsb......",".......bsb......",".......bsb..bb..",".......bssbbsb..","........bbbbb...","................"] } },
+  // 245. Glasses
+  { type: 'PSYCHIC', difficulty: 1, q: 'What is this?', options: ['Glasses', 'Binoculars', 'Bicycle', 'Eyes'], answer: 0,
+    pixelArt: { palette: { p: '#1e293b', d: '#0f172a', l: '#38bdf8', b: '#0f172a', s: '#e0f2fe', t: '#94a3b8' }, grid: ["................","................","................","................","................",".bbbbbb..bbbbbb.","bpslllpbbpslllp.","bpllllpbbpllllp.","bpllllp..bplllp.",".bbbbbb..bbbbbb.","................","................","................","................","................","................"] } },
+  // 246. Smartphone
+  { type: 'ELECTRIC', difficulty: 1, q: 'What is this?', options: ['Smartphone', 'Book', 'Door', 'TV'], answer: 0,
+    pixelArt: { palette: { p: '#1e293b', d: '#38bdf8', l: '#bae6fd', b: '#0f172a', s: '#f8fafc', t: '#475569' }, grid: ["....bbbbbbbb....","...bppppppppb...","...bpbddddbpb...","...bpbdlllbpb...","...bpbddddbpb...","...bpbddddbpb...","...bpbddddbpb...","...bpbddddbpb...","...bpbddddbpb...","...bpbddddbpb...","...bpbddddbpb...","...bpbbbbbbpb...","...bpppsspppb...","....bbbbbbbb....","................","................"] } },
+  // 247. Laptop
+  { type: 'ELECTRIC', difficulty: 1, q: 'What is this?', options: ['Laptop', 'TV', 'Book', 'Briefcase'], answer: 0,
+    pixelArt: { palette: { p: '#475569', d: '#38bdf8', l: '#cbd5e1', b: '#0f172a', s: '#e0f2fe', t: '#1e293b' }, grid: ["................","................","..bbbbbbbbbbbb..","..bppppppppppb..","..bpddddddddpb..","..bpdssdddddpb..","..bpddddddddpb..","..bpddddddddpb..","..bppppppppppb..",".bbbbbbbbbbbbbb.","bllllllllllllllb","bttttttttttttttb",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 248. Camera
+  { type: 'STEEL', difficulty: 1, q: 'What is this?', options: ['Camera', 'TV', 'Radio', 'Car'], answer: 0,
+    pixelArt: { palette: { p: '#334155', d: '#1e293b', l: '#38bdf8', b: '#0f172a', s: '#f8fafc', t: '#ef4444' }, grid: ["................","................",".....bbbbbb.....","....bppppppb....",".bbbbbbbbbbbbbb.","bpppppppppppttpb","bppppbbbbppppppb","bpppbllllbpppppb","bpppblsslbpppppb","bpppbllllbppppdb","bppppbbbbppppddb","bdddddddddddddddb",".bbbbbbbbbbbbbb.","................","................","................"] } },
+  // 249. Lightbulb
+  { type: 'ELECTRIC', difficulty: 1, q: 'What is this?', options: ['Lightbulb', 'Balloon', 'Egg', 'Pear'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#fef9c3', b: '#0f172a', s: '#94a3b8', t: '#475569' }, grid: [".....bbbbbb.....","...bbppppppbb...","..bplllppppppb..",".bpllllpppppppb.",".bplppppppppppb.",".bpppppppppppdb.","..bppppppppddb..","...bppppppddb...","....bppppddb....","....bbbbbbbb....","....bssssssb....","....bttttttb....","....bssssssb....",".....bbbbbb.....","................","................"] } },
+  // 250. Battery
+  { type: 'ELECTRIC', difficulty: 1, q: 'What is this?', options: ['Battery', 'Bottle', 'Can', 'Flashlight'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#94a3b8', t: '#f8fafc' }, grid: [".....bbbbbb.....",".....bssssb.....","...bbbbbbbbbb...","...bssssssssb...","...bppppppppb...","...bplllppppb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bddddddddb...","...bddddddddb...","...bssssssssb...","...bbbbbbbbbb...","................","................"] } },
+  // 251. Magnet
+  { type: 'STEEL', difficulty: 1, q: 'What is this?', options: ['Magnet', 'Horseshoe', 'Rainbow', 'Cup'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#cbd5e1', b: '#0f172a', s: '#f8fafc', t: '#94a3b8' }, grid: ["................","..bbbb....bbbb..","..bllb....bllb..","..bllb....bllb..","..bbbb....bbbb..","..bppb....bppb..","..bppb....bppb..","..bppb....bppb..","..bppb....bppb..","..bpppbbbbpppb..","..bppppppppppb..","...bppppppppb...","....bdddddddb...",".....bbbbbbb....","................","................"] } },
+  // 252. Trophy
+  { type: 'FIGHTING', difficulty: 1, q: 'What is this?', options: ['Trophy', 'Cup', 'Crown', 'Bell'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#b45309', l: '#fef08a', b: '#0f172a', s: '#78350f', t: '#ca8a04' }, grid: ["..bbbbbbbbbbbb..",".bbppppppppppbb.","bpbplllppppppbpb","bpbplppppppppbpb",".bbbppppppppbbb.","...bppppppppb...","....bppppddb....",".....bppddb.....","......bddb......","......bddb......",".....bddddb.....","....bbbbbbbb....","...bssssssssb...","...bbbbbbbbbb...","................","................"] } },
+  // 253. Gift Box
+  { type: 'FAIRY', difficulty: 1, q: 'What is this?', options: ['Gift Box', 'Cake', 'House', 'Dice'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#facc15', b: '#0f172a', s: '#fef08a', t: '#ffffff' }, grid: ["....bbb..bbb....","...blllbblssb...","....bbbllbbb....","..bbbbbbbbbbbb..","..bpppplllpppb..","..bbbbbbbbbbbb..","...bppplllppb...","...bppplllppb...","...bllllllllb...","...bppplllppb...","...bppplllppb...","...bdddttdddb...","...bbbbbbbbbb...","................","................","................"] } },
+  // 254. House
+  { type: 'NORMAL', difficulty: 1, q: 'What is this?', options: ['House', 'Castle', 'Tent', 'Barn'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#ef4444', l: '#78350f', b: '#0f172a', s: '#38bdf8', t: '#cbd5e1' }, grid: [".......bb.......","......bddb......",".....bddddb.....","....bdddddddb...","...bddddddddb...","..bdddddddddddb.",".bbbbbbbbbbbbbb.","..bppppppppppb..","..bppssppppspb..","..bppssppppspb..","..bppppbllpppb..","..bppppbllpppb..","..bppppbllpppb..","..bbbbbbbbbbbb..","................","................"] } },
+  // 255. Tent
+  { type: 'GROUND', difficulty: 1, q: 'What is this?', options: ['Tent', 'Mountain', 'Triangle', 'House'], answer: 0,
+    pixelArt: { palette: { p: '#f97316', d: '#c2410c', l: '#fde68a', b: '#0f172a', s: '#1e293b', t: '#ea580c' }, grid: ["................",".......bb.......","......bppb......",".....bppppb.....",".....bppppb.....","....bppppppb....","...bppppppppb...","...bppppppppb...","..bppppbbppppb..",".bppppbssbppppb.",".bpppbbssbbpppb.","bppppbssssbppppb","bddddbssssbddddb","bbbbbbbbbbbbbbbb","................","................"] } },
+  // 256. Castle
+  { type: 'ROCK', difficulty: 1, q: 'What is this?', options: ['Castle', 'House', 'Crown', 'Tower'], answer: 0,
+    pixelArt: { palette: { p: '#94a3b8', d: '#475569', l: '#cbd5e1', b: '#0f172a', s: '#78350f', t: '#ef4444' }, grid: ["..bb..bbbb..bb..","..bpb.bppb.bpb..","..bppbppppbppb..","..bppppppppppb..","..bplpppppppdb..","..bpppppppppdb..","..bpppppppppdb..","..bppppbbpppdb..","..bpppbssbppdb..","..bpppbssbppdb..","..bpppbssbppdb..","..bdddbssbdddb..","..bbbbbbbbbbbb..","................","................","................"] } },
+  // 257. Car
+  { type: 'STEEL', difficulty: 1, q: 'What is this?', options: ['Car', 'Bus', 'Train', 'Boat'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#38bdf8', b: '#0f172a', s: '#facc15', t: '#94a3b8' }, grid: ["................","................","................","....bbbbbbbb....","...bllllllllb...","..bllppppppplb..",".bbbbbbbbbbbbbb.","bppppppppppppppb","bsppppppppppppsb","bdddddddddddddddb",".bbttbbbbbbttbb.","..bttb....bttb..","...bb......bb...","................","................","................"] } },
+  // 258. Bus
+  { type: 'ELECTRIC', difficulty: 1, q: 'What is this?', options: ['Bus', 'Car', 'Train', 'Truck'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#38bdf8', b: '#0f172a', s: '#f8fafc', t: '#94a3b8' }, grid: ["................","................",".bbbbbbbbbbbbbb.","bppppppppppppppb","bpllbpllbpllbppb","bpllbpllbpllbppb","bppppppppppppppb","bppppppppppppppb","bdddddddddddddddb",".bbttbbbbbbttbb.","..bttb....bttb..","...bb......bb...","................","................","................","................"] } },
+  // 259. Airplane
+  { type: 'FLYING', difficulty: 1, q: 'What is this?', options: ['Airplane', 'Bird', 'Rocket', 'Kite'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#38bdf8', b: '#0f172a', s: '#94a3b8', t: '#ef4444' }, grid: [".......bb.......","......bppb......","......bllb......","......bppb......",".....bppppb.....",".bbbbbppppbbbbb.","bppppppppppppppb","bddddppppppddddb",".bbbbbppppbbbbb.","......bppb......","......bppb......","....bbppppbb....","....bdddddddb...",".....bbbbbb.....","................","................"] } },
+  // 260. Rocket
+  { type: 'FIRE', difficulty: 1, q: 'What is this?', options: ['Rocket', 'Pencil', 'Airplane', 'Candle'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#ef4444', l: '#38bdf8', b: '#0f172a', s: '#facc15', t: '#f97316' }, grid: [".......bb.......","......bddb......",".....bddddb.....","....bdddddddb...","....bppppppb....","....bppbbppb....","....bppllpbb....","....bppbbppb....","...bbppppppbb...","..bddbppppbddb..","..bddbppppbddb..","..bbb.bbbb.bbb..","......bttb......","......bssb......",".......ss.......","................"] } },
+  // 261. Sailboat
+  { type: 'WATER', difficulty: 1, q: 'What is this?', options: ['Sailboat', 'Whale', 'Hat', 'Tent'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#78350f', l: '#38bdf8', b: '#0f172a', s: '#ef4444', t: '#cbd5e1' }, grid: [".......bb.......","......bppb......","......bpppb.....",".....bpppppb....",".....bppppppb...","....bppppppppb..","....bpppppppppb.","....bbbbbbbbbbb.",".......bb.......",".bbbbbbbbbbbbbb.","..bdddddddddddb.","...bdddddddddb..","llllbbbbbbbbllll","llllllllllllllll","................","................"] } },
+  // 262. Bicycle
+  { type: 'NORMAL', difficulty: 1, q: 'What is this?', options: ['Bicycle', 'Glasses', 'Car', 'Motorcycle'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#cbd5e1', b: '#0f172a', s: '#475569', t: '#ffffff' }, grid: ["................","................","................","....bb....bbb...","....b.....b.....","....ppppppp.....","...p..p..p......",".bbbb.p.p.bbbb..","blllb.pp..blllb.","blblb..p..blblb.","blllb.....blllb.",".bbbb.....bbbb..","................","................","................","................"] } },
+  // 263. Guitar
+  { type: 'NORMAL', difficulty: 1, q: 'What is this?', options: ['Guitar', 'Violin', 'Spoon', 'Key'], answer: 0,
+    pixelArt: { palette: { p: '#d97706', d: '#78350f', l: '#fef3c7', b: '#0f172a', s: '#1e293b', t: '#b45309' }, grid: ["......bbbb......","......bppb......",".......bb.......",".......bd.......",".......bd.......",".......bd.......",".....bbbbbb.....","....bppppppb....","....bppbsspb....","...bpppbsbppb...","...bppppppppb...","...bppppppppb...","....bdddddddb...",".....bbbbbbb....","................","................"] } },
+  // 264. Drum
+  { type: 'FIGHTING', difficulty: 1, q: 'What is this?', options: ['Drum', 'Hat', 'Cake', 'Bucket'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#f8fafc', b: '#0f172a', s: '#facc15', t: '#cbd5e1' }, grid: ["................","..bb........bb..","...bb......bb...","....bbbbbbbb....","..bbllllllllbb..",".bllllllllllllb.",".bbbbbbbbbbbbbb.",".bppspppspppspb.",".bpppspppsppppb.",".bppspppspppspb.",".bddddddddddddb.","..bbbbbbbbbbbb..","................","................","................","................"] } },
+  // 265. Bell
+  { type: 'STEEL', difficulty: 1, q: 'What is this?', options: ['Bell', 'Trophy', 'Hat', 'Lamp'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#0f172a', s: '#b45309', t: '#ffffff' }, grid: [".......bb.......","......bppb......","....bbppppbb....","...bplppppppb...","...bplppppppb...","..bplppppppppb..","..bplppppppppb..","..bppppppppddb..",".bppppppppppddb.",".bddddddddddddb.","..bbbbbbbbbbbb..","......bppb......","......bbbb......","................","................","................"] } },
+  // 266. Candle
+  { type: 'FIRE', difficulty: 1, q: 'What is this?', options: ['Candle', 'Pencil', 'Rocket', 'Chalk'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#facc15', b: '#0f172a', s: '#f97316', t: '#ef4444' }, grid: [".......bb.......","......bttb......","......bslb......","......bllb......",".......bb.......",".....bbbbbb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bddddb.....","....bbbbbbbb....","................","................"] } },
+  // 267. Balloon
+  { type: 'FAIRY', difficulty: 1, q: 'What is this?', options: ['Balloon', 'Lollipop', 'Lightbulb', 'Apple'], answer: 0,
+    pixelArt: { palette: { p: '#ec4899', d: '#be185d', l: '#fbcfe8', b: '#0f172a', s: '#f8fafc', t: '#db2777' }, grid: ["....bbbbbbbb....","..bbppppppppbb..",".bplllppppppppb.",".bpllpppppppppb.",".bplpppppppppdb.",".bppppppppppddb.","..bppppppppddb..","...bppppppddb...","....bbddddbb....","......bppb......",".......bb.......","........b.......",".......b........","........b.......","................","................"] } },
+  // 268. Backpack
+  { type: 'GROUND', difficulty: 1, q: 'What is this?', options: ['Backpack', 'Padlock', 'House', 'Chair'], answer: 0,
+    pixelArt: { palette: { p: '#2563eb', d: '#1e3a8a', l: '#60a5fa', b: '#0f172a', s: '#facc15', t: '#93c5fd' }, grid: [".....bbbbbb.....",".....bppppb.....","...bbbbbbbbbb...","..bppppppppppb..","..bplllppppppb..","..bppppppppppb..","..bppppppppppb..","..bppbbbbbbppb..","..bppbssssbppb..","..bppbppppbppb..","..bppbppppbppb..","..bdddddddddddb.","..bbbbbbbbbbbb..","................","................","................"] } },
+  // 269. Top Hat
+  { type: 'DARK', difficulty: 1, q: 'What is this?', options: ['Top Hat', 'Bucket', 'Drum', 'Pot'], answer: 0,
+    pixelArt: { palette: { p: '#1e293b', d: '#0f172a', l: '#475569', b: '#0f172a', s: '#ef4444', t: '#64748b' }, grid: ["................","................","....bbbbbbbb....","....bplppppb....","....bplppppb....","....bplppppb....","....bplppppb....","....bplppppb....","....bssssssb....",".bbbbbbbbbbbbbb.",".bppppppppppppb.","..bbbbbbbbbbbb..","................","................","................","................"] } },
+  // 270. T-Shirt
+  { type: 'NORMAL', difficulty: 1, q: 'What is this?', options: ['T-Shirt', 'Sweater', 'Pants', 'Hat'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#bae6fd', b: '#0f172a', s: '#ffffff', t: '#7dd3fc' }, grid: ["................","...bbbb..bbbb...","..bppppbbppppb..",".bppppppppppppb.","bppppppppppppppb","bpppbbppppbbpppb",".bbb.bppppb.bbb.",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bppppb.....",".....bddddb.....",".....bbbbbb.....","................","................","................"] } },
+  // 271. Pants
+  { type: 'NORMAL', difficulty: 1, q: 'What is this?', options: ['Pants', 'Shorts', 'Shirt', 'Socks'], answer: 0,
+    pixelArt: { palette: { p: '#1d4ed8', d: '#1e3a8a', l: '#60a5fa', b: '#0f172a', s: '#facc15', t: '#3b82f6' }, grid: ["................","...bbbbbbbbbb...","...bpppbbpppb...","...bppppppppb...","...bppppppppb...","...bpppbbpppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bppb..bppb...","...bddb..bddb...","...bbbb..bbbb...","................","................","................"] } },
+  // 272. Boot
+  { type: 'GROUND', difficulty: 1, q: 'What is this?', options: ['Boot', 'Sock', 'Foot', 'Glove'], answer: 0,
+    pixelArt: { palette: { p: '#78350f', d: '#451a03', l: '#b45309', b: '#0f172a', s: '#d97706', t: '#1e293b' }, grid: ["................","...bbbbbb.......","...bplppb.......","...bplppb.......","...bplppb.......","...bplppb.......","...bplppb.......","...bplppbbbb....","...bppppppppbb..","...bppppppppppb.","...bdddddddddddb","...btttttttttttb","...bbbbbbbbbbbb.","................","................","................"] } },
+  // 273. Gem / Diamond
+  { type: 'ROCK', difficulty: 1, q: 'What is this?', options: ['Gem / Diamond', 'Heart', 'Star', 'Shield'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#e0f2fe', b: '#0f172a', s: '#ffffff', t: '#7dd3fc' }, grid: ["................","................","....bbbbbbbb....","...bllllllllb...","..bllssppppppb..",".bllppppppppddb.","..bppppppppddb..","...bppppppddb...","....bppppddb....",".....bppddb.....","......bddb......",".......bb.......","................","................","................","................"] } },
+    // --- MORE ANIMALS, SEA LIFE, BUGS & FOODS (50 QUESTIONS: #274 - #323) ---
+  // 274. Whale
+  { type: 'WATER', difficulty: 1, q: 'What animal is this?', options: ['Whale', 'Fish', 'Shark', 'Dolphin'], answer: 0,
+    pixelArt: { palette: { p: '#2563eb', d: '#1e3a8a', l: '#f8fafc', b: '#0f172a', s: '#38bdf8', t: '#ffffff' }, grid: ["................","....s..s........",".....ss.........","....bbbbbb......","..bbppppppbb....",".bppppppppppb.bb","bppbppppppppbbpb","bppppppppppppppb","bllllllllllllppb",".bllllllllllppb.","..bbbbbbbbbbbb..","................","................","................","................","................"] } },
+  // 275. Shark
+  { type: 'WATER', difficulty: 1, q: 'What animal is this?', options: ['Shark', 'Whale', 'Fish', 'Seal'], answer: 0,
+    pixelArt: { palette: { p: '#64748b', d: '#334155', l: '#f8fafc', b: '#0f172a', s: '#94a3b8', t: '#ffffff' }, grid: ["................","......bb........",".....bppb.......",".....bpppb......","...bbppppbb...bb","..bppppppppbbbpb",".bppbppppppppppb","bppppppppppppppb","bllllllllllllppb",".bbbbbbbbbbbbbb.","................","................","................","................","................","................"] } },
+  // 276. Octopus
+  { type: 'WATER', difficulty: 1, q: 'What animal is this?', options: ['Octopus', 'Jellyfish', 'Crab', 'Spider'], answer: 0,
+    pixelArt: { palette: { p: '#ec4899', d: '#be185d', l: '#fbcfe8', b: '#0f172a', s: '#ffffff', t: '#f472b6' }, grid: ["....bbbbbbbb....","...bppppppppb...","..bplppppppppb..","..bppppppppppb..","..bppbppppbppb..","..bppppppppppb..","...bddddddddb...",".bbbppppppppbbb.","bppb.bppb.bppb.b","bpb..bppb..bpb..","bb...bppb...bb..",".....bbbb.......","................","................","................","................"] } },
+  // 277. Jellyfish
+  { type: 'WATER', difficulty: 1, q: 'What animal is this?', options: ['Jellyfish', 'Octopus', 'Mushroom', 'Umbrella'], answer: 0,
+    pixelArt: { palette: { p: '#c084fc', d: '#9333ea', l: '#f3e8ff', b: '#0f172a', s: '#e9d5ff', t: '#a855f7' }, grid: ["....bbbbbbbb....","..bbppppppppbb..",".bplllppppppppb.",".bppppppppppppb.",".bddddddddddddb.","..bbbbbbbbbbbb..","...bp..bp..bp...","...bp..bp..bp...","..bp...bp...bp..","...bp..bp..bp...","...bp...bp..bp..","....b...b...b...","................","................","................","................"] } },
+  // 278. Turtle
+  { type: 'WATER', difficulty: 1, q: 'What animal is this?', options: ['Turtle', 'Frog', 'Crab', 'Snail'], answer: 0,
+    pixelArt: { palette: { p: '#16a34a', d: '#14532d', l: '#86efac', b: '#0f172a', s: '#78350f', t: '#a16207' }, grid: ["................","................","....bbbbbbbb....","..bbssssssssbb..",".bsstsssssstssb.",".bssssssssssssb.","bssssssssssssbbb","bddddddddddddppb",".bbbbbbbbbbbbppb","..bppb....bppb..","..bbbb....bbbb..","................","................","................","................","................"] } },
+  // 279. Frog
+  { type: 'WATER', difficulty: 1, q: 'What animal is this?', options: ['Frog', 'Turtle', 'Lizard', 'Duck'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#fef08a', b: '#0f172a', s: '#ffffff', t: '#f472b6' }, grid: ["..bbbb....bbbb..",".bsbpb....bsbpb.",".bppppbbbbppppb.","bppppppppppppppb","bpppbbbbbbbbpppb","bppppppppppppppb",".bppppllllppppb.","..bppppppppppb..",".bbdddd..ddddbb.",".bbbbbb..bbbbbb.","................","................","................","................","................","................"] } },
+  // 280. Snake
+  { type: 'POISON', difficulty: 1, q: 'What animal is this?', options: ['Snake', 'Worm', 'Lizard', 'Eel'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#ef4444', t: '#facc15' }, grid: ["................","...bbbbbb.......",".ssbpbpppb......","...bpppppb......","....bbbbppb.....",".......bppb.....","...bbbbbppb.....","..bpppppppb.....","..bppb.bbb......","..bppb..........","..bppppppppbb...","...bddddddddb...","....bbbbbbbb....","................","................","................"] } },
+  // 281. Butterfly
+  { type: 'BUG', difficulty: 1, q: 'What insect is this?', options: ['Butterfly', 'Bee', 'Moth', 'Bird'], answer: 0,
+    pixelArt: { palette: { p: '#f97316', d: '#c2410c', l: '#facc15', b: '#0f172a', s: '#38bdf8', t: '#ffffff' }, grid: [".....b....b.....","..bbbb.bb.bbbb..",".bppppbppbppppb.","bplpppbppbppplpb","bpppppbppbpppppb",".bddddbppbddddb.","..bbbb.bb.bbbb..",".bppppbppbppppb.",".bppspbppbpsppb.","..bbbb.bb.bbbb..",".......bb.......","................","................","................","................","................"] } },
+  // 282. Bee
+  { type: 'BUG', difficulty: 1, q: 'What insect is this?', options: ['Bee', 'Butterfly', 'Ant', 'Spider'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#0f172a', l: '#e0f2fe', b: '#0f172a', s: '#ffffff', t: '#ca8a04' }, grid: ["................","....bbbb.bbbb...","...bllllbllllb..","...bllllbllllb..","....bbbbbbbbb...","..bbppddppddpbb.",".bpbppddppddpppb","bpppddppddppddpb",".bppppddppddppb.","..bbbbbbbbbbbb..","................","................","................","................","................","................"] } },
+  // 283. Ladybug
+  { type: 'BUG', difficulty: 1, q: 'What insect is this?', options: ['Ladybug', 'Beetle', 'Ant', 'Spider'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#1e293b', l: '#fca5a5', b: '#0f172a', s: '#ffffff', t: '#b91c1c' }, grid: [".....b....b.....","....bbbbbbbb....","...bddddddddb...","..bbbbbbbbbbbb..",".bppppdbbdppppb.","bppbppdbbdppbppb","bpppppdbbdpppppb","bppbppdbbdppbppb",".bppppdbbdppppb.","..btttdbbdtttb..","...bbbbbbbbbb...","................","................","................","................","................"] } },
+  // 284. Spider
+  { type: 'BUG', difficulty: 1, q: 'What creature is this?', options: ['Spider', 'Ant', 'Crab', 'Beetle'], answer: 0,
+    pixelArt: { palette: { p: '#1e293b', d: '#020617', l: '#ef4444', b: '#0f172a', s: '#475569', t: '#ffffff' }, grid: ["................","..b..........b..",".b..bbbbbbbb..b.","b..bppppppppb..b","...bpplpplppb...","bb.bppppppppb.bb","...bppppppppb...",".b..bdddddddb..b","b....bbbbbb....b","..b..........b..","................","................","................","................","................","................"] } },
+  // 285. Snail
+  { type: 'BUG', difficulty: 1, q: 'What creature is this?', options: ['Snail', 'Turtle', 'Worm', 'Crab'], answer: 0,
+    pixelArt: { palette: { p: '#d97706', d: '#92400e', l: '#fde68a', b: '#0f172a', s: '#fef3c7', t: '#78350f' }, grid: ["................","................","....bbbbbb......","...bppppppb.....","..bppbbbbppb..b.","..bppbpppbpb.b..","..bppbpbpppb.b..","..bpppbbbbpb.bb.","..bppppppppblllb",".bbddddddddllllb","bllllllllllllllb",".bbbbbbbbbbbbbb.","................","................","................","................"] } },
+  // 286. Starfish
+  { type: 'WATER', difficulty: 1, q: 'What sea creature is this?', options: ['Starfish', 'Star', 'Octopus', 'Crab'], answer: 0,
+    pixelArt: { palette: { p: '#f97316', d: '#c2410c', l: '#fed7aa', b: '#0f172a', s: '#ffffff', t: '#ea580c' }, grid: [".......bb.......","......bppb......","......bppb......",".....bplppb.....",".bbbbbppppbbbbb.",".bppppppppppppb.","..bpppbbbbpppb..","...bppppppppb...","....bppppppb....","...bppppppppb...","...bpppbbpppb...","..bpppbb..bppb..","..bppb....bppb..","..bbb......bbb..","................","................"] } },
+  // 287. Dolphin
+  { type: 'WATER', difficulty: 1, q: 'What sea animal is this?', options: ['Dolphin', 'Shark', 'Whale', 'Fish'], answer: 0,
+    pixelArt: { palette: { p: '#38bdf8', d: '#0284c7', l: '#e0f2fe', b: '#0f172a', s: '#7dd3fc', t: '#ffffff' }, grid: ["................","......bbb.......",".....bppb.......","...bbppppbb.....",".bbppppppppbb...","bppbpppppppppbbb","bppppppppppppppb",".bllllllllllppb.","..bbbbbbbbbb..bb","................","................","................","................","................","................","................"] } },
+  // 288. Flamingo
+  { type: 'FLYING', difficulty: 1, q: 'What bird is this?', options: ['Flamingo', 'Duck', 'Swan', 'Parrot'], answer: 0,
+    pixelArt: { palette: { p: '#f472b6', d: '#db2777', l: '#fbcfe8', b: '#0f172a', s: '#1e293b', t: '#ffffff' }, grid: [".......bbbb.....","......bppppb....","......bppbsb....","......bppb......","......bppb......","...bbbbppb......","..bpppppppb.....","..bpppddddb.....","...bbbbbbb......","......bpb.......","......bpb.......","......bpb.......",".....bbpb.......","......bbb.......","................","................"] } },
+  // 289. Parrot
+  { type: 'FLYING', difficulty: 1, q: 'What bird is this?', options: ['Parrot', 'Eagle', 'Duck', 'Owl'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#22c55e', l: '#facc15', b: '#0f172a', s: '#3b82f6', t: '#ffffff' }, grid: [".....bbbbbb.....","....bppppppb....","....bpppbppb....","....bpppppllb...","....bppppbbbb...","...bppppddpb....","...bpppddssb....","...bpppddssb....","....bppppddb....",".....bddddb.....","......bllb......","......bbbb......","................","................","................","................"] } },
+  // 290. Swan
+  { type: 'WATER', difficulty: 1, q: 'What bird is this?', options: ['Swan', 'Duck', 'Flamingo', 'Goose'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#f97316', b: '#0f172a', s: '#38bdf8', t: '#ffffff' }, grid: ["........bbbb....",".......bppppb...",".......bpppllb..",".......bppb.....",".......bppb.....","..bbbbbbppb.....",".bpppppppppb....",".bppppddddpb....","..bddddddddb....","ssbbbbbbbbbbssss","ssssssssssssssss","................","................","................","................","................"] } },
+  // 291. Ant
+  { type: 'BUG', difficulty: 1, q: 'What insect is this?', options: ['Ant', 'Spider', 'Bee', 'Beetle'], answer: 0,
+    pixelArt: { palette: { p: '#991b1b', d: '#450a0a', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#7f1d1d' }, grid: ["................","................","..b..b..........","...bb...........","..bbbb..bbb.bbbb",".bppppbbpppbpppb",".bppbpbppppbpppb","..bbbb..bbb.bbbb","..b..b..b.b.b..b",".b...b..b.b..b..","................","................","................","................","................","................"] } },
+  // 292. Clam / Shell
+  { type: 'WATER', difficulty: 1, q: 'What is this?', options: ['Shell', 'Rock', 'Crab', 'Pearl'], answer: 0,
+    pixelArt: { palette: { p: '#fbcfe8', d: '#f472b6', l: '#ffffff', b: '#0f172a', s: '#db2777', t: '#f8fafc' }, grid: ["................","....bbbbbbbb....","..bbppdppdppbb..",".bplppdppdppplb.",".bppdppdppdpppb.",".bppdppdppdpppb.","..bpdppdppdppb..","...bppppppppb...","....bdddddddb...",".....bbbbbbb....","................","................","................","................","................","................"] } },
+  // 293. Caterpillar
+  { type: 'BUG', difficulty: 1, q: 'What insect is this?', options: ['Caterpillar', 'Snake', 'Worm', 'Snail'], answer: 0,
+    pixelArt: { palette: { p: '#84cc16', d: '#4d7c0f', l: '#bef264', b: '#0f172a', s: '#facc15', t: '#ffffff' }, grid: ["................","................","................","............b.b.","..bbbb..bbbbbbb.",".bppppbbpppbpppb",".bppppbppppbpbpb","..bbbb..bbbbbbb.","..b..b..b..b..b.","................","................","................","................","................","................","................"] } },
+  // 294. Pear
+  { type: 'GRASS', difficulty: 1, q: 'What fruit is this?', options: ['Pear', 'Apple', 'Avocado', 'Lemon'], answer: 0,
+    pixelArt: { palette: { p: '#a3e635', d: '#65a30d', l: '#d9f99d', b: '#0f172a', s: '#78350f', t: '#22c55e' }, grid: [".......bb.......","......bsbtt.....","......bbbb......",".....bppppb.....","....bplppppb....","....bplppppb....","...bplpppppdb...","..bplppppppddb..","..bppppppppddb..","..bppppppppddb..","...bddddddddb...","....bbbbbbbb....","................","................","................","................"] } },
+  // 295. Peach
+  { type: 'FAIRY', difficulty: 1, q: 'What fruit is this?', options: ['Peach', 'Apple', 'Orange', 'Tomato'], answer: 0,
+    pixelArt: { palette: { p: '#fb923c', d: '#f43f5e', l: '#fed7aa', b: '#0f172a', s: '#22c55e', t: '#15803d' }, grid: [".......bbbb.....","......bssssb....","...bbbbbbbbbb...","..bplppppddddb..",".bplppppppddddb.",".bppppppppddddb.",".bppppppppddddb.","..bppppppddddb..","...bppppddddb...","....bppddddb....",".....bddddb.....","......bbbb......","................","................","................","................"] } },
+  // 296. Orange
+  { type: 'FIRE', difficulty: 1, q: 'What fruit is this?', options: ['Orange', 'Lemon', 'Apple', 'Pumpkin'], answer: 0,
+    pixelArt: { palette: { p: '#f97316', d: '#ea580c', l: '#fdba74', b: '#0f172a', s: '#22c55e', t: '#15803d' }, grid: [".......bbbb.....","......bssssb....","....bbbbbbbb....","..bbplppppppbb..",".bplllppppppppb.",".bplpppppppppdb.",".bppppppppppddb.",".bppppppppppddb.","..bdddddddddddb.","...bbddddddbb...",".....bbbbbb.....","................","................","................","................","................"] } },
+  // 297. Kiwi
+  { type: 'GRASS', difficulty: 1, q: 'What fruit is this?', options: ['Kiwi', 'Avocado', 'Potato', 'Coconut'], answer: 0,
+    pixelArt: { palette: { p: '#84cc16', d: '#78350f', l: '#d9f99d', b: '#0f172a', s: '#1e293b', t: '#ffffff' }, grid: ["....bbbbbbbb....","..bbddddddddbb..",".bddppppppppddb.","bdpppspppppsppdb","bdppppplllppppdb","bdpppsplllpsppdb","bdppppplllppppdb","bdpppspppppsppdb",".bddppppppppddb.","..bbddddddddbb..","....bbbbbbbb....","................","................","................","................","................"] } },
+  // 298. Mango
+  { type: 'FIRE', difficulty: 1, q: 'What fruit is this?', options: ['Mango', 'Banana', 'Lemon', 'Peach'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ef4444', l: '#fef08a', b: '#0f172a', s: '#22c55e', t: '#f97316' }, grid: [".......bb.......","......bsb.......","....bbbbbb......","...bddddddbb....","..bddttttpppb...","..btttpppppppb..","..bttppppppppb..","..bppppppppppb..","...bppppppppb...","....bppppppb....",".....bbbbbb.....","................","................","................","................","................"] } },
+  // 299. Coconut
+  { type: 'GROUND', difficulty: 1, q: 'What fruit is this?', options: ['Coconut', 'Potato', 'Kiwi', 'Rock'], answer: 0,
+    pixelArt: { palette: { p: '#78350f', d: '#451a03', l: '#f8fafc', b: '#0f172a', s: '#cbd5e1', t: '#92400e' }, grid: ["....bbbbbbbb....","..bbppppppppbb..",".bppbllllllbppb.","bppblsssssslbppb","bppblsssssslbppb","bppblsssssslbppb","bppblsssssslbppb",".bppbllllllbppb.","..bbddddddddbb..","....bbbbbbbb....","................","................","................","................","................","................"] } },
+  // 300. Tomato
+  { type: 'GRASS', difficulty: 1, q: 'What is this?', options: ['Tomato', 'Apple', 'Strawberry', 'Cherry'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#fca5a5', b: '#0f172a', s: '#22c55e', t: '#15803d' }, grid: [".....bbbbbb.....","....bssssssb....","..bbbssssssbbb..",".bplppppppppppb.","bplllpppppppppdb","bplppppppppppddb","bppppppppppppddb",".bppppppppppddb.","..bdddddddddddb.","...bbbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 301. Eggplant
+  { type: 'POISON', difficulty: 1, q: 'What vegetable is this?', options: ['Eggplant', 'Grapes', 'Plum', 'Turnip'], answer: 0,
+    pixelArt: { palette: { p: '#7e22ce', d: '#581c87', l: '#c084fc', b: '#0f172a', s: '#22c55e', t: '#15803d' }, grid: ["......bbbb......",".....bssssb.....","....bssssssb....","....bbppppbb....","....bplppppb....","...bplpppppdb...","...bppppppddb...","..bppppppppddb..","..bppppppppddb..","...bddddddddb...","....bbbbbbbb....","................","................","................","................","................"] } },
+  // 302. Onion
+  { type: 'GROUND', difficulty: 1, q: 'What vegetable is this?', options: ['Onion', 'Garlic', 'Turnip', 'Peach'], answer: 0,
+    pixelArt: { palette: { p: '#d97706', d: '#92400e', l: '#fde68a', b: '#0f172a', s: '#22c55e', t: '#b45309' }, grid: [".......bb.......","......bssb......","......bssb......",".....bppppb.....","...bbplppppbb...","..bplppppppddb..",".bplppppppppddb.",".bppppppppppddb.","..bdddddddddddb.","...bbbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 303. Garlic
+  { type: 'NORMAL', difficulty: 1, q: 'What is this?', options: ['Garlic', 'Onion', 'Dumpling', 'Mushroom'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', b: '#0f172a', s: '#94a3b8', t: '#e2e8f0' }, grid: [".......bb.......","......bppb......","......bppb......",".....bppppb.....","...bbppdpppbb...","..bpppdpdppppb..",".bppppdpdppppdb.",".bppppdpdppppdb.","..bdddddddddddb.","...bbbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 304. Potato
+  { type: 'GROUND', difficulty: 1, q: 'What vegetable is this?', options: ['Potato', 'Rock', 'Cookie', 'Coconut'], answer: 0,
+    pixelArt: { palette: { p: '#ca8a04', d: '#854d0e', l: '#fef08a', b: '#0f172a', s: '#a16207', t: '#713f12' }, grid: ["................","................","...bbbbbbbbbb...","..bplppppppppb..",".bplppppdppppdb.",".bppppppppppddb.",".bpppddppppppdb.","..bppppppddppdb.","...bdddddddddb..","....bbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 305. Pumpkin
+  { type: 'GHOST', difficulty: 1, q: 'What is this?', options: ['Pumpkin', 'Orange', 'Tomato', 'Peach'], answer: 0,
+    pixelArt: { palette: { p: '#f97316', d: '#c2410c', l: '#fdba74', b: '#0f172a', s: '#16a34a', t: '#15803d' }, grid: ["......bbbb......","......bssb......","..bbbbbbbbbbbb..",".bppdppdppdpppb.","bplpdppdppdpppdb","bplpdppdppdppddb","bpppdppdppdppddb",".bppdppdppdppdb.","..bdddddddddddb.","...bbbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 306. Pea Pod
+  { type: 'GRASS', difficulty: 1, q: 'What vegetable is this?', options: ['Pea Pod', 'Banana', 'Chili Pepper', 'Bean'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#4ade80', t: '#14532d' }, grid: ["................","..........bbbb..","........bbplpb..",".......bplllpb..",".....bbpppppb...","....bplllppb....","...bppppppb.....",".bbplllppb......","bppppppdb.......",".bdddddb........","..bbbbb.........","................","................","................","................","................"] } },
+  // 307. Peanut
+  { type: 'GROUND', difficulty: 1, q: 'What is this?', options: ['Peanut', 'Potato', 'Bone', 'Bread'], answer: 0,
+    pixelArt: { palette: { p: '#d97706', d: '#92400e', l: '#fde68a', b: '#0f172a', s: '#b45309', t: '#78350f' }, grid: [".....bbbbbb.....","....bplppppb....","....bpppppdb....",".....bppppb.....",".....bppppb.....","....bplppppb....","...bplppppddb...","...bppppppddb...","....bdddddddb...",".....bbbbbbb....","................","................","................","................","................","................"] } },
+  // 308. Pie
+  { type: 'NORMAL', difficulty: 1, q: 'What food is this?', options: ['Pie', 'Cake', 'Pizza', 'Bread'], answer: 0,
+    pixelArt: { palette: { p: '#d97706', d: '#92400e', l: '#fde68a', b: '#0f172a', s: '#ef4444', t: '#cbd5e1' }, grid: ["................","................","....bbbbbbbb....","..bbplplplplbb..",".bppppppppppppb.",".bssssssssssssb.","bbbbbbbbbbbbbbbb",".bttttttttttttb.","..bttttttttttb..","...bbbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 309. Pudding
+  { type: 'FAIRY', difficulty: 1, q: 'What dessert is this?', options: ['Pudding', 'Cupcake', 'Cake', 'Cheese'], answer: 0,
+    pixelArt: { palette: { p: '#fde047', d: '#78350f', l: '#fef9c3', b: '#0f172a', s: '#f8fafc', t: '#ca8a04' }, grid: ["................",".....bbbbbb.....","....bdddddddb...","...bddddddddb...","...bplppppppb...","..bplppppppppb..","..bppppppppppb..",".bppppppppppppb.","ssssssssssssssss",".bbbbbbbbbbbbbb.","................","................","................","................","................","................"] } },
+  // 310. Soup Bowl
+  { type: 'FIRE', difficulty: 1, q: 'What is this?', options: ['Soup', 'Coffee', 'Ramen', 'Salad'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#f97316', l: '#f8fafc', b: '#0f172a', s: '#facc15', t: '#cbd5e1' }, grid: ["....l...l.......","...l...l........","................",".bbbbbbbbbbbbbb.","bddddssddddddddb","bbbbbbbbbbbbbbbb","bppppppppppppppb",".bppppppppppppb.","..bppppppppppb..","...bbbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 311. Salad Bowl
+  { type: 'GRASS', difficulty: 1, q: 'What food is this?', options: ['Salad', 'Broccoli', 'Soup', 'Ramen'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#ef4444', l: '#f8fafc', b: '#0f172a', s: '#facc15', t: '#cbd5e1' }, grid: ["................","....bbbbbbbb....","..bbppdpppppbb..",".bpppsppppdpppb.","bbbbbbbbbbbbbbbb","bllllllllllllllb",".bllllllllllllb.","..bttttttttttb..","...bbbbbbbbbb...","................","................","................","................","................","................","................"] } },
+  // 312. Green Tea
+  { type: 'GRASS', difficulty: 1, q: 'What drink is this?', options: ['Green Tea', 'Coffee', 'Milk', 'Juice'], answer: 0,
+    pixelArt: { palette: { p: '#86efac', d: '#15803d', l: '#f8fafc', b: '#0f172a', s: '#cbd5e1', t: '#ffffff' }, grid: [".....l...l......","....l...l.......","................","...bbbbbbbbbb...","...bppppppppb...","...bllllllllb...","...bllllllllb...","...bllllllllb...","...blllllllsb...","...bssssssssb...","....bbbbbbbb....","................","................","................","................","................"] } },
+  // 313. Soda Can
+  { type: 'ELECTRIC', difficulty: 1, q: 'What is this?', options: ['Soda Can', 'Battery', 'Milk', 'Coffee'], answer: 0,
+    pixelArt: { palette: { p: '#ef4444', d: '#b91c1c', l: '#f8fafc', b: '#0f172a', s: '#cbd5e1', t: '#94a3b8' }, grid: ["....bbbbbbbb....","...bssssssssb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bllllllllb...","...bllllllllb...","...bppppppppb...","...bppppppppb...","...bddddddddb...","...bssssssssb...","....bbbbbbbb....","................","................","................","................"] } },
+  // 314. Honey Jar
+  { type: 'BUG', difficulty: 1, q: 'What is this?', options: ['Honey', 'Jam', 'Milk', 'Cup'], answer: 0,
+    pixelArt: { palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#0f172a', s: '#78350f', t: '#ffffff' }, grid: ["....bbbbbbbb....","...bssssssssb...","...bbbbbbbbbb...","..bppppppppppb..","..bplllppppppb..","..bppppppppddb..","..bppppppppddb..","..bppppppppddb..","..bdddddddddddb.","...bbbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 315. Jam Jar
+  { type: 'FAIRY', difficulty: 1, q: 'What is this?', options: ['Jam', 'Honey', 'Soda', 'Ketchup'], answer: 0,
+    pixelArt: { palette: { p: '#e11d48', d: '#9f1239', l: '#fda4af', b: '#0f172a', s: '#f8fafc', t: '#cbd5e1' }, grid: ["....bbbbbbbb....","...bssssssssb...","...bbbbbbbbbb...","..bppppppppppb..","..bplllppppppb..","..bppppppppddb..","..bppppppppddb..","..bppppppppddb..","..bdddddddddddb.","...bbbbbbbbbb...","................","................","................","................","................","................"] } },
+  // 316. Butter
+  { type: 'NORMAL', difficulty: 1, q: 'What food is this?', options: ['Butter', 'Cheese', 'Bread', 'Soap'], answer: 0,
+    pixelArt: { palette: { p: '#fef08a', d: '#facc15', l: '#ffffff', b: '#0f172a', s: '#cbd5e1', t: '#eab308' }, grid: ["................","................","................","...bbbbbbbbbb...","..bllllllllllb..","..bppppppppppb..","..bppppppppppb..","..bdddddddddddb.",".bbbbbbbbbbbbbb.","bssssssssssssssb",".bbbbbbbbbbbbbb.","................","................","................","................","................"] } },
+  // 317. Salt Shaker
+  { type: 'ROCK', difficulty: 1, q: 'What is this?', options: ['Salt Shaker', 'Milk', 'Bottle', 'Candle'], answer: 0,
+    pixelArt: { palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', b: '#0f172a', s: '#94a3b8', t: '#64748b' }, grid: [".....bbbbbb.....","....bsbsbsbb....","....bssssssb....","...bbbbbbbbbb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bppppppppb...","...bddddddddb...","...bddddddddb...","....bbbbbbbb....","................","................","................","................","................"] } },
+  // 318. Burrito
+  { type: 'GROUND', difficulty: 1, q: 'What food is this?', options: ['Burrito', 'Taco', 'Sandwich', 'Hot Dog'], answer: 0,
+    pixelArt: { palette: { p: '#fde68a', d: '#d97706', l: '#fef3c7', b: '#0f172a', s: '#22c55e', t: '#ef4444' }, grid: ["................","................","................","..bbbbbbbbbbbb..",".bstppppppppppb.",".bstplllllppppb.",".bstppppppppddb.","..bdddddddddddb.","...bbbbbbbbbb...","................","................","................","................","................","................","................"] } },
+  // 319. Blueberries
+  { type: 'WATER', difficulty: 1, q: 'What fruit is this?', options: ['Blueberries', 'Grapes', 'Cherries', 'Peas'], answer: 0,
+    pixelArt: { palette: { p: '#2563eb', d: '#1e3a8a', l: '#93c5fd', b: '#0f172a', s: '#22c55e', t: '#ffffff' }, grid: ["................",".....bbbb.......","....bplppb......","....bppppb......","..bbbbbbbbbb....",".bplppb.bplppb..",".bppppb.bppppb..",".bddddb.bddddb..","..bbbb...bbbb...","................","................","................","................","................","................","................"] } },
+  // 320. Plum
+  { type: 'POISON', difficulty: 1, q: 'What fruit is this?', options: ['Plum', 'Peach', 'Apple', 'Eggplant'], answer: 0,
+    pixelArt: { palette: { p: '#9333ea', d: '#581c87', l: '#d8b4fe', b: '#0f172a', s: '#22c55e', t: '#78350f' }, grid: [".......bb.......","......btbss.....","....bbbbbbbb....","...bplppppppb...","..bplllppppddb..","..bplppppppddb..","..bppppppppddb..","...bddddddddb...","....bbbbbbbb....","................","................","................","................","................","................","................"] } },
+  // 321. Radish
+  { type: 'GROUND', difficulty: 1, q: 'What vegetable is this?', options: ['Radish', 'Carrot', 'Turnip', 'Onion'], answer: 0,
+    pixelArt: { palette: { p: '#e11d48', d: '#9f1239', l: '#f8fafc', b: '#0f172a', s: '#22c55e', t: '#15803d' }, grid: [".....bb..bb.....","....bssbbssb....",".....bssssb.....","....bbbbbbbb....","...bppppppppb...","..bppppppppddb..","..bppppppppddb..","...bllllllllb...","....bllllllb....",".....bllllb.....","......bllb......",".......bb.......","................","................","................","................"] } },
+  // 322. Green Apple
+  { type: 'GRASS', difficulty: 1, q: 'What fruit is this?', options: ['Green Apple', 'Pear', 'Kiwi', 'Lime'], answer: 0,
+    pixelArt: { palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#0f172a', s: '#78350f', t: '#16a34a' }, grid: [".......bb.......","......bsb.......","...bbbbbbbbbb...","..bplppppppppb..",".bplllppppppddb.",".bplppppppppddb.",".bppppppppppddb.","..bdddddddddddb.","...bbbb..bbbb...","................","................","................","................","................","................","................"] } },
+  // 323. Melon
+  { type: 'GRASS', difficulty: 1, q: 'What fruit is this?', options: ['Melon', 'Watermelon', 'Kiwi', 'Orange'], answer: 0,
+    pixelArt: { palette: { p: '#86efac', d: '#16a34a', l: '#bbf7d0', b: '#0f172a', s: '#22c55e', t: '#78350f' }, grid: ["......tttt......",".......tt.......","....bbbbbbbb....","..bbppdppdppbb..",".bppdppdppdpppb.",".bpdppdppdppdpb.",".bppdppdppdpppb.","..bbpdppdppdbb..","....bbbbbbbb....","................","................","................","................","................","................","................"] } }
 ];
 
 const OG_REGION_QUESTIONS = [
@@ -513,6 +1117,85 @@ const EAST_ASIA_QUESTIONS = [
   { type: 'FAIRY', difficulty: 1, q: 'What is the Chinese character for "immortal / fairy" (person + mountain)?', options: ['仙 (xiān)', '休 (xiū)', '林 (lín)', '明 (míng)'], answer: 0 },
   { type: 'FAIRY', difficulty: 2, q: 'What is the Chinese character for "star"?', options: ['星 (xīng)', '雨 (yǔ)', '雲 (yún)', '土 (tǔ)'], answer: 0 }
 ];
+
+const WEST_EUROPE_QUESTIONS = [
+  // --- NORMAL ---
+  { type: 'NORMAL', difficulty: 1, q: 'What is the capital city of France?', options: ['Paris', 'Lyon', 'Marseille', 'Nice'], answer: 0 },
+  { type: 'NORMAL', difficulty: 1, q: 'What is the capital city of the United Kingdom?', options: ['London', 'Manchester', 'Edinburgh', 'Dublin'], answer: 0 },
+  { type: 'NORMAL', difficulty: 2, q: 'Which shared currency is used by most countries in the European Union?', options: ['Euro', 'Pound', 'Franc', 'Mark'], answer: 0 },
+
+  // --- FIRE ---
+  { type: 'FIRE', difficulty: 1, q: 'Which famous Italian volcano buried the ancient city of Pompeii?', options: ['Mount Vesuvius', 'Mount Etna', 'Mount Olympus', 'Mont Blanc'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which European country is famous for spicy chorizo and paella?', options: ['Spain', 'Ireland', 'Netherlands', 'Belgium'], answer: 0 },
+
+  // --- WATER ---
+  { type: 'WATER', difficulty: 1, q: 'Which narrow body of water separates England from France?', options: ['English Channel', 'Mediterranean Sea', 'Baltic Sea', 'North Sea'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which Italian city is famous for its canals and gondolas?', options: ['Venice', 'Rome', 'Milan', 'Naples'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which European river flows directly through London?', options: ['River Thames', 'River Seine', 'Rhine River', 'Danube River'], answer: 0 },
+
+  // --- GRASS ---
+  { type: 'GRASS', difficulty: 1, q: 'Which European country is known as the "Emerald Isle" for its green landscapes?', options: ['Ireland', 'Spain', 'Portugal', 'Belgium'], answer: 0 },
+  { type: 'GRASS', difficulty: 1, q: 'Which country is world-famous for its colorful tulip fields and windmills?', options: ['Netherlands', 'Germany', 'Switzerland', 'Austria'], answer: 0 },
+  { type: 'GRASS', difficulty: 2, q: 'What three-leafed plant is a national symbol of Ireland?', options: ['Shamrock', 'Rose', 'Thistle', 'Lavender'], answer: 0 },
+
+  // --- ELECTRIC ---
+  { type: 'ELECTRIC', difficulty: 1, q: 'Which famous clock tower stands at the Palace of Westminster in London?', options: ['Big Ben', 'Eiffel Tower', 'Leaning Tower', 'Brandenburg Gate'], answer: 0 },
+  { type: 'ELECTRIC', difficulty: 2, q: 'Which Italian scientist invented the first electric battery (voltaic pile)?', options: ['Alessandro Volta', 'Galileo Galilei', 'Leonardo da Vinci', 'Marco Polo'], answer: 0 },
+
+  // --- ICE ---
+  { type: 'ICE', difficulty: 1, q: 'Which tall, snowy mountain range stretches across France, Switzerland, Italy, and Austria?', options: ['The Alps', 'The Andes', 'The Rockies', 'The Himalayas'], answer: 0 },
+  { type: 'ICE', difficulty: 2, q: 'What is the highest mountain peak in the Alps?', options: ['Mont Blanc', 'Matterhorn', 'Mount Etna', 'Ben Nevis'], answer: 0 },
+
+  // --- FIGHTING ---
+  { type: 'FIGHTING', difficulty: 1, q: 'In which ancient European city did the Olympic Games begin?', options: ['Olympia (Greece)', 'Rome (Italy)', 'Paris (France)', 'Madrid (Spain)'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 2, q: 'What famous ancient arena in Rome hosted gladiator contests?', options: ['The Colosseum', 'The Parthenon', 'Stonehenge', 'The Louvre'], answer: 0 },
+
+  // --- POISON ---
+  { type: 'POISON', difficulty: 1, q: 'Which medieval pandemic spread across Europe in the 14th century?', options: ['The Black Death', 'Scurvy', 'Smallpox', 'Polio'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'Which Scottish scientist discovered penicillin, the world\'s first antibiotic?', options: ['Alexander Fleming', 'Isaac Newton', 'Charles Darwin', 'James Watt'], answer: 0 },
+
+  // --- GROUND ---
+  { type: 'GROUND', difficulty: 1, q: 'Which famous Spanish-speaking country shares the Iberian Peninsula with Portugal?', options: ['Spain', 'Italy', 'France', 'Greece'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'Which famous prehistoric stone circle stands on Salisbury Plain in England?', options: ['Stonehenge', 'Acropolis', 'Pompeii', 'Alhambra'], answer: 0 },
+
+  // --- FLYING ---
+  { type: 'FLYING', difficulty: 1, q: 'Which river flows through the heart of Paris past the Eiffel Tower?', options: ['River Seine', 'River Thames', 'Rhine River', 'Tagus River'], answer: 0 },
+  { type: 'FLYING', difficulty: 2, q: 'Which French brothers built and flew the first successful hot air balloon in 1783?', options: ['Montgolfier brothers', 'Wright brothers', 'Grimm brothers', 'Lumière brothers'], answer: 0 },
+
+  // --- PSYCHIC ---
+  { type: 'PSYCHIC', difficulty: 1, q: 'Which world-famous museum in Paris is home to the Mona Lisa?', options: ['The Louvre', 'British Museum', 'Prado Museum', 'Rijksmuseum'], answer: 0 },
+  { type: 'PSYCHIC', difficulty: 2, q: 'Who painted the Mona Lisa during the Italian Renaissance?', options: ['Leonardo da Vinci', 'Pablo Picasso', 'Vincent van Gogh', 'Claude Monet'], answer: 0 },
+
+  // --- BUG ---
+  { type: 'BUG', difficulty: 1, q: 'Which European country is famous for producing Swiss cheese and chocolate?', options: ['Switzerland', 'Spain', 'Ireland', 'Portugal'], answer: 0 },
+  { type: 'BUG', difficulty: 2, q: 'Which European city is the capital of Belgium and headquarters of the EU?', options: ['Brussels', 'Amsterdam', 'Berlin', 'Lisbon'], answer: 0 },
+
+  // --- ROCK ---
+  { type: 'ROCK', difficulty: 1, q: 'Which famous white cliffs overlook the English Channel in southern England?', options: ['White Cliffs of Dover', 'Cliffs of Moher', 'Rock of Gibraltar', 'Matterhorn'], answer: 0 },
+  { type: 'ROCK', difficulty: 2, q: 'Which famous ancient marble temple overlooks Athens, Greece?', options: ['The Parthenon', 'The Colosseum', 'Notre-Dame', 'Sagrada Família'], answer: 0 },
+
+  // --- GHOST ---
+  { type: 'GHOST', difficulty: 1, q: 'Which famous holiday has its ancient roots in the Celtic festival of Samhain in Ireland?', options: ['Halloween', 'Easter', 'May Day', 'Bastille Day'], answer: 0 },
+  { type: 'GHOST', difficulty: 2, q: 'Which historic cathedral in Paris is famous for its gothic gargoyles and bell towers?', options: ['Notre-Dame', 'Westminster Abbey', 'St. Peter\'s Basilica', 'Cologne Cathedral'], answer: 0 },
+
+  // --- DRAGON ---
+  { type: 'DRAGON', difficulty: 1, q: 'Which country in the United Kingdom has a red dragon on its flag?', options: ['Wales', 'Scotland', 'England', 'Northern Ireland'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'What is the capital city of Germany?', options: ['Berlin', 'Munich', 'Frankfurt', 'Hamburg'], answer: 0 },
+
+  // --- DARK ---
+  { type: 'DARK', difficulty: 1, q: 'Which European country is famous for the historic city of Lisbon and pastel de nata?', options: ['Portugal', 'Germany', 'Belgium', 'Austria'], answer: 0 },
+  { type: 'DARK', difficulty: 2, q: 'Which famous English playwright wrote "Hamlet", "Macbeth", and "Romeo and Juliet"?', options: ['William Shakespeare', 'Charles Dickens', 'Jane Austen', 'J.R.R. Tolkien'], answer: 0 },
+
+  // --- STEEL ---
+  { type: 'STEEL', difficulty: 1, q: 'Which towering iron landmark in Paris was built for the 1889 World\'s Fair?', options: ['Eiffel Tower', 'Big Ben', 'Atomium', 'Brandenburg Gate'], answer: 0 },
+  { type: 'STEEL', difficulty: 2, q: 'Which German city is home to the historic Brandenburg Gate?', options: ['Berlin', 'Hamburg', 'Cologne', 'Stuttgart'], answer: 0 },
+
+  // --- FAIRY ---
+  { type: 'FAIRY', difficulty: 1, q: 'Which German brothers collected classic fairy tales like Cinderella and Hansel and Gretel?', options: ['Brothers Grimm', 'Montgolfier Brothers', 'Wright Brothers', 'Lumière Brothers'], answer: 0 },
+  { type: 'FAIRY', difficulty: 2, q: 'Which fairy-tale castle in Bavaria, Germany inspired Disney\'s Sleeping Beauty Castle?', options: ['Neuschwanstein Castle', 'Windsor Castle', 'Edinburgh Castle', 'Versailles'], answer: 0 }
+];
+
+
 
 const DEFAULT_QUESTIONS = OG_REGION_QUESTIONS;
 

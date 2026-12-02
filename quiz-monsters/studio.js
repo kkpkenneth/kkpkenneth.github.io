@@ -128,7 +128,7 @@ function ensureStudioObstacleControlsInDOM() {
     quizBtn.id = 'studioModeQuizBtn';
     quizBtn.type = 'button';
     quizBtn.className = 'pixel-btn bg-slate-700 text-slate-200 text-[8px] px-2.5 py-1';
-    quizBtn.textContent = 'QUIZ PICS';
+    quizBtn.textContent = 'QUIZ';
     headerBar.insertBefore(quizBtn, closeBtn);
   }
 

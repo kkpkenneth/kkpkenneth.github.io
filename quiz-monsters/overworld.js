@@ -1,11 +1,12 @@
 /********************************************************************
  * overworld.js
  * 8-Region Overworld Engine, Tiered +10 Dex Portal Unlocks,
- * Yellow Asterisk (*) on Completed Areas, Water/Flying Surf Filter,
- * Deep-Sea Freshwater Exclusion, Respawning Ultra Beasts & Paradox
- * Pokemon at Random Walkable Coordinates on Every Map Entry,
- * Letter-Based Pokemon Calls (1st, 3rd, 4th-last, 2nd-last),
- * Chef + Nurse Party Healing & 60 FPS Optimized Render Loop
+ * Silver (*) Non-Legendary & Gold (*) Full Area & World Completion
+ * Asterisks, Water/Flying Surf Filter, Deep-Sea Freshwater Exclusion,
+ * Respawning Ultra Beasts & Paradox Pokemon at Random Walkable
+ * Coordinates on Every Map Entry, Letter-Based Pokemon Calls
+ * (1st, 3rd, 4th-last, 2nd-last), Chef + Nurse Party Healing &
+ * 60 FPS Optimized Render Loop
  ********************************************************************/
 
 const HUMAN_SKIN_PALETTE = [
@@ -86,36 +87,150 @@ function randomizeRespawningBossLocationsForCurrentMap() {
   });
 }
 
-function isAreaPokedexComplete(mapObj) {
-  if (!mapObj || !state || !Array.isArray(state.dex)) return false;
+function getAreaCompletionStatus(mapObj) {
+  if (!mapObj || !state || !Array.isArray(state.dex)) {
+    return { tier: 'NONE', html: '', caught: 0, total: 0 };
+  }
+
   const caughtIds = new Set(state.dex.map(p => (p.id || '').toLowerCase()));
-  const requiredIds = new Set();
+  const nonLegendaries = new Set();
+  const legendaries = new Set();
 
   if (Array.isArray(mapObj.encounters)) {
     mapObj.encounters.forEach(id => {
-      if (id) requiredIds.add(id.toLowerCase());
+      const clean = (id || '').toLowerCase();
+      if (!clean) return;
+      if (isLegendarySpeciesId(clean)) legendaries.add(clean);
+      else nonLegendaries.add(clean);
     });
   }
   if (Array.isArray(mapObj.npcs)) {
     mapObj.npcs.forEach(npc => {
       if (npc.isMonster || npc.monsterId) {
         const monId = getCanonicalLegendaryId(npc);
-        if (monId) requiredIds.add(monId);
+        if (!monId) return;
+        const isLeg = Boolean(npc.isLegendary || npc.isUltraBeast || npc.isParadox || isLegendarySpeciesId(monId));
+        if (isLeg) legendaries.add(monId);
+        else nonLegendaries.add(monId);
       }
     });
   }
   if (Array.isArray(mapObj.pokeNpcs)) {
     mapObj.pokeNpcs.forEach(p => {
       const monId = getCanonicalLegendaryId(p);
-      if (monId) requiredIds.add(monId);
+      if (!monId) return;
+      const isLeg = Boolean(p.isLegendary || p.isUltraBeast || p.isParadox || isLegendarySpeciesId(monId));
+      if (isLeg) legendaries.add(monId);
+      else nonLegendaries.add(monId);
     });
   }
 
-  if (requiredIds.size === 0) return false;
-  for (const reqId of requiredIds) {
-    if (!caughtIds.has(reqId)) return false;
+  const allIds = new Set([...nonLegendaries, ...legendaries]);
+  if (allIds.size === 0) {
+    return { tier: 'NONE', html: '', caught: 0, total: 0 };
   }
-  return true;
+
+  const caughtCount = [...allIds].filter(id => caughtIds.has(id)).length;
+  const allCaught = caughtCount === allIds.size;
+  const allNonLegCaught = nonLegendaries.size > 0 && [...nonLegendaries].every(id => caughtIds.has(id));
+
+  if (allCaught) {
+    return {
+      tier: 'GOLD',
+      html: ' <span class="text-amber-400 font-bold drop-shadow-[1px_1px_0_#000]" title="All Pokemon in this area caught!">*</span>',
+      caught: caughtCount,
+      total: allIds.size
+    };
+  }
+  if (allNonLegCaught) {
+    return {
+      tier: 'SILVER',
+      html: ' <span class="text-slate-300 font-bold drop-shadow-[1px_1px_0_#000]" title="All non-legendary Pokemon in this area caught!">*</span>',
+      caught: caughtCount,
+      total: allIds.size
+    };
+  }
+  return {
+    tier: 'NONE',
+    html: '',
+    caught: caughtCount,
+    total: allIds.size
+  };
+}
+
+window.getAreaCompletionStatus = getAreaCompletionStatus;
+
+function getWorldCompletionStatus() {
+  if (typeof WORLD_MAPS === 'undefined' || !state || !Array.isArray(state.dex)) {
+    return { tier: 'NONE', html: '', caught: 0, total: 0 };
+  }
+
+  const caughtIds = new Set(state.dex.map(p => (p.id || '').toLowerCase()));
+  const nonLegendaries = new Set();
+  const legendaries = new Set();
+
+  Object.values(WORLD_MAPS).forEach(mapObj => {
+    if (!mapObj) return;
+    if (Array.isArray(mapObj.encounters)) {
+      mapObj.encounters.forEach(id => {
+        const clean = (id || '').toLowerCase();
+        if (!clean) return;
+        if (isLegendarySpeciesId(clean)) legendaries.add(clean);
+        else nonLegendaries.add(clean);
+      });
+    }
+    if (Array.isArray(mapObj.npcs)) {
+      mapObj.npcs.forEach(npc => {
+        if (npc.isMonster || npc.monsterId) {
+          const monId = getCanonicalLegendaryId(npc);
+          if (!monId) return;
+          const isLeg = Boolean(npc.isLegendary || npc.isUltraBeast || npc.isParadox || isLegendarySpeciesId(monId));
+          if (isLeg) legendaries.add(monId);
+          else nonLegendaries.add(monId);
+        }
+      });
+    }
+    if (Array.isArray(mapObj.pokeNpcs)) {
+      mapObj.pokeNpcs.forEach(p => {
+        const monId = getCanonicalLegendaryId(p);
+        if (!monId) return;
+        const isLeg = Boolean(p.isLegendary || p.isUltraBeast || p.isParadox || isLegendarySpeciesId(monId));
+        if (isLeg) legendaries.add(monId);
+        else nonLegendaries.add(monId);
+      });
+    }
+  });
+
+  const allIds = new Set([...nonLegendaries, ...legendaries]);
+  if (allIds.size === 0) return { tier: 'NONE', html: '', caught: 0, total: 0 };
+
+  const caughtCount = [...allIds].filter(id => caughtIds.has(id)).length;
+  const allCaught = caughtCount === allIds.size;
+  const allNonLegCaught = nonLegendaries.size > 0 && [...nonLegendaries].every(id => caughtIds.has(id));
+
+  if (allCaught) {
+    return {
+      tier: 'GOLD',
+      html: ' <span class="text-amber-400 font-bold drop-shadow-[1px_1px_0_#000]" title="Whole world completed! All Pokemon caught!">*</span>',
+      caught: caughtCount,
+      total: allIds.size
+    };
+  }
+  if (allNonLegCaught) {
+    return {
+      tier: 'SILVER',
+      html: ' <span class="text-slate-300 font-bold drop-shadow-[1px_1px_0_#000]" title="All non-legendary Pokemon across the world caught!">*</span>',
+      caught: caughtCount,
+      total: allIds.size
+    };
+  }
+  return { tier: 'NONE', html: '', caught: caughtCount, total: allIds.size };
+}
+
+window.getWorldCompletionStatus = getWorldCompletionStatus;
+
+function isAreaPokedexComplete(mapObj) {
+  return getAreaCompletionStatus(mapObj).tier === 'GOLD';
 }
 
 function getRequiredDexForRegion(regionMode) {
@@ -637,12 +752,13 @@ function syncWorldMapButtonState() {
   const mapBtn = document.getElementById('overworldMapBtn');
   if (!mapBtn || typeof state === 'undefined') return;
   const caught = state.dex ? state.dex.length : 1;
+  const worldComp = getWorldCompletionStatus();
   if (caught < 20) {
     mapBtn.className = 'pixel-btn bg-slate-600 hover:bg-slate-500 text-slate-300 text-[7px] sm:text-[9px] px-2.5 py-2 sm:px-3 sm:py-2 grayscale opacity-80';
-    mapBtn.innerHTML = `MAP (${caught}/20)`;
+    mapBtn.innerHTML = `MAP (${caught}/20)${worldComp.html}`;
   } else {
     mapBtn.className = 'pixel-btn bg-indigo-600 hover:bg-indigo-500 text-white text-[7px] sm:text-[9px] px-2.5 py-2 sm:px-3 sm:py-2';
-    mapBtn.innerHTML = `MAP`;
+    mapBtn.innerHTML = `MAP${worldComp.html}`;
   }
 }
 
@@ -707,8 +823,8 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
         : (mapObj?.theme?.groundA || fallbackMeta.bg);
 
       const areaTitle = OG_REGION_AREA_NAMES[mapKey] || (mapObj ? mapObj.name.replace(/\s*\([^)]*\)\s*/g, '') : fallbackMeta.name);
-      const areaComplete = isAreaPokedexComplete(mapObj);
-      const starHtml = areaComplete ? ' <span class="text-amber-300 font-bold drop-shadow-[1px_1px_0_#000]">*</span>' : '';
+      const areaComp = getAreaCompletionStatus(mapObj);
+      const starHtml = areaComp.html;
       const thumbUrl = mapObj ? renderMapThumbnailDataURL(mapObj) : '';
       const isHubPortal = (
         mapKey === 'CENTER' || mapKey === 'HONG_KONG' ||
@@ -1101,8 +1217,8 @@ function updateOverworldHUD() {
   const zoneSub = document.getElementById('zoneSubBadge');
   const promptEl = document.getElementById('npcPromptBanner');
 
-  const areaComplete = isAreaPokedexComplete(mapObj);
-  const starHtml = areaComplete ? ' <span class="text-amber-400 font-bold drop-shadow-[1px_1px_0_#000]">*</span>' : '';
+  const areaComp = getAreaCompletionStatus(mapObj);
+  const starHtml = areaComp.html;
 
   if (coordsText) {
     const itemsLeft = Array.isArray(state.floorItems) ? state.floorItems.length : 0;

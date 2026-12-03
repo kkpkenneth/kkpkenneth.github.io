@@ -73,7 +73,7 @@
       <div class="crt-overlay absolute inset-0 z-10"></div>
       <div class="w-full flex justify-between items-center text-[9px] text-amber-300/80 z-20">
         <span>VER 10.0 - FULL 1025 NATIONAL DEX &amp; 8 REGIONS</span>
-        <span>EXPLORE 62 HABITAT BIOMES ACROSS THE GLOBE</span>
+        <span>EXPLORE 77 HABITAT BIOMES ACROSS THE GLOBE</span>
       </div>
 
       <div class="my-auto flex flex-col items-center z-20 max-w-xl">
@@ -110,7 +110,7 @@
 
       <div class="w-full retro-box-dark p-3 z-20 grid grid-cols-1 sm:grid-cols-3 gap-2 text-[8px] sm:text-[9px] text-slate-300">
         <div><span class="text-amber-400">EASED 1-TILE STEP:</span> WASD / ARROWS</div>
-        <div><span class="text-emerald-400">62 BIOME MAPS:</span> 8 WORLD REGIONS</div>
+        <div><span class="text-emerald-400">77 BIOME MAPS:</span> 8 WORLD REGIONS</div>
         <div><span class="text-pink-400">COMPACT SAVE CODE:</span> ONE-LINE EXPORT</div>
       </div>
     </section>
@@ -126,7 +126,7 @@
           <span id="zoneDotIndicator" class="inline-block w-2 h-2 sm:w-2.5 sm:h-2.5 rounded-full bg-emerald-600 shrink-0"></span>
           <div class="min-w-0">
             <div id="zoneNameBadge" class="text-[9px] sm:text-[10px] font-bold text-slate-900 truncate">BEIGE VILLAGE</div>
-            <div id="zoneSubBadge" class="hidden sm:block text-[8px] text-slate-600 truncate">EXITS: N-MOUNTAIN - E-DESERT - S-BEACH - W-FOREST</div>
+            <div id="zoneSubBadge" class="hidden sm:block text-[8px] text-slate-600 truncate">N: Slate Mountain - E: Scarlet Savanna - S: Golden Coast - W: Teal Forest</div>
           </div>
         </div>
 
@@ -569,9 +569,9 @@
           <strong class="text-sky-900 block mb-1">Version 10.0 (Latest Update)</strong>
           - Complete 1,025 National Dex (Gen 1 through Gen 9 Paldea) with 60 FPS offscreen canvas caching &amp; O(1) lookup optimization.<br>
           - 16x16 Visual Vocabulary Clue Pop-up Window (VISUAL_QUESTIONS) for the 4th move slot (Wild Move) + 3rd Studio tab.<br>
-          - Visual National Roster Toggle (ALL / CAUGHT / MISSING) in the top bar.<br>
+          - Regional Water &amp; Deep-Sea Surf Encounters divided across all 8 worlds + blue SURF badges in the Area Hint modal.<br>
           - South America Region (100 Dex) &amp; Antarctica Region (110 Dex) with Paradise Bay and respawning Ultra Beasts &amp; Paradox Bosses.<br>
-          - Custom 4-Letter Pokémon Call System (1st, 3rd, 4th-last, and 2nd-last letters), Silver (*) / Gold (**) Area Completion Asterisks, Ultra-Compact Save Codes (QM9:...) &amp; Country Chef / Nurse full party healing.
+          - Custom 4-Letter Pokémon Call System (1st, 3rd, 4th-last, and 2nd-last letters), Silver (*) / Gold (*) Area &amp; World Completion Asterisks, Ultra-Compact Save Codes (QM9:...) &amp; Country Chef / Nurse full party healing.
         </div>
 
         <div class="bg-amber-50 border-l-4 border-amber-600 p-2 rounded">
@@ -774,7 +774,7 @@
     if (!window.state) {
       window.state = {
         screen: 'TITLE',
-        currentMapId: 'CENTER',
+        currentMapId: 'VILLAGE',
         questions: (typeof DEFAULT_QUESTIONS !== 'undefined') ? safeClone(DEFAULT_QUESTIONS) : [],
         dex: [],
         activeDexIndex: 0,
@@ -1075,13 +1075,19 @@
       const areaName = mapObj ? mapObj.name.replace(/\s*\([^)]*\)\s*/g, '').toUpperCase() : 'CURRENT AREA';
       if (titleEl) titleEl.textContent = `AREA HINT: ${areaName}`;
 
-      // Collect unique Pokémon in the current area (wild encounters + overworld NPCs)
+      // Collect unique Pokémon in the current area (wild encounters + surf water encounters + overworld NPCs)
       const areaEntries = new Map();
       if (mapObj) {
         if (Array.isArray(mapObj.encounters)) {
           mapObj.encounters.forEach(id => {
             const key = (id || '').toLowerCase();
             if (key && !areaEntries.has(key)) areaEntries.set(key, 'WILD');
+          });
+        }
+        if (Array.isArray(mapObj.waterEncounters)) {
+          mapObj.waterEncounters.forEach(id => {
+            const key = (id || '').toLowerCase();
+            if (key && !areaEntries.has(key)) areaEntries.set(key, 'SURF');
           });
         }
         if (Array.isArray(mapObj.npcs)) {
@@ -1139,6 +1145,10 @@
       const frag = document.createDocumentFragment();
       filtered.forEach(({ sp, sourceTag }) => {
         const isCaught = caughtSet.has(sp.id.toLowerCase());
+        const badgeClass = (sourceTag === 'LEGENDARY' || sourceTag === 'BOSS')
+          ? 'bg-amber-400 text-slate-950'
+          : (sourceTag === 'SURF' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-white');
+
         const card = document.createElement('div');
         card.className = `rounded border-2 p-2 flex flex-col items-center text-center gap-1 ${
           isCaught
@@ -1147,7 +1157,7 @@
         }`;
         card.innerHTML = `
           <div class="w-full flex items-center justify-between text-[7px] font-bold">
-            <span class="px-1 rounded ${sourceTag === 'BOSS' ? 'bg-amber-400 text-slate-950' : 'bg-slate-800 text-white'}">${sourceTag}</span>
+            <span class="px-1 rounded ${badgeClass}">${sourceTag}</span>
           </div>
           <div class="w-14 h-14 rounded p-1 border ${isCaught ? 'bg-slate-900 border-emerald-700' : 'bg-slate-800 border-slate-600'} flex items-center justify-center">
             <div class="w-full h-full ${isCaught ? '' : 'grayscale opacity-35 brightness-50'}">
@@ -1289,7 +1299,8 @@
         portal110: cnt >= 110
       };
 
-      const mapId = data.m || data.currentMapId;
+      let mapId = data.m || data.currentMapId;
+      if (mapId === 'CENTER') mapId = 'VILLAGE';
       if (mapId && typeof WORLD_MAPS !== 'undefined' && WORLD_MAPS[mapId]) {
         window.state.currentMapId = mapId;
       }
@@ -1381,7 +1392,7 @@
       window.state.dex = [createMonsterInstance(pikachuSpecies)];
       window.state.activeDexIndex = 0;
       window.state.streak = 0;
-      window.state.currentMapId = 'CENTER';
+      window.state.currentMapId = 'VILLAGE';
       window.state.defeatedLegendariesInArea = [];
       window.state.unlockedMilestones = {
         map20: false, fly30: false, portal50: false, portal60: false,

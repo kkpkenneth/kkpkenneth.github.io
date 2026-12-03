@@ -1,10 +1,12 @@
 /********************************************************************
  * maps.js
- * 32 Areas (25 Original Region + 7 East Asia Region)
- * - 4 Corner Areas (AURORA_RIDGE, CYBER_NEXUS, SUNKEN_RUINS, MOON)
- *   are detached and accessible ONLY via Fly.
- * - All other areas are bidirectionally linked on the 5x5 Grand Map.
- * - Zero overlapping wild Pokémon encounters across all areas.
+ * 77 Areas across 8 World Regions:
+ * - Chroma Archipelago (25), East Asia (8), West Europe (8),
+ *   North America (8), Southern Africa (8), Oceania (8),
+ *   South America (7), Antarctica (5)
+ * - 4 Corner Areas (TUNDRA, ZONE, OCEAN, BADLANDS)
+ *   and NORTH_KOREA are detached and accessible ONLY via Fly.
+ * - Regional Water & Deep-Sea Encounters divided across all 8 worlds.
  ********************************************************************/
 
 const MAP_COLS = 28;
@@ -15,39 +17,39 @@ const TILE_SIZE = 32;
 const OG_REGION_FULL_NAME = 'CHROMA ARCHIPELAGO';
 
 const GRAND_MAP_5X5_GRID = [
-  ['AURORA_RIDGE', 'WIND_TEMPLE', 'GLACIER',  'METEOR_CRATER', 'CYBER_NEXUS'],
-  ['SPIRE',        'NORTHWEST',   'MOUNTAIN', 'NORTHEAST',     'FOUNDRY'],
-  ['SANCTUARY',    'FOREST',      'CENTER',   'DESERT',        'ONSEN'],
-  ['KALOS_GROVE',  'SOUTHWEST',   'BEACH',    'SOUTHEAST',     'VOLCANO'],
-  ['SUNKEN_RUINS', 'BRAMBLE',     'ABYSS',    'SHADOW_ALLEY',  'MOON']
+  ['TUNDRA',    'TAIGA',  'CLIFF',    'LAKE',     'ZONE'],
+  ['CAVE',      'PINES',  'MOUNTAIN', 'DESERT',   'TOWN'],
+  ['SHRUBLAND', 'FOREST', 'VILLAGE',  'SAVANNA',  'GEYSER'],
+  ['JUNGLE',    'SWAMP',  'COAST',    'REEF',     'VOLCANO'],
+  ['OCEAN',     'WOODS',  'ABYSS',    'DISTRICT', 'BADLANDS']
 ];
 
 const OG_REGION_AREA_NAMES = {
-  AURORA_RIDGE:  'Obsidian Tundra',
-  WIND_TEMPLE:   'Azure Taiga',
-  GLACIER:       'Cyan Cliff',
-  METEOR_CRATER: 'Indigo Lake',
-  CYBER_NEXUS:   'Neon Zone',
-  SPIRE:         'Magenta Cave',
-  NORTHWEST:     'Cobalt Boreal',
-  MOUNTAIN:      'Slate Mountain',
-  NORTHEAST:     'Amber Desert',
-  FOUNDRY:       'Gray Town',
-  SANCTUARY:     'Magenta Shrubland',
-  FOREST:        'Teal Forest',
-  CENTER:        'Beige Village',
-  DESERT:        'Scarlet Savanna',
-  ONSEN:         'Silver Geyser',
-  KALOS_GROVE:   'Jade Jungle',
-  SOUTHWEST:     'Emerald Swamp',
-  BEACH:         'Golden Coast',
-  SOUTHEAST:     'Bronze Reef',
-  VOLCANO:       'Crimson Volcano',
-  SUNKEN_RUINS:  'Sapphire Ocean',
-  BRAMBLE:       'Purple Woods',
-  ABYSS:         'Navy Abyss',
-  SHADOW_ALLEY:  'Obsidian Urban',
-  MOON:          'Ruby Badlands'
+  TUNDRA:    'Onyx Tundra',
+  TAIGA:     'Azure Taiga',
+  CLIFF:     'Cyan Cliff',
+  LAKE:      'Indigo Lake',
+  ZONE:      'Neon Zone',
+  CAVE:      'Magenta Cave',
+  PINES:     'Cobalt Pines',
+  MOUNTAIN:  'Slate Mountain',
+  DESERT:    'Amber Desert',
+  TOWN:      'Gray Town',
+  SHRUBLAND: 'Fuchsia Shrubland',
+  FOREST:    'Teal Forest',
+  VILLAGE:   'Beige Village',
+  SAVANNA:   'Scarlet Savanna',
+  GEYSER:    'Silver Geyser',
+  JUNGLE:    'Jade Jungle',
+  SWAMP:     'Emerald Swamp',
+  COAST:     'Golden Coast',
+  REEF:      'Bronze Reef',
+  VOLCANO:   'Crimson Volcano',
+  OCEAN:     'Sapphire Ocean',
+  WOODS:     'Purple Woods',
+  ABYSS:     'Navy Abyss',
+  DISTRICT:  'Obsidian District',
+  BADLANDS:  'Ruby Badlands'
 };
 
 // 2. East Asia Region 3x3 Grand Map (8 Areas)
@@ -132,7 +134,7 @@ const ULTRA_BEAST_IDS = new Set([
 ]);
 
 const DEEP_SEA_MAP_IDS = new Set([
-  'ABYSS', 'SUNKEN_RUINS', 'TONGA', 'DRAKE_ICEBERG', 'WEDDELL_PACK',
+  'ABYSS', 'OCEAN', 'TONGA', 'DRAKE_ICEBERG', 'WEDDELL_PACK',
   'ROSS_SHELF', 'MOZAMBIQUE', 'BAHAMAS', 'PORTUGAL', 'SOLOMON_ISLANDS', 'TUVALU'
 ]);
 
@@ -143,52 +145,73 @@ const FRESHWATER_ONLY_FISH_IDS = new Set([
 ]);
 
 const FALLBACK_AREA_META = {
-  CENTER:             { name: 'Beige Village',            bg: '#d6b37c' },
-  SOUTH_AFRICA:       { name: 'Table Mesa Hub',           bg: '#065f46' },
-  LESOTHO:            { name: 'Maloti Sky Kingdom',       bg: '#1e3a8a' },
-  ESWATINI:           { name: 'Ezulwini Sibebe',          bg: '#3f6212' },
-  BOTSWANA:           { name: 'Okavango Baobab',          bg: '#0284c7' },
-  NAMIBIA:            { name: 'Sossusvlei Dunes',         bg: '#c2410c' },
-  ZIMBABWE:           { name: 'Great Ruins Valley',       bg: '#57534e' },
-  ZAMBIA:             { name: 'Mosi-oa-Tunya Falls',      bg: '#0f766e' },
-  MOZAMBIQUE:         { name: 'Bazaruto Coral Coast',     bg: '#0369a1' },
-  CANADA:             { name: 'Maple Boreal Hub',         bg: '#7f1d1d' },
-  USA:                { name: 'Liberty Canyon',           bg: '#1e3a8a' },
-  MEXICO:             { name: 'Sun Pyramid Sierra',       bg: '#b45309' },
-  BAHAMAS:            { name: 'Nassau Coral Cay',         bg: '#0284c7' },
-  CUBA:               { name: 'Havana Malecon',           bg: '#0f766e' },
-  JAMAICA:            { name: 'Blue Mountain Bay',        bg: '#14532d' },
-  HAITI:              { name: 'Citadelle Peak',           bg: '#1e3a8a' },
-  DOMINICAN_REPUBLIC: { name: 'Amber Quisqueya',          bg: '#0369a1' },
-  UK:                 { name: 'Royal Thames Hub',         bg: '#1e293b' },
-  IRELAND:            { name: 'Emerald Causeway',         bg: '#14532d' },
-  FRANCE:             { name: 'Lumiere Lavender',         bg: '#4c1d95' },
-  GERMANY:            { name: 'Bavarian Forest',          bg: '#1e293b' },
-  SPAIN:              { name: 'Iberian Sierra',           bg: '#b45309' },
-  PORTUGAL:           { name: 'Atlantic Douro',           bg: '#0369a1' },
-  NETHERLANDS:        { name: 'Tulip Polder',             bg: '#047857' },
-  BELGIUM:            { name: 'Atomium Plaza',            bg: '#334155' },
-  NORTH_KOREA:        { name: 'Granite Monolith',         bg: '#334155' },
-  AUSTRALIA:          { name: 'Outback Reef Hub',         bg: '#c2410c' },
-  NEW_ZEALAND:        { name: 'Rotorua Kiwi Fjord',       bg: '#065f46' },
-  TUVALU:             { name: 'Funafuti Atoll Strip',     bg: '#0284c7' },
-  SAMOA:              { name: 'Upolu Fale Lagoon',        bg: '#0d9488' },
-  FIJI:               { name: 'Nadi Sleeping Giant',      bg: '#0369a1' },
-  TONGA:              { name: 'Haapai Whale Trench',      bg: '#1e3a8a' },
-  VANUATU:            { name: 'Yasur Ash Caldera',        bg: '#7f1d1d' },
-  SOLOMON_ISLANDS:    { name: 'Marovo Blue Lagoon',       bg: '#047857' },
-  ECUADOR:            { name: 'Equatorial Galapagos Hub', bg: '#065f46' },
-  PERU:               { name: 'Andean Machu Sanctuary',   bg: '#57534e' },
-  BOLIVIA:            { name: 'Uyuni Mirror Salt Flats',  bg: '#0284c7' },
-  PARAGUAY:           { name: 'Gran Chaco Wetlands',      bg: '#14532d' },
-  CHILE:              { name: 'Atacama Starlight Desert', bg: '#7c2d12' },
-  ARGENTINA:          { name: 'Patagonia Pampas',         bg: '#0284c7' },
-  URUGUAY:            { name: 'Rambla Plata Coast',       bg: '#0369a1' },
-  PARADISE_BAY:       { name: 'Paradise Bay Hub',         bg: '#0284c7' },
-  DRAKE_ICEBERG:      { name: 'Drake Passage Icebergs',   bg: '#0369a1' },
-  WEDDELL_PACK:       { name: 'Weddell Pack Ice',         bg: '#0284c7' },
-  ROSS_SHELF:         { name: 'Ross Ice Shelf',           bg: '#0369a1' },
-  VOSTOK_DOME:        { name: 'Subglacial Vostok Dome',   bg: '#0f172a' }
+  VILLAGE:            { name: 'Beige Village',      bg: '#d6b37c' },
+
+  // East Asia
+  HONG_KONG:          { name: 'Ivory Metro',        bg: '#1e293b' },
+  MACAU:              { name: 'Gilded Casino',      bg: '#064e3b' },
+  CHINA:              { name: 'Vermilion Wall',     bg: '#7f1d1d' },
+  TAIWAN:             { name: 'Viridian Isle',      bg: '#065f46' },
+  JAPAN:              { name: 'Monster Island',     bg: '#4c1d95' },
+  SOUTH_KOREA:        { name: 'Electric Plaza',     bg: '#1e1b4b' },
+  MONGOLIA:           { name: 'Khaki Steppe',       bg: '#ca8a04' },
+  NORTH_KOREA:        { name: 'Granite Monolith',   bg: '#334155' },
+
+  // West Europe
+  UK:                 { name: 'Royal Wharf',        bg: '#1e293b' },
+  IRELAND:            { name: 'Clover Causeway',    bg: '#14532d' },
+  FRANCE:             { name: 'Lavender Fields',    bg: '#4c1d95' },
+  GERMANY:            { name: 'Charcoal Glade',     bg: '#1e293b' },
+  SPAIN:              { name: 'Saffron Sierra',     bg: '#b45309' },
+  PORTUGAL:           { name: 'Cerulean Harbor',    bg: '#0369a1' },
+  NETHERLANDS:        { name: 'Tangerine Polder',   bg: '#047857' },
+  BELGIUM:            { name: 'Copper Square',      bg: '#334155' },
+
+  // North America
+  CANADA:             { name: 'Maple Boreal',       bg: '#7f1d1d' },
+  USA:                { name: 'Rust Canyon',        bg: '#1e3a8a' },
+  MEXICO:             { name: 'Ochre Pyramid',      bg: '#b45309' },
+  BAHAMAS:            { name: 'Turquoise Cay',      bg: '#0284c7' },
+  CUBA:               { name: 'Coral Malecon',      bg: '#0f766e' },
+  JAMAICA:            { name: 'Verdant Ridge',      bg: '#14532d' },
+  HAITI:              { name: 'Maroon Peak',        bg: '#1e3a8a' },
+  DOMINICAN_REPUBLIC: { name: 'Topaz Cove',         bg: '#0369a1' },
+
+  // Southern Africa
+  SOUTH_AFRICA:       { name: 'Terracotta Mesa',    bg: '#065f46' },
+  LESOTHO:            { name: 'Cloudy Plateau',     bg: '#1e3a8a' },
+  ESWATINI:           { name: 'Olive Crag',         bg: '#3f6212' },
+  BOTSWANA:           { name: 'Aqua Delta',         bg: '#0284c7' },
+  NAMIBIA:            { name: 'Sienna Dunes',       bg: '#c2410c' },
+  ZIMBABWE:           { name: 'Basalt Ruins',       bg: '#57534e' },
+  ZAMBIA:             { name: 'Misty Falls',        bg: '#0f766e' },
+  MOZAMBIQUE:         { name: 'Lapis Shoal',        bg: '#0369a1' },
+
+  // Oceania
+  AUSTRALIA:          { name: 'Cinnabar Outback',   bg: '#c2410c' },
+  NEW_ZEALAND:        { name: 'Mossy Fjord',        bg: '#065f46' },
+  TUVALU:             { name: 'Celadon Atoll',      bg: '#0284c7' },
+  SAMOA:              { name: 'Beryl Lagoon',       bg: '#0d9488' },
+  FIJI:               { name: 'Orchid Valley',      bg: '#0369a1' },
+  TONGA:              { name: 'Midnight Trench',    bg: '#1e3a8a' },
+  VANUATU:            { name: 'Ashen Caldera',      bg: '#7f1d1d' },
+  SOLOMON_ISLANDS:    { name: 'Malachite Strait',   bg: '#047857' },
+
+  // South America
+  ECUADOR:            { name: 'Chartreuse Haven',   bg: '#065f46' },
+  PERU:               { name: 'Quartz Sanctuary',   bg: '#57534e' },
+  BOLIVIA:            { name: 'Alabaster Flats',    bg: '#0284c7' },
+  PARAGUAY:           { name: 'Sage Wetlands',      bg: '#14532d' },
+  CHILE:              { name: 'Starlight Basin',    bg: '#7c2d12' },
+  ARGENTINA:          { name: 'Glacial Pampas',     bg: '#0284c7' },
+  URUGUAY:            { name: 'Pearl Estuary',      bg: '#0369a1' },
+
+  // Antarctica
+  PARADISE_BAY:       { name: 'Paradise Bay',       bg: '#0284c7' },
+  DRAKE_ICEBERG:      { name: 'Drake Passage',      bg: '#0369a1' },
+  WEDDELL_PACK:       { name: 'Weddell Pack',       bg: '#0284c7' },
+  ROSS_SHELF:         { name: 'Ross Shelf',         bg: '#0369a1' },
+  VOSTOK_DOME:        { name: 'Vostok Dome',        bg: '#0f172a' }
 };
 
 const REGION_PORTAL_TIERS = [
@@ -226,13 +249,13 @@ const LEGENDARY_MONSTER_IDS = new Set([
 
 const WORLD_MAPS = {
   // ====================================================================
-  // ROW 0: ['AURORA_RIDGE', 'WIND_TEMPLE', 'GLACIER', 'METEOR_CRATER', 'CYBER_NEXUS']
+  // ROW 0: ['TUNDRA', 'TAIGA', 'CLIFF', 'LAKE', 'ZONE']
   // ====================================================================
 
   // (0,0) DETACHED CORNER — FLY ONLY
-  AURORA_RIDGE: {
-    id: 'AURORA_RIDGE',
-    name: 'Obsidian Tundra',
+  TUNDRA: {
+    id: 'TUNDRA',
+    name: 'Onyx Tundra',
     subtitle: 'DETACHED CORNER • ACCESSIBLE BY FLY ONLY',
     theme: { groundA: '#0f172a', groundB: '#1e293b', path: '#7dd3fc', grass: '#0369a1', grassTip: '#38bdf8', tree: '#020617', treeTop: '#a855f7', rock: '#334155', rockLight: '#bae6fd', rockDark: '#0f172a' },
     encounters: ['turtwig', 'chimchar', 'piplup'],
@@ -268,11 +291,11 @@ const WORLD_MAPS = {
     ]
   },
 
-  // (0,1) E: Cyan Cliff • S: Cobalt Boreal
-  WIND_TEMPLE: {
-    id: 'WIND_TEMPLE',
+  // (0,1) E: Cyan Cliff • S: Cobalt Pines
+  TAIGA: {
+    id: 'TAIGA',
     name: 'Azure Taiga',
-    subtitle: 'E: Cyan Cliff • S: Cobalt Boreal',
+    subtitle: 'E: Cyan Cliff • S: Cobalt Pines',
     theme: { groundA: '#0369a1', groundB: '#0284c7', path: '#f0f9ff', grass: '#0d9488', grassTip: '#99f6e4', tree: '#0f172a', treeTop: '#38bdf8', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#1e293b' },
     encounters: ['chikorita', 'cyndaquil', 'totodile'],
     rows: [
@@ -298,8 +321,8 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      east:  { targetMap: 'GLACIER',   spawnX: 1,  spawnY: 9 },
-      south: { targetMap: 'NORTHWEST', spawnX: 13, spawnY: 1 }
+      east:  { targetMap: 'CLIFF', spawnX: 1,  spawnY: 9 },
+      south: { targetMap: 'PINES', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       {
@@ -311,12 +334,12 @@ const WORLD_MAPS = {
   },
 
   // (0,2) W: Azure Taiga • E: Indigo Lake • S: Slate Mountain
-  GLACIER: {
-    id: 'GLACIER',
+  CLIFF: {
+    id: 'CLIFF',
     name: 'Cyan Cliff',
     subtitle: 'W: Azure Taiga • E: Indigo Lake • S: Slate Mountain',
     theme: { groundA: '#bae6fd', groundB: '#7dd3fc', path: '#f0f9ff', grass: '#0284c7', grassTip: '#e0f2fe', tree: '#0f172a', treeTop: '#38bdf8' },
-    encounters: ['seel','shellder','jynx'],
+    encounters: ['seel', 'shellder', 'jynx'],
     rows: [
       "IIIIIIIIIIIIIIIIIIIIIIIIIIII",
       "I..IIII....PPPPPP....IIII..I",
@@ -340,9 +363,9 @@ const WORLD_MAPS = {
       "IIIIIIIIIIIIIEEIIIIIIIIIIIII"
     ],
     exits: {
-      west:  { targetMap: 'WIND_TEMPLE',   spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'METEOR_CRATER', spawnX: 1,  spawnY: 9 },
-      south: { targetMap: 'MOUNTAIN',      spawnX: 13, spawnY: 1 }
+      west:  { targetMap: 'TAIGA',    spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'LAKE',     spawnX: 1,  spawnY: 9 },
+      south: { targetMap: 'MOUNTAIN', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       {
@@ -359,8 +382,8 @@ const WORLD_MAPS = {
   },
 
   // (0,3) W: Cyan Cliff • S: Amber Desert
-  METEOR_CRATER: {
-    id: 'METEOR_CRATER',
+  LAKE: {
+    id: 'LAKE',
     name: 'Indigo Lake',
     subtitle: 'W: Cyan Cliff • S: Amber Desert',
     theme: { groundA: '#312e81', groundB: '#1e1b4b', path: '#cbd5e1', grass: '#4338ca', grassTip: '#818cf8', tree: '#0f172a', treeTop: '#6366f1', rock: '#3730a3', rockLight: '#a5b4fc', rockDark: '#1e1b4b' },
@@ -388,8 +411,8 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      west:  { targetMap: 'GLACIER',   spawnX: 26, spawnY: 9 },
-      south: { targetMap: 'NORTHEAST', spawnX: 13, spawnY: 1 }
+      west:  { targetMap: 'CLIFF',  spawnX: 26, spawnY: 9 },
+      south: { targetMap: 'DESERT', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       {
@@ -401,8 +424,8 @@ const WORLD_MAPS = {
   },
 
   // (0,4) DETACHED CORNER — FLY ONLY
-  CYBER_NEXUS: {
-    id: 'CYBER_NEXUS',
+  ZONE: {
+    id: 'ZONE',
     name: 'Neon Zone',
     subtitle: 'DETACHED CORNER • ACCESSIBLE BY FLY ONLY',
     theme: { groundA: '#090d16', groundB: '#111827', path: '#38bdf8', grass: '#0f766e', grassTip: '#2dd4bf', tree: '#1e293b', treeTop: '#06b6d4', rock: '#1e293b', rockLight: '#7dd3fc', rockDark: '#020617' },
@@ -445,14 +468,14 @@ const WORLD_MAPS = {
   },
 
   // ====================================================================
-  // ROW 1: ['SPIRE', 'NORTHWEST', 'MOUNTAIN', 'NORTHEAST', 'FOUNDRY']
+  // ROW 1: ['CAVE', 'PINES', 'MOUNTAIN', 'DESERT', 'TOWN']
   // ====================================================================
 
-  // (1,0) E: Cobalt Boreal • S: Magenta Shrubland
-  SPIRE: {
-    id: 'SPIRE',
+  // (1,0) E: Cobalt Pines • S: Fuchsia Shrubland
+  CAVE: {
+    id: 'CAVE',
     name: 'Magenta Cave',
-    subtitle: 'E: Cobalt Boreal • S: Magenta Shrubland',
+    subtitle: 'E: Cobalt Pines • S: Fuchsia Shrubland',
     theme: { groundA: '#311042', groundB: '#4a1d66', path: '#fbcfe8', grass: '#701a75', grassTip: '#f472b6', tree: '#1e1b4b', treeTop: '#e879f9' },
     encounters: ['drowzee', 'mr_mime', 'aerodactyl'],
     rows: [
@@ -478,8 +501,8 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT"
     ],
     exits: {
-      east:  { targetMap: 'NORTHWEST', spawnX: 1,  spawnY: 9 },
-      south: { targetMap: 'SANCTUARY', spawnX: 13, spawnY: 1 }
+      east:  { targetMap: 'PINES',     spawnX: 1,  spawnY: 9 },
+      south: { targetMap: 'SHRUBLAND', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       {
@@ -495,7 +518,7 @@ const WORLD_MAPS = {
       {
         id: 'journalist_lois', name: 'JOURNALIST LOIS', topic: 'JOURNALIST • INVESTIGATIVE', x: 18, y: 4,
         skinColor: '#f5cba7', hatColor: '#0284c7', shirtColor: '#bae6fd',
-        fact: "JOURNALIST LOIS: Investigating the truth! An ENTONym is a word with the exact opposite meaning of another word, and the English alphabet has 26 letters!"
+        fact: "JOURNALIST LOIS: Investigating the truth! An Antonym is a word with the exact opposite meaning of another word, and the English alphabet has 26 letters!"
       },
       {
         id: 'reporter_clark', name: 'REPORTER CLARK', topic: 'REPORTER • BREAKING NEWS', x: 9, y: 8,
@@ -521,12 +544,12 @@ const WORLD_MAPS = {
   },
 
   // (1,1) N: Azure Taiga • S: Teal Forest • W: Magenta Cave • E: Slate Mountain
-  NORTHWEST: {
-    id: 'NORTHWEST',
-    name: 'Cobalt Boreal',
+  PINES: {
+    id: 'PINES',
+    name: 'Cobalt Pines',
     subtitle: 'N: Azure Taiga • S: Teal Forest • W: Magenta Cave • E: Slate Mountain',
     theme: { groundA: '#0284c7', groundB: '#0369a1', path: '#e0f2fe', grass: '#15803d', grassTip: '#86efac', tree: '#1e293b', treeTop: '#38bdf8', rock: '#64748b', rockLight: '#cbd5e1', rockDark: '#334155' },
-    encounters: ['spearow', 'magikarp','goldeen'],
+    encounters: ['spearow', 'magikarp', 'goldeen'],
     rows: [
       "RRRRRRRRRRRRREERRRRRRRRRRRRR",
       "R..TTTT....PPPPPP....TTTT..R",
@@ -550,10 +573,10 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'WIND_TEMPLE', spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'FOREST',      spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'SPIRE',       spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'MOUNTAIN',    spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'TAIGA',    spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'FOREST',   spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'CAVE',     spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'MOUNTAIN', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -584,11 +607,11 @@ const WORLD_MAPS = {
     ]
   },
 
-  // (1,2) N: Cyan Cliff • S: Beige Village • W: Cobalt Boreal • E: Amber Desert
+  // (1,2) N: Cyan Cliff • S: Beige Village • W: Cobalt Pines • E: Amber Desert
   MOUNTAIN: {
     id: 'MOUNTAIN',
     name: 'Slate Mountain',
-    subtitle: 'N: Cyan Cliff • S: Beige Village • W: Cobalt Boreal • E: Amber Desert',
+    subtitle: 'N: Cyan Cliff • S: Beige Village • W: Cobalt Pines • E: Amber Desert',
     theme: { groundA: '#57534e', groundB: '#44403c', path: '#a8a29e', grass: '#3f6212', grassTip: '#a3e635', tree: '#292524', treeTop: '#78716c', rock: '#78716c', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['clefairy', 'jigglypuff', 'machop', 'hitmonlee', 'hitmonchan'],
     rows: [
@@ -614,10 +637,10 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'GLACIER',   spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'CENTER',    spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'NORTHWEST', spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'NORTHEAST', spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'CLIFF',   spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'VILLAGE', spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'PINES',   spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'DESERT',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -644,7 +667,7 @@ const WORLD_MAPS = {
         id: 'no_name_1', name: 'NO NAME', topic: 'JOBLESS • NOTHING TO LOSE', x: 26, y: 5,
         skinColor: '#000000', hatColor: '#78350f', shirtColor: '#d97706',
         fact: "NO NAME: Chines! Chines! Chines!(Slap with machete)"
-      },  
+      },
       {
         id: 'no_name_2', name: 'NO NAME', topic: 'JOBLESS • NOTHING TO LOSE', x: 25, y: 6,
         skinColor: '#000000', hatColor: '#d97706', shirtColor: '#78350f',
@@ -654,8 +677,8 @@ const WORLD_MAPS = {
   },
 
   // (1,3) N: Indigo Lake • S: Scarlet Savanna • W: Slate Mountain • E: Gray Town
-  NORTHEAST: {
-    id: 'NORTHEAST',
+  DESERT: {
+    id: 'DESERT',
     name: 'Amber Desert',
     subtitle: 'N: Indigo Lake • S: Scarlet Savanna • W: Slate Mountain • E: Gray Town',
     theme: { groundA: '#78350f', groundB: '#92400e', path: '#fde68a', grass: '#b45309', grassTip: '#facc15', tree: '#451a03', treeTop: '#d97706', rock: '#92400e', rockLight: '#fbbf24', rockDark: '#451a03' },
@@ -683,10 +706,10 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'METEOR_CRATER', spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'DESERT',        spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'MOUNTAIN',      spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'FOUNDRY',       spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'LAKE',     spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'SAVANNA',  spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'MOUNTAIN', spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'TOWN',     spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -713,8 +736,8 @@ const WORLD_MAPS = {
   },
 
   // (1,4) W: Amber Desert • S: Silver Geyser
-  FOUNDRY: {
-    id: 'FOUNDRY',
+  TOWN: {
+    id: 'TOWN',
     name: 'Gray Town',
     subtitle: 'W: Amber Desert • S: Silver Geyser',
     theme: { groundA: '#1e293b', groundB: '#334155', path: '#94a3b8', grass: '#ca8a04', grassTip: '#fef08a', tree: '#0f172a', treeTop: '#38bdf8', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#0f172a' },
@@ -742,8 +765,8 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      west:  { targetMap: 'NORTHEAST', spawnX: 26, spawnY: 9 },
-      south: { targetMap: 'ONSEN',     spawnX: 13, spawnY: 1 }
+      west:  { targetMap: 'DESERT', spawnX: 26, spawnY: 9 },
+      south: { targetMap: 'GEYSER', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       {
@@ -788,15 +811,14 @@ const WORLD_MAPS = {
       }
     ]
   },
-
   // ====================================================================
-  // ROW 2: ['SANCTUARY', 'FOREST', 'CENTER', 'DESERT', 'ONSEN']
+  // ROW 2: ['SHRUBLAND', 'FOREST', 'VILLAGE', 'SAVANNA', 'GEYSER']
   // ====================================================================
 
   // (2,0) N: Magenta Cave • S: Jade Jungle • E: Teal Forest
-  SANCTUARY: {
-    id: 'SANCTUARY',
-    name: 'Magenta Shrubland',
+  SHRUBLAND: {
+    id: 'SHRUBLAND',
+    name: 'Fuchsia Shrubland',
     subtitle: 'N: Magenta Cave • S: Jade Jungle • E: Teal Forest',
     theme: { groundA: '#2e1065', groundB: '#3b0764', path: '#c084fc', grass: '#4c1d95', grassTip: '#e879f9', tree: '#090d16', treeTop: '#7e22ce', rock: '#4c1d95', rockLight: '#c084fc', rockDark: '#1e1b4b' },
     encounters: ['abra', 'gastly', 'nidoran_f', 'nidoran_m'],
@@ -823,9 +845,9 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT"
     ],
     exits: {
-      north: { targetMap: 'SPIRE',       spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'KALOS_GROVE', spawnX: 13, spawnY: 1 },
-      east:  { targetMap: 'FOREST',      spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'CAVE',   spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'JUNGLE', spawnX: 13, spawnY: 1 },
+      east:  { targetMap: 'FOREST', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -861,11 +883,11 @@ const WORLD_MAPS = {
     ]
   },
 
-  // (2,1) N: Cobalt Boreal • S: Emerald Swamp • W: Magenta Shrubland • E: Beige Village
+  // (2,1) N: Cobalt Pines • S: Emerald Swamp • W: Fuchsia Shrubland • E: Beige Village
   FOREST: {
     id: 'FOREST',
     name: 'Teal Forest',
-    subtitle: 'N: Cobalt Boreal • S: Emerald Swamp • W: Magenta Shrubland • E: Beige Village',
+    subtitle: 'N: Cobalt Pines • S: Emerald Swamp • W: Fuchsia Shrubland • E: Beige Village',
     theme: { groundA: '#3f6212', groundB: '#365314', path: '#a16207', grass: '#14532d', grassTip: '#22c55e', tree: '#052e16', treeTop: '#15803d' },
     encounters: ['bulbasaur', 'caterpie', 'weedle', 'exeggcute'],
     rows: [
@@ -891,10 +913,10 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT"
     ],
     exits: {
-      north: { targetMap: 'NORTHWEST', spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'SOUTHWEST', spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'SANCTUARY', spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'CENTER',    spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'PINES',     spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'SWAMP',     spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'SHRUBLAND', spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'VILLAGE',   spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -926,8 +948,8 @@ const WORLD_MAPS = {
   },
 
   // (2,2) N: Slate Mountain • E: Scarlet Savanna • S: Golden Coast • W: Teal Forest
-  CENTER: {
-    id: 'CENTER',
+  VILLAGE: {
+    id: 'VILLAGE',
     name: 'Beige Village',
     subtitle: 'N: Slate Mountain • E: Scarlet Savanna • S: Golden Coast • W: Teal Forest',
     theme: { groundA: '#65a30d', groundB: '#6dab14', path: '#d6b37c', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e' },
@@ -956,9 +978,9 @@ const WORLD_MAPS = {
     ],
     exits: {
       north: { targetMap: 'MOUNTAIN', spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'BEACH',    spawnX: 13, spawnY: 1 },
+      south: { targetMap: 'COAST',    spawnX: 13, spawnY: 1 },
       west:  { targetMap: 'FOREST',   spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'DESERT',   spawnX: 1,  spawnY: 9 }
+      east:  { targetMap: 'SAVANNA',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -1015,8 +1037,8 @@ const WORLD_MAPS = {
   },
 
   // (2,3) N: Amber Desert • S: Bronze Reef • W: Beige Village • E: Silver Geyser
-  DESERT: {
-    id: 'DESERT',
+  SAVANNA: {
+    id: 'SAVANNA',
     name: 'Scarlet Savanna',
     subtitle: 'N: Amber Desert • S: Bronze Reef • W: Beige Village • E: Silver Geyser',
     theme: { groundA: '#d97706', groundB: '#b45309', path: '#fde68a', grass: '#9a3412', grassTip: '#fb923c', tree: '#15803d', treeTop: '#4ade80', rock: '#b45309', rockLight: '#fcd34d', rockDark: '#78350f' },
@@ -1044,10 +1066,10 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'NORTHEAST', spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'SOUTHEAST', spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'CENTER',    spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'ONSEN',     spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'DESERT',  spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'REEF',    spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'VILLAGE', spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'GEYSER',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -1074,8 +1096,8 @@ const WORLD_MAPS = {
   },
 
   // (2,4) N: Gray Town • S: Crimson Volcano • W: Scarlet Savanna
-  ONSEN: {
-    id: 'ONSEN',
+  GEYSER: {
+    id: 'GEYSER',
     name: 'Silver Geyser',
     subtitle: 'N: Gray Town • S: Crimson Volcano • W: Scarlet Savanna',
     theme: { groundA: '#334155', groundB: '#475569', path: '#fed7aa', grass: '#0f766e', grassTip: '#5eead4', tree: '#7c2d12', treeTop: '#fb923c', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
@@ -1103,9 +1125,9 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'FOUNDRY', spawnX: 13, spawnY: 18 },
+      north: { targetMap: 'TOWN',    spawnX: 13, spawnY: 18 },
       south: { targetMap: 'VOLCANO', spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'DESERT',  spawnX: 26, spawnY: 9 }
+      west:  { targetMap: 'SAVANNA', spawnX: 26, spawnY: 9 }
     },
     npcs: [
       {
@@ -1142,16 +1164,16 @@ const WORLD_MAPS = {
   },
 
   // ====================================================================
-  // ROW 3: ['KALOS_GROVE', 'SOUTHWEST', 'BEACH', 'SOUTHEAST', 'VOLCANO']
+  // ROW 3: ['JUNGLE', 'SWAMP', 'COAST', 'REEF', 'VOLCANO']
   // ====================================================================
 
-  // (3,0) N: Magenta Shrubland • E: Emerald Swamp
-  KALOS_GROVE: {
-    id: 'KALOS_GROVE',
+  // (3,0) N: Fuchsia Shrubland • E: Emerald Swamp
+  JUNGLE: {
+    id: 'JUNGLE',
     name: 'Jade Jungle',
-    subtitle: 'N: Magenta Shrubland • E: Emerald Swamp',
+    subtitle: 'N: Fuchsia Shrubland • E: Emerald Swamp',
     theme: { groundA: '#14532d', groundB: '#166534', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#052e16', treeTop: '#4ade80' },
-    encounters: ['chespin', 'fennekin', 'froakie','budew'],
+    encounters: ['chespin', 'fennekin', 'froakie', 'budew'],
     rows: [
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT",
       "T..FF..GGGG..PP..GGGG..FF..T",
@@ -1175,8 +1197,8 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTT"
     ],
     exits: {
-      north: { targetMap: 'SANCTUARY', spawnX: 13, spawnY: 18 },
-      east:  { targetMap: 'SOUTHWEST', spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'SHRUBLAND', spawnX: 13, spawnY: 18 },
+      east:  { targetMap: 'SWAMP',     spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -1198,8 +1220,8 @@ const WORLD_MAPS = {
   },
 
   // (3,1) N: Teal Forest • S: Purple Woods • W: Jade Jungle • E: Golden Coast
-  SOUTHWEST: {
-    id: 'SOUTHWEST',
+  SWAMP: {
+    id: 'SWAMP',
     name: 'Emerald Swamp',
     subtitle: 'N: Teal Forest • S: Purple Woods • W: Jade Jungle • E: Golden Coast',
     theme: { groundA: '#134e4a', groundB: '#115e59', path: '#99f6e4', grass: '#065f46', grassTip: '#34d399', tree: '#042f2e', treeTop: '#0d9488' },
@@ -1227,10 +1249,10 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT"
     ],
     exits: {
-      north: { targetMap: 'FOREST',      spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'BRAMBLE',     spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'KALOS_GROVE', spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'BEACH',       spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'FOREST', spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'WOODS',  spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'JUNGLE', spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'COAST',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -1257,8 +1279,8 @@ const WORLD_MAPS = {
   },
 
   // (3,2) N: Beige Village • S: Navy Abyss • W: Emerald Swamp • E: Bronze Reef
-  BEACH: {
-    id: 'BEACH',
+  COAST: {
+    id: 'COAST',
     name: 'Golden Coast',
     subtitle: 'N: Beige Village • S: Navy Abyss • W: Emerald Swamp • E: Bronze Reef',
     theme: { groundA: '#fde047', groundB: '#facc15', path: '#fef08a', grass: '#0d9488', grassTip: '#5eead4', tree: '#15803d', treeTop: '#4ade80' },
@@ -1286,10 +1308,10 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT"
     ],
     exits: {
-      north: { targetMap: 'CENTER',    spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'ABYSS',     spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'SOUTHWEST', spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'SOUTHEAST', spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'VILLAGE', spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'ABYSS',   spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'SWAMP',   spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'REEF',    spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -1315,11 +1337,11 @@ const WORLD_MAPS = {
     ]
   },
 
-  // (3,3) N: Scarlet Savanna • S: Charcoal Urban • W: Golden Coast • E: Crimson Volcano
-  SOUTHEAST: {
-    id: 'SOUTHEAST',
+  // (3,3) N: Scarlet Savanna • S: Obsidian District • W: Golden Coast • E: Crimson Volcano
+  REEF: {
+    id: 'REEF',
     name: 'Bronze Reef',
-    subtitle: 'N: Scarlet Savanna • S: Charcoal Urban • W: Golden Coast • E: Crimson Volcano',
+    subtitle: 'N: Scarlet Savanna • S: Obsidian District • W: Golden Coast • E: Crimson Volcano',
     theme: { groundA: '#f59e0b', groundB: '#d97706', path: '#fef3c7', grass: '#0284c7', grassTip: '#38bdf8', tree: '#15803d', treeTop: '#4ade80' },
     encounters: ['tentacool', 'staryu', 'meowth', 'snorlax', 'kangaskhan'],
     rows: [
@@ -1345,10 +1367,10 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT"
     ],
     exits: {
-      north: { targetMap: 'DESERT',       spawnX: 13, spawnY: 18 },
-      south: { targetMap: 'SHADOW_ALLEY', spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'BEACH',        spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'VOLCANO',      spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'SAVANNA',  spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'DISTRICT', spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'COAST',    spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'VOLCANO',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -1419,8 +1441,8 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'ONSEN',     spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'SOUTHEAST', spawnX: 26, spawnY: 9 }
+      north: { targetMap: 'GEYSER', spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'REEF',   spawnX: 26, spawnY: 9 }
     },
     npcs: [
       {
@@ -1467,12 +1489,12 @@ const WORLD_MAPS = {
   },
 
   // ====================================================================
-  // ROW 4: ['SUNKEN_RUINS', 'BRAMBLE', 'ABYSS', 'SHADOW_ALLEY', 'MOON']
+  // ROW 4: ['OCEAN', 'WOODS', 'ABYSS', 'DISTRICT', 'BADLANDS']
   // ====================================================================
 
   // (4,0) DETACHED CORNER — FLY ONLY
-  SUNKEN_RUINS: {
-    id: 'SUNKEN_RUINS',
+  OCEAN: {
+    id: 'OCEAN',
     name: 'Sapphire Ocean',
     subtitle: 'DETACHED CORNER • ACCESSIBLE BY FLY ONLY',
     theme: { groundA: '#083344', groundB: '#164e63', path: '#67e8f9', grass: '#0e7490', grassTip: '#22d3ee', tree: '#042f2e', treeTop: '#06b6d4', rock: '#155e75', rockLight: '#a5f3fc', rockDark: '#083344' },
@@ -1506,7 +1528,7 @@ const WORLD_MAPS = {
         skinColor: '#e59866', hatColor: '#78350f', shirtColor: '#fde68a',
         fact: "DR. INDIANA: Sedimentary rock layers preserve marine fossils over millions of years! Ancient Helix and Dome fossils rest in this subtidal reef!"
       },
-       {
+      {
         id: 'overworld_kyogre', name: 'KYOGRE', topic: 'LEGENDARY POKéMON • HYDROSPHERE', x: 14, y: 7,
         isMonster: true, monsterId: 'kyogre', isLegendary: true,
         fact: "KYOGRE: Vwooooh! (Kyogre expanded the seas! The hydrosphere covers 71% of Earth's surface and regulates global climate!)"
@@ -1515,8 +1537,8 @@ const WORLD_MAPS = {
   },
 
   // (4,1) N: Emerald Swamp • E: Navy Abyss
-  BRAMBLE: {
-    id: 'BRAMBLE',
+  WOODS: {
+    id: 'WOODS',
     name: 'Purple Woods',
     subtitle: 'N: Emerald Swamp • E: Navy Abyss',
     theme: { groundA: '#2e1065', groundB: '#14532d', path: '#a855f7', grass: '#15803d', grassTip: '#c084fc', tree: '#1e1b4b', treeTop: '#22c55e' },
@@ -1527,7 +1549,7 @@ const WORLD_MAPS = {
       "T......GGGG.PPPP.GGGG......T",
       "T..UU.......P..P.......UU..T",
       "T......PPPPPP..PPPPPP......T",
-      "T..GGGGP....U..U....PGGGG..R",
+      "T..GGGGP....U..U....PGGGG..T",
       "T..GGGGP....MMMM....PGGGG..T",
       "T......P..UUMMMMUU..P......T",
       "T......PPPPPPPPPPPPPP......T",
@@ -1535,7 +1557,7 @@ const WORLD_MAPS = {
       "T..UU.......P..PPPPPPPPPPPPE",
       "T......PPPPPP..PPPPPP......T",
       "T..GGGGP....U..U....PGGGG..T",
-      "T..GGGGP............PGGGG..R",
+      "T..GGGGP............PGGGG..T",
       "T......PPPPPPPPPPPPPP......T",
       "T..UU.......P..P.......UU..T",
       "T......GGGG.PPPP.GGGG......T",
@@ -1544,8 +1566,8 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTT"
     ],
     exits: {
-      north: { targetMap: 'SOUTHWEST', spawnX: 13, spawnY: 18 },
-      east:  { targetMap: 'ABYSS',     spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'SWAMP', spawnX: 13, spawnY: 18 },
+      east:  { targetMap: 'ABYSS', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -1566,11 +1588,11 @@ const WORLD_MAPS = {
     ]
   },
 
-  // (4,2) N: Golden Coast • W: Purple Woods • E: Charcoal Urban
+  // (4,2) N: Golden Coast • W: Purple Woods • E: Obsidian District
   ABYSS: {
     id: 'ABYSS',
     name: 'Navy Abyss',
-    subtitle: 'N: Golden Coast • W: Purple Woods • E: Charcoal Urban',
+    subtitle: 'N: Golden Coast • W: Purple Woods • E: Obsidian District',
     theme: { groundA: '#0f172a', groundB: '#1e3a8a', path: '#38bdf8', grass: '#0369a1', grassTip: '#2dd4bf', tree: '#020617', treeTop: '#0284c7', rock: '#1e293b', rockLight: '#64748b', rockDark: '#020617' },
     encounters: ['horsea', 'slowpoke', 'dratini'],
     rows: [
@@ -1596,9 +1618,9 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'BEACH',        spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'BRAMBLE',      spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'SHADOW_ALLEY', spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'COAST',    spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'WOODS',    spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'DISTRICT', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
@@ -1610,15 +1632,14 @@ const WORLD_MAPS = {
         id: 'overworld_zapdos', name: 'ZAPDOS', topic: 'LEGENDARY POKéMON • BIOELECTRICITY', x: 13, y: 14,
         isMonster: true, monsterId: 'zapdos', isLegendary: true,
         fact: "ZAPDOS: Zzaaap! (Saltwater conducts electricity because dissolved sodium and chloride ions are free to move and carry electric charge!)"
-      },
-      
+      }
     ]
   },
 
   // (4,3) N: Bronze Reef • W: Navy Abyss
-  SHADOW_ALLEY: {
-    id: 'SHADOW_ALLEY',
-    name: 'Charcoal Urban',
+  DISTRICT: {
+    id: 'DISTRICT',
+    name: 'Obsidian District',
     subtitle: 'N: Bronze Reef • W: Navy Abyss',
     theme: {
       groundA: '#090d16', groundB: '#111827', path: '#27272a',
@@ -1649,8 +1670,8 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'SOUTHEAST', spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'ABYSS',     spawnX: 26, spawnY: 9 }
+      north: { targetMap: 'REEF',  spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'ABYSS', spawnX: 26, spawnY: 9 }
     },
     npcs: [
       {
@@ -1691,9 +1712,9 @@ const WORLD_MAPS = {
     ]
   },
 
-  // (4,4) DETACHED CORNER — FLY ONLY (Both MOON and MIRADOURO_LUA keys supported)
-  MOON: {
-    id: 'MOON',
+  // (4,4) DETACHED CORNER — FLY ONLY
+  BADLANDS: {
+    id: 'BADLANDS',
     name: 'Ruby Badlands',
     subtitle: 'DETACHED CORNER • ACCESSIBLE BY FLY ONLY',
     theme: {
@@ -1715,13 +1736,13 @@ const WORLD_MAPS = {
       "R...........PPPP...........R",
       "R...........PPPP...........R",
       "R......PPPPPPPPPPPPPP......R",
-      "R......P..QQ....QQ..P......R",
-      "R..GGGGP............PGGGG..R",
       "R..GGGGP....Q..Q....PGGGG..R",
+      "R..GGGGP............PGGGG..R",
       "R......PPPPPPPPPPPPPP......R",
       "R..QQ.......P..P.......QQ..R",
       "R......GGGG.PPPP.GGGG......R",
       "R..QQ..GGGG......GGGG..QQ..R",
+      "R..........................R",
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
     ],
     exits: {},
@@ -1758,11 +1779,11 @@ const WORLD_MAPS = {
   // EAST ASIA REGION (LINKED TO BEIGE VILLAGE VIA 2x2 PORTAL AT 50 DEX)
   // ====================================================================
 
-  // E1. HONG_KONG -> Ivory City
+  // E1. HONG_KONG -> Ivory Metro
   HONG_KONG: {
     id: 'HONG_KONG',
-    name: 'Ivory City',
-    subtitle: 'N: Crimson Walls • E: Green Island • W: Bronze Casino • PORTAL: Beige Village',
+    name: 'Ivory Metro',
+    subtitle: 'N: Vermilion Wall • E: Viridian Isle • W: Gilded Casino • PORTAL: Beige Village',
     region: 'EAST_ASIA',
     theme: { groundA: '#1e293b', groundB: '#334155', path: '#f43f5e', grass: '#0d9488', grassTip: '#2dd4bf', tree: '#0f172a', treeTop: '#fb7185', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#0f172a' },
     encounters: ['mienfoo', 'stufful', 'greavard', 'patrat', 'pidove', 'trubbish'],
@@ -1822,7 +1843,7 @@ const WORLD_MAPS = {
       {
         id: 'hk_nurse_joy', name: 'NURSE JOY (HK)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4,
         skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true,
-        fact: "NURSE JOY: Welcome to Ivory City! I've fully healed your Pokémon party! Step into the glowing 2×2 Portal in the center whenever you want to warp back to Beige Village!"
+        fact: "NURSE JOY: Welcome to Ivory Metro! I've fully healed your Pokémon party! Step into the glowing 2×2 Portal in the center whenever you want to warp back to Beige Village!"
       },
       {
         id: 'overworld_lugia', name: 'GUARDIAN LUGIA', topic: 'LEGENDARY POKéMON • OCEAN STORMS', x: 25, y: 13,
@@ -1832,11 +1853,11 @@ const WORLD_MAPS = {
     ]
   },
 
-  // E2. MACAU -> Bronze Casino
+  // E2. MACAU -> Gilded Casino
   MACAU: {
     id: 'MACAU',
-    name: 'Bronze Casino',
-    subtitle: 'E: Ivory City • SLOT MACHINES & NEON LIGHTS',
+    name: 'Gilded Casino',
+    subtitle: 'E: Ivory Metro • SLOT MACHINES & NEON LIGHTS',
     region: 'EAST_ASIA',
     theme: { groundA: '#064e3b', groundB: '#047857', path: '#fde047', grass: '#0f766e', grassTip: '#5eead4', tree: '#022c22', treeTop: '#fbbf24', rock: '#1e293b', rockLight: '#fef08a', rockDark: '#0f172a' },
     encounters: ['nickit', 'gimmighoul', 'purrloin', 'klefki', 'tandemaus', 'minccino'],
@@ -1879,16 +1900,16 @@ const WORLD_MAPS = {
       {
         id: 'overworld_palkia', name: 'PALKIA', topic: 'LEGENDARY POKéMON • SPATIAL DIMENSIONS', x: 13, y: 11,
         isMonster: true, monsterId: 'palkia', isLegendary: true,
-        fact: "PALKIA: Gggaaah! (Palkia warps space across Bronze Casino! The Chinese character 天 [tiān] means Sky/Heaven!)"
+        fact: "PALKIA: Gggaaah! (Palkia warps space across Gilded Casino! The Chinese character 天 [tiān] means Sky/Heaven!)"
       }
     ]
   },
 
-  // E3. CHINA -> Crimson Walls
+  // E3. CHINA -> Vermilion Wall
   CHINA: {
     id: 'CHINA',
-    name: 'Crimson Walls',
-    subtitle: 'S: Ivory City • N: Khaki Plains • E: Monster Island',
+    name: 'Vermilion Wall',
+    subtitle: 'S: Ivory Metro • N: Khaki Steppe • E: Monster Island',
     region: 'EAST_ASIA',
     theme: { groundA: '#7f1d1d', groundB: '#991b1b', path: '#facc15', grass: '#b91c1c', grassTip: '#fde047', tree: '#450a0a', treeTop: '#ef4444', rock: '#57534e', rockLight: '#d6d3d1', rockDark: '#1c1917' },
     encounters: ['pancham', 'axew', 'drampa', 'falinks', 'darumaka', 'charcadet', 'sawk'],
@@ -1933,19 +1954,19 @@ const WORLD_MAPS = {
       {
         id: 'overworld_rayquaza', name: 'JADE RAYQUAZA', topic: 'LEGENDARY POKéMON • CELESTIAL DRAGON', x: 13, y: 8,
         isMonster: true, monsterId: 'rayquaza', isLegendary: true,
-        fact: "RAYQUAZA: Kyuraaaah! (Rayquaza soars above Crimson Walls! The Chinese character for Dragon is 龍 [lóng]!)"
+        fact: "RAYQUAZA: Kyuraaaah! (Rayquaza soars above Vermilion Wall! The Chinese character for Dragon is 龍 [lóng]!)"
       }
     ]
   },
 
-  // E4. TAIWAN -> Green Island
+  // E4. TAIWAN -> Viridian Isle
   TAIWAN: {
     id: 'TAIWAN',
-    name: 'Green Island',
-    subtitle: 'W: Ivory City • N: Monster Island • PLUM BLOSSOMS',
+    name: 'Viridian Isle',
+    subtitle: 'W: Ivory Metro • N: Monster Island • PLUM BLOSSOMS',
     region: 'EAST_ASIA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#fcd34d', grass: '#15803d', grassTip: '#86efac', tree: '#064e3b', treeTop: '#34d399', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
-    encounters: ['pansage', 'applin', 'poltchageist', 'sewaddle', 'petilil', 'fomantis', 'ledyba','spinarak'],
+    encounters: ['pansage', 'applin', 'poltchageist', 'sewaddle', 'petilil', 'fomantis', 'ledyba', 'spinarak'],
     rows: [
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT",
       "T..OO..GGGG..PP..GGGG..OO..T",
@@ -1976,7 +1997,7 @@ const WORLD_MAPS = {
       {
         id: 'taiwan_chip_engineer', name: 'ENGINEER MORRIS', topic: 'SEMICONDUCTOR ENG. • PHOTOLITHOGRAPHY', x: 10, y: 5,
         skinColor: '#fde68a', hatColor: '#0284c7', shirtColor: '#e0f2fe',
-        fact: "ENGINEER MORRIS: Green Island fabricates the world's most advanced microchips! Extreme Ultraviolet (EUV) photolithography etches silicon transistors smaller than 3 nanometers!"
+        fact: "ENGINEER MORRIS: Viridian Isle fabricates the world's most advanced microchips! Extreme Ultraviolet (EUV) photolithography etches silicon transistors smaller than 3 nanometers!"
       },
       {
         id: 'taiwan_boba_vendor', name: 'VENDOR MEI (NIGHT MARKET)', topic: 'FOOD SCIENTIST • TAPIOCA POLYMERS', x: 16, y: 11,
@@ -1995,7 +2016,7 @@ const WORLD_MAPS = {
   JAPAN: {
     id: 'JAPAN',
     name: 'Monster Island',
-    subtitle: 'W: Crimson Walls • S: Green Island • N: Neon Plaza',
+    subtitle: 'W: Vermilion Wall • S: Viridian Isle • N: Electric Plaza',
     region: 'EAST_ASIA',
     theme: { groundA: '#4c1d95', groundB: '#5b21b6', path: '#fbcfe8', grass: '#be185d', grassTip: '#f9a8d4', tree: '#3b0764', treeTop: '#f472b6', rock: '#64748b', rockLight: '#f8fafc', rockDark: '#1e293b' },
     encounters: ['panpour', 'tatsugiri', 'dondozo', 'zorua', 'throh', 'cherubi'],
@@ -2045,10 +2066,10 @@ const WORLD_MAPS = {
     ]
   },
 
-  // E6. SOUTH_KOREA -> Neon Plaza
+  // E6. SOUTH_KOREA -> Electric Plaza
   SOUTH_KOREA: {
     id: 'SOUTH_KOREA',
-    name: 'Neon Plaza',
+    name: 'Electric Plaza',
     subtitle: 'S: Monster Island • KIMCHI ONGGI JARS & ESPORTS ARENA',
     region: 'EAST_ASIA',
     theme: { groundA: '#1e1b4b', groundB: '#312e81', path: '#93c5fd', grass: '#1d4ed8', grassTip: '#60a5fa', tree: '#0f172a', treeTop: '#ec4899', rock: '#334155', rockLight: '#e2e8f0', rockDark: '#0f172a' },
@@ -2097,14 +2118,14 @@ const WORLD_MAPS = {
     ]
   },
 
-  // E7. MONGOLIA -> Khaki Plains
+  // E7. MONGOLIA -> Khaki Steppe
   MONGOLIA: {
     id: 'MONGOLIA',
-    name: 'Khaki Plains',
-    subtitle: 'S: Crimson Walls • MONGOLIAN YURTS & STEPPE',
+    name: 'Khaki Steppe',
+    subtitle: 'S: Vermilion Wall • MONGOLIAN YURTS & STEPPE',
     region: 'EAST_ASIA',
     theme: { groundA: '#ca8a04', groundB: '#a16207', path: '#fef08a', grass: '#4d7c0f', grassTip: '#a3e635', tree: '#365314', treeTop: '#84cc16', rock: '#78350f', rockLight: '#fde68a', rockDark: '#451a03' },
-    encounters: ['blitzle', 'bouffalant', 'vullaby','maschiff'],
+    encounters: ['blitzle', 'bouffalant', 'vullaby', 'maschiff'],
     rows: [
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
       "R..gg..GGGG......GGGG..gg..R",
@@ -2144,18 +2165,19 @@ const WORLD_MAPS = {
       {
         id: 'overworld_entei', name: 'VOLCANIC ENTEI', topic: 'LEGENDARY POKéMON • STEPPE FLAME', x: 13, y: 8,
         isMonster: true, monsterId: 'entei', isLegendary: true,
-        fact: "ENTEI: Bwooo-oh! (Entei races across Khaki Plains! The character 山 [shān] means Mountain!)"
+        fact: "ENTEI: Bwooo-oh! (Entei races across Khaki Steppe! The character 山 [shān] means Mountain!)"
       }
     ]
   },
 
+  // E8. NORTH_KOREA -> Granite Monolith
   NORTH_KOREA: {
     id: 'NORTH_KOREA',
-    name: 'Granite Monolith (North Korea)',
-    subtitle: 'LANDLOCKED FORTRESS - ACCESSIBLE BY FLY ONLY',
+    name: 'Granite Monolith',
+    subtitle: 'LANDLOCKED FORTRESS • ACCESSIBLE BY FLY ONLY',
     region: 'EAST_ASIA',
     theme: { groundA: '#334155', groundB: '#1e293b', path: '#94a3b8', grass: '#475569', grassTip: '#ef4444', tree: '#0f172a', treeTop: '#dc2626', rock: '#1e293b', rockLight: '#cbd5e1', rockDark: '#020617' },
-    encounters: ['rolycoly','ferroseed', 'durant', 'duraludon', 'pawniard', 'varoom', 'orthworm'],
+    encounters: ['rolycoly', 'ferroseed', 'durant', 'duraludon', 'pawniard', 'varoom', 'orthworm'],
     rows: [
       "ZZZZZZZZZZZZZZZZZZZZZZZZZZZZ",
       "Z..uu..GGGG......GGGG..uu..Z",
@@ -2189,19 +2211,18 @@ const WORLD_MAPS = {
       { id: 'overworld_registeel', name: 'IRON REGISTEEL', topic: 'LEGENDARY POKEMON - TEMPERED ALLOY', x: 13, y: 8, isMonster: true, monsterId: 'registeel', isLegendary: true, fact: "REGISTEEL: Zzz-klink! (Registeel's body was forged under immense subterranean pressure into an indestructible metal lattice!)" }
     ]
   },
-
   // ====================================================================
-  // WEST EUROPE REGION (UK, IRELAND, FRANCE, GERMANY, SPAIN, PORTUGAL)
+  // WEST EUROPE REGION (UK, IRELAND, FRANCE, GERMANY, SPAIN, PORTUGAL, NETHERLANDS, BELGIUM)
   // ====================================================================
 
-  // W1. UK (Royal Clockwork Hub - W: Ireland • S: France • 2x2 Portal)
+  // W1. UK -> Royal Wharf
   UK: {
     id: 'UK',
-    name: 'Royal Thames Hub (UK)',
-    subtitle: 'W: Emerald Cliffs (Ireland) - S: Lumiere Champs (France) - PORTAL: Beige Village',
+    name: 'Royal Wharf',
+    subtitle: 'W: Clover Causeway • E: Tangerine Polder • S: Lavender Fields • PORTAL: Beige Village',
     region: 'WEST_EUROPE',
     theme: { groundA: '#1e293b', groundB: '#334155', path: '#cbd5e1', grass: '#15803d', grassTip: '#4ade80', tree: '#0f172a', treeTop: '#16a34a', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#0f172a' },
-    encounters: ['hoothoot', 'togepi', 'grookey', 'scorbunny', 'sobble','stonjourner', 'sinistea'],
+    encounters: ['hoothoot', 'togepi', 'grookey', 'scorbunny', 'sobble', 'stonjourner', 'sinistea'],
     rows: [
       "HHHHHHHHHHHHHHHHHHHHHHHHHHHH",
       "H..NNNN..PPPPPPPPPP..NNNN..H",
@@ -2212,8 +2233,8 @@ const WORLD_MAPS = {
       "H........P........P........H",
       "H.GGGGGG.P.PPPPPP.P.GGGGGG.H",
       "H........P.P....P.P........H",
-      "EPPPPPPPPP.P....P.PPPPPPPPPH",
-      "EPPPPPPPPP.P....P.PPPPPPPPPH",
+      "EPPPPPPPPP.P....P.PPPPPPPPPE",
+      "EPPPPPPPPP.P....P.PPPPPPPPPE",
       "H........P.PPPPPP.P........H",
       "HWWWWWWWWP........PWWWWWWWWH",
       "HWWWWWWWWBBBBBBBBBBWWWWWWWWH",
@@ -2225,28 +2246,29 @@ const WORLD_MAPS = {
       "HHHHHHHHHHHHHEEHHHHHHHHHHHHH"
     ],
     exits: {
-      west:  { targetMap: 'IRELAND', spawnX: 26, spawnY: 9 },
-      south: { targetMap: 'FRANCE',  spawnX: 13, spawnY: 1 }
+      west:  { targetMap: 'IRELAND',     spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'NETHERLANDS', spawnX: 1,  spawnY: 9 },
+      south: { targetMap: 'FRANCE',      spawnX: 13, spawnY: 1 }
     },
     npcs: [
       {
-        id: 'uk_physicist_newton', name: 'SIR ISAAC', topic: 'PHYSICIST - CLASSICAL MECHANICS', x: 10, y: 5,
+        id: 'uk_physicist_newton', name: 'SIR ISAAC', topic: 'PHYSICIST • CLASSICAL MECHANICS', x: 10, y: 5,
         skinColor: '#fed7aa', hatColor: '#1e3a8a', shirtColor: '#dc2626',
         fact: "SIR ISAAC: Every object in the universe attracts every other object with a gravitational force proportional to their masses and inversely proportional to the square of the distance between them!"
       },
       {
-        id: 'uk_nurse_joy', name: 'NURSE JOY (UK)', topic: 'NURSE - PARTY HEAL', x: 14, y: 4,
+        id: 'uk_nurse_joy', name: 'NURSE JOY (UK)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4,
         skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true,
-        fact: "NURSE JOY: Welcome to the Royal Thames Hub in the UK! Your party is fully restored! Step onto the 2x2 Portal in the center to warp back to Beige Village!"
+        fact: "NURSE JOY: Welcome to Royal Wharf! Your party is fully restored! Step onto the 2x2 Portal in the center to warp back to Beige Village!"
       }
     ]
   },
 
-  // W2. IRELAND (Emerald Cliffs - E: UK)
+  // W2. IRELAND -> Clover Causeway
   IRELAND: {
     id: 'IRELAND',
-    name: 'Emerald Causeway (Ireland)',
-    subtitle: 'E: Royal Thames Hub (UK) - BASALT COLUMNS & LUSH MEADOWS',
+    name: 'Clover Causeway',
+    subtitle: 'E: Royal Wharf • BASALT COLUMNS & LUSH MEADOWS',
     region: 'WEST_EUROPE',
     theme: { groundA: '#14532d', groundB: '#166534', path: '#d6d3d1', grass: '#15803d', grassTip: '#86efac', tree: '#052e16', treeTop: '#22c55e', rock: '#334155', rockLight: '#94a3b8', rockDark: '#0f172a' },
     encounters: ['deerling', 'skiddo', 'skwovet'],
@@ -2277,23 +2299,23 @@ const WORLD_MAPS = {
     },
     npcs: [
       {
-        id: 'ireland_chemist_boyle', name: 'CHEMIST BOYLE', topic: 'CHEMIST - GAS LAWS & BASALT', x: 11, y: 5,
+        id: 'ireland_chemist_boyle', name: 'CHEMIST BOYLE', topic: 'CHEMIST • GAS LAWS & BASALT', x: 11, y: 5,
         skinColor: '#fde68a', hatColor: '#15803d', shirtColor: '#86efac',
         fact: "CHEMIST BOYLE: Boyle's Law states that at constant temperature, the pressure of an ideal gas is inversely proportional to its volume! And Giant's Causeway is made of hexagonal volcanic basalt columns!"
       },
       {
-        id: 'overworld_celebi', name: 'GUARDIAN CELEBI', topic: 'LEGENDARY POKEMON - FOREST TIME TRAVEL', x: 13, y: 11,
+        id: 'overworld_celebi', name: 'GUARDIAN CELEBI', topic: 'LEGENDARY POKEMON • FOREST TIME TRAVEL', x: 13, y: 11,
         isMonster: true, monsterId: 'celebi', isLegendary: true,
         fact: "CELEBI: Biii-bi! (Celebi travels through time protecting emerald forests! Dendrochronology studies tree ring growth to reconstruct past climates!)"
       }
     ]
   },
 
-  // W3. FRANCE (Lumiere Champs - N: UK • E: Germany • S: Spain)
+  // W3. FRANCE -> Lavender Fields
   FRANCE: {
     id: 'FRANCE',
-    name: 'Lumiere Lavender (France)',
-    subtitle: 'N: Royal Thames Hub (UK) - E: Black Forest (Germany) - S: Iberian Sun (Spain)',
+    name: 'Lavender Fields',
+    subtitle: 'N: Royal Wharf • E: Copper Square • S: Saffron Sierra',
     region: 'WEST_EUROPE',
     theme: { groundA: '#4c1d95', groundB: '#5b21b6', path: '#fef08a', grass: '#6d28d9', grassTip: '#d8b4fe', tree: '#2e1065', treeTop: '#a855f7', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#1e293b' },
     encounters: ['flabebe', 'furfrou', 'indeedee'],
@@ -2321,34 +2343,34 @@ const WORLD_MAPS = {
     ],
     exits: {
       north: { targetMap: 'UK',      spawnX: 13, spawnY: 18 },
-      east:  { targetMap: 'GERMANY', spawnX: 1,  spawnY: 9 },
+      east:  { targetMap: 'BELGIUM', spawnX: 1,  spawnY: 9 },
       south: { targetMap: 'SPAIN',   spawnX: 13, spawnY: 1 }
     },
     npcs: [
       {
-        id: 'france_microbiologist_pasteur', name: 'DR. PASTEUR', topic: 'MICROBIOLOGIST - PASTEURIZATION', x: 10, y: 5,
+        id: 'france_microbiologist_pasteur', name: 'DR. PASTEUR', topic: 'MICROBIOLOGIST • PASTEURIZATION', x: 10, y: 5,
         skinColor: '#fed7aa', hatColor: '#1d4ed8', shirtColor: '#f8fafc',
         fact: "DR. PASTEUR: Pasteurization heats liquids to eliminate pathogenic microbes, and vaccines train the adaptive immune system to produce antibodies!"
       },
       {
-        id: 'france_physicist_curie', name: 'MADAME CURIE', topic: 'PHYSICIST - RADIOACTIVITY', x: 16, y: 11,
+        id: 'france_physicist_curie', name: 'MADAME CURIE', topic: 'PHYSICIST • RADIOACTIVITY', x: 16, y: 11,
         skinColor: '#fde68a', hatColor: '#7e22ce', shirtColor: '#f3e8ff',
         fact: "MADAME CURIE: I discovered Polonium and Radium! Radioactive decay occurs when an unstable atomic nucleus emits alpha, beta, or gamma radiation!"
       }
     ]
   },
 
-  // W4. GERMANY (Black Forest & Alpine Foundry - W: France)
+  // W4. GERMANY -> Charcoal Glade
   GERMANY: {
     id: 'GERMANY',
-    name: 'Bavarian Forest (Germany)',
-    subtitle: 'W: Lumiere Lavender (France) - ALPINE WOODS & PRECISION ENGINEERING',
+    name: 'Charcoal Glade',
+    subtitle: 'N: Copper Square • W: Saffron Sierra • ALPINE WOODS & PRECISION ENGINEERING',
     region: 'WEST_EUROPE',
     theme: { groundA: '#1e293b', groundB: '#0f172a', path: '#fde047', grass: '#14532d', grassTip: '#22c55e', tree: '#052e16', treeTop: '#15803d', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#0f172a' },
     encounters: ['karrablast', 'shelmet', 'blipbug', 'nymble'],
     rows: [
-      "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
-      "T..VV..GGGG......GGGG..TT..T",
+      "TTTTTTTTTTTTTEETTTTTTTTTTTTT",
+      "T..VV..GGGG..PP..GGGG..TT..T",
       "T......GGGG.PPPP.GGGG......T",
       "T..VV.......P..P.......TT..T",
       "T......PPPPPP..PPPPPP......T",
@@ -2369,22 +2391,23 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTT"
     ],
     exits: {
-      west: { targetMap: 'FRANCE', spawnX: 26, spawnY: 9 }
+      north: { targetMap: 'BELGIUM', spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'SPAIN',   spawnX: 26, spawnY: 9 }
     },
     npcs: [
       {
-        id: 'germany_physicist_planck', name: 'PROFESSOR PLANCK', topic: 'THEORETICAL PHYSICIST - QUANTUM THEORY', x: 13, y: 8,
+        id: 'germany_physicist_planck', name: 'PROFESSOR PLANCK', topic: 'THEORETICAL PHYSICIST • QUANTUM THEORY', x: 13, y: 8,
         skinColor: '#fed7aa', hatColor: '#0f172a', shirtColor: '#eab308',
         fact: "PROFESSOR PLANCK: Electromagnetic energy is quantized! The energy of a photon is directly proportional to its frequency multiplied by Planck's constant (E = hf)!"
       }
     ]
   },
 
-  // W5. SPAIN (Iberian Meseta & Strait - N: France • W: Portugal)
+  // W5. SPAIN -> Saffron Sierra
   SPAIN: {
     id: 'SPAIN',
-    name: 'Iberian Sierra (Spain)',
-    subtitle: 'N: Lumiere Lavender (France) - W: Atlantic Douro (Portugal)',
+    name: 'Saffron Sierra',
+    subtitle: 'N: Lavender Fields • W: Cerulean Harbor • E: Charcoal Glade',
     region: 'WEST_EUROPE',
     theme: { groundA: '#b45309', groundB: '#d97706', path: '#fef08a', grass: '#15803d', grassTip: '#fde047', tree: '#78350f', treeTop: '#22c55e', rock: '#92400e', rockLight: '#fcd34d', rockDark: '#451a03' },
     encounters: ['sprigatito', 'fuecoco', 'quaxly', 'lechonk', 'smoliv'],
@@ -2398,8 +2421,8 @@ const WORLD_MAPS = {
       "R..GGGGP............PGGGG..R",
       "R......P..FF....FF..P......R",
       "R......PPPPPPPPPPPPPP......R",
-      "EPPPPPPPPPPPPPPPP..........R",
-      "EPPPPPPPPPPPPPPPP..........R",
+      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
+      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
       "R......PPPPPPPPPPPPPP......R",
       "R..GGGGP....F..F....PGGGG..R",
       "R..GGGGP............PGGGG..R",
@@ -2412,30 +2435,31 @@ const WORLD_MAPS = {
     ],
     exits: {
       north: { targetMap: 'FRANCE',   spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'PORTUGAL', spawnX: 26, spawnY: 9 }
+      west:  { targetMap: 'PORTUGAL', spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'GERMANY',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       {
-        id: 'spain_neuroscientist_cajal', name: 'DR. RAMON Y CAJAL', topic: 'NEUROSCIENTIST - NEURON DOCTRINE', x: 11, y: 5,
+        id: 'spain_neuroscientist_cajal', name: 'DR. RAMON Y CAJAL', topic: 'NEUROSCIENTIST • NEURON DOCTRINE', x: 11, y: 5,
         skinColor: '#e59866', hatColor: '#dc2626', shirtColor: '#fde047',
         fact: "DR. RAMON Y CAJAL: From Zaragoza to Madrid, my drawings proved the Neuron Doctrine: the nervous system is made of discrete individual cells (neurons) communicating across synapses!"
       },
       {
-        id: 'spain_wind_engineer_tarifa', name: 'ENGINEER CARMEN (TARIFA)', topic: 'RENEWABLE ENERGY - STRAIT WIND', x: 16, y: 12,
+        id: 'spain_wind_engineer_tarifa', name: 'ENGINEER CARMEN (TARIFA)', topic: 'RENEWABLE ENERGY • STRAIT WIND', x: 16, y: 12,
         skinColor: '#f5cba7', hatColor: '#ea580c', shirtColor: '#fef3c7',
         fact: "ENGINEER CARMEN: Along the Strait of Tarifa where the Mediterranean meets the Atlantic, Venturi wind funneling drives clean kinetic wind turbines!"
       }
     ]
   },
 
-  // W6. PORTUGAL (Atlantic Douro Coast - E: Spain)
+  // W6. PORTUGAL -> Cerulean Harbor
   PORTUGAL: {
     id: 'PORTUGAL',
-    name: 'Atlantic Douro (Portugal)',
-    subtitle: 'E: Iberian Sierra (Spain) - AZULEJO COAST & GRANITE VALLEYS',
+    name: 'Cerulean Harbor',
+    subtitle: 'E: Saffron Sierra • AZULEJO COAST & GRANITE VALLEYS',
     region: 'WEST_EUROPE',
     theme: { groundA: '#0369a1', groundB: '#0284c7', path: '#fef3c7', grass: '#15803d', grassTip: '#38bdf8', tree: '#14532d', treeTop: '#4ade80', rock: '#475569', rockLight: '#bae6fd', rockDark: '#0f172a' },
-    encounters: ['psyduck','alomomola', 'finizen', 'arrokuda', 'cramorant', 'shuckle'],
+    encounters: ['psyduck', 'alomomola', 'finizen', 'arrokuda', 'cramorant', 'shuckle'],
     rows: [
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
       "RWWWWWWGGGG......GGGG..KK..R",
@@ -2463,36 +2487,38 @@ const WORLD_MAPS = {
     },
     npcs: [
       {
-        id: 'portugal_navigator_henrique', name: 'NAVIGATOR HENRIQUE (PORTO)', topic: 'OCEANOGRAPHER - ATLANTIC GYRES & ASTROLABE', x: 13, y: 8,
+        id: 'portugal_navigator_henrique', name: 'NAVIGATOR HENRIQUE (PORTO)', topic: 'OCEANOGRAPHER • ATLANTIC GYRES & ASTROLABE', x: 13, y: 8,
         skinColor: '#e59866', hatColor: '#1e3a8a', shirtColor: '#38bdf8',
         fact: "NAVIGATOR HENRIQUE: From the Douro bridges of Porto to the granite hills of Viseu! Early maritime navigators used the astrolabe to measure star altitude and determine latitude across the Atlantic!"
       },
       {
-        id: 'portugal_forester_duarte', name: 'ECOLOGIST DUARTE', topic: 'BOTANIST - QUERCUS SUBER (CORK OAK)', x: 16, y: 12,
+        id: 'portugal_forester_duarte', name: 'ECOLOGIST DUARTE', topic: 'BOTANIST • QUERCUS SUBER (CORK OAK)', x: 16, y: 12,
         skinColor: '#f5cba7', hatColor: '#166534', shirtColor: '#bbf7d0',
         fact: "ECOLOGIST DUARTE: Portugal's Cork Oak (Quercus suber) regenerates its outer bark every 9 years! Suberin makes cork cells impermeable, buoyant, and fire-resistant!"
       },
       {
-        id: 'prince_joao_portugal', name: 'PRINCE JOAO', topic: 'ROYALTY - GERMAN PSYDUCK LORE', x: 13, y: 5,
+        id: 'prince_joao_portugal', name: 'PRINCE JOAO', topic: 'ROYALTY • GERMAN PSYDUCK LORE', x: 13, y: 5,
         skinColor: '#fed7aa', hatColor: '#eab308', shirtColor: '#dc2626',
         fact: "PRINCE JOAO: You know Psyducks in Germany are called Entons? I love my Entons!"
       },
-      { id: 'pt_psyduck_1',  name: 'ENTON (PSYDUCK #1)',  topic: 'OVERWORLD PSYDUCK', x: 13,  y: 4,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #1: Psy-yi-yi! (ENTON waddles happily along the Douro riverbank!)" },
+      { id: 'pt_psyduck_1',  name: 'ENTON (PSYDUCK #1)',  topic: 'OVERWORLD PSYDUCK', x: 13, y: 4,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #1: Psy-yi-yi! (ENTON waddles happily along the Douro riverbank!)" },
       { id: 'pt_psyduck_2',  name: 'ENTON (PSYDUCK #2)',  topic: 'OVERWORLD PSYDUCK', x: 10, y: 4,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #2: Quack? Psy-duck! (ENTON is holding its head in deep thought!)" },
       { id: 'pt_psyduck_3',  name: 'ENTON (PSYDUCK #3)',  topic: 'OVERWORLD PSYDUCK', x: 11, y: 4,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #3: Psy-psy! (ENTON admires the blue Azulejo tiles!)" },
       { id: 'pt_psyduck_4',  name: 'ENTON (PSYDUCK #4)',  topic: 'OVERWORLD PSYDUCK', x: 12, y: 4,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #4: Duck-duck! (ENTON splashes near the Atlantic bridge!)" },
-      { id: 'pt_psyduck_5',  name: 'ENTON (PSYDUCK #5)',  topic: 'OVERWORLD PSYDUCK', x: 12,  y: 6,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #5: Psy~ (ENTON islistening to Prince Joao!)" },
+      { id: 'pt_psyduck_5',  name: 'ENTON (PSYDUCK #5)',  topic: 'OVERWORLD PSYDUCK', x: 12, y: 6,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #5: Psy~ (ENTON is listening to Prince Joao!)" },
       { id: 'pt_psyduck_6',  name: 'ENTON (PSYDUCK #6)',  topic: 'OVERWORLD PSYDUCK', x: 10, y: 5,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #6: Psy-yi! (ENTON tilts its head curiously!)" },
-      { id: 'pt_psyduck_7',  name: 'ENTON (PSYDUCK #7)',  topic: 'OVERWORLD PSYDUCK', x: 11,  y: 5, isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #7: Quack! (ENTON is taking a sunny afternoon nap!)" },
-      { id: 'pt_psyduck_8',  name: 'ENTON (PSYDUCK #8)',  topic: 'OVERWORLD PSYDUCK', x: 13, y: 6, isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #8: Psy-duck~ (ENTON dances in a circle!)" },
+      { id: 'pt_psyduck_7',  name: 'ENTON (PSYDUCK #7)',  topic: 'OVERWORLD PSYDUCK', x: 11, y: 5,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #7: Quack! (ENTON is taking a sunny afternoon nap!)" },
+      { id: 'pt_psyduck_8',  name: 'ENTON (PSYDUCK #8)',  topic: 'OVERWORLD PSYDUCK', x: 13, y: 6,  isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #8: Psy-duck~ (ENTON dances in a circle!)" },
       { id: 'pt_psyduck_9',  name: 'ENTON (PSYDUCK #9)',  topic: 'OVERWORLD PSYDUCK', x: 15, y: 15, isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #9: Psy-yi-yi! (ENTON unleashes a tiny harmless water splash!)" },
       { id: 'pt_psyduck_10', name: 'ENTON (PSYDUCK #10)', topic: 'OVERWORLD PSYDUCK', x: 19, y: 15, isMonster: true, monsterId: 'psyduck', fact: "PSYDUCK #10: ENTON! Eh, Psyduck! (All 10 ENTONs are accounted for!)" }
     ]
   },
+
+  // W7. NETHERLANDS -> Tangerine Polder
   NETHERLANDS: {
     id: 'NETHERLANDS',
-    name: 'Tulip Polder (Netherlands)',
-    subtitle: 'W: Royal Thames Hub (UK) - S: Atomium Plaza (Belgium)',
+    name: 'Tangerine Polder',
+    subtitle: 'W: Royal Wharf • S: Copper Square',
     region: 'WEST_EUROPE',
     theme: { groundA: '#047857', groundB: '#065f46', path: '#fde047', grass: '#16a34a', grassTip: '#f97316', tree: '#064e3b', treeTop: '#fb923c', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['roselia', 'surskit', 'wingull', 'gossifleur', 'comfey', 'scatterbug', 'tarountula'],
@@ -2516,24 +2542,25 @@ const WORLD_MAPS = {
       "W......GGGG.PPPP.GGGG......W",
       "W..nn..GGGG..PP..GGGG..nn..W",
       "W............PP............W",
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE')
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       west:  { targetMap: 'UK',      spawnX: 26, spawnY: 9 },
       south: { targetMap: 'BELGIUM', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'nl_microscopist_leeuwenhoek', name: 'VAN LEEUWENHOEK', topic: 'MICROSCOPIST - MICROBIOLOGY', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#ea580c', shirtColor: '#fed7aa', fact: "VAN LEEUWENHOEK: By grinding precision glass lenses in Delft, I became the first human to observe single-celled bacteria and protozoa ('animalcules')!" }
+      { id: 'nl_microscopist_leeuwenhoek', name: 'VAN LEEUWENHOEK', topic: 'MICROSCOPIST • MICROBIOLOGY', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#ea580c', shirtColor: '#fed7aa', fact: "VAN LEEUWENHOEK: By grinding precision glass lenses in Delft, I became the first human to observe single-celled bacteria and protozoa ('animalcules')!" }
     ]
   },
 
+  // W8. BELGIUM -> Copper Square
   BELGIUM: {
     id: 'BELGIUM',
-    name: 'Atomium Plaza (Belgium)',
-    subtitle: 'N: Tulip Polder (Netherlands) - W: Lumiere Lavender (France) - S: Bavarian Forest (Germany)',
+    name: 'Copper Square',
+    subtitle: 'N: Tangerine Polder • W: Lavender Fields • S: Charcoal Glade',
     region: 'WEST_EUROPE',
     theme: { groundA: '#334155', groundB: '#1e293b', path: '#fde68a', grass: '#15803d', grassTip: '#facc15', tree: '#0f172a', treeTop: '#ef4444', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#0f172a' },
-    encounters: ['carbink', 'cufant', 'mawile', 'plusle', 'minun','spritzee', 'swirlix', 'milcery', 'espurr', 'hatenna'],
+    encounters: ['carbink', 'cufant', 'mawile', 'plusle', 'minun', 'spritzee', 'swirlix', 'milcery', 'espurr', 'hatenna'],
     rows: [
       "HHHHHHHHHHHHHEEHHHHHHHHHHHHH",
       "H..bb..GGGG..PP..GGGG..bb..H",
@@ -2562,15 +2589,19 @@ const WORLD_MAPS = {
       south: { targetMap: 'GERMANY',     spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'be_cosmologist_lemaitre', name: 'GEORGES LEMAITRE', topic: 'COSMOLOGIST - BIG BANG THEORY', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#0f172a', shirtColor: '#f8fafc', fact: "GEORGES LEMAITRE: I proposed the 'Primeval Atom' hypothesis—that the expanding universe originated from a single dense point, now known as the Big Bang!" }
+      { id: 'be_cosmologist_lemaitre', name: 'GEORGES LEMAITRE', topic: 'COSMOLOGIST • BIG BANG THEORY', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#0f172a', shirtColor: '#f8fafc', fact: "GEORGES LEMAITRE: I proposed the 'Primeval Atom' hypothesis—that the expanding universe originated from a single dense point, now known as the Big Bang!" }
     ]
   },
+
+  // ====================================================================
   // NORTH AMERICA REGION (CANADA HUB + USA, MEXICO, CUBA, HAITI, JAMAICA, BAHAMAS, DOMINICAN REP.)
   // ====================================================================
+
+  // N1. CANADA -> Maple Boreal
   CANADA: {
     id: 'CANADA',
-    name: 'Maple Boreal Hub (Canada)',
-    subtitle: 'S: Liberty Canyon (USA) - 2x2 PORTAL: Beige Village',
+    name: 'Maple Boreal',
+    subtitle: 'S: Rust Canyon • 2x2 PORTAL: Beige Village',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#7f1d1d', groundB: '#991b1b', path: '#fef3c7', grass: '#14532d', grassTip: '#4ade80', tree: '#450a0a', treeTop: '#ef4444', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#0f172a' },
     encounters: ['spheal', 'cubchoo', 'basculin', 'ursaring'],
@@ -2594,25 +2625,26 @@ const WORLD_MAPS = {
       "m.GGGGGGG.PPPPPPPP.GGGGGGG.m",
       "m.GGGGGGG.P..FF..P.GGGGGGG.m",
       "m.........P..PP..P.........m",
-      "mmmmmmmmmmmmmeemmmmmmmmmmmmm".replace(/ee/,'EE')
+      "mmmmmmmmmmmmmEEmmmmmmmmmmmmm"
     ],
     exits: {
       south: { targetMap: 'USA', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'ca_doctor_banting', name: 'DR. BANTING', topic: 'ENDOCRINOLOGIST - INSULIN', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#dc2626', shirtColor: '#ffffff', fact: "DR. BANTING: Our discovery of Insulin in Toronto revolutionized medicine! Insulin is a peptide hormone produced by beta cells of the pancreas to regulate blood glucose!" },
-      { id: 'ca_nurse_joy', name: 'NURSE JOY (CANADA)', topic: 'NURSE - PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to the Maple Boreal Hub in Canada! I've healed your party to full HP! Step onto the 2x2 Portal in the center to cycle regions!" },
-      { id: 'overworld_regice', name: 'CRYSTAL REGICE', topic: 'LEGENDARY POKEMON - ABSOLUTE ZERO', x: 22, y: 8, isMonster: true, monsterId: 'regice', isLegendary: true, fact: "REGICE: Jii-jii-jii! (Regice cloaks itself in air at -200C! Even molten magma cannot melt its Antarctic ice crystal body!)" }
+      { id: 'ca_doctor_banting', name: 'DR. BANTING', topic: 'ENDOCRINOLOGIST • INSULIN', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#dc2626', shirtColor: '#ffffff', fact: "DR. BANTING: Our discovery of Insulin in Toronto revolutionized medicine! Insulin is a peptide hormone produced by beta cells of the pancreas to regulate blood glucose!" },
+      { id: 'ca_nurse_joy', name: 'NURSE JOY (CANADA)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to Maple Boreal! I've healed your party to full HP! Step onto the 2x2 Portal in the center to cycle regions!" },
+      { id: 'overworld_regice', name: 'CRYSTAL REGICE', topic: 'LEGENDARY POKEMON • ABSOLUTE ZERO', x: 22, y: 8, isMonster: true, monsterId: 'regice', isLegendary: true, fact: "REGICE: Jii-jii-jii! (Regice cloaks itself in air at -200C! Even molten magma cannot melt its Antarctic ice crystal body!)" }
     ]
   },
 
+  // N2. USA -> Rust Canyon
   USA: {
     id: 'USA',
-    name: 'Liberty Canyon (USA)',
-    subtitle: 'N: Maple Boreal (Canada) - W: Sun Pyramid (Mexico) - E: Coral Cay (Bahamas) - S: Malecón (Cuba)',
+    name: 'Rust Canyon',
+    subtitle: 'N: Maple Boreal • W: Ochre Pyramid • E: Turquoise Cay • S: Coral Malecon',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#1e3a8a', groundB: '#1d4ed8', path: '#f8fafc', grass: '#15803d', grassTip: '#86efac', tree: '#0f172a', treeTop: '#38bdf8', rock: '#78350f', rockLight: '#fca5a5', rockDark: '#451a03' },
-    encounters: ['taillow', 'tyrunt', 'rockruff', 'yungoos','rufflet'],
+    encounters: ['taillow', 'tyrunt', 'rockruff', 'yungoos', 'rufflet'],
     rows: [
       "RRRRRRRRRRRRREERRRRRRRRRRRRR",
       "R..ss..GGGG..PP..GGGG..ss..R",
@@ -2643,14 +2675,15 @@ const WORLD_MAPS = {
     },
     npcs: [
       { id: 'usa_physicist_feynman', name: 'PROF. FEYNMAN', topic: 'QUANTUM ELECTRODYNAMICS', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#1d4ed8', shirtColor: '#f8fafc', fact: "PROF. FEYNMAN: Surely you're joking! Feynman diagrams visualize how subatomic particles interact by exchanging virtual photons!" },
-      { id: 'overworld_latios', name: 'EON LATIOS', topic: 'LEGENDARY POKEMON - JET STREAM', x: 18, y: 12, isMonster: true, monsterId: 'latios', isLegendary: true, fact: "LATIOS: Kii-yaaah! (By folding its wings, Latios overtakes jet planes by minimizing aerodynamic form drag!)" }
+      { id: 'overworld_latios', name: 'EON LATIOS', topic: 'LEGENDARY POKEMON • JET STREAM', x: 18, y: 12, isMonster: true, monsterId: 'latios', isLegendary: true, fact: "LATIOS: Kii-yaaah! (By folding its wings, Latios overtakes jet planes by minimizing aerodynamic form drag!)" }
     ]
   },
 
+  // N3. MEXICO -> Ochre Pyramid
   MEXICO: {
     id: 'MEXICO',
-    name: 'Sun Pyramid Sierra (Mexico)',
-    subtitle: 'E: Liberty Canyon (USA) - AGAVE HIGHLANDS & CENOTES',
+    name: 'Ochre Pyramid',
+    subtitle: 'E: Rust Canyon • AGAVE HIGHLANDS & CENOTES',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#b45309', groundB: '#92400e', path: '#fde047', grass: '#15803d', grassTip: '#4ade80', tree: '#451a03', treeTop: '#22c55e', rock: '#78350f', rockLight: '#fcd34d', rockDark: '#451a03' },
     encounters: ['ludicolo', 'maractus', 'hawlucha', 'capsakid'],
@@ -2680,15 +2713,16 @@ const WORLD_MAPS = {
       east: { targetMap: 'USA', spawnX: 1, spawnY: 9 }
     },
     npcs: [
-      { id: 'mx_chemist_molina', name: 'DR. MARIO MOLINA', topic: 'ATMOSPHERIC CHEMIST - OZONE LAYER', x: 13, y: 8, skinColor: '#e59866', hatColor: '#16a34a', shirtColor: '#f8fafc', fact: "DR. MARIO MOLINA: My research showed how CFC gases catalytically destroy stratospheric Ozone (O3), which shields Earth from ultraviolet radiation!" },
-      { id: 'overworld_regirock', name: 'DESERT REGIROCK', topic: 'LEGENDARY POKEMON - LITHOSPHERE', x: 10, y: 12, isMonster: true, monsterId: 'regirock', isLegendary: true, fact: "REGIROCK: Zuu-zuu! (If Regirock is chipped in battle, it repairs itself by fusing new igneous and sedimentary rocks onto its body!)" }
+      { id: 'mx_chemist_molina', name: 'DR. MARIO MOLINA', topic: 'ATMOSPHERIC CHEMIST • OZONE LAYER', x: 13, y: 8, skinColor: '#e59866', hatColor: '#16a34a', shirtColor: '#f8fafc', fact: "DR. MARIO MOLINA: My research showed how CFC gases catalytically destroy stratospheric Ozone (O3), which shields Earth from ultraviolet radiation!" },
+      { id: 'overworld_regirock', name: 'DESERT REGIROCK', topic: 'LEGENDARY POKEMON • LITHOSPHERE', x: 10, y: 12, isMonster: true, monsterId: 'regirock', isLegendary: true, fact: "REGIROCK: Zuu-zuu! (If Regirock is chipped in battle, it repairs itself by fusing new igneous and sedimentary rocks onto its body!)" }
     ]
   },
 
+  // N4. BAHAMAS -> Turquoise Cay
   BAHAMAS: {
     id: 'BAHAMAS',
-    name: 'Nassau Coral Cay (Bahamas)',
-    subtitle: 'W: Liberty Canyon (USA) - CONCH SALAD & FESTIVAL MUSEUM',
+    name: 'Turquoise Cay',
+    subtitle: 'W: Rust Canyon • CONCH SALAD & FESTIVAL MUSEUM',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#0284c7', groundB: '#0369a1', path: '#fef08a', grass: '#0d9488', grassTip: '#5eead4', tree: '#14532d', treeTop: '#4ade80', rock: '#f472b6', rockLight: '#fce7f3', rockDark: '#be185d' },
     encounters: ['pyukumuku', 'bruxish', 'brionne'],
@@ -2722,15 +2756,16 @@ const WORLD_MAPS = {
     ]
   },
 
+  // N5. CUBA -> Coral Malecon
   CUBA: {
     id: 'CUBA',
-    name: 'Havana Malecon (Cuba)',
-    subtitle: 'N: Liberty Canyon (USA) - W: Blue Mountain (Jamaica) - E: Citadelle Peak (Haiti)',
+    name: 'Coral Malecon',
+    subtitle: 'N: Rust Canyon • W: Verdant Ridge • E: Maroon Peak',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#0f766e', groundB: '#115e59', path: '#fde68a', grass: '#15803d', grassTip: '#86efac', tree: '#064e3b', treeTop: '#22c55e', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['oricorio', 'squawkabilly', 'flamigo'],
     rows: [
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE'),
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "W..aa..GGGG..PP..GGGG..aa..W",
       "W......GGGG.PPPP.GGGG......W",
       "W..aa.......P..P.......aa..W",
@@ -2757,17 +2792,18 @@ const WORLD_MAPS = {
       east:  { targetMap: 'HAITI',   spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'cu_doctor_finlay', name: 'DR. CARLOS FINLAY', topic: 'EPIDEMIOLOGIST - VECTOR BIOLOGY', x: 13, y: 8, skinColor: '#f5cba7', hatColor: '#f8fafc', shirtColor: '#38bdf8', fact: "DR. CARLOS FINLAY: In Havana, I discovered that Yellow Fever is transmitted by Aedes aegypti mosquitoes, founding modern vector epidemiology!" }
+      { id: 'cu_doctor_finlay', name: 'DR. CARLOS FINLAY', topic: 'EPIDEMIOLOGIST • VECTOR BIOLOGY', x: 13, y: 8, skinColor: '#f5cba7', hatColor: '#f8fafc', shirtColor: '#38bdf8', fact: "DR. CARLOS FINLAY: In Havana, I discovered that Yellow Fever is transmitted by Aedes aegypti mosquitoes, founding modern vector epidemiology!" }
     ]
   },
 
+  // N6. JAMAICA -> Verdant Ridge
   JAMAICA: {
     id: 'JAMAICA',
-    name: 'Blue Mountain Bay (Jamaica)',
-    subtitle: 'E: Havana Malecon (Cuba) - REGGAE ACOUSTICS & CLOUD FORESTS',
+    name: 'Verdant Ridge',
+    subtitle: 'E: Coral Malecon • REGGAE ACOUSTICS & CLOUD FORESTS',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#14532d', groundB: '#166534', path: '#facc15', grass: '#15803d', grassTip: '#fde047', tree: '#052e16', treeTop: '#22c55e', rock: '#1e293b', rockLight: '#facc15', rockDark: '#0f172a' },
-    encounters: ['noibat', 'grubbin', 'venipede', 'foongus', 'morelull','gloom','ivysaur'],
+    encounters: ['noibat', 'grubbin', 'venipede', 'foongus', 'morelull', 'gloom', 'ivysaur'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "W..jj..GGGG......GGGG..ll..W",
@@ -2794,14 +2830,15 @@ const WORLD_MAPS = {
       east: { targetMap: 'CUBA', spawnX: 1, spawnY: 9 }
     },
     npcs: [
-      { id: 'jm_sound_engineer_king', name: 'DUB ENGINEER OSBOURNE', topic: 'ACOUSTICAL ENGINEER - BASS FREQUENCIES', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#dc2626', shirtColor: '#facc15', fact: "DUB ENGINEER OSBOURNE: Reggae dub music pioneered spring reverb and high-pass/low-pass frequency filtering! Sub-bass sound waves (20-60 Hz) have wavelengths up to 17 meters long!" }
+      { id: 'jm_sound_engineer_king', name: 'DUB ENGINEER OSBOURNE', topic: 'ACOUSTICAL ENGINEER • BASS FREQUENCIES', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#dc2626', shirtColor: '#facc15', fact: "DUB ENGINEER OSBOURNE: Reggae dub music pioneered spring reverb and high-pass/low-pass frequency filtering! Sub-bass sound waves (20-60 Hz) have wavelengths up to 17 meters long!" }
     ]
   },
 
+  // N7. HAITI -> Maroon Peak
   HAITI: {
     id: 'HAITI',
-    name: 'Citadelle Peak (Haiti)',
-    subtitle: 'W: Havana Malecon (Cuba) - S: Amber Quisqueya (Dominican Republic)',
+    name: 'Maroon Peak',
+    subtitle: 'W: Coral Malecon • S: Topaz Cove',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#1e3a8a', groundB: '#7f1d1d', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#334155', rockLight: '#94a3b8', rockDark: '#0f172a' },
     encounters: ['yamask', 'mimikyu', 'phantump', 'pumpkaboo', 'woobat'],
@@ -2836,10 +2873,11 @@ const WORLD_MAPS = {
     ]
   },
 
+  // N8. DOMINICAN_REPUBLIC -> Topaz Cove
   DOMINICAN_REPUBLIC: {
     id: 'DOMINICAN_REPUBLIC',
-    name: 'Amber Quisqueya (Dominican Republic)',
-    subtitle: 'N: Citadelle Peak (Haiti) - FOSSIL AMBER MINES & CORAL LIMESTONE',
+    name: 'Topaz Cove',
+    subtitle: 'N: Maroon Peak • FOSSIL AMBER MINES & CORAL LIMESTONE',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#0369a1', groundB: '#b45309', path: '#fef3c7', grass: '#15803d', grassTip: '#fde047', tree: '#14532d', treeTop: '#4ade80', rock: '#d97706', rockLight: '#fef08a', rockDark: '#78350f' },
     encounters: ['archen', 'wimpod', 'dwebble', 'sandygast', 'crabrawler'],
@@ -2869,17 +2907,20 @@ const WORLD_MAPS = {
       north: { targetMap: 'HAITI', spawnX: 13, spawnY: 18 }
     },
     npcs: [
-      { id: 'do_paleontologist_amber', name: 'PALEONTOLOGIST SOFIA', topic: 'FOSSILIZATION - DOMINICAN AMBER', x: 13, y: 8, skinColor: '#e59866', hatColor: '#d97706', shirtColor: '#fef3c7', fact: "PALEONTOLOGIST SOFIA: Dominican Amber is fossilized resin from the extinct Hymenaea protera tree! Free-radical polymerization preserved 20-million-year-old Miocene insects in 3D detail!" },
-      { id: 'overworld_latias', name: 'EON LATIAS', topic: 'LEGENDARY POKEMON - REFRACTION', x: 18, y: 12, isMonster: true, monsterId: 'latias', isLegendary: true, fact: "LATIAS: Shuu-aaah! (Latias coats its glass-like down feathers to refract light and become invisible!)" }
+      { id: 'do_paleontologist_amber', name: 'PALEONTOLOGIST SOFIA', topic: 'FOSSILIZATION • DOMINICAN AMBER', x: 13, y: 8, skinColor: '#e59866', hatColor: '#d97706', shirtColor: '#fef3c7', fact: "PALEONTOLOGIST SOFIA: Dominican Amber is fossilized resin from the extinct Hymenaea protera tree! Free-radical polymerization preserved 20-million-year-old Miocene insects in 3D detail!" },
+      { id: 'overworld_latias', name: 'EON LATIAS', topic: 'LEGENDARY POKEMON • REFRACTION', x: 18, y: 12, isMonster: true, monsterId: 'latias', isLegendary: true, fact: "LATIAS: Shuu-aaah! (Latias coats its glass-like down feathers to refract light and become invisible!)" }
     ]
   },
+
   // ====================================================================
   // SOUTHERN AFRICA REGION (SOUTH AFRICA HUB, LESOTHO, ESWATINI, MOZAMBIQUE, ZIMBABWE, ZAMBIA, BOTSWANA, NAMIBIA)
   // ====================================================================
+
+  // A1. SOUTH_AFRICA -> Terracotta Mesa
   SOUTH_AFRICA: {
     id: 'SOUTH_AFRICA',
-    name: 'Table Mesa Hub (South Africa)',
-    subtitle: 'N: Okavango Delta (Botswana) - W: Maloti Kingdom (Lesotho) - E: Ezulwini Valley (Eswatini) - PORTAL',
+    name: 'Terracotta Mesa',
+    subtitle: 'N: Aqua Delta • W: Cloudy Plateau • E: Olive Crag • PORTAL: Beige Village',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#78716c', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['girafarig', 'phanpy', 'tauros', 'rhyhorn', 'doduo', 'litleo', 'flittle'],
@@ -2911,19 +2952,20 @@ const WORLD_MAPS = {
       east:  { targetMap: 'ESWATINI', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'za_surgeon_barnard', name: 'DR. BARNARD (CAPE TOWN)', topic: 'CARDIAC SURGEON - HEART TRANSPLANT', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "DR. BARNARD: At Groote Schuur Hospital in Cape Town, our team performed the world's first successful human-to-human heart transplant in 1967!" },
-      { id: 'za_nurse_joy', name: 'NURSE JOY (SOUTH AFRICA)', topic: 'NURSE - PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to Table Mesa Hub in South Africa! Your party is fully healed! Step onto the 2x2 Portal in the center to warp between regions!" },
-      { id: 'chef_country_za', name: 'CHEF ZANELE (SOUTH AFRICA)', topic: 'COUNTRY CHEF - BOBOTIE & BILTONG', x: 17, y: 5, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF ZANELE: South Africa's national dish is Cape Malay Bobotie! Spiced minced beef or lamb is simmered with curry powder, turmeric, ginger, garlic, onions, chutney, and raisins, topped with a savory custard of egg and milk and baked with bay leaves, served over yellow turmeric rice!" }
+      { id: 'za_surgeon_barnard', name: 'DR. BARNARD (CAPE TOWN)', topic: 'CARDIAC SURGEON • HEART TRANSPLANT', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "DR. BARNARD: At Groote Schuur Hospital in Cape Town, our team performed the world's first successful human-to-human heart transplant in 1967!" },
+      { id: 'za_nurse_joy', name: 'NURSE JOY (SOUTH AFRICA)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to Terracotta Mesa! Your party is fully healed! Step onto the 2x2 Portal in the center to warp between regions!" },
+      { id: 'chef_country_za', name: 'CHEF ZANELE (SOUTH AFRICA)', topic: 'COUNTRY CHEF • BOBOTIE & BILTONG', x: 17, y: 5, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF ZANELE: South Africa's national dish is Cape Malay Bobotie! Spiced minced beef or lamb is simmered with curry powder, turmeric, ginger, garlic, onions, chutney, and raisins, topped with a savory custard of egg and milk and baked with bay leaves, served over yellow turmeric rice!" }
     ]
   },
 
+  // A2. LESOTHO -> Cloudy Plateau
   LESOTHO: {
     id: 'LESOTHO',
-    name: 'Maloti Sky Kingdom (Lesotho)',
-    subtitle: 'E: Table Mesa Hub (South Africa) - HIGHLAND PLATEAU ABOVE 1,400M',
+    name: 'Cloudy Plateau',
+    subtitle: 'E: Terracotta Mesa • HIGHLAND PLATEAU ABOVE 1,400M',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#1e3a8a', groundB: '#1d4ed8', path: '#e2e8f0', grass: '#15803d', grassTip: '#86efac', tree: '#0f172a', treeTop: '#38bdf8', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
-    encounters: ['minior', 'wattrel', 'swablu','cutiefly', 'scatterbug', 'tarountula'],
+    encounters: ['minior', 'wattrel', 'swablu', 'cutiefly', 'scatterbug', 'tarountula'],
     rows: [
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
       "R..tt..GGGG......GGGG..tt..R",
@@ -2950,15 +2992,16 @@ const WORLD_MAPS = {
       east: { targetMap: 'SOUTH_AFRICA', spawnX: 1, spawnY: 9 }
     },
     npcs: [
-      { id: 'ls_hydrologist_katse', name: 'ENGINEER LETSIE', topic: 'HYDROELECTRIC ENG. - HIGHLAND DAMS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#1d4ed8', shirtColor: '#f8fafc', fact: "ENGINEER LETSIE: Lesotho is the only country on Earth that lies entirely above 1,000 meters elevation! Our high-altitude Katse Dam converts gravitational potential energy into hydroelectric power!" },
-      { id: 'chef_country_ls', name: 'CHEF MPHO (LESOTHO)', topic: 'COUNTRY CHEF - PAPA LE MOROHO & OXTAIL', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dbeafe', fact: "CHEF MPHO: Lesotho's mountain staple is Papa le Moroho with braised Oxtail! We cook white maize meal (Papa) until fluffy and serve it with braised leafy spinach/chard greens (Moroho) sautéed with onions, tomatoes, and garlic alongside slow-simmered oxtail stew!" }
+      { id: 'ls_hydrologist_katse', name: 'ENGINEER LETSIE', topic: 'HYDROELECTRIC ENG. • HIGHLAND DAMS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#1d4ed8', shirtColor: '#f8fafc', fact: "ENGINEER LETSIE: Lesotho is the only country on Earth that lies entirely above 1,000 meters elevation! Our high-altitude Katse Dam converts gravitational potential energy into hydroelectric power!" },
+      { id: 'chef_country_ls', name: 'CHEF MPHO (LESOTHO)', topic: 'COUNTRY CHEF • PAPA LE MOROHO & OXTAIL', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dbeafe', fact: "CHEF MPHO: Lesotho's mountain staple is Papa le Moroho with braised Oxtail! We cook white maize meal (Papa) until fluffy and serve it with braised leafy spinach/chard greens (Moroho) sautéed with onions, tomatoes, and garlic alongside slow-simmered oxtail stew!" }
     ]
   },
 
+  // A3. ESWATINI -> Olive Crag
   ESWATINI: {
     id: 'ESWATINI',
-    name: 'Ezulwini Sibebe (Eswatini)',
-    subtitle: 'W: Table Mesa Hub (South Africa) - SIBEBE GRANITE MONOLITH',
+    name: 'Olive Crag',
+    subtitle: 'W: Terracotta Mesa • SIBEBE GRANITE MONOLITH',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#3f6212', groundB: '#365314', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#57534e', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['oranguru', 'passimian', 'roggenrola'],
@@ -2988,21 +3031,22 @@ const WORLD_MAPS = {
       west: { targetMap: 'SOUTH_AFRICA', spawnX: 26, spawnY: 9 }
     },
     npcs: [
-      { id: 'sz_geologist_sibebe', name: 'GEOLOGIST THANDI', topic: 'GEOLOGIST - PLUTONIC GRANITE DOME', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#ca8a04', shirtColor: '#fef08a', fact: "GEOLOGIST THANDI: Eswatini's Sibebe Rock is a 3-billion-year-old Archean granite batholith—the second-largest exposed monolith in the world!" },
-      { id: 'chef_country_sz', name: 'CHEF SIPHO (ESWATINI)', topic: 'COUNTRY CHEF - SISHWALA & UMBIDVO', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef3c7', fact: "CHEF SIPHO: Eswatini's traditional dish is Sishwala with Umbidvo weMaswati! Sishwala is a thick porridge of maize meal and slow-simmered beef or goat, paired with pumpkin leaves (Umbidvo) cooked with finely ground roasted peanuts!" }
+      { id: 'sz_geologist_sibebe', name: 'GEOLOGIST THANDI', topic: 'GEOLOGIST • PLUTONIC GRANITE DOME', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#ca8a04', shirtColor: '#fef08a', fact: "GEOLOGIST THANDI: Eswatini's Sibebe Rock is a 3-billion-year-old Archean granite batholith—the second-largest exposed monolith in the world!" },
+      { id: 'chef_country_sz', name: 'CHEF SIPHO (ESWATINI)', topic: 'COUNTRY CHEF • SISHWALA & UMBIDVO', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef3c7', fact: "CHEF SIPHO: Eswatini's traditional dish is Sishwala with Umbidvo weMaswati! Sishwala is a thick porridge of maize meal and slow-simmered beef or goat, paired with pumpkin leaves (Umbidvo) cooked with finely ground roasted peanuts!" }
     ]
   },
 
+  // A4. BOTSWANA -> Aqua Delta
   BOTSWANA: {
     id: 'BOTSWANA',
-    name: 'Okavango Baobab (Botswana)',
-    subtitle: 'S: Table Mesa (South Africa) - W: Sossusvlei (Namibia) - E: Great Ruins (Zimbabwe) - N: Victoria Falls (Zambia)',
+    name: 'Aqua Delta',
+    subtitle: 'S: Terracotta Mesa • W: Sienna Dunes • E: Basalt Ruins • N: Misty Falls',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#0284c7', groundB: '#ca8a04', path: '#fef08a', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#78350f', rockLight: '#fde68a', rockDark: '#451a03' },
     encounters: ['basculin', 'stunfisk', 'tympole', 'dewpider', 'farfetchd'],
     rows: [
       "pppppppppppppEEppppppppppppp",
-      "p..pppp..GGGG..PP..GGGG..pp..p".slice(0,28),
+      "p..pp..GGGG..PP..GGGG..pp..p",
       "p......GGGG.PPPP.GGGG......p",
       "p..pp.......P..P.......pp..p",
       "p......PPPPPP..PPPPPP......p",
@@ -3029,18 +3073,19 @@ const WORLD_MAPS = {
       north: { targetMap: 'ZAMBIA',       spawnX: 13, spawnY: 18 }
     },
     npcs: [
-      { id: 'bw_ecologist_okavango', name: 'ECOLOGIST KABELO', topic: 'WETLAND ECOLOGIST - ENDORHEIC DELTA', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#e0f2fe', fact: "ECOLOGIST KABELO: The Okavango Delta is one of the world's largest inland endorheic deltas—instead of flowing into the ocean, seasonal floodwaters fan out across the Kalahari Desert sands!" },
-      { id: 'chef_country_bw', name: 'CHEF LORATO (BOTSWANA)', topic: 'COUNTRY CHEF - SESWAA & SORGHUM BOGOBE', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF LORATO: Botswana's national dish is Seswaa! Beef or goat meat on the bone is boiled in a three-legged cast-iron pot with just water, onion, bay leaf, and salt until tender, then pounded with a wooden pestle until shredded and served over fermented sorghum porridge (Ting)!" }
+      { id: 'bw_ecologist_okavango', name: 'ECOLOGIST KABELO', topic: 'WETLAND ECOLOGIST • ENDORHEIC DELTA', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#e0f2fe', fact: "ECOLOGIST KABELO: The Okavango Delta is one of the world's largest inland endorheic deltas—instead of flowing into the ocean, seasonal floodwaters fan out across the Kalahari Desert sands!" },
+      { id: 'chef_country_bw', name: 'CHEF LORATO (BOTSWANA)', topic: 'COUNTRY CHEF • SESWAA & SORGHUM BOGOBE', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF LORATO: Botswana's national dish is Seswaa! Beef or goat meat on the bone is boiled in a three-legged cast-iron pot with just water, onion, bay leaf, and salt until tender, then pounded with a wooden pestle until shredded and served over fermented sorghum porridge (Ting)!" }
     ]
   },
 
+  // A5. NAMIBIA -> Sienna Dunes
   NAMIBIA: {
     id: 'NAMIBIA',
-    name: 'Sossusvlei Dunes (Namibia)',
-    subtitle: 'E: Okavango Baobab (Botswana) - IRON-OXIDE STAR DUNES & SKELETON COAST',
+    name: 'Sienna Dunes',
+    subtitle: 'E: Aqua Delta • IRON-OXIDE STAR DUNES & SKELETON COAST',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#c2410c', groundB: '#9a3412', path: '#fde68a', grass: '#b45309', grassTip: '#facc15', tree: '#431407', treeTop: '#f97316', rock: '#7c2d12', rockLight: '#fdba74', rockDark: '#431407' },
-    encounters: ['trapinch', 'cacnea', 'drizzile','helioptile', 'sandile', 'silicobra', 'rellor'],
+    encounters: ['trapinch', 'cacnea', 'drizzile', 'helioptile', 'sandile', 'silicobra', 'rellor'],
     rows: [
       "yyyyyyyyyyyyyyyyyyyyyyyyyyyy",
       "y..yy..GGGG......GGGG..yy..y",
@@ -3067,15 +3112,16 @@ const WORLD_MAPS = {
       east: { targetMap: 'BOTSWANA', spawnX: 1, spawnY: 9 }
     },
     npcs: [
-      { id: 'na_botanist_welwitschia', name: 'BOTANIST LUKAS', topic: 'BOTANIST - WELWITSCHIA MIRABILIS', x: 13, y: 8, skinColor: '#e59866', hatColor: '#ea580c', shirtColor: '#ffedd5', fact: "BOTANIST LUKAS: In the Namib Desert, Welwitschia mirabilis plants live over 1,500 years with only two continuously growing strap-like leaves that harvest coastal fog moisture!" },
-      { id: 'chef_country_na', name: 'CHEF TJENGO (NAMIBIA)', topic: 'COUNTRY CHEF - KAPANA & OSHIFIMA', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', fact: "CHEF TJENGO: Namibia's famous street dish is Kapana! Freshly cut strips of beef are grilled over hot open coals, dipped into spicy chili-onion-salt seasoning powder, and served with a salsa of diced tomatoes, onions, chili, and vinegar alongside pearl millet porridge (Oshifima)!" }
+      { id: 'na_botanist_welwitschia', name: 'BOTANIST LUKAS', topic: 'BOTANIST • WELWITSCHIA MIRABILIS', x: 13, y: 8, skinColor: '#e59866', hatColor: '#ea580c', shirtColor: '#ffedd5', fact: "BOTANIST LUKAS: In the Namib Desert, Welwitschia mirabilis plants live over 1,500 years with only two continuously growing strap-like leaves that harvest coastal fog moisture!" },
+      { id: 'chef_country_na', name: 'CHEF TJENGO (NAMIBIA)', topic: 'COUNTRY CHEF • KAPANA & OSHIFIMA', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', fact: "CHEF TJENGO: Namibia's famous street dish is Kapana! Freshly cut strips of beef are grilled over hot open coals, dipped into spicy chili-onion-salt seasoning powder, and served with a salsa of diced tomatoes, onions, chili, and vinegar alongside pearl millet porridge (Oshifima)!" }
     ]
   },
 
+  // A6. ZIMBABWE -> Basalt Ruins
   ZIMBABWE: {
     id: 'ZIMBABWE',
-    name: 'Great Ruins Valley (Zimbabwe)',
-    subtitle: 'W: Okavango (Botswana) - N: Victoria Falls (Zambia) - E: Bazaruto Coast (Mozambique)',
+    name: 'Basalt Ruins',
+    subtitle: 'W: Aqua Delta • N: Misty Falls • E: Lapis Shoal',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#57534e', groundB: '#44403c', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#78716c', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['golett', 'timburr', 'drilbur', 'nosepass', 'aron'],
@@ -3107,15 +3153,16 @@ const WORLD_MAPS = {
       east:  { targetMap: 'MOZAMBIQUE', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'zw_archaeologist_munhumutapa', name: 'ARCHAEOLOGIST TENDAI', topic: 'ARCHAEOLOGIST - MORTARLESS GRANITE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#78350f', shirtColor: '#fef08a', fact: "ARCHAEOLOGIST TENDAI: The Great Enclosure of Great Zimbabwe was constructed in the 11th-15th centuries using interlocking exfoliated granite blocks with zero mortar!" },
-      { id: 'chef_country_zw', name: 'CHEF RUVIMBO (ZIMBABWE)', topic: 'COUNTRY CHEF - SADZA NE NYAMA & DOVI', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef9c3', fact: "CHEF RUVIMBO: Zimbabwe's beloved dish is Sadza ne Nyama with Peanut Butter Stew (Dovi)! White cornmeal Sadza is served with chicken or beef braised in roasted peanut butter paste, tomatoes, onions, garlic, and collard greens (Covo)!" }
+      { id: 'zw_archaeologist_munhumutapa', name: 'ARCHAEOLOGIST TENDAI', topic: 'ARCHAEOLOGIST • MORTARLESS GRANITE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#78350f', shirtColor: '#fef08a', fact: "ARCHAEOLOGIST TENDAI: The Great Enclosure of Great Zimbabwe was constructed in the 11th-15th centuries using interlocking exfoliated granite blocks with zero mortar!" },
+      { id: 'chef_country_zw', name: 'CHEF RUVIMBO (ZIMBABWE)', topic: 'COUNTRY CHEF • SADZA NE NYAMA & DOVI', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef9c3', fact: "CHEF RUVIMBO: Zimbabwe's beloved dish is Sadza ne Nyama with Peanut Butter Stew (Dovi)! White cornmeal Sadza is served with chicken or beef braised in roasted peanut butter paste, tomatoes, onions, garlic, and collard greens (Covo)!" }
     ]
   },
 
+  // A7. ZAMBIA -> Misty Falls
   ZAMBIA: {
     id: 'ZAMBIA',
-    name: 'Mosi-oa-Tunya Falls (Zambia)',
-    subtitle: 'S: Okavango (Botswana) / Great Ruins (Zimbabwe) - E: Bazaruto Coast (Mozambique)',
+    name: 'Misty Falls',
+    subtitle: 'S: Aqua Delta • E: Lapis Shoal',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#0f766e', groundB: '#115e59', path: '#fed7aa', grass: '#15803d', grassTip: '#5eead4', tree: '#042f2e', treeTop: '#14b8a6', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['tadbulb', 'volbeat', 'illumise', 'yanma', 'tropius'],
@@ -3146,15 +3193,16 @@ const WORLD_MAPS = {
       east:  { targetMap: 'MOZAMBIQUE', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'zm_geologist_zambezi', name: 'HYDROLOGIST CHANDA', topic: 'HYDROLOGIST - VICTORIA FALLS GORGE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0d9488', shirtColor: '#ccfbf1', fact: "HYDROLOGIST CHANDA: Mosi-oa-Tunya ('The Smoke That Thunders') plunges 108 meters into a basalt gorge along the Zambezi River, creating permanent updraft mist rainbows!" },
-      { id: 'chef_country_zm', name: 'CHEF MUTALE (ZAMBIA)', topic: 'COUNTRY CHEF - NSHIMA & IFISASHI', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ccfbf1', fact: "CHEF MUTALE: Zambia's essential meal is Nshima with Ifisashi and Kapenta! Nshima (pounded white maize meal) is eaten with Ifisashi—pumpkin leaves and spinach simmered in pounded raw peanuts, tomatoes, and onions—alongside crispy pan-fried Lake Tanganyika sardines (Kapenta)!" }
+      { id: 'zm_geologist_zambezi', name: 'HYDROLOGIST CHANDA', topic: 'HYDROLOGIST • VICTORIA FALLS GORGE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0d9488', shirtColor: '#ccfbf1', fact: "HYDROLOGIST CHANDA: Mosi-oa-Tunya ('The Smoke That Thunders') plunges 108 meters into a basalt gorge along the Zambezi River, creating permanent updraft mist rainbows!" },
+      { id: 'chef_country_zm', name: 'CHEF MUTALE (ZAMBIA)', topic: 'COUNTRY CHEF • NSHIMA & IFISASHI', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ccfbf1', fact: "CHEF MUTALE: Zambia's essential meal is Nshima with Ifisashi and Kapenta! Nshima (pounded white maize meal) is eaten with Ifisashi—pumpkin leaves and spinach simmered in pounded raw peanuts, tomatoes, and onions—alongside crispy pan-fried Lake Tanganyika sardines (Kapenta)!" }
     ]
   },
 
+  // A8. MOZAMBIQUE -> Lapis Shoal
   MOZAMBIQUE: {
     id: 'MOZAMBIQUE',
-    name: 'Bazaruto Coral Coast (Mozambique)',
-    subtitle: 'W: Mosi-oa-Tunya (Zambia) / Great Ruins (Zimbabwe) - INDIAN OCEAN DHOWS',
+    name: 'Lapis Shoal',
+    subtitle: 'W: Basalt Ruins • INDIAN OCEAN DHOWS',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#0284c7', groundB: '#eab308', path: '#fef08a', grass: '#0d9488', grassTip: '#5eead4', tree: '#15803d', treeTop: '#4ade80', rock: '#0369a1', rockLight: '#7dd3fc', rockDark: '#0c4a6e' },
     encounters: ['corphish', 'corsola', 'mantine', 'skrelp', 'clobbopus'],
@@ -3184,27 +3232,24 @@ const WORLD_MAPS = {
       west: { targetMap: 'ZIMBABWE', spawnX: 26, spawnY: 9 }
     },
     npcs: [
-      { id: 'mz_marine_biologist_dugong', name: 'BIOLOGIST SAMORA', topic: 'MARINE BIOLOGIST - SEAGRASS & DUGONGS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "BIOLOGIST SAMORA: The Bazaruto Archipelago protects the last viable population of Dugongs in East Africa, which graze exclusively on shallow subtidal seagrass meadows!" },
-      { id: 'chef_country_mz', name: 'CHEF FATIMA (MOZAMBIQUE)', topic: 'COUNTRY CHEF - MATAPA & PERI-PERI PRAWNS', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF FATIMA: Mozambique's signature dishes are Matapa and Grilled Peri-Peri Prawns! Matapa slow-cooks young cassava leaves with garlic, onion, fresh coconut milk, cashew nuts, and crab or shrimp; while Queen Prawns are basted in bird's-eye chili (Peri-Peri), lemon juice, garlic, and olive oil!" }
+      { id: 'mz_marine_biologist_dugong', name: 'BIOLOGIST SAMORA', topic: 'MARINE BIOLOGIST • SEAGRASS & DUGONGS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "BIOLOGIST SAMORA: The Bazaruto Archipelago protects the last viable population of Dugongs in East Africa, which graze exclusively on shallow subtidal seagrass meadows!" },
+      { id: 'chef_country_mz', name: 'CHEF FATIMA (MOZAMBIQUE)', topic: 'COUNTRY CHEF • MATAPA & PERI-PERI PRAWNS', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF FATIMA: Mozambique's signature dishes are Matapa and Grilled Peri-Peri Prawns! Matapa slow-cooks young cassava leaves with garlic, onion, fresh coconut milk, cashew nuts, and crab or shrimp; while Queen Prawns are basted in bird's-eye chili (Peri-Peri), lemon juice, garlic, and olive oil!" }
     ]
   },
   // ====================================================================
   // OCEANIA REGION (ALL BORDERS SURROUNDED BY WATER 'W' -> REQUIRES SURF/SWIM!)
-  // Grid:
-  // ['SOLOMON_ISLANDS', 'TUVALU',      'SAMOA']
-  // ['VANUATU',         'AUSTRALIA',   'FIJI']
-  // [null,              'NEW_ZEALAND', 'TONGA']
   // ====================================================================
 
+  // O1. AUSTRALIA -> Cinnabar Outback
   AUSTRALIA: {
     id: 'AUSTRALIA',
-    name: 'Outback Reef Hub (Australia)',
-    subtitle: 'SWIM EXITS: N-Tuvalu, S-New Zealand, W-Vanuatu, E-Fiji - 2x2 PORTAL',
+    name: 'Cinnabar Outback',
+    subtitle: 'SWIM EXITS: N-Celadon Atoll • S-Mossy Fjord • W-Ashen Caldera • E-Orchid Valley • 2x2 PORTAL',
     region: 'OCEANIA',
     theme: { groundA: '#c2410c', groundB: '#9a3412', path: '#fde68a', grass: '#15803d', grassTip: '#84cc16', tree: '#431407', treeTop: '#22c55e', rock: '#7c2d12', rockLight: '#fdba74', rockDark: '#431407' },
     encounters: ['kangaskhan', 'grotle', 'skorupi', 'gible', 'komala', 'cyclizar', 'heatmor'],
     rows: [
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE'),
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WW..11..~~~~PPPP~~~~..11..WW",
       "WW..GGGG....P..P....GGGG..WW",
@@ -3223,7 +3268,7 @@ const WORLD_MAPS = {
       "WW..11....P......P....11..WW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE')
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       north: { targetMap: 'TUVALU',      spawnX: 13, spawnY: 18 },
@@ -3232,21 +3277,22 @@ const WORLD_MAPS = {
       east:  { targetMap: 'FIJI',        spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'au_nurse_joy', name: 'NURSE JOY (AUSTRALIA)', topic: 'NURSE - PARTY HEAL', x: 14, y: 7, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: G'day and welcome to Outback Reef Hub in Australia! Your party is healed! Every island border in Oceania is surrounded by ocean waves, so Surf across the water to explore!" },
-      { id: 'chef_country_au', name: 'CHEF KYLIE (AUSTRALIA)', topic: 'COUNTRY CHEF - MEAT PIE & LAMINGTON', x: 11, y: 7, skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF KYLIE: Australia's iconic dishes are the Aussie Meat Pie and Lamington! Our flaky shortcrust and puff pastry pie is filled with minced beef, rich onion-and-beef gravy, Worcestershire sauce, and black pepper; Lamingtons dip sponge cake in chocolate icing and desiccated coconut!" },
-      { id: 'overworld_heatran', name: 'MAGMA HEATRAN', topic: 'LEGENDARY POKEMON - ULURU PLUME', x: 20, y: 14, isMonster: true, monsterId: 'heatran', isLegendary: true, fact: "HEATRAN: Grr-gaaah! (Heatran's steel body surges with boiling magma deep beneath the continental crust!)" }
+      { id: 'au_nurse_joy', name: 'NURSE JOY (AUSTRALIA)', topic: 'NURSE • PARTY HEAL', x: 14, y: 7, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: G'day and welcome to Cinnabar Outback! Your party is healed! Every island border in Oceania is surrounded by ocean waves, so Surf across the water to explore!" },
+      { id: 'chef_country_au', name: 'CHEF KYLIE (AUSTRALIA)', topic: 'COUNTRY CHEF • MEAT PIE & LAMINGTON', x: 11, y: 7, skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF KYLIE: Australia's iconic dishes are the Aussie Meat Pie and Lamington! Our flaky shortcrust and puff pastry pie is filled with minced beef, rich onion-and-beef gravy, Worcestershire sauce, and black pepper; Lamingtons dip sponge cake in chocolate icing and desiccated coconut!" },
+      { id: 'overworld_heatran', name: 'MAGMA HEATRAN', topic: 'LEGENDARY POKEMON • ULURU PLUME', x: 20, y: 14, isMonster: true, monsterId: 'heatran', isLegendary: true, fact: "HEATRAN: Grr-gaaah! (Heatran's steel body surges with boiling magma deep beneath the continental crust!)" }
     ]
   },
 
+  // O2. NEW_ZEALAND -> Mossy Fjord
   NEW_ZEALAND: {
     id: 'NEW_ZEALAND',
-    name: 'Rotorua Kiwi Fjord (New Zealand)',
-    subtitle: 'SWIM EXITS: N-Australia, E-Tonga - GEOTHERMAL GEYSERS & MAORI POU',
+    name: 'Mossy Fjord',
+    subtitle: 'SWIM EXITS: N-Cinnabar Outback • E-Midnight Trench • GEOTHERMAL GEYSERS & MAORI POU',
     region: 'OCEANIA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#d6d3d1', grass: '#15803d', grassTip: '#4ade80', tree: '#064e3b', treeTop: '#34d399', rock: '#334155', rockLight: '#cbd5e1', rockDark: '#0f172a' },
-    encounters: ['piplup', 'starly', 'mareep', 'snover', 'abomasnow','cetoddle', 'frigibax'],
+    encounters: ['piplup', 'starly', 'mareep', 'snover', 'abomasnow', 'cetoddle', 'frigibax'],
     rows: [
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE'),
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WW..22..GGGG....GGGG..SS..WW",
       "WW......GGGGPPPPGGGG......WW",
@@ -3272,15 +3318,16 @@ const WORLD_MAPS = {
       east:  { targetMap: 'TONGA',     spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'nz_physicist_rutherford', name: 'ERNEST RUTHERFORD', topic: 'NUCLEAR PHYSICIST - ATOMIC NUCLEUS', x: 11, y: 8, skinColor: '#fed7aa', hatColor: '#1e3a8a', shirtColor: '#bae6fd', fact: "ERNEST RUTHERFORD: Born in Nelson, New Zealand! My gold foil alpha-scattering experiment proved that an atom is mostly empty space with a tiny, dense, positively charged nucleus!" },
-      { id: 'chef_country_nz', name: 'CHEF HEMI (NEW ZEALAND)', topic: 'COUNTRY CHEF - MAORI HANGI & PAVLOVA', x: 16, y: 8, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#dcfce7', fact: "CHEF HEMI: New Zealand's traditional feast is the Maori Hangi and Pavlova! In a Hangi earth oven, baskets of lamb, pork, chicken, kumara (sweet potato), taro, and pumpkin are steamed underground over volcanic stones; Pavlova bakes whipped egg-white meringue topped with whipped cream and kiwifruit!" }
+      { id: 'nz_physicist_rutherford', name: 'ERNEST RUTHERFORD', topic: 'NUCLEAR PHYSICIST • ATOMIC NUCLEUS', x: 11, y: 8, skinColor: '#fed7aa', hatColor: '#1e3a8a', shirtColor: '#bae6fd', fact: "ERNEST RUTHERFORD: Born in Nelson, New Zealand! My gold foil alpha-scattering experiment proved that an atom is mostly empty space with a tiny, dense, positively charged nucleus!" },
+      { id: 'chef_country_nz', name: 'CHEF HEMI (NEW ZEALAND)', topic: 'COUNTRY CHEF • MAORI HANGI & PAVLOVA', x: 16, y: 8, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#dcfce7', fact: "CHEF HEMI: New Zealand's traditional feast is the Maori Hangi and Pavlova! In a Hangi earth oven, baskets of lamb, pork, chicken, kumara (sweet potato), taro, and pumpkin are steamed underground over volcanic stones; Pavlova bakes whipped egg-white meringue topped with whipped cream and kiwifruit!" }
     ]
   },
 
+  // O3. TUVALU -> Celadon Atoll
   TUVALU: {
     id: 'TUVALU',
-    name: 'Funafuti Atoll Strip (Tuvalu)',
-    subtitle: 'SWIM EXITS: S-Australia, W-Solomon Islands, E-Samoa - NARROW CORAL ATOLL',
+    name: 'Celadon Atoll',
+    subtitle: 'SWIM EXITS: S-Cinnabar Outback • W-Malachite Strait • E-Beryl Lagoon',
     region: 'OCEANIA',
     theme: { groundA: '#0284c7', groundB: '#0369a1', path: '#fef08a', grass: '#0d9488', grassTip: '#5eead4', tree: '#15803d', treeTop: '#4ade80', rock: '#38bdf8', rockLight: '#e0f2fe', rockDark: '#0369a1' },
     encounters: ['finneon', 'mantyke', 'shellos', 'wingull', 'phione', 'wishiwashi', 'pincurchin'],
@@ -3304,7 +3351,7 @@ const WORLD_MAPS = {
       "WWWWWWWWWWWW3333WWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE')
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       south: { targetMap: 'AUSTRALIA',       spawnX: 13, spawnY: 1 },
@@ -3312,19 +3359,20 @@ const WORLD_MAPS = {
       east:  { targetMap: 'SAMOA',           spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'tv_climatologist_teafa', name: 'WALKER TEAFA (FUNAFUTI)', topic: 'CLIMATOLOGIST - ATOLL ELEVATION', x: 12, y: 8, skinColor: '#ca8a5b', hatColor: '#0284c7', shirtColor: '#fef08a', fact: "WALKER TEAFA: You can walk across narrow Funafuti Atoll from the southern tip to the northern tip! Coral atolls average under 2 meters above sea level, making tide gauge monitoring vital!" },
-      { id: 'chef_country_tv', name: 'CHEF MELE (TUVALU)', topic: 'COUNTRY CHEF - PULAKA & TUNA PALUSAMI', x: 14, y: 11, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF MELE: Tuvalu's staple is Pulaka (swamp taro) and Tuna Palusami! We bake giant swamp taro corms and fresh yellowfin tuna wrapped in taro leaves with thick pressed coconut cream, onion, and sea salt!" },
-      { id: 'overworld_manaphy', name: 'PRINCE MANAPHY', topic: 'LEGENDARY POKEMON - LAGOON HEART', x: 13, y: 4, isMonster: true, monsterId: 'manaphy', isLegendary: true, fact: "MANAPHY: Mana-phy! (Born on the warm tropical seafloor, Manaphy's body is 80% pure ocean water!)" }
+      { id: 'tv_climatologist_teafa', name: 'WALKER TEAFA (FUNAFUTI)', topic: 'CLIMATOLOGIST • ATOLL ELEVATION', x: 12, y: 8, skinColor: '#ca8a5b', hatColor: '#0284c7', shirtColor: '#fef08a', fact: "WALKER TEAFA: You can walk across narrow Funafuti Atoll from the southern tip to the northern tip! Coral atolls average under 2 meters above sea level, making tide gauge monitoring vital!" },
+      { id: 'chef_country_tv', name: 'CHEF MELE (TUVALU)', topic: 'COUNTRY CHEF • PULAKA & TUNA PALUSAMI', x: 14, y: 11, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF MELE: Tuvalu's staple is Pulaka (swamp taro) and Tuna Palusami! We bake giant swamp taro corms and fresh yellowfin tuna wrapped in taro leaves with thick pressed coconut cream, onion, and sea salt!" },
+      { id: 'overworld_manaphy', name: 'PRINCE MANAPHY', topic: 'LEGENDARY POKEMON • LAGOON HEART', x: 13, y: 4, isMonster: true, monsterId: 'manaphy', isLegendary: true, fact: "MANAPHY: Mana-phy! (Born on the warm tropical seafloor, Manaphy's body is 80% pure ocean water!)" }
     ]
   },
 
+  // O4. SAMOA -> Beryl Lagoon
   SAMOA: {
     id: 'SAMOA',
-    name: 'Upolu Fale Lagoon (Samoa)',
-    subtitle: 'SWIM EXITS: W-Tuvalu, S-Fiji - OPEN-AIR FALES & OCEAN TRENCH',
+    name: 'Beryl Lagoon',
+    subtitle: 'SWIM EXITS: W-Celadon Atoll • S-Orchid Valley • OPEN-AIR FALES & OCEAN TRENCH',
     region: 'OCEANIA',
     theme: { groundA: '#0d9488', groundB: '#0f766e', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
-    encounters: ['mareanie', 'frillish', 'veluza','pansear', 'munchax'],
+    encounters: ['mareanie', 'frillish', 'veluza', 'pansear', 'munchlax'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -3345,7 +3393,7 @@ const WORLD_MAPS = {
       "WW......GGGGPPPPGGGG......WW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE')
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       west:  { targetMap: 'TUVALU', spawnX: 26, spawnY: 9 },
@@ -3353,19 +3401,20 @@ const WORLD_MAPS = {
     },
     npcs: [
       { id: 'ws_navigator_tupaia', name: 'WAYFINDER TUPAIA', topic: 'POLYNESIAN CELESTIAL NAVIGATION', x: 12, y: 8, skinColor: '#ca8a5b', hatColor: '#dc2626', shirtColor: '#fef08a', fact: "WAYFINDER TUPAIA: Polynesian navigators crossed thousands of kilometers of open Pacific Ocean by reading zenith star paths, ocean swell refraction patterns off islands, and seabird flight vectors!" },
-      { id: 'chef_country_ws', name: 'CHEF TAVITA (SAMOA)', topic: 'COUNTRY CHEF - OKA I\'A & PALUSAMI', x: 15, y: 11, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#ccfbf1', fact: "CHEF TAVITA: Samoa's signature dish is Oka I'a with Umu-baked Palusami! Fresh cubed yellowfin tuna is marinated in lime juice and tossed with fresh coconut cream, diced cucumber, tomatoes, onions, and chili!" }
+      { id: 'chef_country_ws', name: 'CHEF TAVITA (SAMOA)', topic: 'COUNTRY CHEF • OKA I\'A & PALUSAMI', x: 15, y: 11, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#ccfbf1', fact: "CHEF TAVITA: Samoa's signature dish is Oka I'a with Umu-baked Palusami! Fresh cubed yellowfin tuna is marinated in lime juice and tossed with fresh coconut cream, diced cucumber, tomatoes, onions, and chili!" }
     ]
   },
 
+  // O5. FIJI -> Orchid Valley
   FIJI: {
     id: 'FIJI',
-    name: 'Nadi Sleeping Giant (Fiji)',
-    subtitle: 'SWIM EXITS: N-Samoa, W-Australia, S-Tonga - SLEEPING GIANT ORCHIDS & KUATA REEF',
+    name: 'Orchid Valley',
+    subtitle: 'SWIM EXITS: N-Beryl Lagoon • W-Cinnabar Outback • S-Midnight Trench',
     region: 'OCEANIA',
     theme: { groundA: '#0369a1', groundB: '#0284c7', path: '#fef08a', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#4ade80', rock: '#d946ef', rockLight: '#f5d0fe', rockDark: '#701a75' },
     encounters: ['carnivine', 'pikipek', 'bounsweet', 'sharpedo', 'jangmo_o'],
     rows: [
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE'),
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WW..55..GGGG....GGGG..KK..WW",
       "WW......GGGGPPPPGGGG......WW",
@@ -3384,7 +3433,7 @@ const WORLD_MAPS = {
       "WW......GGGGPPPPGGGG......WW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE')
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       north: { targetMap: 'SAMOA',     spawnX: 13, spawnY: 18 },
@@ -3392,21 +3441,22 @@ const WORLD_MAPS = {
       south: { targetMap: 'TONGA',     spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'fj_botanist_nadi', name: 'GUIDE RATU (NADI)', topic: 'BOTANIST - SLEEPING GIANT ORCHIDS & KUATA', x: 12, y: 8, skinColor: '#784212', hatColor: '#16a34a', shirtColor: '#dcfce7', fact: "GUIDE RATU: Bula from Nadi, the Fiji Culture Village, the Garden of the Sleeping Giant, and Barefoot Kuata Island! Over 2,000 orchid hybrids thrive in our humid tropical foothills while reef sharks patrol the Kuata channels!" },
-      { id: 'chef_country_fj', name: 'CHEF SERU (FIJI)', topic: 'COUNTRY CHEF - FIJIAN KOKODA & LOVO', x: 15, y: 11, skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF SERU: Fiji's national dish is Kokoda served in a half coconut shell! We cure diced Mahi-Mahi or Spanish Mackerel (Walu) in fresh lime and lemon juice, then fold in rich miti (thick coconut cream), diced tomatoes, spring onions, red chilies, and sea salt!" },
-      { id: 'overworld_shaymin', name: 'GRATITUDE SHAYMIN', topic: 'LEGENDARY POKEMON - ORCHID BLOOM', x: 14, y: 7, isMonster: true, monsterId: 'shaymin', isLegendary: true, fact: "SHAYMIN: Shay-min! (Shaymin absorbs airborne toxins in the Garden of the Sleeping Giant and bursts them into fragrant Gracidea flowers!)" }
+      { id: 'fj_botanist_nadi', name: 'GUIDE RATU (NADI)', topic: 'BOTANIST • SLEEPING GIANT ORCHIDS & KUATA', x: 12, y: 8, skinColor: '#784212', hatColor: '#16a34a', shirtColor: '#dcfce7', fact: "GUIDE RATU: Bula from Nadi, the Fiji Culture Village, the Garden of the Sleeping Giant, and Barefoot Kuata Island! Over 2,000 orchid hybrids thrive in our humid tropical foothills while reef sharks patrol the Kuata channels!" },
+      { id: 'chef_country_fj', name: 'CHEF SERU (FIJI)', topic: 'COUNTRY CHEF • FIJIAN KOKODA & LOVO', x: 15, y: 11, skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF SERU: Fiji's national dish is Kokoda served in a half coconut shell! We cure diced Mahi-Mahi or Spanish Mackerel (Walu) in fresh lime and lemon juice, then fold in rich miti (thick coconut cream), diced tomatoes, spring onions, red chilies, and sea salt!" },
+      { id: 'overworld_shaymin', name: 'GRATITUDE SHAYMIN', topic: 'LEGENDARY POKEMON • ORCHID BLOOM', x: 14, y: 7, isMonster: true, monsterId: 'shaymin', isLegendary: true, fact: "SHAYMIN: Shay-min! (Shaymin absorbs airborne toxins in the Garden of the Sleeping Giant and bursts them into fragrant Gracidea flowers!)" }
     ]
   },
 
+  // O6. TONGA -> Midnight Trench
   TONGA: {
     id: 'TONGA',
-    name: 'Haapai Whale Trench (Tonga)',
-    subtitle: 'SWIM EXITS: N-Fiji, W-New Zealand - HUMPBACK WHALES & FIRE DANCES',
+    name: 'Midnight Trench',
+    subtitle: 'SWIM EXITS: N-Orchid Valley • W-Mossy Fjord • HUMPBACK WHALES & FIRE DANCES',
     region: 'OCEANIA',
     theme: { groundA: '#1e3a8a', groundB: '#1d4ed8', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#d6d3d1', rockLight: '#f5f5f4', rockDark: '#57534e' },
     encounters: ['wailmer', 'finneon', 'inkay', 'dhelmise', 'bombirdier', 'drifloon'],
     rows: [
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE'),
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WW..66..GGGG....GGGG..66..WW",
       "WW......GGGGPPPPGGGG......WW",
@@ -3432,20 +3482,21 @@ const WORLD_MAPS = {
       west:  { targetMap: 'NEW_ZEALAND', spawnX: 26, spawnY: 9 }
     },
     npcs: [
-      { id: 'to_cetologist_sione', name: 'CETOLOGIST SIONE', topic: 'MARINE BIOLOGIST - HUMPBACK WHALES & FIRE DANCE', x: 12, y: 8, skinColor: '#ca8a5b', hatColor: '#dc2626', shirtColor: '#fee2e2', fact: "CETOLOGIST SIONE: Malo e lelei! Every winter, Antarctic Humpback Whales (Megaptera novaeangliae) migrate to Tonga's warm, predator-free coral waters to calve—and at night we spin flaming Me'etu'upaki fire-dance torches!" },
-      { id: 'chef_country_to', name: 'CHEF SALOTE (TONGA)', topic: 'COUNTRY CHEF - LU PULU & OTA IKA', x: 15, y: 11, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fee2e2', fact: "CHEF SALOTE: Tonga's beloved feast is Lu Pulu baked in an Umu! Corned beef, diced onions, tomatoes, and rich coconut cream are wrapped inside tender young taro leaves (Lu) and banana leaves, then slow-baked over hot volcanic rocks!" }
+      { id: 'to_cetologist_sione', name: 'CETOLOGIST SIONE', topic: 'MARINE BIOLOGIST • HUMPBACK WHALES & FIRE DANCE', x: 12, y: 8, skinColor: '#ca8a5b', hatColor: '#dc2626', shirtColor: '#fee2e2', fact: "CETOLOGIST SIONE: Malo e lelei! Every winter, Antarctic Humpback Whales (Megaptera novaeangliae) migrate to Tonga's warm, predator-free coral waters to calve—and at night we spin flaming Me'etu'upaki fire-dance torches!" },
+      { id: 'chef_country_to', name: 'CHEF SALOTE (TONGA)', topic: 'COUNTRY CHEF • LU PULU & OTA IKA', x: 15, y: 11, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fee2e2', fact: "CHEF SALOTE: Tonga's beloved feast is Lu Pulu baked in an Umu! Corned beef, diced onions, tomatoes, and rich coconut cream are wrapped inside tender young taro leaves (Lu) and banana leaves, then slow-baked over hot volcanic rocks!" }
     ]
   },
 
+  // O7. VANUATU -> Ashen Caldera
   VANUATU: {
     id: 'VANUATU',
-    name: 'Yasur Ash Caldera (Vanuatu)',
-    subtitle: 'SWIM EXITS: N-Solomon Islands, E-Australia - TANNA ACTIVE VOLCANO & PENTECOST',
+    name: 'Ashen Caldera',
+    subtitle: 'SWIM EXITS: N-Malachite Strait • E-Cinnabar Outback • TANNA ACTIVE VOLCANO',
     region: 'OCEANIA',
     theme: { groundA: '#450a0a', groundB: '#7f1d1d', path: '#fca5a5', grass: '#15803d', grassTip: '#f97316', tree: '#1c1917', treeTop: '#dc2626', rock: '#44403c', rockLight: '#f97316', rockDark: '#1c1917' },
     encounters: ['magby', 'slugma', 'crabrawler', 'larvesta', 'salandit', 'turtonator'],
     rows: [
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE'),
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WW..77..GGGG....GGGG..LL..WW",
       "WW......GGGGPPPPGGGG......WW",
@@ -3471,15 +3522,16 @@ const WORLD_MAPS = {
       east:  { targetMap: 'AUSTRALIA',       spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'vu_volcanologist_tanna', name: 'VOLCANOLOGIST TARI (TANNA)', topic: 'VOLCANOLOGIST - MOUNT YASUR & NAGHOL', x: 12, y: 8, skinColor: '#5c3317', hatColor: '#ea580c', shirtColor: '#fed7aa', fact: "VOLCANOLOGIST TARI: From Port Vila and Pentecost land-diving vines to Tanna Island! Walking right up to the rim of active Mount Yasur lets you feel shockwaves from Strombolian lava fountains erupting every few minutes!" },
-      { id: 'chef_country_vu', name: 'CHEF KALTACK (VANUATU)', topic: 'COUNTRY CHEF - VANUATU LAP LAP', x: 15, y: 11, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', fact: "CHEF KALTACK: Vanuatu's national dish is Lap Lap! We grate fresh yam, taro, or manioc (cassava) into a paste, layer it with island cabbage (bele), fresh coconut cream, and pork, beef, or flying fox, wrap it in heliconia leaves, and bake it under hot volcanic stones!" }
+      { id: 'vu_volcanologist_tanna', name: 'VOLCANOLOGIST TARI (TANNA)', topic: 'VOLCANOLOGIST • MOUNT YASUR & NAGHOL', x: 12, y: 8, skinColor: '#5c3317', hatColor: '#ea580c', shirtColor: '#fed7aa', fact: "VOLCANOLOGIST TARI: From Port Vila and Pentecost land-diving vines to Tanna Island! Walking right up to the rim of active Mount Yasur lets you feel shockwaves from Strombolian lava fountains erupting every few minutes!" },
+      { id: 'chef_country_vu', name: 'CHEF KALTACK (VANUATU)', topic: 'COUNTRY CHEF • VANUATU LAP LAP', x: 15, y: 11, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', fact: "CHEF KALTACK: Vanuatu's national dish is Lap Lap! We grate fresh yam, taro, or manioc (cassava) into a paste, layer it with island cabbage (bele), fresh coconut cream, and pork, beef, or flying fox, wrap it in heliconia leaves, and bake it under hot volcanic stones!" }
     ]
   },
 
+  // O8. SOLOMON_ISLANDS -> Malachite Strait
   SOLOMON_ISLANDS: {
     id: 'SOLOMON_ISLANDS',
-    name: 'Marovo Blue Lagoon (Solomon Islands)',
-    subtitle: 'SWIM EXITS: E-Tuvalu, S-Vanuatu - DOUBLE-BARRIER REEF LAGOON',
+    name: 'Malachite Strait',
+    subtitle: 'SWIM EXITS: E-Celadon Atoll • S-Ashen Caldera • DOUBLE-BARRIER REEF LAGOON',
     region: 'OCEANIA',
     theme: { groundA: '#047857', groundB: '#0284c7', path: '#fef08a', grass: '#15803d', grassTip: '#4ade80', tree: '#064e3b', treeTop: '#34d399', rock: '#0369a1', rockLight: '#67e8f9', rockDark: '#0c4a6e' },
     encounters: ['tirtouga', 'binacle', 'wiglett', 'klawf', 'combusken'],
@@ -3503,24 +3555,27 @@ const WORLD_MAPS = {
       "WW......GGGGPPPPGGGG......WW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "WWWWWWWWWWWWWEWWWWWWWWWWWWWW".replace(/WEW/,'WEE')
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       east:  { targetMap: 'TUVALU',  spawnX: 1,  spawnY: 9 },
       south: { targetMap: 'VANUATU', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'sb_ecologist_marovo', name: 'ECOLOGIST GIDEON', topic: 'MARINE ECOLOGIST - MAROVO LAGOON', x: 12, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "ECOLOGIST GIDEON: Marovo Lagoon in the Solomon Islands is the largest saltwater double-barrier reef lagoon in the world, sheltering bioluminescent corals and giant clams!" },
-      { id: 'chef_country_sb', name: 'CHEF JOYCE (SOLOMON ISLANDS)', topic: 'COUNTRY CHEF - CASSAVA PUDDING & POI', x: 15, y: 11, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dcfce7', fact: "CHEF JOYCE: In the Solomon Islands, our signature dish is Cassava Pudding (Kakake) and Fish in Coconut Milk! Grated cassava root, taro, and ripe bananas are mixed with rich coconut cream and ngali nuts, wrapped in banana leaves, and baked in a stone Motu oven!" }
+      { id: 'sb_ecologist_marovo', name: 'ECOLOGIST GIDEON', topic: 'MARINE ECOLOGIST • MAROVO LAGOON', x: 12, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "ECOLOGIST GIDEON: Marovo Lagoon in the Solomon Islands is the largest saltwater double-barrier reef lagoon in the world, sheltering bioluminescent corals and giant clams!" },
+      { id: 'chef_country_sb', name: 'CHEF JOYCE (SOLOMON ISLANDS)', topic: 'COUNTRY CHEF • CASSAVA PUDDING & POI', x: 15, y: 11, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dcfce7', fact: "CHEF JOYCE: In the Solomon Islands, our signature dish is Cassava Pudding (Kakake) and Fish in Coconut Milk! Grated cassava root, taro, and ripe bananas are mixed with rich coconut cream and ngali nuts, wrapped in banana leaves, and baked in a stone Motu oven!" }
     ]
   },
+
   // ====================================================================
   // SOUTH AMERICA REGION (7 COUNTRIES: ECUADOR HUB, PERU, BOLIVIA, PARAGUAY, CHILE, ARGENTINA, URUGUAY)
   // ====================================================================
+
+  // S1. ECUADOR -> Chartreuse Haven
   ECUADOR: {
     id: 'ECUADOR',
-    name: 'Equatorial Galapagos Hub (Ecuador)',
-    subtitle: 'E: Andean Machu (Peru) - S: Atacama Observatory (Chile) - 2x2 PORTAL',
+    name: 'Chartreuse Haven',
+    subtitle: 'E: Quartz Sanctuary • S: Starlight Basin • 2x2 PORTAL: Beige Village',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['turtwig', 'torkoal', 'wingull', 'pelipper', 'chatot', 'carnivine', 'chewtle'],
@@ -3551,19 +3606,20 @@ const WORLD_MAPS = {
       south: { targetMap: 'CHILE', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'ec_biologist_darwin', name: 'NATURALIST DARWIN', topic: 'EVOLUTIONARY BIOLOGIST - GALAPAGOS FINCHES', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#78350f', shirtColor: '#fef3c7', fact: "NATURALIST DARWIN: On the Galapagos Islands of Ecuador, adaptive radiation shaped 13 finch species with distinct beak morphologies specialized for different seeds and insects!" },
-      { id: 'ec_nurse_joy', name: 'NURSE JOY (ECUADOR)', topic: 'NURSE - PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to the Equatorial Galapagos Hub in Ecuador! Your party is fully healed! Step onto the 2x2 Portal in the center to warp between regions!" },
-      { id: 'chef_country_ec', name: 'CHEF RODRIGO (ECUADOR)', topic: 'COUNTRY CHEF - ENCEBOLLADO & LLAPINGACHOS', x: 17, y: 5, skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF RODRIGO: Ecuador's national dish is Encebollado! We poach fresh albacore tuna in a broth of cassava root (yuca), tomatoes, cumin, and chili pepper, topped with lime-pickled red onions, cilantro, and crispy plantain chifles!" }
+      { id: 'ec_biologist_darwin', name: 'NATURALIST DARWIN', topic: 'EVOLUTIONARY BIOLOGIST • GALAPAGOS FINCHES', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#78350f', shirtColor: '#fef3c7', fact: "NATURALIST DARWIN: On the Galapagos Islands of Ecuador, adaptive radiation shaped 13 finch species with distinct beak morphologies specialized for different seeds and insects!" },
+      { id: 'ec_nurse_joy', name: 'NURSE JOY (ECUADOR)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to Chartreuse Haven! Your party is fully healed! Step onto the 2x2 Portal in the center to warp between regions!" },
+      { id: 'chef_country_ec', name: 'CHEF RODRIGO (ECUADOR)', topic: 'COUNTRY CHEF • ENCEBOLLADO & LLAPINGACHOS', x: 17, y: 5, skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF RODRIGO: Ecuador's national dish is Encebollado! We poach fresh albacore tuna in a broth of cassava root (yuca), tomatoes, cumin, and chili pepper, topped with lime-pickled red onions, cilantro, and crispy plantain chifles!" }
     ]
   },
 
+  // S2. PERU -> Quartz Sanctuary
   PERU: {
     id: 'PERU',
-    name: 'Andean Machu Sanctuary (Peru)',
-    subtitle: 'W: Equatorial Hub (Ecuador) - E: Uyuni Salt Flats (Bolivia) - S: Gran Chaco (Paraguay)',
+    name: 'Quartz Sanctuary',
+    subtitle: 'W: Chartreuse Haven • E: Alabaster Flats • S: Sage Wetlands',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#57534e', groundB: '#44403c', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#78716c', rockLight: '#d6d3d1', rockDark: '#292524' },
-    encounters: ['natu', 'sigilyph', 'glimmet', 'carvanha','elgyem', 'tinkatink'],
+    encounters: ['natu', 'sigilyph', 'glimmet', 'carvanha', 'elgyem', 'tinkatink'],
     rows: [
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
       "R..ff..GGGG......GGGG..ff..R",
@@ -3592,18 +3648,19 @@ const WORLD_MAPS = {
       south: { targetMap: 'PARAGUAY', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'pe_agronomist_cusco', name: 'AGRONOMIST INCA', topic: 'AGRONOMIST - TERRACE MICROCLIMATES', x: 13, y: 8, skinColor: '#ca8a5b', hatColor: '#dc2626', shirtColor: '#fde047', fact: "AGRONOMIST INCA: Inca agricultural terraces (Andenes) at Moray create 15C temperature gradients from bottom to top, domesticating over 3,000 varieties of native Andean potatoes!" },
-      { id: 'chef_country_pe', name: 'CHEF GASTON (PERU)', topic: 'COUNTRY CHEF - CEVICHE PERUANO & LOMO SALTADO', x: 16, y: 8, skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fee2e2', fact: "CHEF GASTON: Peru's world-famous dish is Ceviche Clasico! Cubes of fresh sea bass (Corvina) are cured in Leche de Tigre—freshly squeezed key lime juice, aji limo chili, garlic, and fish stock—tossed with julienned red onion and cilantro, and served with giant Andean corn (Choclo) and sweet potato (Camote)!" }
+      { id: 'pe_agronomist_cusco', name: 'AGRONOMIST INCA', topic: 'AGRONOMIST • TERRACE MICROCLIMATES', x: 13, y: 8, skinColor: '#ca8a5b', hatColor: '#dc2626', shirtColor: '#fde047', fact: "AGRONOMIST INCA: Inca agricultural terraces (Andenes) at Moray create 15C temperature gradients from bottom to top, domesticating over 3,000 varieties of native Andean potatoes!" },
+      { id: 'chef_country_pe', name: 'CHEF GASTON (PERU)', topic: 'COUNTRY CHEF • CEVICHE PERUANO & LOMO SALTADO', x: 16, y: 8, skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fee2e2', fact: "CHEF GASTON: Peru's world-famous dish is Ceviche Clasico! Cubes of fresh sea bass (Corvina) are cured in Leche de Tigre—freshly squeezed key lime juice, aji limo chili, garlic, and fish stock—tossed with julienned red onion and cilantro, and served with giant Andean corn (Choclo) and sweet potato (Camote)!" }
     ]
   },
 
+  // S3. BOLIVIA -> Alabaster Flats
   BOLIVIA: {
     id: 'BOLIVIA',
-    name: 'Uyuni Mirror Salt Flats (Bolivia)',
-    subtitle: 'W: Andean Machu (Peru) - S: Gran Chaco (Paraguay) - LITHIUM BRINE MIRROR',
+    name: 'Alabaster Flats',
+    subtitle: 'W: Quartz Sanctuary • S: Sage Wetlands • LITHIUM BRINE MIRROR',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#e0f2fe', groundB: '#bae6fd', path: '#f8fafc', grass: '#0284c7', grassTip: '#7dd3fc', tree: '#0f172a', treeTop: '#38bdf8', rock: '#94a3b8', rockLight: '#ffffff', rockDark: '#475569' },
-    encounters: ['magnemite', 'carbink', 'nacli', 'solrock', 'lunatone' ],
+    encounters: ['magnemite', 'carbink', 'nacli', 'solrock', 'lunatone'],
     rows: [
       "IIIIIIIIIIIIIIIIIIIIIIIIIIII",
       "I..AA..GGGG......GGGG..AA..I",
@@ -3631,15 +3688,16 @@ const WORLD_MAPS = {
       south: { targetMap: 'PARAGUAY', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'bo_chemist_uyuni', name: 'CHEMIST NAYRA', topic: 'INORGANIC CHEMIST - SALAR DE UYUNI LITHIUM', x: 13, y: 8, skinColor: '#ca8a5b', hatColor: '#0284c7', shirtColor: '#f8fafc', fact: "CHEMIST NAYRA: Salar de Uyuni is the world's largest salt flat! Beneath its halite (NaCl) crust lies brine rich in Lithium ions (Li+), the lightest metal on the periodic table and key to rechargeable batteries!" },
-      { id: 'chef_country_bo', name: 'CHEF KAMILA (BOLIVIA)', topic: 'COUNTRY CHEF - SALTENAS BOLIVIANAS', x: 16, y: 8, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF KAMILA: Bolivia's signature morning pastry is the Saltena! We fill braided sweet-savory dough with diced beef or chicken, potatoes, peas, hard-boiled egg, olives, raisins, and spicy aji sauce set in chilled gelatin—which melts into steaming juicy broth inside the oven!" }
+      { id: 'bo_chemist_uyuni', name: 'CHEMIST NAYRA', topic: 'INORGANIC CHEMIST • SALAR DE UYUNI LITHIUM', x: 13, y: 8, skinColor: '#ca8a5b', hatColor: '#0284c7', shirtColor: '#f8fafc', fact: "CHEMIST NAYRA: Salar de Uyuni is the world's largest salt flat! Beneath its halite (NaCl) crust lies brine rich in Lithium ions (Li+), the lightest metal on the periodic table and key to rechargeable batteries!" },
+      { id: 'chef_country_bo', name: 'CHEF KAMILA (BOLIVIA)', topic: 'COUNTRY CHEF • SALTENAS BOLIVIANAS', x: 16, y: 8, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF KAMILA: Bolivia's signature morning pastry is the Saltena! We fill braided sweet-savory dough with diced beef or chicken, potatoes, peas, hard-boiled egg, olives, raisins, and spicy aji sauce set in chilled gelatin—which melts into steaming juicy broth inside the oven!" }
     ]
   },
 
+  // S4. PARAGUAY -> Sage Wetlands
   PARAGUAY: {
     id: 'PARAGUAY',
-    name: 'Gran Chaco Wetlands (Paraguay)',
-    subtitle: 'N: Andean Machu (Peru) - W: Atacama (Chile) - E: Rambla Coast (Uruguay) - S: Pampas (Argentina)',
+    name: 'Sage Wetlands',
+    subtitle: 'N: Quartz Sanctuary • W: Starlight Basin • E: Pearl Estuary • S: Glacial Pampas',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#14532d', groundB: '#166534', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#052e16', treeTop: '#22c55e', rock: '#57534e', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['toedscool'],
@@ -3672,15 +3730,16 @@ const WORLD_MAPS = {
       south: { targetMap: 'ARGENTINA', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'py_engineer_itaipu', name: 'ENGINEER ARNALDO', topic: 'HYDROELECTRIC ENG. - PARANA TURBINES', x: 13, y: 8, skinColor: '#e59866', hatColor: '#1d4ed8', shirtColor: '#bae6fd', fact: "ENGINEER ARNALDO: Along the Parana River, giant Francis hydro-turbines convert the kinetic energy of falling water into clean alternating current (AC) electricity for the entire country!" },
-      { id: 'chef_country_py', name: 'CHEF SOLEDAD (PARAGUAY)', topic: 'COUNTRY CHEF - SOPA PARAGUAYA & CHIPA', x: 16, y: 8, skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#dcfce7', fact: "CHEF SOLEDAD: Paraguay's national dish is Sopa Paraguaya—the only 'soup' in the world that is a solid cornbread! We bake fine yellow cornmeal, sauteed onions, milk, eggs, butter, and generous chunks of Paraguayan cheese into a rich, savory cake alongside cassava-starch Chipa!" }
+      { id: 'py_engineer_itaipu', name: 'ENGINEER ARNALDO', topic: 'HYDROELECTRIC ENG. • PARANA TURBINES', x: 13, y: 8, skinColor: '#e59866', hatColor: '#1d4ed8', shirtColor: '#bae6fd', fact: "ENGINEER ARNALDO: Along the Parana River, giant Francis hydro-turbines convert the kinetic energy of falling water into clean alternating current (AC) electricity for the entire country!" },
+      { id: 'chef_country_py', name: 'CHEF SOLEDAD (PARAGUAY)', topic: 'COUNTRY CHEF • SOPA PARAGUAYA & CHIPA', x: 16, y: 8, skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#dcfce7', fact: "CHEF SOLEDAD: Paraguay's national dish is Sopa Paraguaya—the only 'soup' in the world that is a solid cornbread! We bake fine yellow cornmeal, sauteed onions, milk, eggs, butter, and generous chunks of Paraguayan cheese into a rich, savory cake alongside cassava-starch Chipa!" }
     ]
   },
 
+  // S5. CHILE -> Starlight Basin
   CHILE: {
     id: 'CHILE',
-    name: 'Atacama Starlight Desert (Chile)',
-    subtitle: 'N: Equatorial Hub (Ecuador) - E: Gran Chaco (Paraguay) - S: Pampas (Argentina)',
+    name: 'Starlight Basin',
+    subtitle: 'N: Chartreuse Haven • E: Sage Wetlands • S: Glacial Pampas',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#7c2d12', groundB: '#9a3412', path: '#fde68a', grass: '#b45309', grassTip: '#facc15', tree: '#431407', treeTop: '#f97316', rock: '#57534e', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['sandygast'],
@@ -3712,18 +3771,19 @@ const WORLD_MAPS = {
       south: { targetMap: 'ARGENTINA', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'cl_astronomer_alma', name: 'ASTRONOMER VALENTINA', topic: 'RADIO ASTRONOMER - ATACAMA INTERFEROMETRY', x: 13, y: 8, skinColor: '#f5cba7', hatColor: '#1e3a8a', shirtColor: '#e0f2fe', fact: "ASTRONOMER VALENTINA: Because the high-altitude Atacama Desert has near-zero humidity and zero light pollution, our 66 ALMA radio telescopes combine signals via interferometry to image protoplanetary disks!" },
-      { id: 'chef_country_cl', name: 'CHEF MATIAS (CHILE)', topic: 'COUNTRY CHEF - PASTEL DE CHOCLO & EMPANADAS', x: 16, y: 8, skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef3c7', fact: "CHEF MATIAS: Chile's signature comfort dish is Pastel de Choclo baked in a clay Paila bowl! A savory base of minced beef (Pino), onions, cumin, smoked paprika (Merquen), black olives, raisins, and hard-boiled egg is topped with sweet basil-infused ground corn puree and baked golden!" }
+      { id: 'cl_astronomer_alma', name: 'ASTRONOMER VALENTINA', topic: 'RADIO ASTRONOMER • ATACAMA INTERFEROMETRY', x: 13, y: 8, skinColor: '#f5cba7', hatColor: '#1e3a8a', shirtColor: '#e0f2fe', fact: "ASTRONOMER VALENTINA: Because the high-altitude Atacama Desert has near-zero humidity and zero light pollution, our 66 ALMA radio telescopes combine signals via interferometry to image protoplanetary disks!" },
+      { id: 'chef_country_cl', name: 'CHEF MATIAS (CHILE)', topic: 'COUNTRY CHEF • PASTEL DE CHOCLO & EMPANADAS', x: 16, y: 8, skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef3c7', fact: "CHEF MATIAS: Chile's signature comfort dish is Pastel de Choclo baked in a clay Paila bowl! A savory base of minced beef (Pino), onions, cumin, smoked paprika (Merquen), black olives, raisins, and hard-boiled egg is topped with sweet basil-infused ground corn puree and baked golden!" }
     ]
   },
 
+  // S6. ARGENTINA -> Glacial Pampas
   ARGENTINA: {
     id: 'ARGENTINA',
-    name: 'Patagonia Pampas (Argentina)',
-    subtitle: 'N: Gran Chaco (Paraguay) / Atacama (Chile) - E: Rambla Coast (Uruguay)',
+    name: 'Glacial Pampas',
+    subtitle: 'N: Sage Wetlands • E: Pearl Estuary',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#0284c7', groundB: '#15803d', path: '#fef08a', grass: '#16a34a', grassTip: '#86efac', tree: '#14532d', treeTop: '#4ade80', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#1e293b' },
-    encounters: ['mudbray','dracozolt', 'arctozolt', 'dracovish', 'arctovish'],
+    encounters: ['mudbray', 'dracozolt', 'arctozolt', 'dracovish', 'arctovish'],
     rows: [
       "RRRRRRRRRRRRREERRRRRRRRRRRRR",
       "R..FF..GGGG..PP..GGGG..FF..R",
@@ -3751,15 +3811,16 @@ const WORLD_MAPS = {
       east:  { targetMap: 'URUGUAY',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'ar_paleontologist_patagonia', name: 'DR. CORIA (PATAGONIA)', topic: 'PALEONTOLOGIST - ARGENTINOSAURUS', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#f8fafc', fact: "DR. CORIA: In the Cretaceous rock formations of Patagonia, we unearthed Argentinosaurus—one of the largest land animals to ever walk the Earth at over 70 metric tons!" },
-      { id: 'chef_country_ar', name: 'CHEF FRANCIS (ARGENTINA)', topic: 'COUNTRY CHEF - ASADO CRIOLLO & CHIMICHURRI', x: 16, y: 8, skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF FRANCIS: Argentina's culinary heart is the Asado Criollo! Grass-fed Pampas beef short ribs (Tira de Asado) and flank steak (Vacio) are slow-grilled over quebracho wood embers and served with Chimichurri—finely chopped flat-leaf parsley, garlic, oregano, chili flakes, olive oil, and red wine vinegar!" }
+      { id: 'ar_paleontologist_patagonia', name: 'DR. CORIA (PATAGONIA)', topic: 'PALEONTOLOGIST • ARGENTINOSAURUS', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#f8fafc', fact: "DR. CORIA: In the Cretaceous rock formations of Patagonia, we unearthed Argentinosaurus—one of the largest land animals to ever walk the Earth at over 70 metric tons!" },
+      { id: 'chef_country_ar', name: 'CHEF FRANCIS (ARGENTINA)', topic: 'COUNTRY CHEF • ASADO CRIOLLO & CHIMICHURRI', x: 16, y: 8, skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF FRANCIS: Argentina's culinary heart is the Asado Criollo! Grass-fed Pampas beef short ribs (Tira de Asado) and flank steak (Vacio) are slow-grilled over quebracho wood embers and served with Chimichurri—finely chopped flat-leaf parsley, garlic, oregano, chili flakes, olive oil, and red wine vinegar!" }
     ]
   },
 
+  // S7. URUGUAY -> Pearl Estuary
   URUGUAY: {
     id: 'URUGUAY',
-    name: 'Rambla Plata Coast (Uruguay)',
-    subtitle: 'W: Gran Chaco (Paraguay) / Patagonia Pampas (Argentina) - RIO DE LA PLATA ESTUARY',
+    name: 'Pearl Estuary',
+    subtitle: 'W: Sage Wetlands • RIO DE LA PLATA ESTUARY',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#0369a1', groundB: '#0284c7', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#64748b', rockLight: '#e2e8f0', rockDark: '#1e293b' },
     encounters: ['ducklett'],
@@ -3789,22 +3850,19 @@ const WORLD_MAPS = {
       west: { targetMap: 'PARAGUAY', spawnX: 26, spawnY: 9 }
     },
     npcs: [
-      { id: 'uy_engineer_wind', name: 'ENGINEER LUCIA (MONTEVIDEO)', topic: 'RENEWABLE GRID ENG. - 98% CLEAN POWER', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#fef08a', fact: "ENGINEER LUCIA: Uruguay generates over 98% of its national electricity from renewable hydropower, coastal wind turbines, and biomass!" },
-      { id: 'chef_country_uy', name: 'CHEF MATEO (URUGUAY)', topic: 'COUNTRY CHEF - CHIVITO URUGUAYO & DULCE DE LECHE', x: 16, y: 8, skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dbeafe', fact: "CHEF MATEO: Uruguay's national sandwich is the Chivito! Thinly sliced grilled beef tenderloin (Lomo) is stacked on a toasted bun with cured ham, bacon, melted mozzarella, a fried egg, tomatoes, lettuce, olives, and mayonnaise!" }
+      { id: 'uy_engineer_wind', name: 'ENGINEER LUCIA (MONTEVIDEO)', topic: 'RENEWABLE GRID ENG. • 98% CLEAN POWER', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#fef08a', fact: "ENGINEER LUCIA: Uruguay generates over 98% of its national electricity from renewable hydropower, coastal wind turbines, and biomass!" },
+      { id: 'chef_country_uy', name: 'CHEF MATEO (URUGUAY)', topic: 'COUNTRY CHEF • CHIVITO URUGUAYO & DULCE DE LECHE', x: 16, y: 8, skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dbeafe', fact: "CHEF MATEO: Uruguay's national sandwich is the Chivito! Thinly sliced grilled beef tenderloin (Lomo) is stacked on a toasted bun with cured ham, bacon, melted mozzarella, a fried egg, tomatoes, lettuce, olives, and mayonnaise!" }
     ]
   },
 
   // ====================================================================
-  // ANTARCTICA SEPARATE REGION (PARADISE BAY IN THE MIDDLE + RESPAWNING OVERWORLD ULTRA BEASTS)
-  // Grid:
-  // [null,           'DRAKE_ICEBERG', null]
-  // ['WEDDELL_PACK', 'PARADISE_BAY',  'ROSS_SHELF']
-  // [null,           'VOSTOK_DOME',   null]
+  // ANTARCTICA SEPARATE REGION (PARADISE BAY HUB + RESPAWNING ULTRA BEASTS)
   // ====================================================================
+
   PARADISE_BAY: {
     id: 'PARADISE_BAY',
-    name: 'Paradise Bay Hub (Antarctica)',
-    subtitle: 'CENTER HUB - N: Drake Iceberg - S: Vostok Dome - W: Weddell Pack - E: Ross Shelf - 2x2 PORTAL',
+    name: 'Paradise Bay',
+    subtitle: 'N: Drake Passage • S: Vostok Dome • W: Weddell Pack • E: Ross Shelf • 2x2 PORTAL',
     region: 'ANTARCTICA',
     theme: { groundA: '#bae6fd', groundB: '#7dd3fc', path: '#f0f9ff', grass: '#0284c7', grassTip: '#e0f2fe', tree: '#0f172a', treeTop: '#38bdf8', rock: '#0369a1', rockLight: '#e0f2fe', rockDark: '#0c4a6e' },
     encounters: ['prinplup', 'spheal', 'delibird'],
@@ -3837,20 +3895,20 @@ const WORLD_MAPS = {
       east:  { targetMap: 'ROSS_SHELF',    spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'aq_nurse_joy', name: 'NURSE JOY (PARADISE BAY)', topic: 'EXPEDITION NURSE - PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to Paradise Bay Research Hub in the heart of Antarctica! I've warmed and healed your entire party! Watch out—Ultra Wormholes have opened across Antarctica, and the Ultra Beasts respawn every time you re-enter an area!" },
-      { id: 'chef_country_aq', name: 'CHEF ROALD (ANTARCTICA)', topic: 'EXPEDITION CHEF - PEMMICAN & HOOSH STEW', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF ROALD: At Paradise Bay Station, our high-calorie polar ration is Polar Hoosh! We melt glacier ice and simmer Pemmican (dried lean beef pounded with rendered suet fat and dried cranberries) with crushed sledging biscuits and butter to fuel 5,000-calorie polar treks!" },
-      { id: 'ub_nihilego_paradise', name: 'UB-01 NIHILEGO', topic: 'ULTRA BEAST - PARASITE GLASS', x: 20, y: 7, isMonster: true, monsterId: 'nihilego', isLegendary: true, isUltraBeast: true, fact: "NIHILEGO: Vwooo-shhh! (UB-01 Nihilego drifts out of an Ultra Wormhole above Paradise Bay! It respawns whenever you re-enter the bay!)" },
-      { id: 'ub_celesteela_paradise', name: 'UB-04 CELESTEELA', topic: 'ULTRA BEAST - BLASTER ROCKET', x: 7, y: 7, isMonster: true, monsterId: 'celesteela', isLegendary: true, isUltraBeast: true, fact: "CELESTEELA: Zzz-booom! (UB-04 Celesteela towers over the glacier! It respawns whenever you re-enter the bay!)" }
+      { id: 'aq_nurse_joy', name: 'NURSE JOY (PARADISE BAY)', topic: 'EXPEDITION NURSE • PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to Paradise Bay Research Hub in the heart of Antarctica! I've warmed and healed your entire party! Watch out—Ultra Wormholes have opened across Antarctica, and the Ultra Beasts respawn every time you re-enter an area!" },
+      { id: 'chef_country_aq', name: 'CHEF ROALD (ANTARCTICA)', topic: 'EXPEDITION CHEF • PEMMICAN & HOOSH STEW', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF ROALD: At Paradise Bay Station, our high-calorie polar ration is Polar Hoosh! We melt glacier ice and simmer Pemmican (dried lean beef pounded with rendered suet fat and dried cranberries) with crushed sledging biscuits and butter to fuel 5,000-calorie polar treks!" },
+      { id: 'ub_nihilego_paradise', name: 'UB-01 NIHILEGO', topic: 'ULTRA BEAST • PARASITE GLASS', x: 20, y: 7, isMonster: true, monsterId: 'nihilego', isLegendary: true, isUltraBeast: true, fact: "NIHILEGO: Vwooo-shhh! (UB-01 Nihilego drifts out of an Ultra Wormhole above Paradise Bay! It respawns whenever you re-enter the bay!)" },
+      { id: 'ub_celesteela_paradise', name: 'UB-04 CELESTEELA', topic: 'ULTRA BEAST • BLASTER ROCKET', x: 7, y: 7, isMonster: true, monsterId: 'celesteela', isLegendary: true, isUltraBeast: true, fact: "CELESTEELA: Zzz-booom! (UB-04 Celesteela towers over the glacier! It respawns whenever you re-enter the bay!)" }
     ]
   },
 
   DRAKE_ICEBERG: {
     id: 'DRAKE_ICEBERG',
-    name: 'Drake Passage Icebergs (Antarctica)',
-    subtitle: 'S: Paradise Bay Hub - CIRCUMPOLAR CURRENT & ULTRA BEAST PHEROMOSA',
+    name: 'Drake Passage',
+    subtitle: 'S: Paradise Bay • CIRCUMPOLAR CURRENT & ULTRA BEAST PHEROMOSA',
     region: 'ANTARCTICA',
     theme: { groundA: '#0284c7', groundB: '#0369a1', path: '#e0f2fe', grass: '#075985', grassTip: '#7dd3fc', tree: '#0f172a', treeTop: '#38bdf8', rock: '#bae6fd', rockLight: '#ffffff', rockDark: '#0284c7' },
-    encounters: ['lapras', 'sealeo', 'cloyster','vanillite'],
+    encounters: ['lapras', 'sealeo', 'cloyster', 'vanillite'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "W..II..GGGG......GGGG..II..W",
@@ -3877,17 +3935,17 @@ const WORLD_MAPS = {
       south: { targetMap: 'PARADISE_BAY', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'ub_pheromosa_drake', name: 'UB-02 PHEROMOSA', topic: 'ULTRA BEAST - LIGHTNING AGILITY', x: 13, y: 8, isMonster: true, monsterId: 'pheromosa', isLegendary: true, isUltraBeast: true, fact: "PHEROMOSA: Shhh-riii! (UB-02 Beauty darts across the icebergs at 120 mph! It respawns whenever you re-enter this area!)" }
+      { id: 'ub_pheromosa_drake', name: 'UB-02 PHEROMOSA', topic: 'ULTRA BEAST • LIGHTNING AGILITY', x: 13, y: 8, isMonster: true, monsterId: 'pheromosa', isLegendary: true, isUltraBeast: true, fact: "PHEROMOSA: Shhh-riii! (UB-02 Beauty darts across the icebergs at 120 mph! It respawns whenever you re-enter this area!)" }
     ]
   },
 
   WEDDELL_PACK: {
     id: 'WEDDELL_PACK',
-    name: 'Weddell Pack Ice (Antarctica)',
-    subtitle: 'E: Paradise Bay Hub - ABYSSAL BOTTOM WATER & ULTRA BEAST BUZZWOLE',
+    name: 'Weddell Pack',
+    subtitle: 'E: Paradise Bay • ABYSSAL BOTTOM WATER & ULTRA BEAST BUZZWOLE',
     region: 'ANTARCTICA',
     theme: { groundA: '#7dd3fc', groundB: '#38bdf8', path: '#f8fafc', grass: '#0369a1', grassTip: '#bae6fd', tree: '#0f172a', treeTop: '#7dd3fc', rock: '#0284c7', rockLight: '#e0f2fe', rockDark: '#0c4a6e' },
-    encounters: ['snorunt', 'swinub','snom'],
+    encounters: ['snorunt', 'swinub', 'snom'],
     rows: [
       "IIIIIIIIIIIIIIIIIIIIIIIIIIII",
       "I..II..GGGG......GGGG..II..I",
@@ -3914,17 +3972,17 @@ const WORLD_MAPS = {
       east: { targetMap: 'PARADISE_BAY', spawnX: 1, spawnY: 9 }
     },
     npcs: [
-      { id: 'ub_buzzwole_weddell', name: 'UB-02 BUZZWOLE', topic: 'ULTRA BEAST - ABSORPTION', x: 13, y: 8, isMonster: true, monsterId: 'buzzwole', isLegendary: true, isUltraBeast: true, fact: "BUZZWOLE: Bzzz-flex! (UB-02 Absorption flexes its swollen muscles on the pack ice! It respawns whenever you re-enter this area!)" }
+      { id: 'ub_buzzwole_weddell', name: 'UB-02 BUZZWOLE', topic: 'ULTRA BEAST • ABSORPTION', x: 13, y: 8, isMonster: true, monsterId: 'buzzwole', isLegendary: true, isUltraBeast: true, fact: "BUZZWOLE: Bzzz-flex! (UB-02 Absorption flexes its swollen muscles on the pack ice! It respawns whenever you re-enter this area!)" }
     ]
   },
 
   ROSS_SHELF: {
     id: 'ROSS_SHELF',
-    name: 'Ross Ice Shelf (Antarctica)',
-    subtitle: 'W: Paradise Bay Hub - TABULAR GLACIER & ULTRA BEASTS XURKITREE & KARTANA',
+    name: 'Ross Shelf',
+    subtitle: 'W: Paradise Bay • TABULAR GLACIER & ULTRA BEASTS XURKITREE & KARTANA',
     region: 'ANTARCTICA',
     theme: { groundA: '#e0f2fe', groundB: '#bae6fd', path: '#ffffff', grass: '#0284c7', grassTip: '#7dd3fc', tree: '#0f172a', treeTop: '#38bdf8', rock: '#0369a1', rockLight: '#f0f9ff', rockDark: '#0c4a6e' },
-    encounters: ['sneasel', 'snover', 'jynx', 'glaceon','eiscue'],
+    encounters: ['sneasel', 'snover', 'jynx', 'glaceon', 'eiscue'],
     rows: [
       "IIIIIIIIIIIIIIIIIIIIIIIIIIII",
       "I..II..GGGG......GGGG..II..I",
@@ -3951,15 +4009,15 @@ const WORLD_MAPS = {
       west: { targetMap: 'PARADISE_BAY', spawnX: 26, spawnY: 9 }
     },
     npcs: [
-      { id: 'ub_xurkitree_ross', name: 'UB-03 XURKITREE', topic: 'ULTRA BEAST - HIGH VOLTAGE', x: 11, y: 8, isMonster: true, monsterId: 'xurkitree', isLegendary: true, isUltraBeast: true, fact: "XURKITREE: Zzzt-krack! (UB-03 Lighting discharges 1,000,000 volts into the ice shelf! It respawns whenever you re-enter this area!)" },
-      { id: 'ub_kartana_ross', name: 'UB-04 KARTANA', topic: 'ULTRA BEAST - ORIGAMI BLADE', x: 16, y: 8, isMonster: true, monsterId: 'kartana', isLegendary: true, isUltraBeast: true, fact: "KARTANA: Shing-shing! (UB-04 Blade's paper-thin edges slice through glacial ice! It respawns whenever you re-enter this area!)" }
+      { id: 'ub_xurkitree_ross', name: 'UB-03 XURKITREE', topic: 'ULTRA BEAST • HIGH VOLTAGE', x: 11, y: 8, isMonster: true, monsterId: 'xurkitree', isLegendary: true, isUltraBeast: true, fact: "XURKITREE: Zzzt-krack! (UB-03 Lighting discharges 1,000,000 volts into the ice shelf! It respawns whenever you re-enter this area!)" },
+      { id: 'ub_kartana_ross', name: 'UB-04 KARTANA', topic: 'ULTRA BEAST • ORIGAMI BLADE', x: 16, y: 8, isMonster: true, monsterId: 'kartana', isLegendary: true, isUltraBeast: true, fact: "KARTANA: Shing-shing! (UB-04 Blade's paper-thin edges slice through glacial ice! It respawns whenever you re-enter this area!)" }
     ]
   },
 
   VOSTOK_DOME: {
     id: 'VOSTOK_DOME',
-    name: 'Subglacial Vostok Dome (Antarctica)',
-    subtitle: 'N: Paradise Bay Hub - ICE CORE ARCHIVE & ULTRA BEAST GUZZLORD',
+    name: 'Vostok Dome',
+    subtitle: 'N: Paradise Bay • ICE CORE ARCHIVE & ULTRA BEAST GUZZLORD',
     region: 'ANTARCTICA',
     theme: { groundA: '#0f172a', groundB: '#1e293b', path: '#7dd3fc', grass: '#0369a1', grassTip: '#38bdf8', tree: '#020617', treeTop: '#a855f7', rock: '#334155', rockLight: '#bae6fd', rockDark: '#0f172a' },
     encounters: ['bergmite', 'glalie', 'cryogonal', 'amaura'],
@@ -3989,138 +4047,137 @@ const WORLD_MAPS = {
       north: { targetMap: 'PARADISE_BAY', spawnX: 13, spawnY: 18 }
     },
     npcs: [
-      { id: 'ub_guzzlord_vostok', name: 'UB-05 GUZZLORD', topic: 'ULTRA BEAST - GLUTTONY', x: 13, y: 8, isMonster: true, monsterId: 'guzzlord', isLegendary: true, isUltraBeast: true, fact: "GUZZLORD: Gaaah-gulp! (UB-05 Glutton devours entire mountains of subglacial ice! It respawns whenever you re-enter this area!)" }
+      { id: 'ub_guzzlord_vostok', name: 'UB-05 GUZZLORD', topic: 'ULTRA BEAST • GLUTTONY', x: 13, y: 8, isMonster: true, monsterId: 'guzzlord', isLegendary: true, isUltraBeast: true, fact: "GUZZLORD: Gaaah-gulp! (UB-05 Glutton devours entire mountains of subglacial ice! It respawns whenever you re-enter this area!)" }
     ]
   }
 };
 
 /********************************************************************
  * COUNTRY CHEF NPCs (24 COUNTRIES ACROSS EAST ASIA, WEST EUROPE & NORTH AMERICA)
- * Each Chef shares the country's most iconic dish and its key ingredients
  ********************************************************************/
 const COUNTRY_CHEF_NPCS = {
   // --- EAST ASIA (8 COUNTRIES / TERRITORIES) ---
   HONG_KONG: {
-    id: 'chef_country_hk', name: 'CHEF MAK (HONG KONG)', topic: 'COUNTRY CHEF - WONTON NOODLES & HAR GOW', x: 16, y: 8,
+    id: 'chef_country_hk', name: 'CHEF MAK (HONG KONG)', topic: 'COUNTRY CHEF • WONTON NOODLES & HAR GOW', x: 16, y: 8,
     skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#f8fafc',
-    fact: "CHEF MAK: Hong Kong's signature dishes are CENTONese Har Gow and Wonton Noodles! Har Gow wraps fresh shrimp, bamboo shoots, and pork fat in a translucent wheat-and-tapioca starch skin, while Wonton broth is simmered from roasted flounder, pork bones, yellow chives, and egg noodles!"
+    fact: "CHEF MAK: Hong Kong's signature dishes are Cantonese Har Gow and Wonton Noodles! Har Gow wraps fresh shrimp, bamboo shoots, and pork fat in a translucent wheat-and-tapioca starch skin, while Wonton broth is simmered from roasted flounder, pork bones, yellow chives, and egg noodles!"
   },
   MACAU: {
-    id: 'chef_country_mo', name: 'CHEF AFONSO (MACAU)', topic: 'COUNTRY CHEF - MINCHI & PASTEIS DE NATA', x: 13, y: 8,
+    id: 'chef_country_mo', name: 'CHEF AFONSO (MACAU)', topic: 'COUNTRY CHEF • MINCHI & PASTEIS DE NATA', x: 13, y: 8,
     skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef3c7',
     fact: "CHEF AFONSO: Macau's iconic Macanese dish is Minchi alongside Pasteis de Nata! Minchi sautes minced beef or pork with cubed fried potatoes, onions, garlic, soy sauce, Worcestershire sauce, and molasses, topped with a sunny-side-up egg over white rice!"
   },
   CHINA: {
-    id: 'chef_country_cn', name: 'CHEF DONGPO (CHINA)', topic: 'COUNTRY CHEF - PEKING ROAST DUCK', x: 16, y: 12,
+    id: 'chef_country_cn', name: 'CHEF DONGPO (CHINA)', topic: 'COUNTRY CHEF • PEKING ROAST DUCK', x: 16, y: 12,
     skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#fee2e2',
     fact: "CHEF DONGPO: China's imperial signature dish is Peking Roast Duck! A whole duck is glazed with maltose syrup, five-spice, and vinegar, air-dried, and roasted over fruitwood until crispy, then wrapped in thin wheat pancakes with scallions, cucumber, and sweet bean sauce (Tianmianjiang)!"
   },
   TAIWAN: {
-    id: 'chef_country_tw', name: 'CHEF LIN (TAIWAN)', topic: 'COUNTRY CHEF - TAIWANESE BEEF NOODLE SOUP', x: 13, y: 11,
+    id: 'chef_country_tw', name: 'CHEF LIN (TAIWAN)', topic: 'COUNTRY CHEF • TAIWANESE BEEF NOODLE SOUP', x: 13, y: 11,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe',
     fact: "CHEF LIN: Taiwan's national comfort dish is Red-Braised Beef Noodle Soup (Niu Rou Mian)! We slow-simmer beef shank with spicy broad-bean paste (Doubanjiang), soy sauce, star anise, ginger, garlic, and tomatoes, served over chewy wheat noodles with bok choy and pickled mustard greens!"
   },
   JAPAN: {
-    id: 'chef_country_jp', name: 'CHEF JIRO (JAPAN)', topic: 'COUNTRY CHEF - TAKOYAKI & KATSUO NO TATAKI', x: 13, y: 11,
+    id: 'chef_country_jp', name: 'CHEF JIRO (JAPAN)', topic: 'COUNTRY CHEF • TAKOYAKI & KATSUO NO TATAKI', x: 13, y: 11,
     skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#f1f5f9',
     fact: "CHEF JIRO: In Japan we celebrate Osaka Takoyaki and Kochi Katsuo no Tataki! Takoyaki grills dashi-seasoned wheat batter around diced octopus (tako), pickled red ginger (beni shoga), tenkasu tempura scraps, and green onions; Katsuo no Tataki sears skipjack tuna over straw fire with garlic, ginger, and ponzu!"
   },
   SOUTH_KOREA: {
-    id: 'chef_country_kr', name: 'CHEF MIN-JUN (SOUTH KOREA)', topic: 'COUNTRY CHEF - BIBIMBAP & KIMCHI', x: 13, y: 11,
+    id: 'chef_country_kr', name: 'CHEF MIN-JUN (SOUTH KOREA)', topic: 'COUNTRY CHEF • BIBIMBAP & KIMCHI', x: 13, y: 11,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#ffe4e6',
     fact: "CHEF MIN-JUN: South Korea's classic dish is Dolsot Bibimbap with Napa Kimchi! Steamed white rice is topped with sauteed fernbrake, spinach, bean sprouts, julienned carrots, shiitake mushrooms, marinated bulgogi beef, a raw egg yolk, toasted sesame oil, and fermented red chili paste (Gochujang)!"
   },
   MONGOLIA: {
-    id: 'chef_country_mn', name: 'CHEF TEMUULEN (MONGOLIA)', topic: 'COUNTRY CHEF - KHUUSHUUR & BUUZ', x: 13, y: 11,
+    id: 'chef_country_mn', name: 'CHEF TEMUULEN (MONGOLIA)', topic: 'COUNTRY CHEF • KHUUSHUUR & BUUZ', x: 13, y: 11,
     skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a',
     fact: "CHEF TEMUULEN: Across the Mongolian steppe, our most famous dishes are Buuz and Khuushuur! We knead wheat flour and water into dough pockets filled with minced mutton or beef, wild steppe onion, garlic, salt, and black pepper, then steam or pan-fry them until golden!"
   },
   NORTH_KOREA: {
-    id: 'chef_country_kp', name: 'UNIFORM CHEF #07 (NORTH KOREA)', topic: 'COUNTRY CHEF - PYONGYANG NAENGMYEON', x: 13, y: 11,
+    id: 'chef_country_kp', name: 'UNIFORM CHEF #07 (NORTH KOREA)', topic: 'COUNTRY CHEF • PYONGYANG NAENGMYEON', x: 13, y: 11,
     skinColor: '#fde68a', hatColor: '#111827', shirtColor: '#dc2626',
     fact: "UNIFORM CHEF #07: Even the kitchen brigade wears the uniform! Our most famous dish is Pyongyang Raengmyon (Cold Buckwheat Noodles), made from buckwheat and sweet potato starch noodles in an icy beef-and-pheasant broth with dongchimi radish water, sliced Korean pear, cucumber, and half a boiled egg!"
   },
 
   // --- WEST EUROPE (8 COUNTRIES) ---
   UK: {
-    id: 'chef_country_uk', name: 'CHEF GORDON (UK)', topic: 'COUNTRY CHEF - FISH AND CHIPS', x: 17, y: 5,
+    id: 'chef_country_uk', name: 'CHEF GORDON (UK)', topic: 'COUNTRY CHEF • FISH AND CHIPS', x: 17, y: 5,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e2e8f0',
     fact: "CHEF GORDON: Britain's iconic dish is Fish and Chips! Fresh Atlantic cod or haddock fillets are dipped in a cold batter of wheat flour, baking powder, and sparkling beer or water, deep-fried until crisp alongside thick-cut Maris Piper potato chips, crushed marrowfat mushy peas, and malt vinegar!"
   },
   IRELAND: {
-    id: 'chef_country_ie', name: 'CHEF SIOBHAN (IRELAND)', topic: 'COUNTRY CHEF - TRADITIONAL IRISH STEW', x: 16, y: 8,
+    id: 'chef_country_ie', name: 'CHEF SIOBHAN (IRELAND)', topic: 'COUNTRY CHEF • TRADITIONAL IRISH STEW', x: 16, y: 8,
     skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#dcfce7',
     fact: "CHEF SIOBHAN: Ireland's national dish is Traditional Irish Lamb Stew (Stobhach Gaelach)! We slow-braise pasture-raised lamb shoulder with floury potatoes, carrots, onions, leeks, pearl barley, fresh thyme, and parsley in rich stock until the potatoes naturally thicken the gravy!"
   },
   FRANCE: {
-    id: 'chef_country_fr', name: 'CHEF ESCOFFIER (FRANCE)', topic: 'COUNTRY CHEF - BOEUF BOURGUIGNON', x: 13, y: 8,
+    id: 'chef_country_fr', name: 'CHEF ESCOFFIER (FRANCE)', topic: 'COUNTRY CHEF • BOEUF BOURGUIGNON', x: 13, y: 8,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#f8fafc',
     fact: "CHEF ESCOFFIER: France's celebrated classic is Boeuf Bourguignon! Charolais beef is slowly braised in red Burgundy wine and beef stock with smoked lardons (bacon), pearl onions, button mushrooms, carrots, garlic, and a bouquet garni of thyme and bay leaf!"
   },
   GERMANY: {
-    id: 'chef_country_de', name: 'CHEF HANS (GERMANY)', topic: 'COUNTRY CHEF - SAUERBRATEN & SPATZLE', x: 16, y: 8,
+    id: 'chef_country_de', name: 'CHEF HANS (GERMANY)', topic: 'COUNTRY CHEF • SAUERBRATEN & SPATZLE', x: 16, y: 8,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef9c3',
     fact: "CHEF HANS: Germany's signature roast is Rheinischer Sauerbraten with Spatzle! Beef is marinated for days in wine vinegar, water, juniper berries, cloves, bay leaves, and onions, then braised and served with egg-and-flour Spatzle noodles and braised red cabbage (Rotkohl)!"
   },
   SPAIN: {
-    id: 'chef_country_es', name: 'CHEF FERRAN (SPAIN)', topic: 'COUNTRY CHEF - PAELLA DE ARROZ NEGRO & GAZPACHO', x: 13, y: 8,
+    id: 'chef_country_es', name: 'CHEF FERRAN (SPAIN)', topic: 'COUNTRY CHEF • PAELLA DE ARROZ NEGRO & GAZPACHO', x: 13, y: 8,
     skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a',
     fact: "CHEF FERRAN: In Spain we love Paella de Arroz Negro, Salmorejo, and Andalusian Gazpacho! Arroz Negro simmers short-grain Bomba rice in seafood stock with cuttlefish, squid ink, prawns, garlic, olive oil, and paprika; Gazpacho and Salmorejo blend ripe tomatoes, extra-virgin olive oil, garlic, bread, and sherry vinegar!"
   },
   PORTUGAL: {
-    id: 'chef_country_pt', name: 'CHEF AVILLEZ (PORTUGAL)', topic: 'COUNTRY CHEF - BACALHAU A BRAS & FRANCESINHA', x: 16, y: 8,
+    id: 'chef_country_pt', name: 'CHEF AVILLEZ (PORTUGAL)', topic: 'COUNTRY CHEF • BACALHAU A BRAS & FRANCESINHA', x: 16, y: 8,
     skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#dbeafe',
     fact: "CHEF AVILLEZ: Welcome to Portugal! Our most famous dish is Bacalhau a Bras (and Porto's Francesinha)! We shred desalted Atlantic cod (bacalhau) and bind it over low heat with thinly sliced matchstick potatoes, caramelized onions, garlic, extra-virgin olive oil, lightly scrambled eggs, black olives, and fresh parsley!"
   },
   NETHERLANDS: {
-    id: 'chef_country_nl', name: 'CHEF PIETER (NETHERLANDS)', topic: 'COUNTRY CHEF - STAMPPOT & STROOPWAFELS', x: 16, y: 8,
+    id: 'chef_country_nl', name: 'CHEF PIETER (NETHERLANDS)', topic: 'COUNTRY CHEF • STAMPPOT & STROOPWAFELS', x: 16, y: 8,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#ffedd5',
     fact: "CHEF PIETER: The Netherlands' heartiest dish is Boerenkool Stamppot! Floury potatoes are boiled and mashed together with finely chopped curly kale, butter, and milk, served steaming hot with a smoked Rookworst sausage and a pool of savory gravy!"
   },
   BELGIUM: {
-    id: 'chef_country_be', name: 'CHEF BENOIT (BELGIUM)', topic: 'COUNTRY CHEF - MOULES-FRITES & CARBONADE', x: 16, y: 8,
+    id: 'chef_country_be', name: 'CHEF BENOIT (BELGIUM)', topic: 'COUNTRY CHEF • MOULES-FRITES & CARBONADE', x: 16, y: 8,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef3c7',
     fact: "CHEF BENOIT: Belgium's national dish is Moules-Frites! Fresh North Sea black mussels are steamed in white wine with shallots, celery, garlic, parsley, and butter, served alongside twice-fried Bintje potatoes cooked first at low heat and crisped at high heat!"
   },
 
   // --- NORTH AMERICA & CARIBBEAN (8 COUNTRIES) ---
   CANADA: {
-    id: 'chef_country_ca', name: 'CHEF MARTIN (CANADA)', topic: 'COUNTRY CHEF - QUEBEC POUTINE', x: 17, y: 5,
+    id: 'chef_country_ca', name: 'CHEF MARTIN (CANADA)', topic: 'COUNTRY CHEF • QUEBEC POUTINE', x: 17, y: 5,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fee2e2',
     fact: "CHEF MARTIN: Canada's iconic dish is Quebecois Poutine! Crispy hand-cut Russet potato fries are topped with fresh, squeaky cheddar cheese curds and smothered in hot brown beef-and-chicken gravy thickened with a toasted wheat flour roux!"
   },
   USA: {
-    id: 'chef_country_us', name: 'CHEF TERESSA (USA)', topic: 'COUNTRY CHEF - BUFFALO WINGS', x: 16, y: 8,
+    id: 'chef_country_us', name: 'CHEF TERESSA (USA)', topic: 'COUNTRY CHEF • BUFFALO WINGS', x: 16, y: 8,
     skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#e0f2fe',
     fact: "CHEF TERESSA: America's favorite game-day dish is crispy Buffalo Wings! Unbreaded chicken wings (flats and drumettes) are deep-fried until the skin renders crisp, then tossed in a glossy emulsion of aged cayenne pepper hot sauce, melted butter, white vinegar, Worcestershire sauce, and garlic powder, served with celery sticks and blue cheese dressing!"
   },
   MEXICO: {
-    id: 'chef_country_mx', name: 'CHEF ENRIQUE (MEXICO)', topic: 'COUNTRY CHEF - MOLE POBLANO & TACOS', x: 16, y: 8,
+    id: 'chef_country_mx', name: 'CHEF ENRIQUE (MEXICO)', topic: 'COUNTRY CHEF • MOLE POBLANO & TACOS', x: 16, y: 8,
     skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#dcfce7',
     fact: "CHEF ENRIQUE: Mexico's culinary masterpiece is Mole Poblano with corn tortillas! Over 20 ingredients—including mulato, pasilla, and ancho chilies, toasted sesame seeds, pumpkin seeds, almonds, plantains, cinnamon, tomatoes, and dark cacao chocolate—are ground into a rich sauce over turkey or chicken!"
   },
   CUBA: {
-    id: 'chef_country_cu', name: 'CHEF PALADAR (CUBA)', topic: 'COUNTRY CHEF - ROPA VIEJA & MOROS', x: 16, y: 8,
+    id: 'chef_country_cu', name: 'CHEF PALADAR (CUBA)', topic: 'COUNTRY CHEF • ROPA VIEJA & MOROS', x: 16, y: 8,
     skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef9c3',
     fact: "CHEF PALADAR: Cuba's national dish is Ropa Vieja! Flank steak is simmered until shreddable in a Criollo sofrito sauce of bell peppers, onions, garlic, plum tomatoes, cumin, oregano, bay leaves, and dry white wine, served with black beans, white rice, and fried sweet plantains (Maduros)!"
   },
   HAITI: {
-    id: 'chef_country_ht', name: 'CHEF NADEGE (HAITI)', topic: 'COUNTRY CHEF - GRIOT, PIKLIZ & DIRI DJONDJON', x: 16, y: 8,
+    id: 'chef_country_ht', name: 'CHEF NADEGE (HAITI)', topic: 'COUNTRY CHEF • GRIOT, PIKLIZ & DIRI DJONDJON', x: 16, y: 8,
     skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffe4e6',
     fact: "CHEF NADEGE: Haiti's beloved feast is Griot with Pikliz and Diri ak Djondjon! Pork shoulder is marinated in sour Seville orange juice, Epis (blended scallions, garlic, peppers, and herbs), boiled, and fried crisp, served with fiery pickled cabbage-carrot-habanero Pikliz and black mushroom rice!"
   },
   JAMAICA: {
-    id: 'chef_country_jm', name: 'CHEF RASTA LEVI (JAMAICA)', topic: 'COUNTRY CHEF - ACKEE & SALTFISH & JERK', x: 16, y: 8,
+    id: 'chef_country_jm', name: 'CHEF RASTA LEVI (JAMAICA)', topic: 'COUNTRY CHEF • ACKEE & SALTFISH & JERK', x: 16, y: 8,
     skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a',
     fact: "CHEF RASTA LEVI: Jamaica's national dish is Ackee and Saltfish alongside Jerk Chicken! Sun-ripened Ackee fruit pods are sauteed with flaked salted cod, Scotch bonnet peppers, onions, tomatoes, sweet bell peppers, and thyme; while Jerk seasoning combines allspice (pimento) and Scotch bonnets!"
   },
   BAHAMAS: {
-    id: 'chef_country_bs', name: 'CHEF SHERELLE (BAHAMAS)', topic: 'COUNTRY CHEF - CONCH SALAD & BAHAMA MAMA', x: 16, y: 8,
+    id: 'chef_country_bs', name: 'CHEF SHERELLE (BAHAMAS)', topic: 'COUNTRY CHEF • CONCH SALAD & BAHAMA MAMA', x: 16, y: 8,
     skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fce7f3',
     fact: "CHEF SHERELLE: Right here in Nassau, our signature dish is Tropical Conch Salad paired with a Bahama Mama! We dice fresh raw Queen Conch and marinate it in freshly squeezed lime and sour orange juice with diced green bell peppers, ripe tomatoes, onions, cucumber, and goat pepper!"
   },
   DOMINICAN_REPUBLIC: {
-    id: 'chef_country_do', name: 'CHEF ESPERANZA (DOMINICAN REP.)', topic: 'COUNTRY CHEF - LA BANDERA & SANCOCHO', x: 16, y: 8,
+    id: 'chef_country_do', name: 'CHEF ESPERANZA (DOMINICAN REP.)', topic: 'COUNTRY CHEF • LA BANDERA & SANCOCHO', x: 16, y: 8,
     skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe',
     fact: "CHEF ESPERANZA: The Dominican Republic's daily pride is La Bandera Dominicana and Sancocho! La Bandera combines white rice, red kidney beans stewed with pumpkin (auyama), oregano, and cilantro, and braised chicken or beef, served with crispy twice-fried green plantains (Tostones)!"
   }
@@ -4142,231 +4199,230 @@ const COUNTRY_CHEF_NPCS = {
 /********************************************************************
  * OVERWORLD DISTRIBUTION FOR ALL REMAINING LEGENDARIES, MYTHICALS,
  * ULTRA BEASTS & PARADOX POKEMON (GEN 4 - GEN 9)
- * Placed on verified walkable tiles with zero coordinate collisions.
  ********************************************************************/
 const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   // --- CHROMA ARCHIPELAGO ---
-  AURORA_RIDGE:       [
-    { monsterId: 'uxie',         name: 'KNOWLEDGE UXIE',     x: 10, y: 8,  fact: "(Uxie embodies knowledge and memory formation in the brain's cortex!)" },
-    { monsterId: 'arceus',       name: 'ALPHA ARCEUS',       x: 13, y: 11, fact: "(Arceus shaped the cosmos with 1,000 arms at the dawn of spacetime!)" }
+  TUNDRA: [
+    { monsterId: 'uxie',         name: 'KNOWLEDGE UXIE',        x: 10, y: 8,  fact: "(Uxie embodies knowledge and memory formation in the brain's cortex!)" },
+    { monsterId: 'arceus',       name: 'ALPHA ARCEUS',          x: 13, y: 11, fact: "(Arceus shaped the cosmos with 1,000 arms at the dawn of spacetime!)" }
   ],
-  WIND_TEMPLE:        [
-    { monsterId: 'tornadus',     name: 'CYCLONE TORNADUS',   x: 10, y: 8,  fact: "(Tornadus whips up 200 mph jet-stream gales across the upper troposphere!)" },
-    { monsterId: 'enamorus',     name: 'HERALD ENAMORUS',    x: 17, y: 8,  fact: "(Enamorus brings the spring thaw across the northern taiga!)" }
+  TAIGA: [
+    { monsterId: 'tornadus',     name: 'CYCLONE TORNADUS',      x: 10, y: 8,  fact: "(Tornadus whips up 200 mph jet-stream gales across the upper troposphere!)" },
+    { monsterId: 'enamorus',     name: 'HERALD ENAMORUS',       x: 17, y: 8,  fact: "(Enamorus brings the spring thaw across the northern taiga!)" }
   ],
-  GLACIER:            [
-    { monsterId: 'kyurem',       name: 'BOUNDARY KYUREM',    x: 10, y: 11, fact: "(Kyurem generates ultracold cryo-energy near Absolute Zero!)" }
+  CLIFF: [
+    { monsterId: 'kyurem',       name: 'BOUNDARY KYUREM',       x: 10, y: 11, fact: "(Kyurem generates ultracold cryo-energy near Absolute Zero!)" }
   ],
-  METEOR_CRATER:      [
-    { monsterId: 'azelf',        name: 'WILLPOWER AZELF',    x: 10, y: 8,  fact: "(Azelf sleeps at the bottom of Indigo Lake to maintain the world's willpower!)" },
-    { monsterId: 'jirachi',      name: 'WISH JIRACHI',       x: 17, y: 8,  fact: "(Jirachi awakens for seven days every thousand years when a comet passes!)" }
+  LAKE: [
+    { monsterId: 'azelf',        name: 'WILLPOWER AZELF',       x: 10, y: 8,  fact: "(Azelf sleeps at the bottom of Indigo Lake to maintain the world's willpower!)" },
+    { monsterId: 'jirachi',      name: 'WISH JIRACHI',          x: 17, y: 8,  fact: "(Jirachi awakens for seven days every thousand years when a comet passes!)" }
   ],
-  CYBER_NEXUS:        [
-    { monsterId: 'genesect',     name: 'PALEO GENESECT',     x: 10, y: 8,  fact: "(Genesect is a 300-million-year-old Paleozoic insect upgraded with a cybernetic cannon!)" },
-    { monsterId: 'miraidon',     name: 'IRON SERPENT MIRAIDON', x: 17, y: 8, fact: "(Miraidon propels itself with quark-drive plasma thrusters from the future!)" }
+  ZONE: [
+    { monsterId: 'genesect',     name: 'PALEO GENESECT',        x: 10, y: 8,  fact: "(Genesect is a 300-million-year-old Paleozoic insect upgraded with a cybernetic cannon!)" },
+    { monsterId: 'miraidon',     name: 'IRON SERPENT MIRAIDON', x: 17, y: 8,  fact: "(Miraidon propels itself with quark-drive plasma thrusters from the future!)" }
   ],
-  SPIRE:              [
-    { monsterId: 'giratina',     name: 'RENEGADE GIRATINA',  x: 13, y: 14, fact: "(Giratina gazes from the Distortion World where antimatter and gravity invert!)" },
-    { monsterId: 'lunala',       name: 'MOONE LUNALA',       x: 15, y: 8,  fact: "(Lunala absorbs ambient photons like a nocturnal solar sail!)" }
+  CAVE: [
+    { monsterId: 'giratina',     name: 'RENEGADE GIRATINA',     x: 13, y: 14, fact: "(Giratina gazes from the Distortion World where antimatter and gravity invert!)" },
+    { monsterId: 'lunala',       name: 'MOONE LUNALA',          x: 15, y: 8,  fact: "(Lunala absorbs ambient photons like a nocturnal solar sail!)" }
   ],
-  NORTHWEST:          [
-    { monsterId: 'thundurus',    name: 'BOLT THUNDURUS',     x: 13, y: 5,  fact: "(Thundurus discharges megavolt lightning bolts from cumulonimbus storm clouds!)" }
+  PINES: [
+    { monsterId: 'thundurus',    name: 'BOLT THUNDURUS',        x: 13, y: 5,  fact: "(Thundurus discharges megavolt lightning bolts from cumulonimbus storm clouds!)" }
   ],
-  MOUNTAIN:           [
-    { monsterId: 'regigigas',    name: 'COLOSSAL REGIGIGAS', x: 9,  y: 9,  fact: "(Regigigas towed the continents into place using immense tectonic force!)" },
-    { monsterId: 'terrakion',    name: 'CAVERN TERRAKION',   x: 18, y: 9,  fact: "(Terrakion's charge can shatter the thickest reinforced castle ramparts!)" }
+  MOUNTAIN: [
+    { monsterId: 'regigigas',    name: 'COLOSSAL REGIGIGAS',    x: 9,  y: 9,  fact: "(Regigigas towed the continents into place using immense tectonic force!)" },
+    { monsterId: 'terrakion',    name: 'CAVERN TERRAKION',      x: 18, y: 9,  fact: "(Terrakion's charge can shatter the thickest reinforced castle ramparts!)" }
   ],
-  NORTHEAST:          [
-    { monsterId: 'landorus',     name: 'ABUNDANCE LANDORUS', x: 13, y: 11, fact: "(Landorus enriches arid desert soil with nitrogen and phosphorus nutrients!)" }
+  DESERT: [
+    { monsterId: 'landorus',     name: 'ABUNDANCE LANDORUS',    x: 13, y: 11, fact: "(Landorus enriches arid desert soil with nitrogen and phosphorus nutrients!)" }
   ],
-  FOUNDRY:            [
-    { monsterId: 'cobalion',     name: 'IRON WILL COBALION', x: 13, y: 8,  fact: "(Cobalion has a body and heart of tempered cobalt-steel alloy!)" },
-    { monsterId: 'magearna',     name: 'CLOCKWORK MAGEARNA', x: 13, y: 11, fact: "(Magearna's Soul-Heart is an artificial mechanical life-core built 500 years ago!)" }
+  TOWN: [
+    { monsterId: 'cobalion',     name: 'IRON WILL COBALION',    x: 13, y: 8,  fact: "(Cobalion has a body and heart of tempered cobalt-steel alloy!)" },
+    { monsterId: 'magearna',     name: 'CLOCKWORK MAGEARNA',    x: 13, y: 11, fact: "(Magearna's Soul-Heart is an artificial mechanical life-core built 500 years ago!)" }
   ],
-  SANCTUARY:          [
-    { monsterId: 'cresselia',    name: 'LUNAR CRESSELIA',    x: 13, y: 4,  fact: "(Cresselia's veil releases glowing particles that dispel nightmares!)" },
-    { monsterId: 'mesprit',      name: 'EMOTION MESPRIT',    x: 13, y: 8,  fact: "(Mesprit taught humankind the nobility of sorrow, pain, and joy!)" }
+  SHRUBLAND: [
+    { monsterId: 'cresselia',    name: 'LUNAR CRESSELIA',       x: 13, y: 4,  fact: "(Cresselia's veil releases glowing particles that dispel nightmares!)" },
+    { monsterId: 'mesprit',      name: 'EMOTION MESPRIT',       x: 13, y: 8,  fact: "(Mesprit taught humankind the nobility of sorrow, pain, and joy!)" }
   ],
-  FOREST:             [
-    { monsterId: 'virizion',     name: 'MEADOW VIRIZION',    x: 13, y: 4,  fact: "(Virizion darts through dense canopy forests faster than the eye can follow!)" },
-    { monsterId: 'zarude',       name: 'JUNGLE ZARUDE',      x: 9,  y: 9,  fact: "(Zarude swings from liana vines and heals wounded trees with its bark!)" }
+  FOREST: [
+    { monsterId: 'virizion',     name: 'MEADOW VIRIZION',       x: 13, y: 4,  fact: "(Virizion darts through dense canopy forests faster than the eye can follow!)" },
+    { monsterId: 'zarude',       name: 'JUNGLE ZARUDE',         x: 9,  y: 9,  fact: "(Zarude swings from liana vines and heals wounded trees with its bark!)" }
   ],
-  DESERT:             [
-    { monsterId: 'solgaleo',     name: 'SUNNE SOLGALEO',     x: 13, y: 4,  fact: "(Solgaleo's body shines like a miniature main-sequence star undergoing nuclear fusion!)" }
+  SAVANNA: [
+    { monsterId: 'solgaleo',     name: 'SUNNE SOLGALEO',        x: 13, y: 4,  fact: "(Solgaleo's body shines like a miniature main-sequence star undergoing nuclear fusion!)" }
   ],
-  ONSEN:              [
-    { monsterId: 'volcanion',    name: 'STEAM VOLCANION',    x: 13, y: 8,  fact: "(Volcanion flash-vaporizes water into superheated high-pressure steam jets!)" }
+  GEYSER: [
+    { monsterId: 'volcanion',    name: 'STEAM VOLCANION',       x: 13, y: 8,  fact: "(Volcanion flash-vaporizes water into superheated high-pressure steam jets!)" }
   ],
-  KALOS_GROVE:        [
-    { monsterId: 'xerneas',      name: 'LIFE XERNEAS',       x: 13, y: 11, fact: "(When Xerneas's horns shine in seven colors, it shares eternal life energy!)" }
+  JUNGLE: [
+    { monsterId: 'xerneas',      name: 'LIFE XERNEAS',          x: 13, y: 11, fact: "(When Xerneas's horns shine in seven colors, it shares eternal life energy!)" }
   ],
-  SOUTHWEST:          [
-    { monsterId: 'wo_chien',     name: 'RUIN WO-CHIEN',      x: 13, y: 8,  fact: "(Wo-Chien's ancient wooden tablets drain surrounding vegetation to sprout dark moss!)" }
+  SWAMP: [
+    { monsterId: 'wo_chien',     name: 'RUIN WO-CHIEN',         x: 13, y: 8,  fact: "(Wo-Chien's ancient wooden tablets drain surrounding vegetation to sprout dark moss!)" }
   ],
-  BEACH:              [
-    { monsterId: 'keldeo',       name: 'COLT KELDEO',        x: 13, y: 9,  fact: "(Keldeo jets water from its hooves to gallop across ocean waves via hydro-propulsion!)" },
-    { monsterId: 'phione',       name: 'SEA DRIFT PHIONE',   x: 16, y: 14, fact: "(Phione inflates the flotation sac on its head to drift along warm ocean currents!)" }
+  COAST: [
+    { monsterId: 'keldeo',       name: 'COLT KELDEO',           x: 13, y: 9,  fact: "(Keldeo jets water from its hooves to gallop across ocean waves via hydro-propulsion!)" },
+    { monsterId: 'phione',       name: 'SEA DRIFT PHIONE',      x: 16, y: 14, fact: "(Phione inflates the flotation sac on its head to drift along warm ocean currents!)" }
   ],
-  SOUTHEAST:          [
-    { monsterId: 'tapu_fini',    name: 'GUARDIAN TAPU FINI', x: 13, y: 9,  fact: "(Tapu Fini cloaks Bronze Reef in purifying sea mist and ocean currents!)" }
+  REEF: [
+    { monsterId: 'tapu_fini',    name: 'GUARDIAN TAPU FINI',    x: 13, y: 9,  fact: "(Tapu Fini cloaks Bronze Reef in purifying sea mist and ocean currents!)" }
   ],
-  VOLCANO:            [
-    { monsterId: 'reshiram',     name: 'VAST WHITE RESHIRAM',x: 13, y: 10, fact: "(Reshiram's turbo-jet tail flares with thermal energy that shifts global weather!)" },
-    { monsterId: 'chi_yu',       name: 'RUIN CHI-YU',        x: 11, y: 11, fact: "(Chi-Yu swims through pools of 3,000°F molten basaltic lava!)" }
+  VOLCANO: [
+    { monsterId: 'reshiram',     name: 'VAST WHITE RESHIRAM',   x: 13, y: 10, fact: "(Reshiram's turbo-jet tail flares with thermal energy that shifts global weather!)" },
+    { monsterId: 'chi_yu',       name: 'RUIN CHI-YU',           x: 11, y: 11, fact: "(Chi-Yu swims through pools of 3,000°F molten basaltic lava!)" }
   ],
-  SUNKEN_RUINS:       [
-    { monsterId: 'walking_wake', name: 'PARADOX WALKING WAKE', x: 13, y: 11, fact: "(Walking Wake Bipedal hydro-strider from a prehistoric aquatic era!)" }
+  OCEAN: [
+    { monsterId: 'walking_wake', name: 'PARADOX WALKING WAKE',  x: 13, y: 11, fact: "(Walking Wake bipedal hydro-strider from a prehistoric aquatic era!)" }
   ],
-  BRAMBLE:            [
+  WOODS: [
     { monsterId: 'pecharunt',    name: 'SUBJUGATION PECHARUNT', x: 13, y: 11, fact: "(Pecharunt's toxic purple shell conceals a mythical binding power!)" }
   ],
-  ABYSS:              [
-    { monsterId: 'darkrai',      name: 'PITCH-BLACK DARKRAI',x: 16, y: 7,  fact: "(Darkrai Casts protective shadows on moonless nights above the abyss!)" }
+  ABYSS: [
+    { monsterId: 'darkrai',      name: 'PITCH-BLACK DARKRAI',   x: 16, y: 7,  fact: "(Darkrai casts protective shadows on moonless nights above the abyss!)" }
   ],
-  SHADOW_ALLEY:       [
-    { monsterId: 'yveltal',      name: 'DESTRUCTION YVELTAL',x: 13, y: 8,  fact: "(Yveltal spreads its crimson wings in the dark urban night!)" },
-    { monsterId: 'marshadow',    name: 'GLOOMDWEL MARSHADOW',x: 13, y: 11, fact: "(Marshadow slips into shadows to copy the martial arts of any challenger!)" }
+  DISTRICT: [
+    { monsterId: 'yveltal',      name: 'DESTRUCTION YVELTAL',   x: 13, y: 8,  fact: "(Yveltal spreads its crimson wings in the dark urban night!)" },
+    { monsterId: 'marshadow',    name: 'GLOOMDWEL MARSHADOW',   x: 13, y: 11, fact: "(Marshadow slips into shadows to copy the martial arts of any challenger!)" }
   ],
-  MOON:               [
-    { monsterId: 'necrozma',     name: 'PRISM NECROZMA',     x: 13, y: 11, fact: "(Necrozma refracts laser light through its crystalline prism armor!)" },
-    { monsterId: 'cosmog',       name: 'NEBULA COSMOG',      x: 11, y: 8,  fact: "(Cosmog's gaseous body collects interstellar dust to grow like a protostar!)" }
+  BADLANDS: [
+    { monsterId: 'necrozma',     name: 'PRISM NECROZMA',        x: 13, y: 11, fact: "(Necrozma refracts laser light through its crystalline prism armor!)" },
+    { monsterId: 'cosmog',       name: 'NEBULA COSMOG',         x: 11, y: 8,  fact: "(Cosmog's gaseous body collects interstellar dust to grow like a protostar!)" }
   ],
 
   // --- EAST ASIA REGION ---
-  HONG_KONG:          [
-    { monsterId: 'zeraora',      name: 'THUNDERCLAP ZERAORA',x: 13, y: 6,  fact: "(Zeraora rides electromagnetic fields at the speed of lightning!)" }
+  HONG_KONG: [
+    { monsterId: 'zeraora',      name: 'THUNDERCLAP ZERAORA',   x: 13, y: 6,  fact: "(Zeraora rides electromagnetic fields at the speed of lightning!)" }
   ],
-  MACAU:              [
-    { monsterId: 'victini',      name: 'VICTORY VICTINI',    x: 13, y: 8,  fact: "(Victini generates infinite energy and brings victory to any trainer it befriends!)" }
+  MACAU: [
+    { monsterId: 'victini',      name: 'VICTORY VICTINI',       x: 13, y: 8,  fact: "(Victini generates infinite energy and brings victory to any trainer it befriends!)" }
   ],
-  CHINA:              [
-    { monsterId: 'kubfu',        name: 'WUSHU KUBFU',        x: 10, y: 8,  fact: "(Kubfu trains rigorously in martial arts high in the misty mountain temples!)" },
-    { monsterId: 'urshifu',      name: 'WUSHU URSHIFU',      x: 16, y: 8,  fact: "(Urshifu masters both the single-strike and rapid-strike kung fu styles!)" },
-    { monsterId: 'ting_lu',      name: 'RUIN TING-LU',       x: 13, y: 11, fact: "(Ting-Lu's ancient bronze vessel can cleave 150-foot fissures into the earth!)" }
+  CHINA: [
+    { monsterId: 'kubfu',        name: 'WUSHU KUBFU',           x: 10, y: 8,  fact: "(Kubfu trains rigorously in martial arts high in the misty mountain temples!)" },
+    { monsterId: 'urshifu',      name: 'WUSHU URSHIFU',         x: 16, y: 8,  fact: "(Urshifu masters both the single-strike and rapid-strike kung fu styles!)" },
+    { monsterId: 'ting_lu',      name: 'RUIN TING-LU',          x: 13, y: 11, fact: "(Ting-Lu's ancient bronze vessel can cleave 150-foot fissures into the earth!)" }
   ],
-  TAIWAN:             [
-    { monsterId: 'ogerpon',      name: 'MASK OGERPON',       x: 10, y: 8,  fact: "(Ogerpon dances among the mountain blossoms wearing its sparkling Teal Mask!)" }
+  TAIWAN: [
+    { monsterId: 'ogerpon',      name: 'MASK OGERPON',          x: 10, y: 8,  fact: "(Ogerpon dances among the mountain blossoms wearing its sparkling Teal Mask!)" }
   ],
-  JAPAN:              [
-    { monsterId: 'okidogi',      name: 'RETAINER OKIDOGI',   x: 10, y: 11, fact: "(Okidogi gained immense muscular strength from its toxic chain!)" },
-    { monsterId: 'munkidori',    name: 'RETAINER MUNKIDORI', x: 13, y: 8,  fact: "(Munkidori's psychic foresight lets it predict every move from a safe distance!)" },
-    { monsterId: 'fezandipiti',  name: 'RETAINER FEZANDIPITI',x: 16, y: 11,fact: "(Fezandipiti flaps its glossy wings to scatter enchanting pheromones!)" }
+  JAPAN: [
+    { monsterId: 'okidogi',      name: 'RETAINER OKIDOGI',      x: 10, y: 11, fact: "(Okidogi gained immense muscular strength from its toxic chain!)" },
+    { monsterId: 'munkidori',    name: 'RETAINER MUNKIDORI',    x: 13, y: 8,  fact: "(Munkidori's psychic foresight lets it predict every move from a safe distance!)" },
+    { monsterId: 'fezandipiti',  name: 'RETAINER FEZANDIPITI',  x: 16, y: 11, fact: "(Fezandipiti flaps its glossy wings to scatter enchanting pheromones!)" }
   ],
-  SOUTH_KOREA:        [
-    { monsterId: 'meloetta',     name: 'MELODY MELOETTA',    x: 10, y: 8,  fact: "(Meloetta's soprano aria controls the emotions of everyone who hears its song!)" },
-    { monsterId: 'regieleki',    name: 'ELECTRON REGIELEKI', x: 16, y: 8,  fact: "(Regieleki is a living cluster of pure electrical energy bound by insulating rings!)" }
+  SOUTH_KOREA: [
+    { monsterId: 'meloetta',     name: 'MELODY MELOETTA',       x: 10, y: 8,  fact: "(Meloetta's soprano aria controls the emotions of everyone who hears its song!)" },
+    { monsterId: 'regieleki',    name: 'ELECTRON REGIELEKI',    x: 16, y: 8,  fact: "(Regieleki is a living cluster of pure electrical energy bound by insulating rings!)" }
   ],
-  MONGOLIA:           [
-    { monsterId: 'zekrom',       name: 'DEEP BLACK ZEKROM',  x: 16, y: 8,  fact: "(Zekrom's tail functions as a giant electromagnetic turbine generator!)" }
+  MONGOLIA: [
+    { monsterId: 'zekrom',       name: 'DEEP BLACK ZEKROM',     x: 16, y: 8,  fact: "(Zekrom's tail functions as a giant electromagnetic turbine generator!)" }
   ],
-  NORTH_KOREA:        [
-    { monsterId: 'stakataka',    name: 'UB ASSEMBLY STAKATAKA',x: 13, y: 11,fact: "(Stakataka is an Ultra Beast formed from 150 stone-like lifeforms stacked into a fortress!)" }
+  NORTH_KOREA: [
+    { monsterId: 'stakataka',    name: 'UB ASSEMBLY STAKATAKA', x: 13, y: 11, fact: "(Stakataka is an Ultra Beast formed from 150 stone-like lifeforms stacked into a fortress!)" }
   ],
 
   // --- WEST EUROPE REGION ---
-  UK:                 [
-    { monsterId: 'zacian',       name: 'CROWNED ZACIAN',     x: 11, y: 11, fact: "(Zacian's gleaming fairy blade can cleave through any dragon's armor in a single flash!)" },
-    { monsterId: 'zamazenta',    name: 'CROWNED ZAMAZENTA',  x: 16, y: 11, fact: "(Zamazenta's golden aegis shield deflects even the most powerful attacks!)" },
-    { monsterId: 'eternatus',    name: 'DYNAMAX ETERNATUS',  x: 13, y: 6,  fact: "(Eternatus fell to Galar inside a meteor 20,000 years ago, radiating Dynamax energy!)" }
+  UK: [
+    { monsterId: 'zacian',       name: 'CROWNED ZACIAN',        x: 11, y: 11, fact: "(Zacian's gleaming fairy blade can cleave through any dragon's armor in a single flash!)" },
+    { monsterId: 'zamazenta',    name: 'CROWNED ZAMAZENTA',     x: 16, y: 11, fact: "(Zamazenta's golden aegis shield deflects even the most powerful attacks!)" },
+    { monsterId: 'eternatus',    name: 'DYNAMAX ETERNATUS',     x: 13, y: 6,  fact: "(Eternatus fell to Galar inside a meteor 20,000 years ago, radiating Dynamax energy!)" }
   ],
-  IRELAND:            [
-    { monsterId: 'calyrex',      name: 'HIGH KING CALYREX',  x: 10, y: 8,  fact: "(Calyrex ruled the ancient emerald isles and can make entire forests bloom overnight!)" },
-    { monsterId: 'spectrier',    name: 'SWIFT SPECTRIER',    x: 16, y: 11, fact: "(Spectrier gallops through the midnight mist, probing surroundings with its sixth sense!)" }
+  IRELAND: [
+    { monsterId: 'calyrex',      name: 'HIGH KING CALYREX',     x: 10, y: 8,  fact: "(Calyrex ruled the ancient emerald isles and can make entire forests bloom overnight!)" },
+    { monsterId: 'spectrier',    name: 'SWIFT SPECTRIER',       x: 16, y: 11, fact: "(Spectrier gallops through the midnight mist, probing surroundings with its sixth sense!)" }
   ],
-  FRANCE:             [
-    { monsterId: 'diancie',      name: 'JEWEL DIANCIE',      x: 13, y: 11, fact: "(Diancie compresses airborne carbon atoms between its hands to create pure diamonds!)" },
-    { monsterId: 'zygarde',      name: 'ORDER ZYGARDE',      x: 16, y: 8,  fact: "(Zygarde monitors the balance of the regional ecosystem from deep within caves!)" }
+  FRANCE: [
+    { monsterId: 'diancie',      name: 'JEWEL DIANCIE',         x: 13, y: 11, fact: "(Diancie compresses airborne carbon atoms between its hands to create pure diamonds!)" },
+    { monsterId: 'zygarde',      name: 'ORDER ZYGARDE',         x: 16, y: 8,  fact: "(Zygarde monitors the balance of the regional ecosystem from deep within caves!)" }
   ],
-  GERMANY:            [
-    { monsterId: 'iron_valiant', name: 'PARADOX IRON VALIANT',x: 10, y: 8,  fact: "(Iron Valiant is a futuristic cybernetic knight combining Gardevoir and Gallade!)" },
-    { monsterId: 'iron_crown',   name: 'PARADOX IRON CROWN', x: 16, y: 11, fact: "(Iron Crown launches glowing tachyon blades from its metallic horns!)" }
+  GERMANY: [
+    { monsterId: 'iron_valiant', name: 'PARADOX IRON VALIANT',  x: 10, y: 8,  fact: "(Iron Valiant is a futuristic cybernetic knight combining Gardevoir and Gallade!)" },
+    { monsterId: 'iron_crown',   name: 'PARADOX IRON CROWN',    x: 16, y: 11, fact: "(Iron Crown launches glowing tachyon blades from its metallic horns!)" }
   ],
-  SPAIN:              [
-    { monsterId: 'koraidon',     name: 'WINGED KING KORAIDON',x: 13, y: 11, fact: "(Koraidon's ancient pulse powers its feathered crest with prehistoric strength!)" },
-    { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',     x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
+  SPAIN: [
+    { monsterId: 'koraidon',     name: 'WINGED KING KORAIDON',  x: 13, y: 11, fact: "(Koraidon's ancient pulse powers its feathered crest with prehistoric strength!)" },
+    { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',        x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
   ],
-  PORTUGAL:           [
-    { monsterId: 'roaring_moon', name: 'PARADOX ROARING MOON',x: 13, y: 11, fact: "(Roaring Moon soars on crescent wings reminiscent of a primordial mega-dragon!)" }
+  PORTUGAL: [
+    { monsterId: 'roaring_moon', name: 'PARADOX ROARING MOON',  x: 13, y: 11, fact: "(Roaring Moon soars on crescent wings reminiscent of a primordial mega-dragon!)" }
   ],
-  NETHERLANDS:        [
-    { monsterId: 'iron_leaves',  name: 'PARADOX IRON LEAVES', x: 10, y: 8,  fact: "(Iron Leaves wields photonic psi-blades atop its polished metallic frame!)" }
+  NETHERLANDS: [
+    { monsterId: 'iron_leaves',  name: 'PARADOX IRON LEAVES',   x: 10, y: 8,  fact: "(Iron Leaves wields photonic psi-blades atop its polished metallic frame!)" }
   ],
-  BELGIUM:            [
-    { monsterId: 'meltan',       name: 'HEX NUT MELTAN',     x: 10, y: 8,  fact: "(Meltan's liquid gallium-steel body dissolves and absorbs raw metal ore!)" },
-    { monsterId: 'melmetal',     name: 'TITAN MELMETAL',     x: 16, y: 11, fact: "(Melmetal was worshipped 3,000 years ago for its ability to forge iron from nothing!)" }
+  BELGIUM: [
+    { monsterId: 'meltan',       name: 'HEX NUT MELTAN',        x: 10, y: 8,  fact: "(Meltan's liquid gallium-steel body dissolves and absorbs raw metal ore!)" },
+    { monsterId: 'melmetal',     name: 'TITAN MELMETAL',        x: 16, y: 11, fact: "(Melmetal was worshipped 3,000 years ago for its ability to forge iron from nothing!)" }
   ],
 
   // --- NORTH AMERICA & CARIBBEAN ---
-  CANADA:             [
-    { monsterId: 'glastrier',    name: 'FIERCE GLASTRIER',   x: 13, y: 6,  fact: "(Glastrier's hooves freeze the ground solid with belligerent sub-zero power!)" },
-    { monsterId: 'chien_pao',    name: 'RUIN CHIEN-PAO',     x: 18, y: 8,  fact: "(Chien-Pao's broken sword fangs whip up avalanches of powdery snow!)" }
+  CANADA: [
+    { monsterId: 'glastrier',    name: 'FIERCE GLASTRIER',      x: 13, y: 6,  fact: "(Glastrier's hooves freeze the ground solid with belligerent sub-zero power!)" },
+    { monsterId: 'chien_pao',    name: 'RUIN CHIEN-PAO',        x: 18, y: 8,  fact: "(Chien-Pao's broken sword fangs whip up avalanches of powdery snow!)" }
   ],
-  USA:                [
-    { monsterId: 'iron_hands',   name: 'PARADOX IRON HANDS', x: 10, y: 8,  fact: "(Iron Hands can hurl a giant truck with a single plasma-charged palm thrust!)" },
-    { monsterId: 'iron_thorns',  name: 'PARADOX IRON THORNS',x: 10, y: 12, fact: "(Iron Thorns is a futuristic mecha-titan armed with high-voltage dorsal spines!)" }
+  USA: [
+    { monsterId: 'iron_hands',   name: 'PARADOX IRON HANDS',    x: 10, y: 8,  fact: "(Iron Hands can hurl a giant truck with a single plasma-charged palm thrust!)" },
+    { monsterId: 'iron_thorns',  name: 'PARADOX IRON THORNS',   x: 10, y: 12, fact: "(Iron Thorns is a futuristic mecha-titan armed with high-voltage dorsal spines!)" }
   ],
-  MEXICO:             [
-    { monsterId: 'gouging_fire', name: 'PARADOX GOUGING FIRE',x: 16, y: 12,fact: "(Gouging Fire's crowned horns erupt with primordial volcanic magma!)" }
+  MEXICO: [
+    { monsterId: 'gouging_fire', name: 'PARADOX GOUGING FIRE',  x: 16, y: 12, fact: "(Gouging Fire's crowned horns erupt with primordial volcanic magma!)" }
   ],
-  BAHAMAS:            [
-    { monsterId: 'scream_tail',  name: 'PARADOX SCREAM TAIL',x: 10, y: 8,  fact: "(Scream Tail is an ancient ancestor of Jigglypuff from a billion years ago!)" }
+  BAHAMAS: [
+    { monsterId: 'scream_tail',  name: 'PARADOX SCREAM TAIL',   x: 10, y: 8,  fact: "(Scream Tail is an ancient ancestor of Jigglypuff from a billion years ago!)" }
   ],
-  CUBA:               [
-    { monsterId: 'slither_wing', name: 'PARADOX SLITHER WING',x: 10, y: 8, fact: "(Slither Wing is a primordial bipedal Volcarona covered in warm fiery scales!)" }
+  CUBA: [
+    { monsterId: 'slither_wing', name: 'PARADOX SLITHER WING',  x: 10, y: 8,  fact: "(Slither Wing is a primordial bipedal Volcarona covered in warm fiery scales!)" }
   ],
-  JAMAICA:            [
-    { monsterId: 'blacephalon',  name: 'UB BURST BLACEPHALON',x: 10, y: 8, fact: "(Blacephalon dazzles foes with neon fireworks before detonating its own sparkling head!)" }
+  JAMAICA: [
+    { monsterId: 'blacephalon',  name: 'UB BURST BLACEPHALON',  x: 10, y: 8,  fact: "(Blacephalon dazzles foes with neon fireworks before detonating its own sparkling head!)" }
   ],
-  HAITI:              [
-    { monsterId: 'flutter_mane', name: 'PARADOX FLUTTER MANE',x: 10, y: 8, fact: "(Flutter Mane's ghostly pterosaur ribbons drift through ancient mountain fortresses!)" }
+  HAITI: [
+    { monsterId: 'flutter_mane', name: 'PARADOX FLUTTER MANE',  x: 10, y: 8,  fact: "(Flutter Mane's ghostly pterosaur ribbons drift through ancient mountain fortresses!)" }
   ],
   DOMINICAN_REPUBLIC: [
-    { monsterId: 'regidrago',    name: 'DRAGON ORB REGIDRAGO',x: 10, y: 8, fact: "(Regidrago's arms are forged from crystallized ancient dragon-energy!)" }
+    { monsterId: 'regidrago',    name: 'DRAGON ORB REGIDRAGO',  x: 10, y: 8,  fact: "(Regidrago's arms are forged from crystallized ancient dragon-energy!)" }
   ],
 
   // --- SOUTHERN AFRICA ---
-  SOUTH_AFRICA:       [
-    { monsterId: 'great_tusk',   name: 'PARADOX GREAT TUSK', x: 20, y: 8,  fact: "(Great Tusk is a prehistoric mammoth-donphan with colossal armored tusks!)" }
+  SOUTH_AFRICA: [
+    { monsterId: 'great_tusk',   name: 'PARADOX GREAT TUSK',    x: 20, y: 8,  fact: "(Great Tusk is a prehistoric mammoth-donphan with colossal armored tusks!)" }
   ],
-  LESOTHO:            [
-    { monsterId: 'raging_bolt',  name: 'PARADOX RAGING BOLT',x: 10, y: 8,  fact: "(Raging Bolt stretches its towering neck into the thunderclouds of the sky kingdom!)" }
+  LESOTHO: [
+    { monsterId: 'raging_bolt',  name: 'PARADOX RAGING BOLT',   x: 10, y: 8,  fact: "(Raging Bolt stretches its towering neck into the thunderclouds of the sky kingdom!)" }
   ],
-  ESWATINI:           [
-    { monsterId: 'brute_bonnet', name: 'PARADOX BRUTE BONNET',x: 10, y: 8, fact: "(Brute Bonnet combines dinosaurian ferocity with ancient spore caps!)" }
+  ESWATINI: [
+    { monsterId: 'brute_bonnet', name: 'PARADOX BRUTE BONNET',  x: 10, y: 8,  fact: "(Brute Bonnet combines dinosaurian ferocity with ancient spore caps!)" }
   ],
-  NAMIBIA:            [
-    { monsterId: 'hoopa',        name: 'DJINN HOOPA',        x: 10, y: 8,  fact: "(Hoopa's golden rings warp spacetime to teleport objects across desert dunes!)" },
-    { monsterId: 'sandy_shocks', name: 'PARADOX SANDY SHOCKS',x: 16, y: 12,fact: "(Sandy Shocks walks on magnetic iron-filings legs across the ancient red dunes!)" }
+  NAMIBIA: [
+    { monsterId: 'hoopa',        name: 'DJINN HOOPA',           x: 10, y: 8,  fact: "(Hoopa's golden rings warp spacetime to teleport objects across desert dunes!)" },
+    { monsterId: 'sandy_shocks', name: 'PARADOX SANDY SHOCKS',  x: 16, y: 12, fact: "(Sandy Shocks walks on magnetic iron-filings legs across the ancient red dunes!)" }
   ],
-  ZIMBABWE:           [
-    { monsterId: 'iron_boulder', name: 'PARADOX IRON BOULDER',x: 10, y: 8, fact: "(Iron Boulder charges with solar-charged chrome horns through granite ruins!)" }
+  ZIMBABWE: [
+    { monsterId: 'iron_boulder', name: 'PARADOX IRON BOULDER',  x: 10, y: 8,  fact: "(Iron Boulder charges with solar-charged chrome horns through granite ruins!)" }
   ],
 
   // --- OCEANIA ---
-  NEW_ZEALAND:        [
-    { monsterId: 'iron_treads',  name: 'PARADOX IRON TREADS',x: 13, y: 11, fact: "(Iron Treads curls into a motorized cyber-wheel that carves trails across fjords!)" }
+  NEW_ZEALAND: [
+    { monsterId: 'iron_treads',  name: 'PARADOX IRON TREADS',   x: 13, y: 11, fact: "(Iron Treads curls into a motorized cyber-wheel that carves trails across fjords!)" }
   ],
-  SAMOA:              [
-    { monsterId: 'tapu_koko',    name: 'GUARDIAN TAPU KOKO', x: 13, y: 8,  fact: "(Tapu Koko stores lightning inside its twin wooden shell shields!)" }
+  SAMOA: [
+    { monsterId: 'tapu_koko',    name: 'GUARDIAN TAPU KOKO',    x: 13, y: 8,  fact: "(Tapu Koko stores lightning inside its twin wooden shell shields!)" }
   ],
-  FIJI:               [
-    { monsterId: 'tapu_lele',    name: 'GUARDIAN TAPU LELE', x: 13, y: 11, fact: "(Tapu Lele scatters glowing scales that revitalize tired travelers across the islands!)" }
+  FIJI: [
+    { monsterId: 'tapu_lele',    name: 'GUARDIAN TAPU LELE',    x: 13, y: 11, fact: "(Tapu Lele scatters glowing scales that revitalize tired travelers across the islands!)" }
   ],
-  VANUATU:            [
-    { monsterId: 'tapu_bulu',    name: 'GUARDIAN TAPU BULU', x: 13, y: 11, fact: "(Tapu Bulu rings its tail bell and commands lush island vegetation to grow!)" },
-    { monsterId: 'iron_moth',    name: 'PARADOX IRON MOTH',  x: 10, y: 8,  fact: "(Iron Moth hovers above volcanic calderas using solar-panel wings!)" }
+  VANUATU: [
+    { monsterId: 'tapu_bulu',    name: 'GUARDIAN TAPU BULU',    x: 13, y: 11, fact: "(Tapu Bulu rings its tail bell and commands lush island vegetation to grow!)" },
+    { monsterId: 'iron_moth',    name: 'PARADOX IRON MOTH',     x: 10, y: 8,  fact: "(Iron Moth hovers above volcanic calderas using solar-panel wings!)" }
   ],
-  SOLOMON_ISLANDS:    [
-    { monsterId: 'poipole',      name: 'UB ADHESIVE POIPOLE',x: 13, y: 11, fact: "(Poipole cackles cheerfully while spraying glowing adhesive venom from its head!)" },
-    { monsterId: 'naganadel',    name: 'UB STINGER NAGANADEL',x: 10, y: 11,fact: "(Naganadel stores hundreds of liters of luminous venom inside its dragon abdomen!)" }
+  SOLOMON_ISLANDS: [
+    { monsterId: 'poipole',      name: 'UB ADHESIVE POIPOLE',   x: 13, y: 11, fact: "(Poipole cackles cheerfully while spraying glowing adhesive venom from its head!)" },
+    { monsterId: 'naganadel',    name: 'UB STINGER NAGANADEL',  x: 10, y: 11, fact: "(Naganadel stores hundreds of liters of luminous venom inside its dragon abdomen!)" }
   ],
 
   // --- SOUTH AMERICA & ANTARCTICA ---
-  ECUADOR:            [
-    { monsterId: 'iron_jugulis', name: 'PARADOX IRON JUGULIS',x: 20, y: 8, fact: "(Iron Jugulis is a futuristic three-headed cyber-dragon that rules the skies!)" }
+  ECUADOR: [
+    { monsterId: 'iron_jugulis', name: 'PARADOX IRON JUGULIS',  x: 20, y: 8,  fact: "(Iron Jugulis is a futuristic three-headed cyber-dragon that rules the skies!)" }
   ],
-  VOSTOK_DOME:        [
-    { monsterId: 'iron_bundle',  name: 'PARADOX IRON BUNDLE',x: 10, y: 8,  fact: "(Iron Bundle skis across subglacial ice domes on cryogenic hydro-jets!)" }
+  VOSTOK_DOME: [
+    { monsterId: 'iron_bundle',  name: 'PARADOX IRON BUNDLE',   x: 10, y: 8,  fact: "(Iron Bundle skis across subglacial ice domes on cryogenic hydro-jets!)" }
   ]
 };
 
@@ -4436,5 +4492,81 @@ ULTRA_BEAST_IDS.forEach(id => LEGENDARY_MONSTER_IDS.add(id));
         fact: `${leg.name}: ${leg.fact}`
       });
     });
+  });
+})();
+
+/********************************************************************
+ * REGIONAL WATER & DEEP-SEA ENCOUNTERS (DIVIDED ACROSS ALL 8 WORLDS)
+ * - Deep-sea species are strictly assigned to DEEP_SEA_MAP_IDS.
+ * - Freshwater & coastal species are divided across all other water maps.
+ ********************************************************************/
+const WATER_ENCOUNTERS_BY_MAP = {
+  // --- CHROMA ARCHIPELAGO (FRESH / COASTAL) ---
+  VILLAGE:            ['magikarp', 'poliwag', 'goldeen'],
+  LAKE:               ['barboach', 'feebas', 'wooper'],
+  PINES:              ['psyduck', 'buizel', 'lotad'],
+  SAVANNA:            ['corphish', 'mudkip', 'tympole'],
+  GEYSER:             ['slowpoke', 'shellos', 'ducklett'],
+  COAST:              ['krabby', 'squirtle', 'wingull'],
+  REEF:               ['staryu', 'tentacool', 'horsea'],
+
+  // --- CHROMA ARCHIPELAGO (DEEP SEA) ---
+  ABYSS:              ['chinchou', 'clamperl', 'relicanth', 'qwilfish'],
+  OCEAN:              ['omanyte', 'kabuto', 'tirtouga', 'luvdisc'],
+
+  // --- EAST ASIA (FRESH / COASTAL) ---
+  HONG_KONG:          ['oshawott', 'panpour', 'remoraid'],
+  MACAU:              ['finneon', 'binacle', 'chewtle'],
+  TAIWAN:             ['surskit', 'froakie', 'dewpider'],
+  SOUTH_KOREA:        ['basculin', 'tynamo', 'inkay'],
+
+  // --- WEST EUROPE (FRESH / COASTAL & DEEP SEA) ---
+  UK:                 ['sobble', 'arrokuda', 'cramorant'],
+  IRELAND:            ['piplup', 'marill', 'azurill'],
+  SPAIN:              ['quaxly', 'wiglett', 'wattrel'],
+  NETHERLANDS:        ['wingull', 'surskit', 'ducklett'],
+  PORTUGAL:           ['alomomola', 'finizen', 'veluza', 'corsola'], // DEEP SEA
+
+  // --- NORTH AMERICA (FRESH / COASTAL & DEEP SEA) ---
+  CANADA:             ['bidoof', 'buizel', 'spheal'],
+  CUBA:               ['totodile', 'clauncher', 'skrelp'],
+  JAMAICA:            ['poliwag', 'lotad', 'corphish'],
+  DOMINICAN_REPUBLIC: ['wimpod', 'sandygast', 'krabby'],
+  BAHAMAS:            ['pyukumuku', 'bruxish', 'mareanie', 'corsola'], // DEEP SEA
+
+  // --- SOUTHERN AFRICA (FRESH / COASTAL & DEEP SEA) ---
+  SOUTH_AFRICA:       ['mantyke', 'wingull', 'chewtle'],
+  BOTSWANA:           ['tympole', 'barboach', 'stunfisk'],
+  ZAMBIA:             ['tadbulb', 'dewpider', 'basculin'],
+  MOZAMBIQUE:         ['mantine', 'skrelp', 'clobbopus', 'carvanha'], // DEEP SEA
+
+  // --- OCEANIA (COASTAL & DEEP SEA) ---
+  AUSTRALIA:          ['carvanha', 'wimpod', 'binacle'],
+  NEW_ZEALAND:        ['seel', 'spheal', 'piplup'],
+  SAMOA:              ['frillish', 'mareanie', 'veluza'],
+  FIJI:               ['finneon', 'clauncher', 'pyukumuku'],
+  VANUATU:            ['qwilfish', 'tentacool', 'horsea'],
+  TUVALU:             ['wishiwashi', 'pincurchin', 'luvdisc'], // DEEP SEA
+  TONGA:              ['wailmer', 'dhelmise', 'inkay'], // DEEP SEA
+  SOLOMON_ISLANDS:    ['relicanth', 'clamperl', 'chinchou'], // DEEP SEA
+
+  // --- SOUTH AMERICA (FRESH / COASTAL) ---
+  ECUADOR:            ['chewtle', 'wingull', 'tirtouga'],
+  PERU:               ['carvanha', 'barboach', 'wooper'],
+  URUGUAY:            ['ducklett', 'buizel', 'shellos'],
+
+  // --- ANTARCTICA (POLAR & DEEP SEA) ---
+  PARADISE_BAY:       ['spheal', 'seel', 'eiscue'],
+  DRAKE_ICEBERG:      ['lapras', 'shellder', 'wailmer'], // DEEP SEA
+  WEDDELL_PACK:       ['spheal', 'seel', 'bergmite'], // DEEP SEA
+  ROSS_SHELF:         ['lapras', 'chinchou', 'eiscue'] // DEEP SEA
+};
+
+(function registerRegionalWaterEncounters() {
+  if (typeof WORLD_MAPS === 'undefined') return;
+  Object.keys(WATER_ENCOUNTERS_BY_MAP).forEach(mapKey => {
+    if (WORLD_MAPS[mapKey]) {
+      WORLD_MAPS[mapKey].waterEncounters = WATER_ENCOUNTERS_BY_MAP[mapKey];
+    }
   });
 })();

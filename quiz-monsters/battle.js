@@ -2,7 +2,7 @@
  * battle.js
  * Trivia Combat Engine, Auto-Switch on Faint, Fainted Partner Block,
  * Professor Oak Older-Duplicate Transfer (Zero Duplicate Species in Dex),
- * Letter-Extracted Pokemon Calls (1st, 3rd, 4th-last, 2nd-last),
+ * Regional Trivia Routing (Chroma Archipelago, East Asia, West Europe),
  * VISUAL_QUESTIONS 16x16 Clue Pop-up, 300->1 HP Linear Catch Rate
  * & EXP Bar Animation
  ********************************************************************/
@@ -32,7 +32,6 @@ function deduplicateDexKeepNewest(preferredMon = null) {
   const uniqueReversed = [];
   let hadDuplicate = false;
 
-  // Iterate backward so the newest instance of any species is kept and older ones are transferred to Professor Oak
   for (let i = state.dex.length - 1; i >= 0; i--) {
     const mon = state.dex[i];
     if (!mon || !mon.id) continue;
@@ -133,9 +132,9 @@ function handleActivePartnerFainted() {
     syncAllUI();
     setDialogue(`${faintedMon.name} fainted! All your partners are exhausted! Returning to Nurse Joy...`, 'PARTY FAINTED');
     setTimeout(() => {
-      state.currentMapId = 'CENTER';
+      state.currentMapId = 'VILLAGE';
       teleportPlayerToGrid(14, 6);
-      returnToOverworldFromBattle(`Nurse Joy restored all your Pokemon to full HP!`);
+      returnToOverworldFromBattle('Nurse Joy restored all your Pokemon to full HP!');
     }, 1600);
   }
 }
@@ -442,7 +441,7 @@ function executeDittoTransform() {
         playerWrapper.innerHTML = renderMonsterSVG(enemy.id);
       }
       sfx.pokemonCry(enemy.name);
-      spawnFloatingText('player', `TRANSFORMED!`, 'text-purple-300');
+      spawnFloatingText('player', 'TRANSFORMED!', 'text-purple-300');
       syncAllUI();
       renderMoveButtons();
       setDialogue(`${player.name} transformed into ${enemy.name} and copied its moveset completely!`, 'TRANSFORM');
@@ -460,7 +459,6 @@ function renderMoveButtons() {
   const activeType = player.transformedType || player.type;
   const secondaryType = player.transformedRandomType || player.consistentRandomType || 'NORMAL';
   const primarySubject = ELEMENT_TYPES[activeType] ? ELEMENT_TYPES[activeType].subject : 'General';
-
   const isUntransformedDitto = player.id === 'ditto' && !player.transformedSpeciesId;
 
   const moveConfigs = [
@@ -469,7 +467,7 @@ function renderMoveButtons() {
     { title: `${activeType} MEDIUM STRIKE`, typeId: activeType, diff: 2, desc: `${primarySubject} (Lv2 - Medium STAB)`, isVisual: false },
     isUntransformedDitto
       ? { title: 'TRANSFORM', typeId: 'NORMAL', diff: 1, isTransform: true, desc: `Morph into ${enemy ? enemy.name : 'Enemy'} & copy moves`, isVisual: false }
-      : { title: `${secondaryType} WILD STRIKE`, typeId: secondaryType, diff: 2, desc: `Visual Identification Clue (Lv2 - Wild Move)`, isVisual: true }
+      : { title: `${secondaryType} WILD STRIKE`, typeId: secondaryType, diff: 2, desc: 'Visual Identification Clue (Lv2 - Wild Move)', isVisual: true }
   ];
 
   moveConfigs.forEach(cfg => {
@@ -513,12 +511,16 @@ function renderMoveButtons() {
 }
 
 function pickRandomQuestion(elementType = null, difficulty = null) {
-  const isEastAsia = (typeof EAST_ASIA_MAP_IDS !== 'undefined' && state && EAST_ASIA_MAP_IDS.has(state.currentMapId));
+  const mapId = state ? state.currentMapId : null;
+  const isEastAsia = (typeof EAST_ASIA_MAP_IDS !== 'undefined' && mapId && EAST_ASIA_MAP_IDS.has(mapId));
+  const isWestEurope = (typeof WEST_EUROPE_MAP_IDS !== 'undefined' && mapId && WEST_EUROPE_MAP_IDS.has(mapId));
 
   let pool;
   if (isEastAsia && typeof EAST_ASIA_QUESTIONS !== 'undefined' && EAST_ASIA_QUESTIONS.length > 0) {
     pool = EAST_ASIA_QUESTIONS;
-  } else if (!isEastAsia && typeof OG_REGION_QUESTIONS !== 'undefined' && OG_REGION_QUESTIONS.length > 0) {
+  } else if (isWestEurope && typeof WEST_EUROPE_QUESTIONS !== 'undefined' && WEST_EUROPE_QUESTIONS.length > 0) {
+    pool = WEST_EUROPE_QUESTIONS;
+  } else if (typeof OG_REGION_QUESTIONS !== 'undefined' && OG_REGION_QUESTIONS.length > 0) {
     pool = OG_REGION_QUESTIONS;
   } else {
     pool = (state && Array.isArray(state.questions) && state.questions.length > 0)
@@ -673,7 +675,7 @@ function launchQuizQuestion(elementType, difficulty, durationSeconds, isVisual =
         qBox.insertBefore(popupEl, qTextEl);
       }
       popupEl.className = 'retro-box-dark p-1.5 flex flex-col items-center shrink-0 shadow-lg border-2 border-amber-400';
-      popupEl.innerHTML = '<span class="text-[6px] text-amber-300 font-bold mb-1 tracking-tighter"></span>';
+      popupEl.innerHTML = '';
       const frame = document.createElement('div');
       frame.className = 'bg-slate-950 rounded border border-slate-700 p-0.5 flex items-center justify-center';
       frame.appendChild(renderQuestionPixelArtCanvas(chosen.pixelArt, 64));
@@ -739,99 +741,98 @@ function startCaptureBallSequence() {
 
   setTimeout(() => {
     const enemyWrapper = document.getElementById('enemySpriteWrapper');
-    if (enemyWrapper) {
-      enemyWrapper.style.transition = 'transform 0.3s ease-in, opacity 0.3s ease-in';
-      enemyWrapper.style.transform = 'scale(0.1)';
-      enemyWrapper.style.opacity = '0';
+    if (!enemyWrapper) return;
 
-      setTimeout(() => {
-        enemyWrapper.style.transition = 'none';
-        enemyWrapper.style.transform = 'scale(1)';
-        enemyWrapper.style.opacity = '1';
-        enemyWrapper.innerHTML = renderCaptureBallSVG(false);
+    enemyWrapper.style.transition = 'transform 0.3s ease-in, opacity 0.3s ease-in';
+    enemyWrapper.style.transform = 'scale(0.1)';
+    enemyWrapper.style.opacity = '0';
 
-        const isCaught = Math.random() < catchProb;
-        const totalShakes = isCaught ? 3 : (Math.floor(Math.random() * 2) + 1);
+    setTimeout(() => {
+      enemyWrapper.style.transition = 'none';
+      enemyWrapper.style.transform = 'scale(1)';
+      enemyWrapper.style.opacity = '1';
+      enemyWrapper.innerHTML = renderCaptureBallSVG(false);
 
-        let currentShake = 0;
-        const runNextShake = () => {
-          currentShake++;
-          if (currentShake <= totalShakes) {
-            sfx.ballShake();
-            triggerSpriteAnimation('enemy', 'anim-ball-shake');
-            spawnFloatingText('enemy', `SHAKE ${currentShake}...`, 'text-amber-300');
-            setTimeout(runNextShake, 750);
-          } else if (isCaught) {
-            sfx.captureFanfare();
-            enemyWrapper.innerHTML = renderCaptureBallSVG(true);
-            spawnFloatingText('enemy', 'GOTCHA!', 'text-emerald-300');
+      const isCaught = Math.random() < catchProb;
+      const totalShakes = isCaught ? 3 : (Math.floor(Math.random() * 2) + 1);
 
-            const existingIdx = state.dex.findIndex(p => p.id === enemy.id);
-            const alreadyInDex = existingIdx !== -1;
-            const freshCapturedMon = createMonsterInstance(enemy);
+      let currentShake = 0;
+      const runNextShake = () => {
+        currentShake++;
+        if (currentShake <= totalShakes) {
+          sfx.ballShake();
+          triggerSpriteAnimation('enemy', 'anim-ball-shake');
+          spawnFloatingText('enemy', `SHAKE ${currentShake}...`, 'text-amber-300');
+          setTimeout(runNextShake, 750);
+        } else if (isCaught) {
+          sfx.captureFanfare();
+          enemyWrapper.innerHTML = renderCaptureBallSVG(true);
+          spawnFloatingText('enemy', 'GOTCHA!', 'text-emerald-300');
 
-            if (!alreadyInDex) {
-              state.dex.push(freshCapturedMon);
-              setDialogue(`GOTCHA! ${enemy.name} was caught and saved to your Dex! (${state.dex.length}/${MONSTER_SPECIES.length})`, 'CAPTURED!');
-            } else {
-              // Replace older instance of the same species and send the older one to Professor Oak
-              state.dex[existingIdx] = freshCapturedMon;
-              deduplicateDexKeepNewest(freshCapturedMon);
-              setDialogue(`GOTCHA! ${enemy.name} was caught! Your older ${enemy.name} was sent to Professor Oak's Lab!`, 'PROFESSOR OAK');
-            }
-            clearPartyTransformations();
-            if (typeof saveGameProgress === 'function') saveGameProgress();
-            syncAllUI();
+          const existingIdx = state.dex.findIndex(p => p.id === enemy.id);
+          const alreadyInDex = existingIdx !== -1;
+          const freshCapturedMon = createMonsterInstance(enemy);
 
-            setTimeout(() => {
-              returnToOverworldFromBattle(alreadyInDex 
-                ? `GOTCHA! Caught a fresh ${enemy.name} and transferred the older ${enemy.name} to Professor Oak!` 
-                : `GOTCHA! ${enemy.name} (${enemy.type}) registered & auto-saved in your Dex! (${state.dex.length}/${MONSTER_SPECIES.length})`);
-            }, 2000);
+          if (!alreadyInDex) {
+            state.dex.push(freshCapturedMon);
+            setDialogue(`GOTCHA! ${enemy.name} was caught and saved to your Dex! (${state.dex.length}/${MONSTER_SPECIES.length})`, 'CAPTURED!');
           } else {
-            sfx.wrongBuzzer();
-            
-            enemyWrapper.style.transition = 'transform 0.3s ease-out, opacity 0.3s ease-out';
-            enemyWrapper.style.transform = 'scale(1.2) translateY(-10px)';
-            enemyWrapper.style.opacity = '0.4';
-
-            setTimeout(() => {
-              enemyWrapper.style.transition = 'none';
-              enemyWrapper.style.transform = 'scale(1)';
-              enemyWrapper.style.opacity = '1';
-              enemyWrapper.innerHTML = renderMonsterSVG(enemy);
-              triggerSpriteAnimation('enemy', 'anim-lunge-enemy');
-            }, 180);
-
-            const player = getActivePlayer();
-            const playerType = player.transformedType || player.type;
-            const typeAdvantageMult = getEffectiveness(enemy.type, playerType);
-            const enemyDmg = Math.round((24 + enemy.level * 1.2) * typeAdvantageMult);
-            player.hp = Math.max(0, player.hp - enemyDmg);
-
-            setTimeout(() => {
-              triggerSpriteAnimation('player', 'anim-hit');
-              spawnFloatingText('player', `-${enemyDmg} HP${typeAdvantageMult > 1 ? ' (CRIT/ADV!)' : ''}`, 'text-red-400');
-              syncAllUI();
-            }, 340);
-
-            const superEffText = typeAdvantageMult > 1 ? "It's SUPER EFFECTIVE! " : (typeAdvantageMult < 1 ? "It's not very effective... " : "");
-            setDialogue(
-              `Argh! Wild ${enemy.name} broke free (${pctText}% odds) and counterattacked for ${enemyDmg} DMG! ${superEffText}`,
-              typeAdvantageMult > 1 ? 'SUPER EFFECTIVE HIT!' : 'BROKE FREE!'
-            );
-            setTimeout(() => {
-              if (player.hp <= 0) {
-                handleActivePartnerFainted();
-              } else {
-                state.busy = false;
-              }
-            }, 950);
+            state.dex[existingIdx] = freshCapturedMon;
+            deduplicateDexKeepNewest(freshCapturedMon);
+            setDialogue(`GOTCHA! ${enemy.name} was caught! Your older ${enemy.name} was sent to Professor Oak's Lab!`, 'PROFESSOR OAK');
           }
-        };
-        setTimeout(runNextShake, 600);
-      }, 300);
-    }
+          clearPartyTransformations();
+          if (typeof saveGameProgress === 'function') saveGameProgress();
+          syncAllUI();
+
+          setTimeout(() => {
+            returnToOverworldFromBattle(alreadyInDex
+              ? `GOTCHA! Caught a fresh ${enemy.name} and transferred the older ${enemy.name} to Professor Oak!`
+              : `GOTCHA! ${enemy.name} (${enemy.type}) registered & auto-saved in your Dex! (${state.dex.length}/${MONSTER_SPECIES.length})`);
+          }, 2000);
+        } else {
+          sfx.wrongBuzzer();
+
+          enemyWrapper.style.transition = 'transform 0.3s ease-out, opacity 0.3s ease-out';
+          enemyWrapper.style.transform = 'scale(1.2) translateY(-10px)';
+          enemyWrapper.style.opacity = '0.4';
+
+          setTimeout(() => {
+            enemyWrapper.style.transition = 'none';
+            enemyWrapper.style.transform = 'scale(1)';
+            enemyWrapper.style.opacity = '1';
+            enemyWrapper.innerHTML = renderMonsterSVG(enemy);
+            triggerSpriteAnimation('enemy', 'anim-lunge-enemy');
+          }, 180);
+
+          const player = getActivePlayer();
+          const playerType = player.transformedType || player.type;
+          const typeAdvantageMult = getEffectiveness(enemy.type, playerType);
+          const enemyDmg = Math.round((24 + enemy.level * 1.2) * typeAdvantageMult);
+          player.hp = Math.max(0, player.hp - enemyDmg);
+
+          setTimeout(() => {
+            triggerSpriteAnimation('player', 'anim-hit');
+            spawnFloatingText('player', `-${enemyDmg} HP${typeAdvantageMult > 1 ? ' (CRIT/ADV!)' : ''}`, 'text-red-400');
+            syncAllUI();
+          }, 340);
+
+          const superEffText = typeAdvantageMult > 1 ? "It's SUPER EFFECTIVE! " : (typeAdvantageMult < 1 ? "It's not very effective... " : "");
+          setDialogue(
+            `Argh! Wild ${enemy.name} broke free (${pctText}% odds) and counterattacked for ${enemyDmg} DMG! ${superEffText}`,
+            typeAdvantageMult > 1 ? 'SUPER EFFECTIVE HIT!' : 'BROKE FREE!'
+          );
+          setTimeout(() => {
+            if (player.hp <= 0) {
+              handleActivePartnerFainted();
+            } else {
+              state.busy = false;
+            }
+          }, 950);
+        }
+      };
+      setTimeout(runNextShake, 600);
+    }, 300);
   }, 550);
 }
 
@@ -912,7 +913,7 @@ function resolveAttackOutcome(isCorrect, speedMult, isTimeout) {
     }, 200);
 
     let msg = `${player.name} used ${state.selectedAttackType} STRIKE! `;
-    if (typeMult > 1) msg += "SUPER EFFECTIVE! ";
+    if (typeMult > 1) msg += 'SUPER EFFECTIVE! ';
     msg += `Dealt ${totalDmg} DMG!`;
     setDialogue(msg, 'DIRECT HIT!');
 
@@ -970,11 +971,10 @@ function resolveAttackOutcome(isCorrect, speedMult, isTimeout) {
         state.busy = false;
       }
     }, 900);
-
   } else {
     state.streak = 0;
     sfx.wrongBuzzer();
-    
+
     const playerType = player.transformedType || player.type;
     const typeAdvantageMult = getEffectiveness(enemy.type, playerType);
     const enemyDmg = Math.round((24 + enemy.level * 1.2) * typeAdvantageMult);
@@ -1161,6 +1161,12 @@ function getMonsterHabitatName(monsterId, monsterName) {
       const cleanMapName = mapObj.name.replace(/\s*\([^)]*\)\s*/g, '').trim();
       if (Array.isArray(mapObj.encounters)) {
         mapObj.encounters.forEach(e => {
+          const k = e.toLowerCase();
+          if (!_habitatLookupCache.has(k)) _habitatLookupCache.set(k, cleanMapName);
+        });
+      }
+      if (Array.isArray(mapObj.waterEncounters)) {
+        mapObj.waterEncounters.forEach(e => {
           const k = e.toLowerCase();
           if (!_habitatLookupCache.has(k)) _habitatLookupCache.set(k, cleanMapName);
         });

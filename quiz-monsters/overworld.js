@@ -2,9 +2,9 @@
  * overworld.js
  * 8-Region Overworld Engine, Tiered +10 Dex Portal Unlocks,
  * Silver (*) Non-Legendary & Gold (*) Full Area & World Completion
- * Asterisks, Water/Flying Surf Filter, Deep-Sea Freshwater Exclusion,
- * Respawning Ultra Beasts & Paradox Pokemon at Random Walkable
- * Coordinates on Every Map Entry, Letter-Based Pokemon Calls
+ * Asterisks, Regional Water/Surf Encounters, Deep-Sea Freshwater
+ * Exclusion, Respawning Ultra Beasts & Paradox Pokemon at Random
+ * Walkable Coordinates on Every Map Entry, Letter-Based Pokemon Calls
  * (1st, 3rd, 4th-last, 2nd-last), Chef + Nurse Party Healing &
  * 60 FPS Optimized Render Loop
  ********************************************************************/
@@ -104,6 +104,14 @@ function getAreaCompletionStatus(mapObj) {
       else nonLegendaries.add(clean);
     });
   }
+  if (Array.isArray(mapObj.waterEncounters)) {
+    mapObj.waterEncounters.forEach(id => {
+      const clean = (id || '').toLowerCase();
+      if (!clean) return;
+      if (isLegendarySpeciesId(clean)) legendaries.add(clean);
+      else nonLegendaries.add(clean);
+    });
+  }
   if (Array.isArray(mapObj.npcs)) {
     mapObj.npcs.forEach(npc => {
       if (npc.isMonster || npc.monsterId) {
@@ -173,6 +181,14 @@ function getWorldCompletionStatus() {
     if (!mapObj) return;
     if (Array.isArray(mapObj.encounters)) {
       mapObj.encounters.forEach(id => {
+        const clean = (id || '').toLowerCase();
+        if (!clean) return;
+        if (isLegendarySpeciesId(clean)) legendaries.add(clean);
+        else nonLegendaries.add(clean);
+      });
+    }
+    if (Array.isArray(mapObj.waterEncounters)) {
+      mapObj.waterEncounters.forEach(id => {
         const clean = (id || '').toLowerCase();
         if (!clean) return;
         if (isLegendarySpeciesId(clean)) legendaries.add(clean);
@@ -266,7 +282,7 @@ function getRegionOfMapId(mapId) {
 
 function injectSandPatchesIntoDesertyMaps() {
   if (typeof WORLD_MAPS === 'undefined') return;
-  const desertyIds = ['DESERT', 'NORTHEAST', 'MOON', 'MONGOLIA', 'SPAIN', 'MEXICO', 'NAMIBIA', 'AUSTRALIA', 'CHILE'];
+  const desertyIds = ['SAVANNA', 'DESERT', 'BADLANDS', 'MONGOLIA', 'SPAIN', 'MEXICO', 'NAMIBIA', 'AUSTRALIA', 'CHILE'];
   desertyIds.forEach(mapKey => {
     const m = WORLD_MAPS[mapKey];
     if (!m || !Array.isArray(m.rows) || m._sandInjected) return;
@@ -382,17 +398,17 @@ function renderMapThumbnailDataURL(mapObj) {
 
 function isPortalTileOnCurrentMap(col, row) {
   if (!state) return false;
-  const portalHubs = new Set(['CENTER', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY']);
+  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY']);
   if (!portalHubs.has(state.currentMapId)) return false;
-  if (state.currentMapId === 'CENTER' && !isPortalUnlocked()) return false;
+  if (state.currentMapId === 'VILLAGE' && !isPortalUnlocked()) return false;
   return (col === 13 || col === 14) && (row === 9 || row === 10);
 }
 
 function drawPortalOnCanvas(ctx, animTick) {
   if (!state) return;
-  const portalHubs = new Set(['CENTER', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY']);
+  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY']);
   if (!portalHubs.has(state.currentMapId)) return;
-  if (state.currentMapId === 'CENTER' && !isPortalUnlocked()) return;
+  if (state.currentMapId === 'VILLAGE' && !isPortalUnlocked()) return;
 
   const px = 13 * TILE_SIZE;
   const py = 9 * TILE_SIZE;
@@ -483,21 +499,21 @@ function checkMilestoneUnlocks() {
     showFeatureUnlockPopup(
       'FLY FAST-TRAVEL UNLOCKED!',
       '30 POKEMON REGISTERED IN DEX',
-      'You can now click any area on your Grand Region Map to Fly directly there, including detached/landlocked biomes like North Korea!'
+      'You can now click any area on your Grand Region Map to Fly directly there, including detached/landlocked biomes like Granite Monolith!'
     );
   } else if (count >= 50 && !state.unlockedMilestones.portal50) {
     state.unlockedMilestones.portal50 = true;
     showFeatureUnlockPopup(
       'EAST ASIA PORTAL UNLOCKED!',
       '50 POKEMON REGISTERED IN DEX',
-      'The 2x2 Dimensional Portal has opened in Beige Village! Warp to Hong Kong, Macau, China, Taiwan, Japan, South Korea, Mongolia, and Fly-only North Korea!'
+      'The 2x2 Dimensional Portal has opened in Beige Village! Warp to Ivory Metro, Gilded Casino, Vermilion Wall, Viridian Isle, Monster Island, Electric Plaza, Khaki Steppe, and Fly-only Granite Monolith!'
     );
   } else if (count >= 60 && !state.unlockedMilestones.portal60) {
     state.unlockedMilestones.portal60 = true;
     showFeatureUnlockPopup(
       'WEST EUROPE PORTAL UNLOCKED!',
       '60 POKEMON REGISTERED IN DEX (+10 TIER)',
-      'Your Dimensional Portal now links to West Europe! Explore the UK, Ireland, France, Germany, Spain, Portugal, Netherlands, and Belgium!'
+      'Your Dimensional Portal now links to West Europe! Explore Royal Wharf, Clover Causeway, Lavender Fields, Charcoal Glade, Saffron Sierra, Cerulean Harbor, Tangerine Polder, and Copper Square!'
     );
   } else if (count >= 70 && !state.unlockedMilestones.portal70) {
     state.unlockedMilestones.portal70 = true;
@@ -511,21 +527,21 @@ function checkMilestoneUnlocks() {
     showFeatureUnlockPopup(
       'SOUTHERN AFRICA PORTAL UNLOCKED!',
       '80 POKEMON REGISTERED IN DEX (+10 TIER)',
-      'Your Dimensional Portal now links to Southern Africa! Explore South Africa, Lesotho, Eswatini, Mozambique, Zimbabwe, Zambia, Botswana, and Namibia!'
+      'Your Dimensional Portal now links to Southern Africa! Explore Terracotta Mesa, Cloudy Plateau, Olive Crag, Lapis Shoal, Basalt Ruins, Misty Falls, Aqua Delta, and Sienna Dunes!'
     );
   } else if (count >= 90 && !state.unlockedMilestones.portal90) {
     state.unlockedMilestones.portal90 = true;
     showFeatureUnlockPopup(
       'OCEANIA PORTAL UNLOCKED!',
       '90 POKEMON REGISTERED IN DEX (+10 TIER)',
-      'Your Dimensional Portal now links to Oceania! Surf across the Pacific borders between Australia, New Zealand, Tuvalu, Samoa, Fiji, Tonga, Vanuatu, and the Solomon Islands!'
+      'Your Dimensional Portal now links to Oceania! Surf across the Pacific borders between Cinnabar Outback, Mossy Fjord, Celadon Atoll, Beryl Lagoon, Orchid Valley, Midnight Trench, Ashen Caldera, and Malachite Strait!'
     );
   } else if (count >= 100 && !state.unlockedMilestones.portal100) {
     state.unlockedMilestones.portal100 = true;
     showFeatureUnlockPopup(
       'SOUTH AMERICA PORTAL UNLOCKED!',
       '100 POKEMON REGISTERED IN DEX (+10 TIER)',
-      'Your Dimensional Portal now links to South America! Explore Ecuador, Peru, Bolivia, Paraguay, Chile, Argentina, and Uruguay!'
+      'Your Dimensional Portal now links to South America! Explore Chartreuse Haven, Quartz Sanctuary, Alabaster Flats, Sage Wetlands, Starlight Basin, Glacial Pampas, and Pearl Estuary!'
     );
   } else if (count >= 110 && !state.unlockedMilestones.portal110) {
     state.unlockedMilestones.portal110 = true;
@@ -559,7 +575,7 @@ function easeInOutCubic(t) {
 
 function getCurrentMap() {
   applyOriginalRegionAreaNames();
-  return WORLD_MAPS[state.currentMapId] || WORLD_MAPS.CENTER;
+  return WORLD_MAPS[state.currentMapId] || WORLD_MAPS.VILLAGE;
 }
 
 function getTileAt(col, row) {
@@ -600,22 +616,22 @@ function getLocalizedStoneIdsForMap(mapObj) {
   const gridStr = mapObj.rows.join('');
   const pool = new Set(['linking_cord']);
 
-  if (/[LCfy~7]/.test(gridStr) || /VOLCANO|DESERT|SPAIN|MEXICO|NAMIBIA|AUSTRALIA|VANUATU|CHILE/.test(mapObj.id)) {
+  if (/[LCfy~7]/.test(gridStr) || /VOLCANO|DESERT|SAVANNA|BADLANDS|SPAIN|MEXICO|NAMIBIA|AUSTRALIA|VANUATU|CHILE/.test(mapObj.id)) {
     ['fire_stone', 'sun_stone', 'magmarizer', 'protector', 'auspicious_armor'].forEach(id => pool.add(id));
   }
-  if (/[WKBqo134568]/.test(gridStr) || /BEACH|ABYSS|SUNKEN|PORTUGAL|BAHAMAS|MOZAMBIQUE|ZAMBIA|TUVALU|SAMOA|FIJI|TONGA|SOLOMON|ECUADOR|URUGUAY/.test(mapObj.id)) {
+  if (/[WKBqo134568]/.test(gridStr) || /COAST|ABYSS|OCEAN|REEF|PORTUGAL|BAHAMAS|MOZAMBIQUE|ZAMBIA|TUVALU|SAMOA|FIJI|TONGA|SOLOMON|ECUADOR|URUGUAY/.test(mapObj.id)) {
     ['water_stone', 'deep_sea_tooth', 'deep_sea_scale', 'prism_scale', 'kings_rock', 'scroll_of_waters'].forEach(id => pool.add(id));
   }
-  if (/[I]/.test(gridStr) || /GLACIER|AURORA|CANADA|LESOTHO|NEW_ZEALAND|BOLIVIA|ARGENTINA|PARADISE_BAY|DRAKE|WEDDELL|ROSS|VOSTOK/.test(mapObj.id)) {
+  if (/[I]/.test(gridStr) || /CLIFF|TUNDRA|CANADA|LESOTHO|NEW_ZEALAND|BOLIVIA|ARGENTINA|PARADISE_BAY|DRAKE|WEDDELL|ROSS|VOSTOK/.test(mapObj.id)) {
     ['ice_stone', 'dawn_stone', 'razor_claw'].forEach(id => pool.add(id));
   }
-  if (/[VYXub]/.test(gridStr) || /FOUNDRY|CYBER|BELGIUM|GERMANY|USA|SOUTH_KOREA|MACAU/.test(mapObj.id)) {
+  if (/[VYXub]/.test(gridStr) || /TOWN|ZONE|BELGIUM|GERMANY|USA|SOUTH_KOREA|MACAU/.test(mapObj.id)) {
     ['thunder_stone', 'metal_coat', 'up_grade', 'dubious_disc', 'electirizer', 'metal_alloy', 'gimmighoul_coin', 'leaders_crest'].forEach(id => pool.add(id));
   }
-  if (/[TFJOmp2]/.test(gridStr) || /FOREST|KALOS|BRAMBLE|IRELAND|NETHERLANDS|BOTSWANA|ESWATINI|NEW_ZEALAND|PARAGUAY|TAIWAN|UK|FRANCE/.test(mapObj.id)) {
+  if (/[TFJOmp2]/.test(gridStr) || /FOREST|JUNGLE|WOODS|SWAMP|IRELAND|NETHERLANDS|BOTSWANA|ESWATINI|NEW_ZEALAND|PARAGUAY|TAIWAN|UK|FRANCE/.test(mapObj.id)) {
     ['leaf_stone', 'shiny_stone', 'oval_stone', 'whipped_dream', 'sachet', 'tart_apple', 'sweet_apple', 'syrupy_apple', 'strawberry_sweet', 'unremarkable_cup', 'peat_block'].forEach(id => pool.add(id));
   }
-  if (/[RANQZr]/.test(gridStr) || /MOUNTAIN|SPIRE|SANCTUARY|MOON|CHINA|ZIMBABWE|SHADOW_ALLEY|PERU|HAITI|JAPAN/.test(mapObj.id)) {
+  if (/[RANQZr]/.test(gridStr) || /MOUNTAIN|CAVE|SHRUBLAND|DISTRICT|BADLANDS|CHINA|ZIMBABWE|PERU|HAITI|JAPAN/.test(mapObj.id)) {
     ['moon_stone', 'dusk_stone', 'dragon_scale', 'reaper_cloth', 'razor_fang', 'black_augurite', 'cracked_pot', 'malicious_armor'].forEach(id => pool.add(id));
   }
 
@@ -818,7 +834,7 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
       const allowFastTravelHere = Boolean(mapObj && canFly && !isCurrent && sameRegionAsPlayer && !isLockedPortalRegion);
       const allowPortalTransitHere = Boolean(mapObj && !sameRegionAsPlayer && !isLockedPortalRegion);
 
-      const bgHex = mapKey === 'CENTER'
+      const bgHex = mapKey === 'VILLAGE'
         ? '#d6b37c'
         : (mapObj?.theme?.groundA || fallbackMeta.bg);
 
@@ -827,7 +843,7 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
       const starHtml = areaComp.html;
       const thumbUrl = mapObj ? renderMapThumbnailDataURL(mapObj) : '';
       const isHubPortal = (
-        mapKey === 'CENTER' || mapKey === 'HONG_KONG' ||
+        mapKey === 'VILLAGE' || mapKey === 'HONG_KONG' ||
         mapKey === 'UK' || mapKey === 'CANADA' ||
         mapKey === 'SOUTH_AFRICA' || mapKey === 'AUSTRALIA' ||
         mapKey === 'ECUADOR' || mapKey === 'PARADISE_BAY'
@@ -1223,7 +1239,7 @@ function updateOverworldHUD() {
   if (coordsText) {
     const itemsLeft = Array.isArray(state.floorItems) ? state.floorItems.length : 0;
     const isWildTile = (tile === 'G' || tile === 'M' || tile === '~');
-    const terrainLabel = tile === 'W' ? 'SURFING ON WATER' : (isWildTile ? 'IN WILD HABITAT' : 'SAFE PATH');
+    const terrainLabel = tile === 'W' ? 'SURFING' : (isWildTile ? 'WILD HABITAT' : 'SAFE PATH');
     coordsText.innerHTML = `AREA: ${mapObj.name}${starHtml} - POS: (${gridX}, ${gridY}) - ITEMS: ${itemsLeft} - ${terrainLabel}`;
   }
   if (zoneName) {
@@ -1324,7 +1340,7 @@ function initiateOneBlockStep(dir) {
 }
 
 function getNextUnlockedPortalHub(currentMapId) {
-  const hubs = ['CENTER'];
+  const hubs = ['VILLAGE'];
   if (isRegionUnlocked('EAST_ASIA')) hubs.push('HONG_KONG');
   if (isRegionUnlocked('WEST_EUROPE')) hubs.push('UK');
   if (isRegionUnlocked('NORTH_AMERICA')) hubs.push('CANADA');
@@ -1333,7 +1349,7 @@ function getNextUnlockedPortalHub(currentMapId) {
   if (isRegionUnlocked('SOUTH_AMERICA')) hubs.push('ECUADOR');
   if (isRegionUnlocked('ANTARCTICA')) hubs.push('PARADISE_BAY');
   const idx = hubs.indexOf(currentMapId);
-  if (idx === -1) return 'CENTER';
+  if (idx === -1) return 'VILLAGE';
   return hubs[(idx + 1) % hubs.length];
 }
 
@@ -1487,25 +1503,34 @@ function pickWildEncounterSpeciesForCurrentTile() {
   const standingTile = getTileAt(p.gridX, p.gridY);
   const isDeepSeaMap = DEEP_SEA_MAP_IDS.has(state.currentMapId);
 
+  if (standingTile === 'W') {
+    let waterList = (Array.isArray(mapObj.waterEncounters) && mapObj.waterEncounters.length > 0)
+      ? mapObj.waterEncounters
+      : (mapObj.encounters || []);
+
+    let waterCandidates = waterList
+      .map(id => MONSTER_SPECIES.find(m => m.id === id))
+      .filter(m => m && !isLegendarySpeciesId(m.id));
+
+    if (!Array.isArray(mapObj.waterEncounters) || mapObj.waterEncounters.length === 0) {
+      waterCandidates = waterCandidates.filter(m => m.type === 'WATER' || m.type === 'FLYING');
+    }
+
+    if (isDeepSeaMap) {
+      waterCandidates = waterCandidates.filter(m => !FRESHWATER_ONLY_FISH_IDS.has(m.id));
+    }
+
+    if (waterCandidates.length > 0) {
+      return waterCandidates[Math.floor(Math.random() * waterCandidates.length)];
+    }
+  }
+
   let candidateSpecies = (mapObj.encounters || [])
     .map(id => MONSTER_SPECIES.find(m => m.id === id))
     .filter(m => m && !isEvolvedSpeciesId(m.id) && !isLegendarySpeciesId(m.id));
 
   if (isDeepSeaMap) {
     candidateSpecies = candidateSpecies.filter(m => !FRESHWATER_ONLY_FISH_IDS.has(m.id));
-  }
-
-  if (standingTile === 'W') {
-    let waterOrFlying = candidateSpecies.filter(m => m.type === 'WATER' || m.type === 'FLYING');
-    if (waterOrFlying.length === 0) {
-      waterOrFlying = MONSTER_SPECIES.filter(m =>
-        (m.type === 'WATER' || m.type === 'FLYING') &&
-        !isEvolvedSpeciesId(m.id) &&
-        !isLegendarySpeciesId(m.id) &&
-        (!isDeepSeaMap || !FRESHWATER_ONLY_FISH_IDS.has(m.id))
-      );
-    }
-    candidateSpecies = waterOrFlying;
   }
 
   if (candidateSpecies.length === 0) {

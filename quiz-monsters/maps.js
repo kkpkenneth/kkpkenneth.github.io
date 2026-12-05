@@ -3275,7 +3275,7 @@ const WORLD_MAPS = {
     subtitle: 'SWIM EXITS: N-Celadon Atoll • S-Mossy Fjord • W-Ashen Caldera • E-Orchid Valley • 2x2 PORTAL',
     region: 'OCEANIA',
     theme: { groundA: '#c2410c', groundB: '#9a3412', path: '#fde68a', grass: '#15803d', grassTip: '#84cc16', tree: '#431407', treeTop: '#22c55e', rock: '#7c2d12', rockLight: '#fdba74', rockDark: '#431407' },
-    encounters: ['kangaskhan', 'grotle', 'skorupi', 'gible', 'komala', 'cyclizar', 'heatmor'],
+    encounters: ['kangaskhan', 'skorupi', 'gible', 'komala', 'cyclizar', 'heatmor'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -3440,7 +3440,7 @@ const WORLD_MAPS = {
     subtitle: 'SWIM EXITS: N-Beryl Lagoon • W-Cinnabar Outback • S-Midnight Trench',
     region: 'OCEANIA',
     theme: { groundA: '#0369a1', groundB: '#0284c7', path: '#fef08a', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#4ade80', rock: '#d946ef', rockLight: '#f5d0fe', rockDark: '#701a75' },
-    encounters: ['carnivine', 'pikipek', 'bounsweet', 'sharpedo', 'jangmo_o'],
+    encounters: ['carnivine', 'pikipek', 'bounsweet', 'jangmo_o'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -3562,7 +3562,7 @@ const WORLD_MAPS = {
     subtitle: 'SWIM EXITS: E-Celadon Atoll • S-Ashen Caldera • DOUBLE-BARRIER REEF LAGOON',
     region: 'OCEANIA',
     theme: { groundA: '#047857', groundB: '#0284c7', path: '#fef08a', grass: '#15803d', grassTip: '#4ade80', tree: '#064e3b', treeTop: '#34d399', rock: '#0369a1', rockLight: '#67e8f9', rockDark: '#0c4a6e' },
-    encounters: ['tirtouga', 'binacle', 'wiglett', 'klawf', 'combusken'],
+    encounters: ['tirtouga', 'binacle', 'wiglett', 'klawf'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -3606,7 +3606,7 @@ const WORLD_MAPS = {
     subtitle: 'E: Quartz Sanctuary • S: Starlight Basin • 2x2 PORTAL: Beige Village',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
-    encounters: ['turtwig', 'torkoal', 'wingull', 'pelipper', 'chatot', 'carnivine', 'chewtle'],
+    encounters: ['turtwig', 'torkoal', 'wingull', 'chatot', 'carnivine', 'chewtle'],
     rows: [
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
       "T..KKKK..PPPPPPPPPP..KKKK..T",

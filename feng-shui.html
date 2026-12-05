@@ -250,6 +250,9 @@
             <p class="text-[11px] text-gold/75 tracking-[0.2em] mt-1">傳統命理 · 易經風水</p>
           </div>
         </div>
+        <span id="header-year-badge" class="text-xs px-3 py-1 rounded-full border border-gold/30 text-parchment/85 bg-inkLight shrink-0">2026 丙午年</span>
+      </div>
+
       <!-- 10-Module Navigation Tabs (Full Width) -->
       <nav class="w-full grid grid-cols-2 sm:grid-cols-5 lg:grid-cols-10 gap-1.5 bg-ink p-1.5 rounded-xl border border-gold/15" role="tablist">
         <button onclick="switchTab('bazi')" id="tab-bazi" class="tab-btn w-full min-w-0 px-2 py-2 rounded-lg text-xs font-medium whitespace-nowrap transition-all duration-200 flex items-center justify-center gap-1 bg-gold/20 text-parchment border border-gold/40 shadow-sm">
@@ -758,12 +761,18 @@
     <section id="panel-divination" class="module-panel hidden fade-in space-y-6">
       <!-- Sub-mode Switcher -->
       <div class="flex justify-center">
-        <div class="inline-flex bg-ink p-1.5 rounded-xl border border-gold/25">
-          <button onclick="switchDivMode('sticks')" id="subtab-sticks" class="px-5 py-2 rounded-lg text-sm font-serif font-bold tracking-wider transition bg-gold/20 text-parchment border border-gold/40">
+        <div class="inline-flex flex-wrap justify-center bg-ink p-1.5 rounded-xl border border-gold/25 gap-1">
+          <button onclick="switchDivMode('sticks')" id="subtab-sticks" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-serif font-bold tracking-wider transition bg-gold/20 text-parchment border border-gold/40">
             🎋 求靈籤
           </button>
-          <button onclick="switchDivMode('iching')" id="subtab-iching" class="px-5 py-2 rounded-lg text-sm font-serif font-bold tracking-wider transition text-gray-400 hover:text-parchment border border-transparent">
+          <button onclick="switchDivMode('iching')" id="subtab-iching" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-serif font-bold tracking-wider transition text-gray-400 hover:text-parchment border border-transparent">
             🪙 易經起卦
+          </button>
+          <button onclick="switchDivMode('sticks-study')" id="subtab-sticks-study" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-serif font-bold tracking-wider transition text-gray-400 hover:text-parchment border border-transparent">
+            📖 所有靈籤溫習
+          </button>
+          <button onclick="switchDivMode('bagua-study')" id="subtab-bagua-study" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-serif font-bold tracking-wider transition text-gray-400 hover:text-parchment border border-transparent">
+            ☯ 八卦與64卦全圖鑑
           </button>
         </div>
       </div>
@@ -936,6 +945,69 @@
                 <p id="ic-health" class="text-xs sm:text-sm text-gray-300"></p>
               </div>
             </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MODE C: 所有靈籤溫習 (16 支完整觀音靈籤庫) -->
+      <div id="div-sticks-study" class="hidden fade-in space-y-5">
+        <div class="zen-card rounded-2xl p-5 md:p-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-gold/15 pb-4">
+            <div>
+              <h3 class="font-serif text-lg sm:text-xl font-bold text-parchment tracking-wider">📖 所有觀音靈籤溫習庫（共 64 支經典靈籤）</h3>
+              <p class="text-xs text-gray-400 mt-1">與求籤筒共用完整籤庫，支援吉凶篩選、關鍵字搜尋與 🔊 語音朗讀籤詩</p>
+            </div>
+            <input type="text" id="sticks-search-input" oninput="renderSticksStudy()" placeholder="搜尋籤號、典故或籤詩..."
+              class="bg-obsidian border border-gold/30 rounded-xl px-3.5 py-2 text-xs text-parchment focus:outline-none focus:border-gold w-full md:w-64" />
+          </div>
+          <div class="flex flex-wrap gap-2" id="sticks-filter-pills">
+            <button type="button" onclick="setSticksStudyFilter('all')" id="sf-all" class="sf-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-gold bg-gold/20 text-parchment transition">✨ 全部 (64)</button>
+            <button type="button" onclick="setSticksStudyFilter('大吉')" id="sf-大吉" class="sf-btn px-3 py-1.5 rounded-xl text-xs border border-gold/20 bg-obsidian text-gray-300 hover:border-gold/50 transition">大吉</button>
+            <button type="button" onclick="setSticksStudyFilter('上吉')" id="sf-上吉" class="sf-btn px-3 py-1.5 rounded-xl text-xs border border-gold/20 bg-obsidian text-gray-300 hover:border-gold/50 transition">上吉</button>
+            <button type="button" onclick="setSticksStudyFilter('中吉')" id="sf-中吉" class="sf-btn px-3 py-1.5 rounded-xl text-xs border border-gold/20 bg-obsidian text-gray-300 hover:border-gold/50 transition">中吉</button>
+            <button type="button" onclick="setSticksStudyFilter('中平')" id="sf-中平" class="sf-btn px-3 py-1.5 rounded-xl text-xs border border-gold/20 bg-obsidian text-gray-300 hover:border-gold/50 transition">中平</button>
+            <button type="button" onclick="setSticksStudyFilter('需慎')" id="sf-需慎" class="sf-btn px-3 py-1.5 rounded-xl text-xs border border-gold/20 bg-obsidian text-gray-300 hover:border-gold/50 transition">需慎</button>
+          </div>
+          <div id="sticks-study-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- SUB-MODE D: 八卦與 64 卦全圖鑑 -->
+      <div id="div-bagua-study" class="hidden fade-in space-y-5">
+        <!-- 8 Basic Trigrams -->
+        <div class="zen-card rounded-2xl p-5 md:p-6 space-y-4">
+          <div class="border-b border-gold/15 pb-3">
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-parchment tracking-wider">☯ 先天／後天八卦基礎 · 8 經卦（三爻所有 2³ = 8 種組合）</h3>
+            <p class="text-xs text-gold/85 mt-1">記憶口訣：乾三連（☰）、坤六斷（☷）、震仰盂（☳）、艮覆碗（☶）、離中虛（☲）、坎中滿（☵）、兌上缺（☱）、巽下斷（☴）</p>
+          </div>
+          <div id="bagua-8-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 8x8 = 64 Hexagrams Interactive Matrix & Detail -->
+        <div class="zen-card rounded-2xl p-5 md:p-6 space-y-4">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 border-b border-gold/15 pb-4">
+            <div>
+              <h3 class="font-serif text-lg sm:text-xl font-bold text-parchment tracking-wider">📜 易經全部 64 卦全圖鑑（8 上卦 × 8 下卦 = 64 種可能性）</h3>
+              <p class="text-xs text-gray-400 mt-1">點擊矩陣中任何一卦，即時顯示六爻卦畫、上下卦組合、完整卦辭與白話象意</p>
+            </div>
+            <div class="flex flex-wrap items-center gap-2">
+              <input type="text" id="hex64-search-input" oninput="renderHex64Matrix()" placeholder="搜尋卦名（如：泰、既濟、豐）..."
+                class="bg-obsidian border border-gold/30 rounded-xl px-3 py-1.5 text-xs text-parchment focus:outline-none focus:border-gold w-full sm:w-56" />
+            </div>
+          </div>
+
+          <div class="overflow-x-auto">
+            <div id="hex64-matrix-wrap" class="min-w-[640px]">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div id="hex64-detail-box" class="bg-obsidian/85 border border-gold/35 rounded-xl p-4 sm:p-5 space-y-3">
+            <!-- Populated by JS -->
           </div>
         </div>
       </div>
@@ -2093,17 +2165,16 @@
     }
 
     function switchDivMode(mode) {
-      const isSticks = mode === 'sticks';
-      document.getElementById('div-sticks').classList.toggle('hidden', !isSticks);
-      document.getElementById('div-iching').classList.toggle('hidden', isSticks);
-
-      document.getElementById('subtab-sticks').className = isSticks
-        ? 'px-5 py-2 rounded-lg text-sm font-serif font-bold tracking-wider transition bg-gold/20 text-parchment border border-gold/40'
-        : 'px-5 py-2 rounded-lg text-sm font-serif font-bold tracking-wider transition text-gray-400 hover:text-parchment border border-transparent';
-
-      document.getElementById('subtab-iching').className = !isSticks
-        ? 'px-5 py-2 rounded-lg text-sm font-serif font-bold tracking-wider transition bg-gold/20 text-parchment border border-gold/40'
-        : 'px-5 py-2 rounded-lg text-sm font-serif font-bold tracking-wider transition text-gray-400 hover:text-parchment border border-transparent';
+      ['sticks', 'iching', 'sticks-study', 'bagua-study'].forEach(m => {
+        const panel = document.getElementById(`div-${m}`);
+        if (panel) panel.classList.toggle('hidden', m !== mode);
+        const btn = document.getElementById(`subtab-${m}`);
+        if (btn) btn.className = m === mode
+          ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-serif font-bold tracking-wider transition bg-gold/20 text-parchment border border-gold/40'
+          : 'px-4 py-2 rounded-lg text-xs sm:text-sm font-serif font-bold tracking-wider transition text-gray-400 hover:text-parchment border border-transparent';
+      });
+      if (mode === 'sticks-study') renderSticksStudy();
+      if (mode === 'bagua-study') { renderBagua8Cards(); renderHex64Matrix(); }
     }
 
     /* ==========================================================
@@ -3163,15 +3234,121 @@
        3. MODULE 2: 靈籤起卦 (Fortune Sticks & I Ching)
     ========================================================== */
     const FORTUNE_STICKS = [
-      { num: '第一籤', title: '【鍾離成道】', level: '大吉', poem: '開天闢地作良緣\n吉日良時萬物全\n若得此籤非小可\n人行忠正帝王宣', career: '大展鴻圖之象，貴人提攜，宜大膽落實心中藍圖。', wealth: '正財豐厚，投資合作皆有可觀回報。', love: '良緣天定，單身者易遇知音，有伴者情意更濃。', health: '氣血充沛，神清氣爽，維持規律作息即可。' },
-      { num: '第八籤', title: '【裴度還帶】', level: '上吉', poem: '茂林松柏正興旺\n雨雪風霜總莫為\n異日忽然成大用\n功名成就棟樑材', career: '根基穩固，雖有小考驗終能脫穎而出，成為核心人物。', wealth: '積沙成塔，財庫漸豐，利於長線理財。', love: '真心相待必得善果，宜多傾聽彼此心聲。', health: '體質強健，注意換季保暖。' },
-      { num: '第十五籤', title: '【蘇秦得志】', level: '中吉', poem: '行人怨日氣難吞\n忽有災事勿近前\n鳥破林巢無所宿\n可尋深處穩安身', career: '先難後易，暫時低調蓄力，待時機成熟一飛沖天。', wealth: '守成為上，切忌衝動借貸或高風險投機。', love: '溝通需多一份耐心，避免因小事生嫌隙。', health: '留意睡眠品質與肩頸放鬆。' },
-      { num: '第廿一籤', title: '【李旦龍鳳配合】', level: '大吉', poem: '陰陽道合總由天\n女嫁男婚喜自然\n但見龍蛇相會合\n熊羆入夢喜團圓', career: '合作運極佳，跨界結盟能創造雙贏局面。', wealth: '財源廣進，有意外之喜或獎金入袋。', love: '天作之合，感情甜蜜升溫，利於談婚論嫁。', health: '身心舒暢，多親近自然更有益。' },
-      { num: '第卅二籤', title: '【劉備求賢】', level: '中吉', poem: '歸程杳杳定無疑\n石中藏玉有誰知\n一朝良匠分明剖\n始覺安然碧玉期', career: '懷才終遇伯樂，切勿自我設限，持續精進必獲賞識。', wealth: '財運平穩上升，宜專注本業收入。', love: '緣分正在靠近，保持真誠自然最具魅力。', health: '飲食宜清淡，多補充水分。' },
-      { num: '第四十五籤', title: '【仁宗認母】', level: '上吉', poem: '溫柔自古勝剛強\n積善之門大吉昌\n若是有人占此卦\n宛如正渴遇瓊漿', career: '以柔克剛，善用人脈與圓融手腕可化險為夷。', wealth: '貴人帶財，久盼之事將迎來好消息。', love: '溫柔體貼能化解過往誤會，重拾甜蜜。', health: '舊疾漸癒，心情愉悅是最好的良藥。' },
-      { num: '第五十八籤', title: '【文王問卜】', level: '中平', poem: '忠言善語君須記\n莫向他方求別藝\n勸君安守舊生涯\n除卻其餘都不是', career: '不宜輕易轉行或大動干戈，深耕現有領域最穩妥。', wealth: '收支平衡，減少不必要開銷即可累積財富。', love: '平淡中見真情，珍惜眼前人。', health: '避免熬夜，適度散步舒壓。' },
-      { num: '第六十六籤', title: '【霸王被困】', level: '需慎', poem: '路險馬羸人行急\n失群軍卒苦相當\n灘高風浪船頭破\n日暮花殘天降霜', career: '近期壓力較大，切忌孤注一擲，宜聽取前輩建言。', wealth: '防範破財風險，合約條款務必仔細審閱。', love: '情緒易波動，暫緩重大決定，給彼此空間。', health: '多加休息，避免過度勞累。' }
+      { num: '第01卦', title: '【乾為天 · ䷀】', level: '大吉', poem: '困龍得水好運交\n不由喜氣上眉梢\n一切謀望皆如意\n向後時運漸漸高', career: '大展鴻圖之象，貴人提攜，宜大膽落實心中藍圖。', wealth: '正偏財俱旺，把握契機可獲豐厚回報。', love: '主動真誠即得良緣，有伴者感情升溫。', health: '精力充沛，忌過度操勞熬夜。' },
+      { num: '第02卦', title: '【坤為地 · ䷁】', level: '上吉', poem: '肥羊失群入山崗\n餓虎逢之把口張\n適口充腸心歡喜\n厚德載物保安康', career: '以柔克剛、順勢而為，配合團隊與上司最易成事。', wealth: '積沙成塔，宜穩健儲蓄與長線置產。', love: '溫柔包容能令感情長久穩固。', health: '脾胃宜保養，飲食清淡規律。' },
+      { num: '第03卦', title: '【水雷屯 · ䷂】', level: '中平', poem: '風刮亂絲不見頭\n顛三倒四犯憂愁\n慢從款來左順遂\n急促反惹不自由', career: '萬事起頭難，先紮穩根基並尋求幫手方能突破。', wealth: '初期開支較多，宜嚴控預算、切忌急躁投資。', love: '磨合期需多一份耐心與傾聽。', health: '留意疲勞累積，保持充足睡眠。' },
+      { num: '第04卦', title: '【山水蒙 · ䷃】', level: '中平', poem: '卦中爻象犯小耗\n君子占之運不高\n婚姻合夥有瑣碎\n虛心求教始開竅', career: '尚處學習摸索階段，多向前輩請教可少走彎路。', wealth: '理財資訊未明前切勿盲目跟風。', love: '看清彼此真實性格，勿被表象迷惑。', health: '注意用眼與思慮過度。' },
+      { num: '第05卦', title: '【水天需 · ䷄】', level: '中吉', poem: '明珠土埋日久深\n無光無亮到如今\n忽然大風吹土去\n自然顯露有重新', career: '時機正在醞釀，耐心蓄力待時一舉成名。', wealth: '財氣將至，長線布局終見回報。', love: '緣分需要時間沉澱，急不得。', health: '身心平穩，注意飲食節制。' },
+      { num: '第06卦', title: '【天水訟 · ䷅】', level: '需慎', poem: '心中有事事難做\n恰是二人爭路走\n雨下俱是要占先\n誰肯讓誰走一步', career: '防職場口舌與合約糾紛，凡事白紙黑字、以和為貴。', wealth: '切忌借貸擔保或高風險爭利。', love: '少爭輸贏多體諒，避免冷戰。', health: '情緒易繃緊，宜運動舒壓。' },
+      { num: '第07卦', title: '【地水師 · ䷆】', level: '中平', poem: '將帥領旨去出征\n騎著烈馬過險津\n步步謹慎依軍令\n自然凱旋報佳音', career: '講求紀律與團隊統籌，跟對領袖或制度方能取勝。', wealth: '宜有計劃地分配資金，忌散亂投資。', love: '理性溝通，避免過度強勢主導。', health: '留意體能消耗與筋骨拉傷。' },
+      { num: '第08卦', title: '【水地比 · ䷇】', level: '大吉', poem: '順風行船撒起帆\n上天又助一蓬風\n不用費力逍遙去\n任意而行大亨通', career: '人緣極佳、貴人相扶，極利跨界結盟與團隊合作。', wealth: '合作生財，人脈直接帶來商機與收入。', love: '親密和睦，單身者極易脫單。', health: '心情愉悅，身心狀態極佳。' },
+      { num: '第09卦', title: '【風天小畜 · ䷈】', level: '中吉', poem: '苗逢旱天漸漸衰\n幸得天恩降雨來\n憂去喜來能變化\n求謀干事遂心懷', career: '小有累積、能量醞釀中，先做好手頭細節自見轉機。', wealth: '小額正財穩定入袋，宜聚沙成塔。', love: '細水長流，日常小驚喜最加分。', health: '注意呼吸道與換季保養。' },
+      { num: '第10卦', title: '【天澤履 · ䷉】', level: '中吉', poem: '鳳凰落在西岐山\n去鳴幾聲出聖賢\n天降文王開基業\n富貴榮華八百年', career: '如履虎尾但循禮守規，謹慎行事反能化險為吉。', wealth: '穩守合規財路，避開灰色地帶。', love: '互相尊重底線，關係自然長久。', health: '留意足部與外出交通安全。' },
+      { num: '第11卦', title: '【地天泰 · ䷊】', level: '大吉', poem: '喜報三元運氣強\n謀望求財大吉祥\n交易出行多得意\n是非口舌總無妨', career: '陰陽調和、萬事順遂，升遷與拓展皆呈上升之勢。', wealth: '財源廣進，投資與正財雙雙報喜。', love: '天作之合，感情甜蜜穩定，利婚嫁。', health: '氣血順暢，身心舒泰。' },
+      { num: '第12卦', title: '【天地否 · ䷋】', level: '需慎', poem: '虎落陷坑不堪言\n進前容易退後難\n謀望不遂自己便\n疾病口舌事牽連', career: '時運暫阻，宜收斂鋒芒、充實內在，靜待春回。', wealth: '以守為攻，嚴防破財與誤信小人。', love: '溝通易有隔閡，宜多些耐心少猜忌。', health: '注意腸胃與情緒壓力。' },
+      { num: '第13卦', title: '【天火同人 · ䷌】', level: '上吉', poem: '心中有事犯猜疑\n謀望從前不見利\n幸遇明人來指引\n諸般憂悶自消除', career: '志同道合，團隊齊心協力，最利合夥與社群經營。', wealth: '合資共贏，共享資源帶來豐厚利潤。', love: '三觀契合，由朋友升溫成戀人機會高。', health: '多參與戶外團體活動有益身心。' },
+      { num: '第14卦', title: '【火天大有 · ䷍】', level: '大吉', poem: '砍樹摸雀作事牢\n是非口舌自然消\n婚姻合夥不費力\n若問走失未脫逃', career: '盛大豐收、名利雙收，謙虛守成可保長旺。', wealth: '財庫大開，正偏財皆有可觀進帳。', love: '魅力四射，感情美滿富足。', health: '精力旺盛，注意防暑降火。' },
+      { num: '第15卦', title: '【地山謙 · ䷎】', level: '大吉', poem: '天賜貧人一封金\n不用爭來二人分\n彼此分得金到手\n一切謀望皆遂心', career: '六爻皆吉！低調謙遜反獲最高賞識與長遠成就。', wealth: '不爭而得，財運穩健且少是非。', love: '彼此體貼禮讓，感情極為和諧。', health: '心境平和，百病不侵。' },
+      { num: '第16卦', title: '【雷地豫 · ䷏】', level: '上吉', poem: '太公插下杏黃旗\n收妖為徒歸西岐\n自此青龍得了位\n一旦謀望百事宜', career: '欣欣向榮、預作準備，順勢啟動計畫最易成事。', wealth: '財勢上升，宜把握市場熱度。', love: '氣氛愉快浪漫，利約會與表白。', health: '心情開朗，忌過度享樂熬夜。' },
+      { num: '第17卦', title: '【澤雷隨 · ䷐】', level: '上吉', poem: '泥裡步踏這幾年\n推車靠崖在眼前\n目下就該再使力\n拉上崖去發財源', career: '順時隨勢、靈活變通，得人追隨而事半功倍。', wealth: '順應趨勢理財，自然水到渠成。', love: '自然相處、隨緣而合反得真愛。', health: '作息隨季節調整，保持放鬆。' },
+      { num: '第18卦', title: '【山風蠱 · ䷑】', level: '中平', poem: '卦中爻象如推磨\n順當為福反為禍\n心中有益且遲遲\n凡事盡從忙裡錯', career: '整頓積弊、革新重啟，勇於處理舊問題即轉吉。', wealth: '先清理舊帳與不良開支，再談增值。', love: '坦誠面對舊心結，方能重新開始。', health: '留意腸胃與慢性疲勞調理。' },
+      { num: '第19卦', title: '【地澤臨 · ䷒】', level: '上吉', poem: '君王無道民倒懸\n常想撥雲見青天\n幸逢明主施仁政\n重又安居樂自然', career: '陽氣漸長、貴人親臨，把握黃金窗口積極推進。', wealth: '財運步步高升，利擴展業務。', love: '感情升溫明顯，宜主動表達心意。', health: '元氣回升，狀態良好。' },
+      { num: '第20卦', title: '【風地觀 · ䷓】', level: '中吉', poem: '卦占蓬花旱逢河\n生意買賣利息多\n婚姻自有人來助\n出門永不受折磨', career: '靜觀全局、洞察趨勢，謀定而後動最為明智。', wealth: '多觀察市場再出手，眼光精準。', love: '細心觀察對方言行，切勿操之過急。', health: '適合靜心冥想、調養心神。' },
+      { num: '第21卦', title: '【火雷噬嗑 · ䷔】', level: '中吉', poem: '運拙如同身受饑\n幸得送飯又送食\n適口充腸心歡喜\n憂愁從此漸消移', career: '果斷排除障礙與誤會，問題解決後自然亨通。', wealth: '清除阻滯後財路重開。', love: '有話直說、解開心結即可和好。', health: '注意口腔、牙齒與消化系統。' },
+      { num: '第22卦', title: '【山火賁 · ䷕】', level: '中吉', poem: '近來運轉銳氣周\n窈窕淑女君子求\n鐘鼓樂之大吉慶\n占者逢之喜臨頭', career: '注重形象美感與品牌包裝，但切忌華而不實。', wealth: '審美、文創與設計相關領域生財。', love: '外表與氣質加分，桃花運旺。', health: '留意作息與皮膚保養。' },
+      { num: '第23卦', title: '【山地剝 · ䷖】', level: '需慎', poem: '鵲遇天晚宿林中\n不知林內先有鷹\n雖然同處心生惡\n防備小人暗中侵', career: '運勢低谷宜防小人耗損，低調守成為上。', wealth: '守住本金，切忌冒險投資或借出款項。', love: '防第三者或誤會侵蝕感情根基。', health: '多休息養氣，切忌透支體力。' },
+      { num: '第24卦', title: '【地雷復 · ䷗】', level: '上吉', poem: '馬氏太公不相合\n世人占之憂疑多\n恩人無義反為怨\n一陽來復喜氣多', career: '一陽來復、谷底反彈，新機遇與好運重新啟動！', wealth: '財運回暖，過去的努力開始收成。', love: '舊情重燃或走出陰霾迎來新緣。', health: '大病初癒、元氣漸復之象。' },
+      { num: '第25卦', title: '【天雷无妄 · ䷘】', level: '中平', poem: '飛鳥失機落籠中\n縱然展翅難騰空\n目下只宜守本分\n妄想徒勞一場空', career: '守正不妄動，腳踏實地做好本分即無災。', wealth: '切忌貪心投機，正財安穩。', love: '真誠相待、不耍心機最長久。', health: '預防突發小意外與感冒。' },
+      { num: '第26卦', title: '【山天大畜 · ䷙】', level: '大吉', poem: '憂愁常鎖兩眉頭\n千頭萬緒掛心間\n從今以後打開陣\n任意而行不相干', career: '厚積薄發、實力雄厚，出外闖蕩大有作為。', wealth: '財庫充盈，長線積蓄迎來豐收。', love: '感情根基深厚，適合規劃未來。', health: '體魄強健，宜維持運動。' },
+      { num: '第27卦', title: '【山雷頤 · ䷚】', level: '中吉', poem: '太公獨釣渭水河\n手執絲杆憂愁多\n時來又遇文王訪\n自此永不受折磨', career: '慎言修身、自力更生，累積專業口碑終獲重用。', wealth: '開源節流並重，量入為出最穩。', love: '少說氣話、多說暖心話，感情自甜。', health: '重點在於飲食衛生與腸胃養生。' },
+      { num: '第28卦', title: '【澤風大過 · ䷛】', level: '需慎', poem: '夜晚夢裡夢金銀\n醒來仍不見一文\n目下只宜求本分\n思想徒勞費精神', career: '壓力負荷過重，宜量力而為並適時尋求外援。', wealth: '避免過度槓桿與超出負荷的開支。', love: '給彼此喘息空間，勿把關係逼太緊。', health: '警防過勞、脊椎與血壓問題。' },
+      { num: '第29卦', title: '【坎為水 · ䷜】', level: '需慎', poem: '一輪明月照水中\n只見影兒不見蹤\n愚夫當財下去取\n摸來摸去一場空', career: '重重險阻考驗心志，沉著守信終能渡過難關。', wealth: '防陷阱騙局，現金為王。', love: '切忌多疑試探，坦誠才能渡過考驗。', health: '注意腎水、泌尿與睡眠品質。' },
+      { num: '第30卦', title: '【離為火 · ䷝】', level: '上吉', poem: '官人來占主高升\n莊農人家產業增\n生意買賣利息厚\n匠藝占之大亨通', career: '光明亮麗、才華顯露，依附正道與大平台可得名望。', wealth: '曝光度帶動財源，利傳媒與創意業。', love: '熱情奔放，但宜控制急躁脾氣。', health: '注意眼睛疲勞與心火過旺。' },
+      { num: '第31卦', title: '【澤山咸 · ䷞】', level: '大吉', poem: '運去黃金失色澤\n時來鐵也生光輝\n白蛇夢中入懷抱\n萬事亨通喜氣隨', career: '人際感應極佳，客戶與合作夥伴一拍即合。', wealth: '人緣帶財，合作項目順利成交。', love: '心意相通、兩情相悅，最利戀愛與求婚！', health: '心情舒暢，氣血調和。' },
+      { num: '第32卦', title: '【雷風恆 · ䷟】', level: '上吉', poem: '魚來撞網樂自然\n卦占恆久福綿綿\n莫把初心輕易改\n持之以恆慶團圓', career: '持之以恆、穩健長久，切忌頻繁轉行或半途而廢。', wealth: '長期定投與穩定本業最能致富。', love: '長情相伴，感情細水長流。', health: '堅持良好作息即是最好養生。' },
+      { num: '第33卦', title: '【天山遯 · ䷠】', level: '中平', poem: '濃雲蔽日不光明\n勸君且莫出遠行\n婚姻求財皆不利\n提防口舌到門庭', career: '暫避鋒芒、以退為進，保存實力靜待更佳時機。', wealth: '見好就收，適時獲利了結保平安。', love: '暫時冷靜沉澱，避免正面衝突。', health: '適合休假靜養、遠離喧囂。' },
+      { num: '第34卦', title: '【雷天大壯 · ䷡】', level: '上吉', poem: '卦占工師得大木\n眼前該著走上路\n時來運轉多順遂\n萬事亨通大吉福', career: '氣勢強盛、行動力爆發，守正不蠻幹即能大成。', wealth: '進財勢頭猛，但須防衝動消費。', love: '熱情主動易有進展，切忌過於強硬。', health: '精力充沛，忌急躁上火。' },
+      { num: '第35卦', title: '【火地晉 · ䷢】', level: '大吉', poem: '鋤地鋤去苗裡草\n誰想財帛將人找\n一鋤鋤出銀子來\n這個運氣也算好', career: '旭日東升、步步高升，才華獲上司與市場高度肯定。', wealth: '正財大幅增長，獎金升薪可期。', love: '關係明朗向前，備受親友祝福。', health: '精神煥發，狀態極佳。' },
+      { num: '第36卦', title: '【地火明夷 · ䷣】', level: '需慎', poem: '時乖運拙走不著\n急忙過河拆了橋\n恩人無義反為怨\n凡事無功枉受勞', career: '光明暫隱、韜光養晦，低調保護自己靜待黎明。', wealth: '財不露白，嚴防合約暗坑。', love: '內心易感委屈，宜找可信對象傾訴。', health: '留意睡眠、眼睛與情緒低落。' },
+      { num: '第37卦', title: '【風火家人 · ䷤】', level: '上吉', poem: '一朵鮮花鏡中開\n看著極好卻難摘\n若得同心相守護\n家和萬事自然來', career: '內部團結、先安內再攘外，建立穩定團隊最旺。', wealth: '家庭理財有道，置業安家吉。', love: '家宅和睦溫馨，極利同居與成家。', health: '在家休養調息最利康復。' },
+      { num: '第38卦', title: '【火澤睽 · ䷥】', level: '需慎', poem: '此卦占來運氣歹\n如同太公作買賣\n販豬羊快販牛遲\n求同存異方開懷', career: '意見分歧、求同存異，大事宜緩、小事可成。', wealth: '合夥易生帳目分歧，宜獨立理財。', love: '減少誤解與執著，尊重彼此差異。', health: '注意心火與消化不適。' },
+      { num: '第39卦', title: '【水山蹇 · ䷦】', level: '需慎', poem: '大雨傾地雪滿天\n路上行人苦又寒\n拖泥帶水費盡力\n事不遂心且耐煩', career: '前路暫有阻滯，切忌硬闖，請教貴人反見生路。', wealth: '資金周轉宜留安全墊，忌擴張。', love: '感情推進緩慢，先修自身再談下一步。', health: '留意關節、足部與寒濕保暖。' },
+      { num: '第40卦', title: '【雷水解 · ䷧】', level: '上吉', poem: '目下月令如過關\n千辛萬苦受煎熬\n時來恰逢有人救\n任意所為不相干', career: '困境冰消瓦解、壓力釋放，宜把握時機重新出發。', wealth: '財務壓力解除，尾款或資金順利到位。', love: '誤會澄清、前嫌盡釋，重拾輕鬆。', health: '病氣消散，康復神速。' },
+      { num: '第41卦', title: '【山澤損 · ䷨】', level: '中平', poem: '時運不至費心多\n比作推車受折磨\n山路崎嶇吊下耳\n先捨後得終無過', career: '先捨後得、精簡去蕪存菁，聚焦核心項目反而受益。', wealth: '短期略有開銷，但屬必要投資或消災。', love: '收起小脾氣、多付出一點反得真心。', health: '節制飲食慾望，輕斷食或清淡有益。' },
+      { num: '第42卦', title: '【風雷益 · ䷩】', level: '大吉', poem: '時來運轉吉氣發\n多年枯木又開花\n枝葉重生多茂盛\n幾人見了幾人誇', career: '損上益下、增益倍增，極利拓展新市場與進修升級。', wealth: '財源倍增，投資回報理想。', love: '互相成就、彼此加分的優質良緣。', health: '生機勃勃，體力明顯提升。' },
+      { num: '第43卦', title: '【澤天夬 · ䷪】', level: '中吉', poem: '蜘蛛脫網賽天軍\n粘住遊蜂翅翎分\n幸有大風吹破網\n脫離災難又吉亨', career: '果斷決策、革除積弊，但切忌剛愎自用與樹敵。', wealth: '果斷止損或清理不良資產即轉旺。', love: '宜當機立斷，告別曖昧內耗。', health: '注意口腔咽喉與情緒宣洩。' },
+      { num: '第44卦', title: '【天風姤 · ䷫】', level: '中平', poem: '他鄉遇友喜氣歡\n須知運氣福祿添\n自今交了順當運\n向後管保不相干', career: '不期而遇的新機會，但變數並存，宜冷靜評估。', wealth: '有意外偏財或新客源，見好即收。', love: '邂逅桃花強烈，須分辨是否正緣。', health: '防風寒與突發過敏。' },
+      { num: '第45卦', title: '【澤地萃 · ䷬】', level: '大吉', poem: '遊魚戲水被網驚\n跳過龍門身化龍\n三尺楊柳垂金線\n萬朵桃花顯你能', career: '群賢匯聚、資源集中，宜把握貴人與大平台勢能。', wealth: '財氣聚集，生意興隆、客源湧入。', love: '社交場合魅力大增，良緣自聚。', health: '氣血充盈，忌聚餐過度油膩。' },
+      { num: '第46卦', title: '【地風升 · ䷭】', level: '大吉', poem: '士人來占必得名\n生意買賣也興隆\n匠藝逢之交易好\n農間莊稼亦收成', career: '如木破土、節節高升，最利職場晉升、考證與拓展。', wealth: '財富穩健攀升，正財厚實。', love: '感情一步步升溫，水到渠成。', health: '體質漸強，宜早起呼吸新鮮空氣。' },
+      { num: '第47卦', title: '【澤水困 · ䷮】', level: '需慎', poem: '時運不來好傷懷\n撮上押去把梯抬\n一筒蟲蟻無處去\n待等時來運再來', career: '暫處困頓考驗，堅守信念與低調蓄力必能脫困。', wealth: '嚴控開支、避免借貸，靜待資金回流。', love: '少說喪氣話，共渡低谷更見真情。', health: '防疲勞抑鬱，多曬太陽運動。' },
+      { num: '第48卦', title: '【水風井 · ䷯】', level: '中吉', poem: '枯井破廢已多年\n一朝流泉出來鮮\n資生濟渴人稱羨\n時來運轉喜自然', career: '深耕專業與口碑，源源不絕的實力是最穩護城河。', wealth: '靠老客戶與專業技能帶來持續現金流。', love: '平實可靠，重溫初心令感情常新。', health: '多補水分，維持規律生活。' },
+      { num: '第49卦', title: '【澤火革 · ䷰】', level: '中吉', poem: '苗逢旱天漸漸枯\n天降甘霖沛然蘇\n去舊布新成大業\n時機一到展鴻圖', career: '去舊布新、主動變革，轉行或升級模式必獲突破。', wealth: '調整理財結構後迎來新財路。', love: '打破沉悶舊模式，換個相處方式更甜蜜。', health: '改掉不良生活習慣即見改善。' },
+      { num: '第50卦', title: '【火風鼎 · ䷱】', level: '大吉', poem: '鶯鷺蛤蜊落沙灘\n蛤蜊鶯鷺兩翅扇\n漁人進前雙得利\n鼎新立業福綿綿', career: '鼎新立業、資源穩固，極利創業、升職與合作共贏。', wealth: '財庫穩如泰山，名利雙收。', love: '感情穩定成熟，宜談婚論嫁。', health: '營養均衡，身心安泰。' },
+      { num: '第51卦', title: '【震為雷 · ䷲】', level: '中吉', poem: '一口金鐘在淤泥\n人人拿著當頑石\n忽然一日懸空起\n響亮一聲天下知', career: '突發變動帶來警醒，處變不驚反而搶得先機、一鳴驚人。', wealth: '市場波動中藏機遇，冷靜應對可獲利。', love: '突發小插曲反令彼此看清真心。', health: '留意神經緊張、肝氣與睡眠。' },
+      { num: '第52卦', title: '【艮為山 · ䷳】', level: '中平', poem: '財帛常打心頭走\n可惜眼前難到手\n不如意時且忍耐\n逢著閒事休開口', career: '知止靜守、穩如泰山，不宜盲動，靜思規劃最利。', wealth: '守財為上，暫緩大額投資決定。', love: '給彼此安靜空間，勿衝動表態。', health: '注意腰背痠痛與適度伸展。' },
+      { num: '第53卦', title: '【風山漸 · ䷴】', level: '上吉', poem: '俊鳥幸得出籠中\n脫離災難顯威風\n一朝得意福星至\n東西南北任意行', career: '循序漸進、穩步攀升，按部就班終登高峰。', wealth: '財富穩步累積，越做越穩。', love: '最利婚姻嫁娶，感情自然瓜熟蒂落。', health: '循序漸進鍛鍊，體能日佳。' },
+      { num: '第54卦', title: '【雷澤歸妹 · ䷵】', level: '需慎', poem: '求魚須當向水中\n樹上求之不順情\n受盡爬山涉水苦\n勞而無功一場空', career: '名分與權責未明前切勿盲目投入，看清規則再行動。', wealth: '勿因一時衝動而做不合常理的投資。', love: '感情切忌衝動盲從或陷入複雜關係。', health: '留意內分泌與情緒波動。' },
+      { num: '第55卦', title: '【雷火豐 · ䷶】', level: '大吉', poem: '古鏡昏暗好幾年\n一朝磨明似月圓\n君子謀事占此卦\n時來運轉喜自然', career: '豐盛鼎盛之期，趁勢大展拳腳，亦須居安思危。', wealth: '財源豐沛、業績創新高。', love: '熱情洋溢、備受矚目，感情甜美。', health: '防過勞上火，保持心境平和。' },
+      { num: '第56卦', title: '【火山旅 · ䷷】', level: '中平', poem: '飛鳥樹上築窩巢\n小人使計用火燒\n君子占之宜謹慎\n他鄉低調保安饒', career: '利出差、外派、旅行與跨地發展，身處新環境宜低調謙和。', wealth: '流動之財，旅途與外地業務有進帳。', love: '異地戀或旅途邂逅，宜多聯繫維繫。', health: '外出注意水土適應與休息。' },
+      { num: '第57卦', title: '【巽為風 · ䷸】', level: '中吉', poem: '一葉孤舟落沙灘\n有篙無水進退難\n時逢大雨江湖溢\n不用費力任往返', career: '柔順滲透、善於溝通協調，借貴人之力穩步推進。', wealth: '貿易、資訊與仲介領域易得利。', love: '溫柔細膩打動人心，忌猶豫不決。', health: '注意防風受涼與腸胃保養。' },
+      { num: '第58卦', title: '【兌為澤 · ䷹】', level: '上吉', poem: '這個卦象真可取\n覺著做事不費力\n休要錯過這機會\n事到頭來必得意', career: '喜悅和諧，口才表達與公關人緣極佳，利談判簽約。', wealth: '人氣帶財，銷售與服務業大旺。', love: '甜言蜜語、氣氛輕鬆，桃花朵朵開。', health: '留意喉嚨口腔保養，心情開朗。' },
+      { num: '第59卦', title: '【風水渙 · ䷺】', level: '中平', poem: '隔河望見一錠金\n欲取岸寬水又深\n指望資財難到手\n畫餅充饑枉費心', career: '渙散憂慮、打破僵局，同時需重新凝聚團隊向心力。', wealth: '防資金分散流失，宜集中管理。', love: '化解冷戰僵局，重聚彼此心意。', health: '散步放空有助驅散心中鬱結。' },
+      { num: '第60卦', title: '【水澤節 · ䷻】', level: '中吉', poem: '時來運轉喜氣生\n登台封神姜太公\n到此諸神皆退位\n縱然有禍不成凶', career: '建立規律與界線，適度節制反能長久高效運作。', wealth: '收支有度、紀律理財，財庫穩健。', love: '保持適當個人空間，細水長流。', health: '飲食與作息有節制即安康。' },
+      { num: '第61卦', title: '【風澤中孚 · ䷼】', level: '上吉', poem: '路上行人色匆匆\n急忙無橋過水中\n恩人把船來相渡\n誠信感人百事通', career: '誠信感人、彼此互信，靠口碑與真誠合作無往不利。', wealth: '信譽生財，客戶忠誠度高。', love: '心靈契合、互相信任的深厚感情。', health: '內心安寧，睡眠品質佳。' },
+      { num: '第62卦', title: '【雷山小過 · ䷽】', level: '中平', poem: '行人路過獨木橋\n心內惶恐眼裡瞧\n爽利保你過得去\n慢行一步不安牢', career: '宜務實做好細節小事，重大冒險或豪賭暫宜延後。', wealth: '小額穩健獲利可，忌大額投機。', love: '從生活小細節表達關心最有效。', health: '注意小病早治，勿掉以輕心。' },
+      { num: '第63卦', title: '【水火既濟 · ䷾】', level: '上吉', poem: '金榜以上題姓名\n不負當年苦用功\n人逢此卦多吉慶\n一切謀望大亨通', career: '事已初成、功名得遂，宜居安思危、守成防微。', wealth: '收穫豐厚，宜做好風險防範保成果。', love: '水火相濟、和諧圓滿，切忌日久生懈。', health: '陰陽平衡，維持規律即可。' },
+      { num: '第64卦', title: '【火水未濟 · ䷿】', level: '中平', poem: '離地著人幾丈深\n早晚提防小人侵\n耐心守待時機至\n細心收尾終成金', career: '尚在最後過渡階段，切忌操之過急，細心收尾必成大器。', wealth: '財氣正在路上，耐心等待結算。', love: '關係尚有發展空間，保持真誠慢慢升溫。', health: '注意勞逸結合，避免臨門一腳透支。' }
     ];
+
+    let sticksStudyFilter = 'all';
+    function setSticksStudyFilter(f) {
+      sticksStudyFilter = f;
+      document.querySelectorAll('.sf-btn').forEach(b => {
+        b.className = 'sf-btn px-3 py-1.5 rounded-xl text-xs border border-gold/20 bg-obsidian text-gray-300 hover:border-gold/50 transition';
+      });
+      const act = document.getElementById(`sf-${f}`);
+      if (act) act.className = 'sf-btn px-3 py-1.5 rounded-xl text-xs font-bold border border-gold bg-gold/20 text-parchment transition';
+      renderSticksStudy();
+    }
+
+    function renderSticksStudy() {
+      const grid = document.getElementById('sticks-study-grid');
+      if (!grid) return;
+      const q = (document.getElementById('sticks-search-input')?.value || '').trim();
+      const list = FORTUNE_STICKS.filter(s =>
+        (sticksStudyFilter === 'all' || s.level === sticksStudyFilter) &&
+        (!q || s.num.includes(q) || s.title.includes(q) || s.poem.includes(q) || s.career.includes(q))
+      );
+      if (!list.length) {
+        grid.innerHTML = '<div class="col-span-full text-center py-8 text-xs text-gray-400">找不到符合條件的靈籤，請嘗試其他關鍵字或等級。</div>';
+        return;
+      }
+      grid.innerHTML = list.map((s, idx) => {
+        const spokenPoem = `${s.num}，${s.title.replace(/【|】/g, '')}，${s.level}。${s.poem.replace(/\n/g, '，')}`;
+        return `
+          <div class="bg-obsidian/85 border border-gold/20 rounded-xl p-4 space-y-3">
+            <div class="flex items-center justify-between gap-2">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="font-serif text-base font-bold text-parchment">${s.num}</span>
+                <span class="text-xs text-gold font-serif">${s.title}</span>
+              </div>
+              <div class="flex items-center gap-1.5 shrink-0">
+                <button type="button" onclick="speakText('${spokenPoem.replace(/'/g, '')}')" title="朗讀籤詩"
+                  class="px-2 py-0.5 rounded-full text-[11px] bg-gold/15 text-parchment border border-gold/35 hover:bg-gold/25 transition">🔊</button>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold border ${levelBadgeClass(s.level)}">${s.level}</span>
+              </div>
+            </div>
+            <p class="font-serif text-sm text-parchment bg-ink/85 border border-gold/15 rounded-lg p-3 text-center tracking-widest leading-relaxed whitespace-pre-line">${s.poem}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-1.5 text-[11px] text-gray-300">
+              <div class="bg-inkLight/60 rounded-lg px-2.5 py-1.5"><span class="text-gold font-bold">💼 事業：</span>${s.career}</div>
+              <div class="bg-inkLight/60 rounded-lg px-2.5 py-1.5"><span class="text-gold font-bold">💰 財運：</span>${s.wealth}</div>
+              <div class="bg-inkLight/60 rounded-lg px-2.5 py-1.5"><span class="text-gold font-bold">❤️ 感情：</span>${s.love}</div>
+              <div class="bg-inkLight/60 rounded-lg px-2.5 py-1.5"><span class="text-gold font-bold">🌿 健康：</span>${s.health}</div>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
 
     function levelBadgeClass(level) {
       if (level === '大吉' || level === '上吉') return 'bg-jade/25 text-emerald-300 border-jade/50';
@@ -3219,20 +3396,183 @@
       }, 1250);
     }
 
+    const TRIGRAM_ORDER = ['111', '011', '101', '001', '110', '010', '100', '000'];
     const TRIGRAMS = {
-      '111': { name: '乾', nature: '天', icon: '☰' }, '011': { name: '兌', nature: '澤', icon: '☱' },
-      '101': { name: '離', nature: '火', icon: '☲' }, '001': { name: '震', nature: '雷', icon: '☳' },
-      '110': { name: '巽', nature: '風', icon: '☴' }, '010': { name: '坎', nature: '水', icon: '☵' },
-      '100': { name: '艮', nature: '山', icon: '☶' }, '000': { name: '坤', nature: '地', icon: '☷' }
+      '111': { name: '乾', nature: '天', icon: '☰', elem: '金', dir: '西北', role: '父', mantra: '乾三連' },
+      '011': { name: '兌', nature: '澤', icon: '☱', elem: '金', dir: '正西', role: '少女', mantra: '兌上缺' },
+      '101': { name: '離', nature: '火', icon: '☲', elem: '火', dir: '正南', role: '中女', mantra: '離中虛' },
+      '001': { name: '震', nature: '雷', icon: '☳', elem: '木', dir: '正東', role: '長男', mantra: '震仰盂' },
+      '110': { name: '巽', nature: '風', icon: '☴', elem: '木', dir: '東南', role: '長女', mantra: '巽下斷' },
+      '010': { name: '坎', nature: '水', icon: '☵', elem: '水', dir: '正北', role: '中男', mantra: '坎中滿' },
+      '100': { name: '艮', nature: '山', icon: '☶', elem: '土', dir: '東北', role: '少男', mantra: '艮覆碗' },
+      '000': { name: '坤', nature: '地', icon: '☷', elem: '土', dir: '西南', role: '母', mantra: '坤六斷' }
     };
     const HEXAGRAM_DB = {
-      '111111': { sym: '䷀', name: '乾為天', level: '大吉', j: '元亨利貞。天行健，君子以自強不息。', s: '剛健中正，萬事亨通，正是大展抱負之良機。' },
-      '000000': { sym: '䷁', name: '坤為地', level: '上吉', j: '元亨，利牝馬之貞。地勢坤，君子以厚德載物。', s: '柔順包容，順勢而為，以靜制動可得長遠福報。' },
-      '010101': { sym: '䷾', name: '水火既濟', level: '上吉', j: '亨小，利貞，初吉終亂。', s: '事已初成，宜居安思危，守成防微可保長久。' },
-      '101010': { sym: '䷿', name: '火水未濟', level: '中平', j: '亨，小狐汔濟，濡其尾，無攸利。', s: '尚在過渡階段，切忌操之過急，細心收尾必成。' },
-      '000111': { sym: '䷊', name: '地天泰', level: '大吉', j: '小往大來，吉亨。天地交而萬物通也。', s: '陰陽調和，萬事順遂，人際與事業皆呈上升之勢。' },
-      '111000': { sym: '䷋', name: '天地否', level: '需慎', j: '否之匪人，不利君子貞，大往小來。', s: '時運暫阻，宜收斂鋒芒、充實內在，靜待春回。' }
+      '111111': { num: 1,  sym: '䷀', name: '乾為天',   level: '大吉', j: '元亨利貞。天行健，君子以自強不息。', s: '剛健中正，萬事亨通，正是大展抱負之良機。' },
+      '111011': { num: 10, sym: '䷉', name: '天澤履',   level: '中吉', j: '履虎尾，不咥人，亨。', s: '謹慎循禮而行，雖履險如夷，終能化險為吉。' },
+      '111101': { num: 13, sym: '䷌', name: '天火同人', level: '上吉', j: '同人于野，亨。利涉大川。', s: '志同道合，團隊與人脈齊心，最利合作共贏。' },
+      '111001': { num: 25, sym: '䷘', name: '天雷无妄', level: '中平', j: '元亨利貞。其匪正有眚。', s: '守正不妄動，順應自然規律則無災無難。' },
+      '111110': { num: 44, sym: '䷫', name: '天風姤',   level: '中平', j: '女壯，勿用取女。', s: '不期而遇，機會與變數並存，宜冷靜觀察。' },
+      '111010': { num: 6,  sym: '䷅', name: '天水訟',   level: '需慎', j: '有孚窒惕，中吉，終凶。', s: '防口舌爭執與合約糾紛，以和為貴最上策。' },
+      '111100': { num: 33, sym: '䷠', name: '天山遯',   level: '中平', j: '亨，小利貞。', s: '暫避鋒芒、以退為進，保存實力靜待良機。' },
+      '111000': { num: 12, sym: '䷋', name: '天地否',   level: '需慎', j: '否之匪人，不利君子貞，大往小來。', s: '時運暫阻，宜收斂鋒芒、充實內在，靜待春回。' },
+
+      '011111': { num: 43, sym: '䷪', name: '澤天夬',   level: '中吉', j: '揚于王庭，孚號有厲。', s: '果斷決策、革除積弊，但切忌剛愎自用。' },
+      '011011': { num: 58, sym: '䷹', name: '兌為澤',   level: '上吉', j: '亨，利貞。麗澤兌，君子以朋友講習。', s: '喜悅和諧，口才人緣俱佳，利交流與合作。' },
+      '011101': { num: 49, sym: '䷰', name: '澤火革',   level: '中吉', j: '巳日乃孚，元亨利貞，悔亡。', s: '去舊布新、主動變革，時機成熟必獲突破。' },
+      '011001': { num: 17, sym: '䷐', name: '澤雷隨',   level: '上吉', j: '元亨利貞，無咎。', s: '順時隨勢、靈活變通，得人追隨而事半功倍。' },
+      '011110': { num: 28, sym: '䷛', name: '澤風大過', level: '需慎', j: '棟橈，利有攸往，亨。', s: '壓力負荷過重，宜量力而為並尋求外援。' },
+      '011010': { num: 47, sym: '䷮', name: '澤水困',   level: '需慎', j: '亨，貞大人吉，無咎。', s: '暫處困頓考驗，堅守信念與節制開支必脫困。' },
+      '011100': { num: 31, sym: '䷞', name: '澤山咸',   level: '大吉', j: '亨，利貞，取女吉。', s: '心意相通、感應強烈，最利戀愛婚姻與合作。' },
+      '011000': { num: 45, sym: '䷬', name: '澤地萃',   level: '大吉', j: '亨，王假有廟，利見大人。', s: '群賢匯聚、財氣聚集，宜把握貴人與團隊勢能。' },
+
+      '101111': { num: 14, sym: '䷍', name: '火天大有', level: '大吉', j: '元亨。火在天上，大有。', s: '盛大豐收、名利雙收，謙虛守成可保長旺。' },
+      '101011': { num: 38, sym: '䷥', name: '火澤睽',   level: '需慎', j: '小事吉。', s: '意見分歧、求同存異，大事宜緩、小事可成。' },
+      '101101': { num: 30, sym: '䷝', name: '離為火',   level: '上吉', j: '利貞，亨。畜牝牛，吉。', s: '光明亮麗、才華顯露，依附正道可得長遠名望。' },
+      '101001': { num: 21, sym: '䷔', name: '火雷噬嗑', level: '中吉', j: '亨，利用獄。', s: '果斷排除障礙與誤會，問題解決後自然亨通。' },
+      '101110': { num: 50, sym: '䷱', name: '火風鼎',   level: '大吉', j: '元吉，亨。', s: '鼎新立業、資源穩固，極利創業、升遷與合作。' },
+      '101010': { num: 64, sym: '䷿', name: '火水未濟', level: '中平', j: '亨，小狐汔濟，濡其尾，無攸利。', s: '尚在過渡階段，切忌操之過急，細心收尾必成。' },
+      '101100': { num: 56, sym: '䷷', name: '火山旅',   level: '中平', j: '小亨，旅貞吉。', s: '利出差旅行與靈活變動，身處異地宜低調謙和。' },
+      '101000': { num: 35, sym: '䷢', name: '火地晉',   level: '大吉', j: '康侯用錫馬蕃庶，晝日三接。', s: '旭日東升、步步高升，才華獲上司與市場高度肯定。' },
+
+      '001111': { num: 34, sym: '䷡', name: '雷天大壯', level: '上吉', j: '利貞。雷在天上，大壯。', s: '氣勢強盛、行動力爆發，守正不蠻幹即大成。' },
+      '001011': { num: 54, sym: '䷵', name: '雷澤歸妹', level: '需慎', j: '征凶，無攸利。', s: '感情與合作切忌衝動盲從，宜看清細節再定。' },
+      '001101': { num: 55, sym: '䷶', name: '雷火豐',   level: '大吉', j: '亨，王假之，勿憂，宜日中。', s: '豐盛鼎盛之期，趁勢作為，亦須居安思危。' },
+      '001001': { num: 51, sym: '䷲', name: '震為雷',   level: '中吉', j: '亨。震來虩虩，笑言啞啞。', s: '突發變動帶來警醒，處變不驚反得先機。' },
+      '001110': { num: 32, sym: '䷟', name: '雷風恆',   level: '上吉', j: '亨，無咎，利貞，利有攸往。', s: '持之以恆、穩健長久，感情與事業皆宜深耕。' },
+      '001010': { num: 40, sym: '䷧', name: '雷水解',   level: '上吉', j: '利西南，無所往，其來復吉。', s: '困境氷消瓦解、壓力釋放，利重新出發。' },
+      '001100': { num: 62, sym: '䷽', name: '雷山小過', level: '中平', j: '亨，利貞。可小事，不可大事。', s: '宜務實做好細節小事，重大冒險暫宜延後。' },
+      '001000': { num: 16, sym: '䷏', name: '雷地豫',   level: '上吉', j: '利建侯行師。', s: '欣欣向榮、預作準備，順勢啟動計畫最易成事。' },
+
+      '110111': { num: 9,  sym: '䷈', name: '風天小畜', level: '中吉', j: '亨。密雲不雨，自我西郊。', s: '小有積蓄、能量醞釀中，耐心累積終見雨露。' },
+      '110011': { num: 61, sym: '䷼', name: '風澤中孚', level: '上吉', j: '豚魚吉，利涉大川，利貞。', s: '誠信感人、彼此互信，真誠合作無往不利。' },
+      '110101': { num: 37, sym: '䷤', name: '風火家人', level: '上吉', j: '利女貞。', s: '家宅和睦、內部團結，先把核心根基打穩最旺。' },
+      '110001': { num: 42, sym: '䷩', name: '風雷益',   level: '大吉', j: '利有攸往，利涉大川。', s: '損上益下、增益倍增，極利投資擴展與進修。' },
+      '110110': { num: 57, sym: '䷸', name: '巽為風',   level: '中吉', j: '小亨，利有攸往，利見大人。', s: '柔順滲透、善於溝通，借貴人之力穩步推進。' },
+      '110010': { num: 59, sym: '䷺', name: '風水渙',   level: '中平', j: '亨。王假有廟，利涉大川。', s: '渙散憂慮、打破僵局，亦須重新凝聚人心資源。' },
+      '110100': { num: 53, sym: '䷴', name: '風山漸',   level: '上吉', j: '女歸吉，利貞。', s: '循序漸進、穩步攀升，感情婚姻與事業皆吉。' },
+      '110000': { num: 20, sym: '䷓', name: '風地觀',   level: '中吉', j: '盥而不薦，有孚顒若。', s: '靜觀全局、洞察趨勢，謀定而後動最為明智。' },
+
+      '010111': { num: 5,  sym: '䷄', name: '水天需',   level: '中吉', j: '有孚，光亨，貞吉。利涉大川。', s: '時機將至、耐心等待，養精蓄銳必能一舉成功。' },
+      '010011': { num: 60, sym: '䷻', name: '水澤節',   level: '中吉', j: '亨。苦節不可貞。', s: '適度節制、收支有度，建立規律即得長久安穩。' },
+      '010101': { num: 63, sym: '䷾', name: '水火既濟', level: '上吉', j: '亨小，利貞，初吉終亂。', s: '事已初成，宜居安思危，守成防微可保長久。' },
+      '010001': { num: 3,  sym: '䷂', name: '水雷屯',   level: '中平', j: '元亨利貞，勿用有攸往，利建侯。', s: '萬事起頭難，穩紮根基、尋求幫手方能突破。' },
+      '010110': { num: 48, sym: '䷯', name: '水風井',   level: '中吉', j: '改邑不改井，無喪無得。', s: '深耕專業與口碑，源源不絕的實力是最穩財源。' },
+      '010010': { num: 29, sym: '䷜', name: '坎為水',   level: '需慎', j: '習坎，有孚，維心亨，行有尚。', s: '重重險阻考驗心志，沉著守信終能渡過難關。' },
+      '010100': { num: 39, sym: '䷦', name: '水山蹇',   level: '需慎', j: '利西南，不利東北，利見大人。', s: '前路暫有阻滯，切忌硬闖，請教貴人反見生路。' },
+      '010000': { num: 8,  sym: '䷇', name: '水地比',   level: '大吉', j: '吉。原筮元永貞，無咎。', s: '親密和睦、貴人相扶，極利結盟、人際與桃花。' },
+
+      '100111': { num: 26, sym: '䷙', name: '山天大畜', level: '大吉', j: '利貞，不家食吉，利涉大川。', s: '厚積薄發、實力雄厚，出外闖蕩大有作為。' },
+      '100011': { num: 41, sym: '䷨', name: '山澤損',   level: '中平', j: '有孚，元吉，無咎，可貞。', s: '先捨後得、精簡去蕪存菁，長遠反而受益。' },
+      '100101': { num: 22, sym: '䷕', name: '山火賁',   level: '中吉', j: '亨，小利有攸往。', s: '注重形象美感與包裝，但切忌華而不實。' },
+      '100001': { num: 27, sym: '䷚', name: '山雷頤',   level: '中吉', j: '貞吉。觀頤，自求口實。', s: '注意飲食養生與慎言修身，自力更生最穩妥。' },
+      '100110': { num: 18, sym: '䷑', name: '山風蠱',   level: '中平', j: '元亨，利涉大川。先甲三日，後甲三日。', s: '整頓積弊、革新重啟，勇於處理舊問題即轉吉。' },
+      '100010': { num: 4,  sym: '䷃', name: '山水蒙',   level: '中平', j: '亨。匪我求童蒙，童蒙求我。', s: '尚處探索學習階段，虛心請教良師益友可開智。' },
+      '100100': { num: 52, sym: '䷳', name: '艮為山',   level: '中平', j: '艮其背，不獲其身，行其庭，不見其人。', s: '知止靜守、穩如泰山，不宜盲動，靜思最利。' },
+      '100000': { num: 23, sym: '䷖', name: '山地剝',   level: '需慎', j: '不利有攸往。', s: '運勢低谷宜防耗損，守住本金、靜待復甦。' },
+
+      '000111': { num: 11, sym: '䷊', name: '地天泰',   level: '大吉', j: '小往大來，吉亨。天地交而萬物通也。', s: '陰陽調和，萬事順遂，人際與事業皆呈上升之勢。' },
+      '000011': { num: 19, sym: '䷒', name: '地澤臨',   level: '上吉', j: '元亨利貞。至于八月有凶。', s: '陽氣漸長、貴人親臨，把握黃金窗口積極推進。' },
+      '000101': { num: 36, sym: '䷣', name: '地火明夷', level: '需慎', j: '利艱貞。', s: '光明暫隱、韜光養晦，低調保護自己靜待黎明。' },
+      '000001': { num: 24, sym: '䷗', name: '地雷復',   level: '上吉', j: '亨。出入無疾，朋來無咎。', s: '一陽來復、谷底反彈，新機遇與好運重新啟動！' },
+      '000110': { num: 46, sym: '䷭', name: '地風升',   level: '大吉', j: '元亨，用見大人，勿恤，南征吉。', s: '如木破土、節節高升，最利職場晉升與拓展。' },
+      '000010': { num: 7,  sym: '䷆', name: '地水師',   level: '中平', j: '貞，丈人吉，無咎。', s: '講求紀律與策略統籌，團隊有序方能取勝。' },
+      '000100': { num: 15, sym: '䷎', name: '地山謙',   level: '大吉', j: '亨，君子有終。', s: '六爻皆吉！謙遜低調、厚德載物，無往而不利。' },
+      '000000': { num: 2,  sym: '䷁', name: '坤為地',   level: '上吉', j: '元亨，利牝馬之貞。地勢坤，君子以厚德載物。', s: '柔順包容，順勢而為，以靜制動可得長遠福報。' }
     };
+
+    let selectedHex64Key = '111111';
+
+    function renderMiniYaoBars(bitsStr) {
+      // bitsStr is top-to-bottom (e.g. '110' or 6-bit 'upper+lower')
+      return bitsStr.split('').map(bit =>
+        bit === '1'
+          ? '<div class="h-1.5 w-full bg-gold rounded-sm"></div>'
+          : '<div class="h-1.5 w-full flex gap-1.5"><div class="flex-1 bg-gold rounded-sm"></div><div class="flex-1 bg-gold rounded-sm"></div></div>'
+      ).join('');
+    }
+
+    function renderBagua8Cards() {
+      const grid = document.getElementById('bagua-8-grid');
+      if (!grid) return;
+      grid.innerHTML = TRIGRAM_ORDER.map(code => {
+        const t = TRIGRAMS[code];
+        return `
+          <div class="bg-obsidian/85 border border-gold/25 rounded-xl p-3.5 space-y-2 hover:border-gold/55 transition">
+            <div class="flex items-center justify-between">
+              <div class="flex items-center gap-2">
+                <span class="text-2xl text-gold leading-none">${t.icon}</span>
+                <span class="font-serif font-bold text-base text-parchment">${t.name}（${t.nature}）</span>
+              </div>
+              <span class="text-[10px] px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30">${t.mantra}</span>
+            </div>
+            <div class="w-16 space-y-1 py-1">${renderMiniYaoBars(code)}</div>
+            <div class="text-[11px] text-gray-300">五行：<span class="${ELEM_META[t.elem].text} font-bold">${t.elem}</span> ｜ 方位：${t.dir} ｜ ${t.role}</div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function selectHex64(key) {
+      selectedHex64Key = key;
+      renderHex64Matrix();
+    }
+
+    function renderHex64Matrix() {
+      const wrap = document.getElementById('hex64-matrix-wrap');
+      const detail = document.getElementById('hex64-detail-box');
+      if (!wrap || !detail) return;
+      const q = (document.getElementById('hex64-search-input')?.value || '').trim();
+
+      let tableHTML = `<table class="w-full border-collapse text-center text-[11px]"><thead><tr>
+        <th class="p-1.5 border border-gold/20 bg-obsidian text-gold font-serif">上＼下</th>
+        ${TRIGRAM_ORDER.map(lo => `<th class="p-1.5 border border-gold/20 bg-obsidian text-parchment font-serif">${TRIGRAMS[lo].icon} ${TRIGRAMS[lo].name}(${TRIGRAMS[lo].nature})</th>`).join('')}
+      </tr></thead><tbody>`;
+
+      TRIGRAM_ORDER.forEach(up => {
+        tableHTML += `<tr><th class="p-1.5 border border-gold/20 bg-obsidian text-parchment font-serif whitespace-nowrap">${TRIGRAMS[up].icon} ${TRIGRAMS[up].name}(${TRIGRAMS[up].nature})</th>`;
+        TRIGRAM_ORDER.forEach(lo => {
+          const key = up + lo;
+          const h = HEXAGRAM_DB[key];
+          const isSel = key === selectedHex64Key;
+          const matchesQ = !q || h.name.includes(q) || h.j.includes(q) || h.s.includes(q) || String(h.num) === q;
+          const cellCls = isSel
+            ? 'bg-gold/30 border-gold text-white font-bold ring-1 ring-parchment'
+            : (matchesQ ? 'bg-inkLight/70 hover:bg-gold/15 text-parchment' : 'bg-obsidian/40 text-gray-600 opacity-35');
+          tableHTML += `<td class="p-1 border border-gold/15 cursor-pointer transition ${cellCls}" onclick="selectHex64('${key}')">
+            <div class="text-base leading-none text-gold">${h.sym}</div>
+            <div class="text-[10px] mt-0.5 truncate">${h.name}</div>
+          </td>`;
+        });
+        tableHTML += '</tr>';
+      });
+      tableHTML += '</tbody></table>';
+      wrap.innerHTML = tableHTML;
+
+      const cur = HEXAGRAM_DB[selectedHex64Key] || HEXAGRAM_DB['111111'];
+      const upT = TRIGRAMS[selectedHex64Key.slice(0, 3)], loT = TRIGRAMS[selectedHex64Key.slice(3, 6)];
+      const spokenHex = `第${cur.num}卦，${cur.name}，上${upT.name}下${loT.name}，${cur.level}。${cur.j} ${cur.s}`;
+      detail.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold/15 pb-3">
+          <div class="flex items-center gap-3">
+            <span class="text-4xl text-gold leading-none">${cur.sym}</span>
+            <div class="w-12 space-y-1">${renderMiniYaoBars(selectedHex64Key)}</div>
+            <div>
+              <div class="font-serif text-xl font-bold text-parchment">第 ${cur.num} 卦 · ${cur.name}</div>
+              <div class="text-xs text-gray-400">上卦：${upT.icon} ${upT.name}（${upT.nature} · ${upT.elem}） ｜ 下卦：${loT.icon} ${loT.name}（${loT.nature} · ${loT.elem}）</div>
+            </div>
+          </div>
+          <div class="flex items-center gap-2">
+            <button type="button" onclick="speakText('${spokenHex.replace(/'/g, '')}')" class="px-3 py-1 rounded-full text-xs bg-gold/15 text-parchment border border-gold/35 hover:bg-gold/25 transition">🔊 朗讀卦辭</button>
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${levelBadgeClass(cur.level)}">${cur.level}</span>
+          </div>
+        </div>
+        <div class="space-y-2 text-xs sm:text-sm">
+          <div><span class="text-gold font-bold">✦ 傳統卦辭：</span><span class="font-serif text-parchment">${cur.j}</span></div>
+          <div><span class="text-gold font-bold">✦ 白話象意：</span><span class="text-gray-300">${cur.s}</span></div>
+        </div>
+      `;
+    }
     let ichingLines = [];
 
     function renderHexagramLines() {
@@ -4257,11 +4597,152 @@
     const STUDY_NOTES_DATA = [
       { cat: 'sanhe', title: '🔺 生肖三合局（團隊與貴人黃金三角）', mantra: '口訣：申子辰水、亥卯未木、寅午戌火、巳酉丑金', items: ['申猴 · 子鼠 · 辰龍 → 三合水局（聰慧變通、主財智）', '亥豬 · 卯兔 · 未羊 → 三合木局（仁厚文雅、主成長）', '寅虎 · 午馬 · 戌狗 → 三合火局（熱情果敢、主行動）', '巳蛇 · 酉雞 · 丑牛 → 三合金局（堅毅執行、主財庫）'] },
       { cat: 'liuhe', title: '🤝 生肖六合（一對一貼身貴人）', mantra: '口訣：鼠牛、虎豬、兔狗、龍雞、蛇猴、馬羊', items: ['子鼠 + 丑牛 → 六合化土（務實穩健）', '寅虎 + 亥豬 → 六合化木（互信生機）', '卯兔 + 戌狗 → 六合化火（熱誠護持）', '辰龍 + 酉雞 → 六合化金（貴氣成事）', '巳蛇 + 申猴 → 六合化水（機智變通）', '午馬 + 未羊 → 六合化土（溫厚長情）'] },
-      { cat: 'stars', title: '⭐ 核心神煞與紫微星曜速記', mantra: '口訣：驛馬動財、天乙解厄、文昌利考、紅鸞主婚', items: ['驛馬星：主奔波遠行、轉工搬屋、愈動愈旺', '天乙貴人：命理第一吉星，逢凶化吉、長輩提攜', '桃花（咸池）：主異性緣、審美與公關魅力', '紫微／天府：南北斗帝令星，主領導權威與財庫守成', '武曲／太陰：正財與房產富星，利金融與置業'] },
-      { cat: 'palaces', title: '🏛️ 四柱宮位與紫微十二宮', mantra: '口訣：年祖、月父母、日夫妻、時子女', items: ['年柱（1–16歲）：祖輩、原生家庭與社會大環境', '月柱（17–32歲）：父母宮、事業根基與季節月令', '日柱（33–48歲）：日干為自己（日主），日支為夫妻宮', '時柱（49歲後）：子女宮、下屬晚輩與晚年歸宿', '紫微核心四強宮：命宮、財帛宮、官祿宮、遷移宮（三方四正）'] },
-      { cat: 'career', title: '💼 五行對應行業速記', mantra: '口訣：木文教、火演藝、土地產、金金融、水科技', items: ['木行：教育、出版、設計、中醫、環保、時裝', '火行：自媒體、演藝、餐飲、美妝、光電新能源', '土行：房地產、建築、顧問、人資、實體連鎖', '金行：金融銀行、法律、會計、珠寶、醫療外科', '水行：AI 科技、跨境貿易、物流、旅遊、公關傳媒'] },
-      { cat: 'other', title: '🔢 十天干與十二地支編號及陰陽五行對照（0甲～9癸 · 0子～11亥）', mantra: '口訣：偶數為陽、奇數為陰（對齊 (年份−4)%10 與 %12）', items: ['天干陽干（偶數）：0甲（陽木） · 2丙（陽火） · 4戊（陽土） · 6庚（陽金） · 8壬（陽水）', '天干陰干（奇數）：1乙（陰木） · 3丁（陰火） · 5己（陰土） · 7辛（陰金） · 9癸（陰水）', '地支（0–5）：0子鼠（陽水） · 1丑牛（陰土） · 2寅虎（陽木） · 3卯兔（陰木） · 4辰龍（陽土） · 5巳蛇（陰火）', '地支（6–11）：6午馬（陽火） · 7未羊（陰土） · 8申猴（陽金） · 9酉雞（陰金） · 10戌狗（陽土） · 11亥豬（陰水）'] },
-      { cat: 'other', title: '☀️ 天干五陽干詳解（甲・丙・戊・庚・壬）', mantra: '口訣：甲東木、丙南火、戊中土、庚西金、壬北水', items: ['0甲（陽木 · 東方）：屬性為陽木，代表東方，象徵參天大樹或剛萌發的生命力。', '2丙（陽火 · 南方）：屬性為陽火，代表南方，象徵太陽之火，光芒四射。', '4戊（陽土 · 中央）：屬性為陽土，代表中央，象徵高山或厚重的大地。', '6庚（陽金 · 西方）：屬性為陽金，代表西方，象徵礦石、刀劍或剛硬的金屬。', '8壬（陽水 · 北方）：屬性為陽水，代表北方，象徵江河大海等奔流不息的水。'] },
+      /* ==================== ⭐ 星曜解析（八字神煞 + 紫微星曜） ==================== */
+      {
+        cat: 'stars',
+        title: '⭐ 八字十二大神煞星曜速記（吉凶動靜全解）',
+        mantra: '口訣：天乙解厄、驛馬動財、文昌利考、紅鸞主婚、祿神主財',
+        items: [
+          '👑 天乙貴人（第一吉星）：逢凶化吉、絕處逢生，關鍵時刻必獲長輩上司提攜。',
+          '🐎 驛馬星（吉動）：主奔波遠行、出差、轉工、搬屋與海外發展，愈走動愈旺財。',
+          '📚 文昌貴人（學業）：主聰明好學、文筆清晰、考試證照與策劃分析天賦。',
+          '💰 祿神（正財）：主衣食無憂、正財豐厚與穩定福祿，靠專業實力累積財富。',
+          '🌸 桃花／咸池（人緣）：主異性緣、藝術審美與公關魅力，利銷售、演藝與自媒體。',
+          '💍 紅鸞 ＆ 🎉 天喜（喜慶）：紅鸞主正緣婚嫁、天喜主添丁升遷與家宅喜事。',
+          '⚔️ 將星 ＆ 🗡️ 羊刃（權威剛強）：將星主領導統御；羊刃主剛毅魄力，宜化急躁為執行力。',
+          '🎨 華蓋（才藝）：主獨立思考、藝術靈性與玄學慧根，適合深耕成為專業權威。',
+          '⚡ 劫煞 ＆ 🌙 孤辰寡宿（警醒內省）：劫煞防合約破財；孤辰寡宿重精神空間與高標準擇偶。'
+        ]
+      },
+      {
+        cat: 'stars',
+        title: '🌌 紫微十四主星、六吉四煞與四化速記',
+        mantra: '口訣：紫府帝庫、殺破狼變、機月同梁穩、祿權科忌定流年',
+        items: [
+          '帝令財庫組：紫微（北斗帝星・領導尊貴）、天府（南斗令星・守財置產）。',
+          '開創變動組（殺破狼）：七殺（大將魄力）、破軍（先破後立・革新）、貪狼（大桃花・多才偏財）。',
+          '穩健專業組（機月同梁）：天機（智慧策劃）、太陰（田宅暗財）、天同（福德人和）、天梁（長輩蔭星）。',
+          '名望財口組：太陽（名聲曝光）、武曲（正財執行）、巨門（口才分析）、廉貞（公關魅力）、天相（印星協調）。',
+          '六吉星（助力）：左輔／右弼（團隊與幕僚貴人）、文昌／文曲（考運文書與才藝）、天魁／天鉞（明暗長輩貴人）。',
+          '四煞星（衝擊與爆發）：擎羊（衝勁外傷）、陀羅（深鑽拖延）、火星（閃電橫發）、鈴星（冷靜暗謀）。',
+          '流年四化（催化劑）：化祿（財源順遂）、化權（掌權升遷）、化科（名聲考運）、化忌（阻滯執著・需守）。'
+        ]
+      },
+
+      /* ==================== 🏛️ 宮位意義（四柱宮位 + 紫微十二宮） ==================== */
+      {
+        cat: 'palaces',
+        title: '🏛️ 八字四柱宮位、六親與人生歲運詳解',
+        mantra: '口訣：年祖（1–16）、月父母（17–32）、日夫妻（33–48）、時子女（49+）',
+        items: [
+          '年柱（1–16 歲 · 祖輩宮）：代表祖父母、原生家庭背景、童年運勢、社會大環境與外層生肖氣場。',
+          '月柱（17–32 歲 · 父母／事業宮）：代表父母兄弟、青年打拚期、事業根基；月支更決定全盤「月令（季節旺衰）」。',
+          '日柱（33–48 歲 · 命主與夫妻宮）：日干代表自己（日主／元神），日支代表配偶與親密關係核心。',
+          '時柱（49 歲後 · 子女／歸宿宮）：代表子女緣份、下屬晚輩、內心真實渴望及晚年福澤。',
+          '天干 vs 地支分工：天干（天柱）主外在表現、人際名聲與表象事件；地支（地柱）主內在根基、實質資源與暗中伏筆。'
+        ]
+      },
+      {
+        cat: 'palaces',
+        title: '🌌 紫微斗數十二宮位與「三方四正」全解',
+        mantra: '口訣：命財官遷為核心，身宮看後天重心',
+        items: [
+          '核心四強宮（三方四正）：命宮（先天性格與格局）、財帛宮（賺錢與理財模式）、官祿宮（事業發展與職位）、遷移宮（外出貴人與社交形象）。',
+          '六親感情宮位：夫妻宮（感情婚姻與擇偶傾向）、子女宮（子息緣份與合夥投資）、兄弟宮（手足與平輩人脈）、父母宮（長輩上司與遺傳基因）。',
+          '資產與內在宮位：田宅宮（買樓置業、財庫與家宅環境）、福德宮（精神享樂、心態與來財福報）。',
+          '健康與社交宮位：疾厄宮（體質強弱與健康關口）、交友／奴僕宮（朋友、客戶、下屬與合作緣）。',
+          '身宮（後天演變）：35 歲後影響力漸增，身宮落於哪一宮（如財帛、官祿、夫妻），代表中晚年人生重心即偏向該領域。'
+        ]
+      },
+
+      /* ==================== 💼 五行職業（五行對應 + 跨界複合行業） ==================== */
+      {
+        cat: 'career',
+        title: '💼 五行對應行業與現代職業全圖鑑',
+        mantra: '口訣：木文教生長、火演藝發光、土地產承載、金金融決斷、水科技流動',
+        items: [
+          '🌿 木行（生長・文化・正東／東南）：教育培訓、出版文字、設計、中醫醫藥、時裝紡織、家具木藝、環保綠能。｜代表企業：Eli Lilly（禮來）、Johnson & Johnson、IKEA、Nike、LVMH、Uniqlo（Fast Retailing）、Duolingo、Adobe。',
+          '🔥 火行（發光・熱情・正南）：半導體晶片、新能源光電、自媒體演藝、餐飲美食、美妝醫美、廣告公關、電子科技。｜代表企業：NVIDIA、TSMC（台積電）、Tesla、AMD、Meta、Netflix、Disney、L’Oréal、McDonald’s、Starbucks。',
+          '⛰️ 土行（承載・穩重・西南／東北）：房地產物業、土木建築、基建礦產、資產管理、實體零售連鎖、食品農業。｜代表企業：Walmart、Costco、The Home Depot、Caterpillar、Brookfield、Blackstone、Nestlé、新鴻基地產（SHKP）、太古地產。',
+          '⚔️ 金行（決斷・規則・正西／西北）：金融銀行、投行保險、會計法律、汽車航太、精密硬體、珠寶鐘錶、高階管理。｜代表企業：Apple、JPMorgan Chase、Berkshire Hathaway、Visa、Mastercard、Goldman Sachs、HSBC、RBC、Toyota、SpaceX、GE Aerospace、Rolex。',
+          '💧 水行（流動・智慧・正北）：AI 軟體雲端、跨境電商、物流航運、旅遊航空、公關傳媒、飲品水產、數據分析。｜代表企業：Microsoft、Alphabet（Google）、Amazon、Tencent（騰訊）、Oracle、DHL、Maersk（馬士基）、國泰航空（Cathay Pacific）、Booking Holdings、Coca-Cola。'
+        ]
+      },
+      {
+        cat: 'career',
+        title: '🚀 現代複合五行職業、跨界龍頭與選行心法',
+        mantra: '口訣：喜用神定行業與公司基因，十神與神煞定模式（打工 vs 創業）',
+        items: [
+          'AI 晶片 ＆ 算力基建（火＋水／金）：晶片光電屬火、演算法雲端屬水、精密硬體屬金｜代表：NVIDIA、TSMC、Broadcom、ASML、Apple。',
+          'AI 金融科技 ＆ 量化交易（水＋金）：演算法數據屬水、資本風控屬金｜代表：Visa、Mastercard、JPMorgan、Stripe、Jane Street。',
+          '智能電動車 ＆ 航太能源（金＋火）：精密機械製造屬金、電池熱能推進屬火｜代表：Tesla、SpaceX、BYD、Toyota、ExxonMobil。',
+          '數碼串流 ＆ 社交廣告（火＋水）：曝光影視屬火、網絡流量傳播屬水｜代表：Alphabet（YouTube）、Meta、Netflix、Tencent、ByteDance。',
+          '生物醫藥 ＆ 綠色建築（木＋土／金）：生命草本與設計屬木、物業空間屬土、精密醫療屬金｜代表：Eli Lilly、AstraZeneca、IKEA、Brookfield。',
+          '選行與求職法則：先按八字【喜用神】鎖定相應五行企業；再看命帶【將星／羊刃】利管理創業、【驛馬】利跨國大企外派、【文昌】利研發與專業顧問。'
+        
+        ]
+      },
+      {
+        cat: 'other',
+        title: '🔢 十天干與十二地支編號及陰陽五行對照（0甲～9癸 · 0子～11亥）',
+        mantra: '口訣：偶數為陽、奇數為陰（對齊 (年份−4)%10 與 %12）',
+        items: [
+          '天干陽干（偶數）：0甲（陽木） · 2丙（陽火） · 4戊（陽土） · 6庚（陽金） · 8壬（陽水）',
+          '天干陰干（奇數）：1乙（陰木） · 3丁（陰火） · 5己（陰土） · 7辛（陰金） · 9癸（陰水）',
+          '地支陽支（偶數）：0子鼠（陽水） · 2寅虎（陽木） · 4辰龍（陽土） · 6午馬（陽火） · 8申猴（陽金） · 10戌狗（陽土）',
+          '地支陰支（奇數）：1丑牛（陰土） · 3卯兔（陰木） · 5巳蛇（陰火） · 7未羊（陰土） · 9酉雞（陰金） · 11亥豬（陰水）'
+        ]
+      },
+      {
+        cat: 'other',
+        title: '☀️ 天干五陽干詳解（甲・丙・戊・庚・壬）',
+        mantra: '口訣：甲東木、丙南火、戊中土、庚西金、壬北水（偶數陽干，剛猛外顯）',
+        items: [
+          '0甲（陽木 · 東方）：屬性為陽木，代表東方，象徵參天大樹或剛萌發的生命力。',
+          '2丙（陽火 · 南方）：屬性為陽火，代表南方，象徵太陽之火，光芒四射。',
+          '4戊（陽土 · 中央）：屬性為陽土，代表中央，象徵高山或厚重的大地。',
+          '6庚（陽金 · 西方）：屬性為陽金，代表西方，象徵礦石、刀劍或剛硬的金屬。',
+          '8壬（陽水 · 北方）：屬性為陽水，代表北方，象徵江河大海等奔流不息的水。'
+        ]
+      },
+      {
+        cat: 'other',
+        title: '🌙 天干五陰干詳解（乙・丁・己・辛・癸）',
+        mantra: '口訣：乙草、丁燈、己田、辛玉、癸露（奇數陰干，柔韌內斂）',
+        items: [
+          '1乙（陰木 · 東方）：屬性為陰木，代表東方，象徵花草、藤蔓或灌木，柔韌靈活。',
+          '3丁（陰火 · 南方）：屬性為陰火，代表南方，象徵燈燭、星光或爐火，溫暖專注。',
+          '5己（陰土 · 中央）：屬性為陰土，代表中央，象徵田園、沃土或平原，溫潤包容。',
+          '7辛（陰金 · 西方）：屬性為陰金，代表西方，象徵珠玉、首飾或精密金屬，細緻鋒銳。',
+          '9癸（陰水 · 北方）：屬性為陰水，代表北方，象徵雨露、清泉或霧氣，潤物無聲。'
+        ]
+      },
+      {
+        cat: 'other',
+        title: '☀️ 地支六陽支詳解（子・寅・辰・午・申・戌）',
+        mantra: '口訣：子水、寅木、辰土、午火、申金、戌土（偶數陽支，只配陽干）',
+        items: [
+          '0子（鼠 · 陽水 · 正北）：23–01 時，冬季水旺之極，象徵深夜蓄勢與智慧流動。',
+          '2寅（虎 · 陽木 · 東北偏東）：03–05 時，立春孟春之始，象徵萬物破土與開創魄力。',
+          '4辰（龍 · 陽土 · 東南偏東）：07–09 時，春季水庫濕土，象徵包容轉化與蓄水聚財。',
+          '6午（馬 · 陽火 · 正南）：11–13 時，正午仲夏火旺，象徵熱情光明與巔峰爆發力。',
+          '8申（猴 · 陽金 · 西南偏西）：15–17 時，立秋孟秋之金，象徵果斷執行與變通機敏。',
+          '10戌（狗 · 陽土 · 西北偏西）：19–21 時，秋季火庫燥土，象徵忠誠守護與穩重根基。'
+        ]
+      },
+      {
+        cat: 'other',
+        title: '🌙 地支六陰支詳解（丑・卯・巳・未・酉・亥）',
+        mantra: '口訣：丑土、卯木、巳火、未土、酉金、亥水（奇數陰支，只配陰干）',
+        items: [
+          '1丑（牛 · 陰土 · 東北偏北）：01–03 時，冬季金庫寒濕土，象徵沉穩耐力與暗中積蓄。',
+          '3卯（兔 · 陰木 · 正東）：05–07 時，仲春旭日生機，象徵溫和成長與優雅人緣。',
+          '5巳（蛇 · 陰火 · 東南偏南）：09–11 時，立夏孟夏之火，象徵靈動思維與溫熱推進。',
+          '7未（羊 · 陰土 · 西南偏南）：13–15 時，夏季木庫燥土，象徵細膩包容與厚積薄發。',
+          '9酉（雞 · 陰金 · 正西）：17–19 時，仲秋純粹之金，象徵精雕細琢、審美與果決。',
+          '11亥（豬 · 陰水 · 西北偏北）：21–23 時，立冬孟冬之水，象徵深邃圓融與豐厚福澤。'
+        ]
+      },
       { cat: 'other', title: '☯ 五行生剋、六沖與三會基礎', mantra: '口訣：木生火、火生土、土生金、金生水、水生木', items: ['相生：木→火→土→金→水→木（循環滋養）', '相剋：木剋土、土剋水、水剋火、火剋金、金剋木', '六沖（正對面 180°）：子午沖、丑未沖、寅申沖、卯酉沖、辰戌沖、巳亥沖', '三會方局（最強）：寅卯辰東木、巳午未南火、申酉戌西金、亥子丑北水'] }
     ];
 

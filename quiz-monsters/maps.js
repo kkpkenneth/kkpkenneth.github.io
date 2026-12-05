@@ -88,9 +88,9 @@ const NORTH_AMERICA_MAP_IDS = new Set([
 
 // 5. Southern Africa 3x3 Grand Map (8 Countries)
 const SOUTHERN_AFRICA_MAP_GRID = [
-  [null,      'ZAMBIA',       'MOZAMBIQUE'],
-  ['NAMIBIA', 'BOTSWANA',     'ZIMBABWE'],
-  ['LESOTHO', 'SOUTH_AFRICA', 'ESWATINI']
+  [null,           'ZAMBIA',   'MOZAMBIQUE'],
+  ['NAMIBIA',      'BOTSWANA', 'ZIMBABWE'],
+  ['SOUTH_AFRICA', 'LESOTHO',  'ESWATINI']
 ];
 
 const SOUTHERN_AFRICA_MAP_IDS = new Set([
@@ -2936,11 +2936,15 @@ const WORLD_MAPS = {
   // SOUTHERN AFRICA REGION (SOUTH AFRICA HUB, LESOTHO, ESWATINI, MOZAMBIQUE, ZIMBABWE, ZAMBIA, BOTSWANA, NAMIBIA)
   // ====================================================================
 
+  // ====================================================================
+  // SOUTHERN AFRICA REGION (SOUTH AFRICA HUB, LESOTHO, ESWATINI, MOZAMBIQUE, ZIMBABWE, ZAMBIA, BOTSWANA, NAMIBIA)
+  // ====================================================================
+
   // A1. SOUTH_AFRICA -> Terracotta Mesa
   SOUTH_AFRICA: {
     id: 'SOUTH_AFRICA',
     name: 'Terracotta Mesa',
-    subtitle: 'N: Aqua Delta • W: Cloudy Plateau • E: Olive Crag • PORTAL: Beige Village',
+    subtitle: 'N: Sienna Dunes • E: Cloudy Plateau • PORTAL: Beige Village',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#78716c', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['girafarig', 'phanpy', 'tauros', 'rhyhorn', 'doduo', 'litleo', 'flittle'],
@@ -2954,8 +2958,8 @@ const WORLD_MAPS = {
       "v........P........P........v",
       "v.GGGGGG.P.PPPPPP.P.GGGGGG.v",
       "v........P.P....P.P........v",
-      "EPPPPPPPPP.P....P.PPPPPPPPPE",
-      "EPPPPPPPPP.P....P.PPPPPPPPPE",
+      "v........P.P....P.PPPPPPPPPE",
+      "v........P.P....P.PPPPPPPPPE",
       "v........P.PPPPPP.P........v",
       "vWWWWWWWWP........PWWWWWWWWv",
       "vWWWWWWWWBBBBBBBBBBWWWWWWWWv",
@@ -2967,9 +2971,8 @@ const WORLD_MAPS = {
       "vvvvvvvvvvvvvvvvvvvvvvvvvvvv"
     ],
     exits: {
-      north: { targetMap: 'BOTSWANA', spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'LESOTHO',  spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'ESWATINI', spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'NAMIBIA', spawnX: 13, spawnY: 18 },
+      east:  { targetMap: 'LESOTHO', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       { id: 'za_surgeon_barnard', name: 'DR. BARNARD (CAPE TOWN)', topic: 'CARDIAC SURGEON • HEART TRANSPLANT', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "DR. BARNARD: At Groote Schuur Hospital in Cape Town, our team performed the world's first successful human-to-human heart transplant in 1967!" },
@@ -2982,13 +2985,13 @@ const WORLD_MAPS = {
   LESOTHO: {
     id: 'LESOTHO',
     name: 'Cloudy Plateau',
-    subtitle: 'E: Terracotta Mesa • HIGHLAND PLATEAU ABOVE 1,400M',
+    subtitle: 'N: Aqua Delta • W: Terracotta Mesa • E: Olive Crag • HIGHLAND PLATEAU ABOVE 1,400M',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#1e3a8a', groundB: '#1d4ed8', path: '#e2e8f0', grass: '#15803d', grassTip: '#86efac', tree: '#0f172a', treeTop: '#38bdf8', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['minior', 'wattrel', 'swablu', 'cutiefly', 'scatterbug', 'tarountula'],
     rows: [
-      "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
-      "R..tt..GGGG......GGGG..tt..R",
+      "RRRRRRRRRRRRREERRRRRRRRRRRRR",
+      "R..tt..GGGG..PP..GGGG..tt..R",
       "R......GGGG.PPPP.GGGG......R",
       "R..tt.......P..P.......tt..R",
       "R......PPPPPP..PPPPPP......R",
@@ -2996,8 +2999,8 @@ const WORLD_MAPS = {
       "R..GGGGP............PGGGG..R",
       "R......P..tt....tt..P......R",
       "R......PPPPPPPPPPPPPP......R",
-      "R...........PPPPPPPPPPPPPPPE",
-      "R...........PPPPPPPPPPPPPPPE",
+      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
+      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
       "R......PPPPPPPPPPPPPP......R",
       "R..GGGGP....t..t....PGGGG..R",
       "R..GGGGP............PGGGG..R",
@@ -3009,7 +3012,9 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
     ],
     exits: {
-      east: { targetMap: 'SOUTH_AFRICA', spawnX: 1, spawnY: 9 }
+      north: { targetMap: 'BOTSWANA',     spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'SOUTH_AFRICA', spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'ESWATINI',     spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       { id: 'ls_hydrologist_katse', name: 'ENGINEER LETSIE', topic: 'HYDROELECTRIC ENG. • HIGHLAND DAMS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#1d4ed8', shirtColor: '#f8fafc', fact: "ENGINEER LETSIE: Lesotho is the only country on Earth that lies entirely above 1,000 meters elevation! Our high-altitude Katse Dam converts gravitational potential energy into hydroelectric power!" },
@@ -3021,13 +3026,13 @@ const WORLD_MAPS = {
   ESWATINI: {
     id: 'ESWATINI',
     name: 'Olive Crag',
-    subtitle: 'W: Terracotta Mesa • SIBEBE GRANITE MONOLITH',
+    subtitle: 'N: Basalt Ruins • W: Cloudy Plateau • SIBEBE GRANITE MONOLITH',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#3f6212', groundB: '#365314', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#57534e', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['oranguru', 'passimian', 'roggenrola'],
     rows: [
-      "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
-      "R..tt..GGGG......GGGG..RR..R",
+      "RRRRRRRRRRRRREERRRRRRRRRRRRR",
+      "R..tt..GGGG..PP..GGGG..RR..R",
       "R......GGGG.PPPP.GGGG......R",
       "R..tt.......P..P.......RR..R",
       "R......PPPPPP..PPPPPP......R",
@@ -3048,7 +3053,8 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
     ],
     exits: {
-      west: { targetMap: 'SOUTH_AFRICA', spawnX: 26, spawnY: 9 }
+      north: { targetMap: 'ZIMBABWE', spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'LESOTHO',  spawnX: 26, spawnY: 9 }
     },
     npcs: [
       { id: 'sz_geologist_sibebe', name: 'GEOLOGIST THANDI', topic: 'GEOLOGIST • PLUTONIC GRANITE DOME', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#ca8a04', shirtColor: '#fef08a', fact: "GEOLOGIST THANDI: Eswatini's Sibebe Rock is a 3-billion-year-old Archean granite batholith—the second-largest exposed monolith in the world!" },
@@ -3060,7 +3066,7 @@ const WORLD_MAPS = {
   BOTSWANA: {
     id: 'BOTSWANA',
     name: 'Aqua Delta',
-    subtitle: 'S: Terracotta Mesa • W: Sienna Dunes • E: Basalt Ruins • N: Misty Falls',
+    subtitle: 'N: Misty Falls • S: Cloudy Plateau • W: Sienna Dunes • E: Basalt Ruins',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#0284c7', groundB: '#ca8a04', path: '#fef08a', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#78350f', rockLight: '#fde68a', rockDark: '#451a03' },
     encounters: ['basculin', 'stunfisk', 'tympole', 'dewpider', 'farfetchd'],
@@ -3087,10 +3093,10 @@ const WORLD_MAPS = {
       "pppppppppppppEEppppppppppppp"
     ],
     exits: {
-      south: { targetMap: 'SOUTH_AFRICA', spawnX: 13, spawnY: 1 },
-      west:  { targetMap: 'NAMIBIA',      spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'ZIMBABWE',     spawnX: 1,  spawnY: 9 },
-      north: { targetMap: 'ZAMBIA',       spawnX: 13, spawnY: 18 }
+      south: { targetMap: 'LESOTHO',  spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'NAMIBIA',  spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'ZIMBABWE', spawnX: 1,  spawnY: 9 },
+      north: { targetMap: 'ZAMBIA',   spawnX: 13, spawnY: 18 }
     },
     npcs: [
       { id: 'bw_ecologist_okavango', name: 'ECOLOGIST KABELO', topic: 'WETLAND ECOLOGIST • ENDORHEIC DELTA', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#e0f2fe', fact: "ECOLOGIST KABELO: The Okavango Delta is one of the world's largest inland endorheic deltas—instead of flowing into the ocean, seasonal floodwaters fan out across the Kalahari Desert sands!" },
@@ -3102,7 +3108,7 @@ const WORLD_MAPS = {
   NAMIBIA: {
     id: 'NAMIBIA',
     name: 'Sienna Dunes',
-    subtitle: 'E: Aqua Delta • IRON-OXIDE STAR DUNES & SKELETON COAST',
+    subtitle: 'E: Aqua Delta • S: Terracotta Mesa • IRON-OXIDE STAR DUNES & SKELETON COAST',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#c2410c', groundB: '#9a3412', path: '#fde68a', grass: '#b45309', grassTip: '#facc15', tree: '#431407', treeTop: '#f97316', rock: '#7c2d12', rockLight: '#fdba74', rockDark: '#431407' },
     encounters: ['trapinch', 'cacnea', 'drizzile', 'helioptile', 'sandile', 'silicobra', 'rellor'],
@@ -3124,12 +3130,13 @@ const WORLD_MAPS = {
       "y......PPPPPPPPPPPPPP......y",
       "y..yy.......P..P.......yy..y",
       "y......GGGG.PPPP.GGGG......y",
-      "y..yy..GGGG......GGGG..yy..y",
-      "y..........................y",
-      "yyyyyyyyyyyyyyyyyyyyyyyyyyyy"
+      "y..yy..GGGG..PP..GGGG..yy..y",
+      "y............PP............y",
+      "yyyyyyyyyyyyyEEyyyyyyyyyyyyy"
     ],
     exits: {
-      east: { targetMap: 'BOTSWANA', spawnX: 1, spawnY: 9 }
+      east:  { targetMap: 'BOTSWANA',     spawnX: 1,  spawnY: 9 },
+      south: { targetMap: 'SOUTH_AFRICA', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       { id: 'na_botanist_welwitschia', name: 'BOTANIST LUKAS', topic: 'BOTANIST • WELWITSCHIA MIRABILIS', x: 13, y: 8, skinColor: '#e59866', hatColor: '#ea580c', shirtColor: '#ffedd5', fact: "BOTANIST LUKAS: In the Namib Desert, Welwitschia mirabilis plants live over 1,500 years with only two continuously growing strap-like leaves that harvest coastal fog moisture!" },
@@ -3141,7 +3148,7 @@ const WORLD_MAPS = {
   ZIMBABWE: {
     id: 'ZIMBABWE',
     name: 'Basalt Ruins',
-    subtitle: 'W: Aqua Delta • N: Misty Falls • E: Lapis Shoal',
+    subtitle: 'N: Lapis Shoal • W: Aqua Delta • S: Olive Crag',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#57534e', groundB: '#44403c', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#78716c', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['golett', 'timburr', 'drilbur', 'nosepass', 'aron'],
@@ -3155,22 +3162,22 @@ const WORLD_MAPS = {
       "r..GGGGP............PGGGG..r",
       "r......P..rr....rr..P......r",
       "r......PPPPPPPPPPPPPP......r",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
+      "EPPPPPPPPPPPPPPPP..........r",
+      "EPPPPPPPPPPPPPPPP..........r",
       "r......PPPPPPPPPPPPPP......r",
       "r..GGGGP....p..p....PGGGG..r",
       "r..GGGGP............PGGGG..r",
       "r......PPPPPPPPPPPPPP......r",
       "r..rr.......P..P.......pp..r",
       "r......GGGG.PPPP.GGGG......r",
-      "r..rr..GGGG......GGGG..pp..r",
-      "r..........................r",
-      "rrrrrrrrrrrrrrrrrrrrrrrrrrrr"
+      "r..rr..GGGG..PP..GGGG..pp..r",
+      "r............PP............r",
+      "rrrrrrrrrrrrrEErrrrrrrrrrrrr"
     ],
     exits: {
       west:  { targetMap: 'BOTSWANA',   spawnX: 26, spawnY: 9 },
-      north: { targetMap: 'ZAMBIA',     spawnX: 13, spawnY: 18 },
-      east:  { targetMap: 'MOZAMBIQUE', spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'MOZAMBIQUE', spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'ESWATINI',   spawnX: 13, spawnY: 1 }
     },
     npcs: [
       { id: 'zw_archaeologist_munhumutapa', name: 'ARCHAEOLOGIST TENDAI', topic: 'ARCHAEOLOGIST • MORTARLESS GRANITE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#78350f', shirtColor: '#fef08a', fact: "ARCHAEOLOGIST TENDAI: The Great Enclosure of Great Zimbabwe was constructed in the 11th-15th centuries using interlocking exfoliated granite blocks with zero mortar!" },
@@ -3222,7 +3229,7 @@ const WORLD_MAPS = {
   MOZAMBIQUE: {
     id: 'MOZAMBIQUE',
     name: 'Lapis Shoal',
-    subtitle: 'W: Basalt Ruins • INDIAN OCEAN DHOWS',
+    subtitle: 'W: Misty Falls • S: Basalt Ruins • INDIAN OCEAN DHOWS',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#0284c7', groundB: '#eab308', path: '#fef08a', grass: '#0d9488', grassTip: '#5eead4', tree: '#15803d', treeTop: '#4ade80', rock: '#0369a1', rockLight: '#7dd3fc', rockDark: '#0c4a6e' },
     encounters: ['corphish', 'corsola', 'mantine', 'skrelp', 'clobbopus'],
@@ -3244,12 +3251,13 @@ const WORLD_MAPS = {
       "W......PPPPPPPPPPPPPP......W",
       "W..oo.......P..P.......KK..W",
       "W......GGGG.PPPP.GGGG......W",
-      "W..oo..GGGG......GGGG..KK..W",
-      "W..........................W",
-      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      "W..oo..GGGG..PP..GGGG..KK..W",
+      "W............PP............W",
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
-      west: { targetMap: 'ZIMBABWE', spawnX: 26, spawnY: 9 }
+      west:  { targetMap: 'ZAMBIA',   spawnX: 26, spawnY: 9 },
+      south: { targetMap: 'ZIMBABWE', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       { id: 'mz_marine_biologist_dugong', name: 'BIOLOGIST SAMORA', topic: 'MARINE BIOLOGIST • SEAGRASS & DUGONGS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "BIOLOGIST SAMORA: The Bazaruto Archipelago protects the last viable population of Dugongs in East Africa, which graze exclusively on shallow subtidal seagrass meadows!" },

@@ -298,6 +298,68 @@
         </div>
       </div>
 
+      <!-- 運氣曲線圖（每日 / 每月 / 每年走勢 + 說明與點解） -->
+      <div class="zen-card rounded-2xl p-5 md:p-6 space-y-5">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 border-b border-gold/15 pb-4">
+          <div>
+            <h3 class="font-serif text-lg sm:text-xl font-bold text-parchment tracking-wider flex items-center gap-2 flex-wrap">
+              <span>📈</span><span>運氣曲線圖 · 每日／每月／每年走勢與點解</span>
+            </h3>
+            <p class="text-xs text-gray-400 mt-1">點擊曲線上任何一個節點，即時查看當日、當月或當年的運氣詳解及「點解會係呢個分數」的命理原因</p>
+          </div>
+          <!-- Timeframe Switcher -->
+          <div class="inline-flex bg-obsidian p-1 rounded-xl border border-gold/25 self-start lg:self-center shrink-0">
+            <button type="button" onclick="setLuckCurveMode('daily')" id="lc-tab-daily"
+              class="lc-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gold/20 text-parchment border border-gold/40">
+              📅 每日曲線 (14日)
+            </button>
+            <button type="button" onclick="setLuckCurveMode('monthly')" id="lc-tab-monthly"
+              class="lc-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-gray-400 hover:text-parchment border border-transparent">
+              🗓️ 每月曲線 (12月)
+            </button>
+            <button type="button" onclick="setLuckCurveMode('yearly')" id="lc-tab-yearly"
+              class="lc-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-gray-400 hover:text-parchment border border-transparent">
+              🌟 每年曲線 (10年)
+            </button>
+          </div>
+        </div>
+
+        <!-- 每日 / 每月 / 每年 一覽總結卡（今日、本月、選定年份） -->
+        <div id="lc-trio-summary" class="grid grid-cols-1 md:grid-cols-3 gap-3.5">
+          <!-- Populated by JS -->
+        </div>
+
+        <!-- Curve Chart + Highlights -->
+        <div class="bg-obsidian/85 border border-gold/20 rounded-xl p-4 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2 text-xs">
+            <span id="lc-chart-title" class="font-serif font-bold text-parchment">📅 未來 14 日每日運氣走勢曲線</span>
+            <div id="lc-chart-stats" class="flex flex-wrap items-center gap-2 text-[11px]">
+              <!-- Populated by JS -->
+            </div>
+          </div>
+
+          <div class="w-full overflow-x-auto">
+            <svg id="luck-curve-svg" viewBox="0 0 740 230" class="w-full min-w-[540px] h-auto select-none">
+              <!-- Populated by JS -->
+            </svg>
+          </div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 text-[11px] text-gray-400 pt-1 border-t border-white/5">
+            <div class="flex items-center gap-3">
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-emerald-400 inline-block"></span>旺運 (80+)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-gold inline-block"></span>平穩 (65–79)</span>
+              <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-full bg-red-400 inline-block"></span>謹慎 (&lt;65)</span>
+            </div>
+            <span class="text-gold/80">👆 點擊曲線上任意圓點切換詳解</span>
+          </div>
+        </div>
+
+        <!-- Selected Node Detailed Explanation + "點解" -->
+        <div id="lc-selected-detail" class="bg-gradient-to-br from-inkLight/90 to-obsidian border border-gold/30 rounded-xl p-4 sm:p-5 space-y-4">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
       <!-- BaZi Results Grid -->
       <div id="bazi-results" class="grid grid-cols-1 lg:grid-cols-12 gap-6">
         <!-- Left: Four Pillars & Five Elements -->
@@ -1162,10 +1224,35 @@
           <!-- Populated by JS -->
         </div>
 
+        <!-- 三會 · 三合 · 六合 專屬檢測卡 -->
+        <div class="space-y-2.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <h4 class="text-xs font-bold text-gold tracking-widest">✨ 雙方「三會 · 三合 · 六合」局勢總覽（含 0 分顯示）</h4>
+            <span class="text-[11px] text-gray-400">綜合雙方八字全部地支計算</span>
+          </div>
+          <div id="compat-sanhui-sanhe-liuhe" class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
+        <!-- 二人八字迎沖與合化 Scalar 分數明細表 (0分亦顯示) -->
+        <div class="bg-obsidian/80 border border-gold/25 rounded-xl p-4 sm:p-5 space-y-3">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-gold/15 pb-3">
+            <div>
+              <h4 class="text-xs sm:text-sm font-bold text-parchment tracking-wider">📊 二人八字迎沖與合化分數明細表（Scalar Value · 0 分亦會顯示）</h4>
+              <p class="text-[11px] text-gray-400 mt-0.5">逐項列出正分（助力）、0 分（中立無礙）與負分（迎沖磨合），計分完全透明</p>
+            </div>
+            <span id="compat-formula-badge" class="self-start sm:self-center text-[11px] font-mono px-2.5 py-1 rounded-lg bg-gold/15 text-parchment border border-gold/35">基礎 65 + 互動 +0 = 65 分</span>
+          </div>
+          <div id="compat-scalar-table" class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            <!-- Populated by JS -->
+          </div>
+        </div>
+
         <!-- Detailed Checks: 刑沖合害 + 五行互補 -->
         <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div class="bg-obsidian/80 border border-gold/20 rounded-xl p-4 space-y-2.5">
-            <h4 class="text-xs font-bold text-gold tracking-widest">✦ 雙方刑沖合害檢測</h4>
+            <h4 class="text-xs font-bold text-gold tracking-widest">✦ 雙方四柱迎沖合害逐項紀錄</h4>
             <div id="compat-chonghe-list" class="space-y-2"></div>
           </div>
           <div class="bg-obsidian/80 border border-gold/20 rounded-xl p-4 space-y-3">
@@ -1174,6 +1261,48 @@
             <div class="bg-jade/10 border border-jade/30 rounded-lg p-3">
               <div class="text-xs font-bold text-emerald-300 mb-1">💡 增進契合秘訣</div>
               <p id="compat-advice-text" class="text-xs text-gray-200 leading-relaxed"></p>
+            </div>
+          </div>
+        </div>
+
+        <!-- 點樣睇解讀指南 -->
+        <div class="bg-gradient-to-br from-inkLight/90 to-obsidian border border-gold/25 rounded-2xl p-4 sm:p-5 space-y-4">
+          <div class="flex items-center justify-between gap-2 border-b border-gold/15 pb-3">
+            <h4 class="font-serif text-base sm:text-lg font-bold text-parchment tracking-wider">📖 點樣睇二人八字合盤與迎沖分數？（新手必看指南）</h4>
+            <span class="text-[11px] px-2.5 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/30 shrink-0">命理教學</span>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs leading-relaxed">
+            <div class="bg-obsidian/75 border border-gold/15 rounded-xl p-3.5 space-y-1.5">
+              <div class="font-serif font-bold text-parchment text-sm">1. 三會、三合、六合點分？邊個最強？</div>
+              <p class="text-gray-300"><span class="text-emerald-300 font-bold">【三會局】力量最強</span>（寅卯辰會木、巳午未會火、申酉戌會金、亥子丑會水），代表雙方家族、大方向與時代氣場高度一致，容易凝聚巨大勢能。</p>
+              <p class="text-gray-300"><span class="text-gold font-bold">【三合局】次之</span>（申子辰合水、亥卯未合木、寅午戌合火、巳酉丑合金），主志同道合、合作默契與團隊共贏，最利生意拍檔及長遠伴侶。</p>
+              <p class="text-gray-300"><span class="text-sky-300 font-bold">【六合】最貼身</span>（子丑、寅亥、卯戌、辰酉、巳申、午未），主一對一親密吸引、互相遷就與化解危機，出現在「日柱」代表夫妻極度恩愛。</p>
+            </div>
+
+            <div class="bg-obsidian/75 border border-gold/15 rounded-xl p-3.5 space-y-1.5">
+              <div class="font-serif font-bold text-parchment text-sm">2. 四柱（年、月、日、時）各自點睇？</div>
+              <ul class="space-y-1 text-gray-300 list-disc list-inside">
+                <li><span class="text-parchment font-bold">日柱（權重最高）：</span>代表自己與伴侶核心（夫妻宮），日柱相合或互補最關鍵。</li>
+                <li><span class="text-parchment font-bold">月柱（權重次高）：</span>代表價值觀、事業節奏與日常相處模式，合則少拗撬。</li>
+                <li><span class="text-parchment font-bold">年柱（生肖）：</span>代表長輩緣、原生家庭與初識印象，沖代表家庭背景有差異。</li>
+                <li><span class="text-parchment font-bold">時柱：</span>代表私下相處、子女教養觀念與晚年伴侶福份。</li>
+              </ul>
+            </div>
+
+            <div class="bg-obsidian/75 border border-gold/15 rounded-xl p-3.5 space-y-1.5">
+              <div class="font-serif font-bold text-parchment text-sm">3. 迎沖（六沖）、相刑、相害係咪一定唔夾？</div>
+              <p class="text-gray-300"><span class="text-red-300 font-bold">唔一定！</span>「迎沖／六沖」代表兩個人性格或習慣直接碰撞（例如一個急、一個慢），分數會扣減以作提醒；但若同時有<span class="text-emerald-300">六合／三合或五行喜用互補</span>拉高分數，反而係「床頭打交床尾和」或「互補型拍檔」。</p>
+              <p class="text-gray-300">「相刑」主細節執著、「相害」主期望落差，只要睇清邊兩柱有沖刑，相處時避開該領域硬碰硬即可化解。</p>
+            </div>
+
+            <div class="bg-obsidian/75 border border-gold/15 rounded-xl p-3.5 space-y-1.5">
+              <div class="font-serif font-bold text-parchment text-sm">4. Scalar 分數點睇？（正分 / 0 分 / 負分）</div>
+              <ul class="space-y-1 text-gray-300 list-disc list-inside">
+                <li><span class="text-emerald-300 font-bold">正分（+1 以上）：</span>有明確合局或五行補益，數值愈大代表天生助力愈強。</li>
+                <li><span class="text-gray-200 font-bold">0 分（中立平穩）：</span>代表雙方在此項目「無合亦無沖」，唔會有額外煞氣或摩擦，屬於平靜自在、靠後天經營的良好狀態！</li>
+                <li><span class="text-red-300 font-bold">負分（-1 以下）：</span>代表存在迎沖、刑害或相剋張力，需多包容溝通或善用共同喜用神色系調和。</li>
+              </ul>
             </div>
           </div>
         </div>
@@ -1548,6 +1677,7 @@
       updateWishBaZiTip();
       renderZiWeiPower();
       renderGuiRenCalculator();
+      renderLuckCurveModule();
     }
 
     /* ==========================================================
@@ -1590,6 +1720,7 @@
       renderClothingGuide();
       renderPhoneAppFengShui();
       renderZiWeiPower();
+      renderLuckCurveModule();
     }
 
     function getFiveElemRelation(dm, target) {
@@ -1970,8 +2101,72 @@
     }
 
     /* ==========================================================
-       八字刑沖合害引擎（原局四柱 + 流年沖合）
+       八字刑沖合害引擎（原局四柱 + 流年沖合 + 三會／三合／六合）
     ========================================================== */
+    const SAN_HUI_GROUPS = [
+      { branches: [2, 3, 4], name: '寅卯辰三會東方木局', elem: '木' },
+      { branches: [5, 6, 7], name: '巳午未三會南方火局', elem: '火' },
+      { branches: [8, 9, 10], name: '申酉戌三會西方金局', elem: '金' },
+      { branches: [11, 0, 1], name: '亥子丑三會北方水局', elem: '水' }
+    ];
+
+    const SAN_HE_GROUPS = [
+      { branches: [8, 0, 4], name: '申子辰三合水局', elem: '水' },
+      { branches: [11, 3, 7], name: '亥卯未三合木局', elem: '木' },
+      { branches: [2, 6, 10], name: '寅午戌三合火局', elem: '火' },
+      { branches: [5, 9, 1], name: '巳酉丑三合金局', elem: '金' }
+    ];
+
+    const LIU_HE_PAIRS = [
+      { pair: [0, 1], name: '子丑六合化土', elem: '土' },
+      { pair: [2, 11], name: '寅亥六合化木', elem: '木' },
+      { pair: [3, 10], name: '卯戌六合化火', elem: '火' },
+      { pair: [4, 9], name: '辰酉六合化金', elem: '金' },
+      { pair: [5, 8], name: '巳申六合化水', elem: '水' },
+      { pair: [6, 7], name: '午未六合化土', elem: '土' }
+    ];
+
+    function detectBranchGroupFormations(branchesA, branchesB = null) {
+      const setA = new Set(branchesA);
+      const setB = branchesB ? new Set(branchesB) : null;
+      const combined = new Set(branchesB ? [...branchesA, ...branchesB] : branchesA);
+
+      const sanHui = [];
+      SAN_HUI_GROUPS.forEach(g => {
+        const present = g.branches.filter(b => combined.has(b));
+        if (present.length === 3) {
+          const cross = !setB || (g.branches.some(b => setA.has(b)) && g.branches.some(b => setB.has(b)));
+          if (cross) sanHui.push({ ...g, full: true, matched: present });
+        }
+      });
+
+      const sanHe = [];
+      SAN_HE_GROUPS.forEach(g => {
+        const present = g.branches.filter(b => combined.has(b));
+        if (present.length === 3) {
+          const cross = !setB || (g.branches.some(b => setA.has(b)) && g.branches.some(b => setB.has(b)));
+          if (cross) sanHe.push({ ...g, full: true, matched: present });
+        } else if (present.length === 2) {
+          const cross = !setB || (present.some(b => setA.has(b)) && present.some(b => setB.has(b)));
+          if (cross) sanHe.push({ ...g, full: false, name: `${present.map(b => BRANCHES[b]).join('')}半三合${g.elem}局`, matched: present });
+        }
+      });
+
+      const liuHe = [];
+      LIU_HE_PAIRS.forEach(g => {
+        const [a, b] = g.pair;
+        if (setB) {
+          if ((setA.has(a) && setB.has(b)) || (setA.has(b) && setB.has(a))) {
+            liuHe.push(g);
+          }
+        } else if (setA.has(a) && setA.has(b)) {
+          liuHe.push(g);
+        }
+      });
+
+      return { sanHui, sanHe, liuHe };
+    }
+
     function analyzePairChongHe(b1, b2, s1, s2, label1, label2) {
       const results = [];
       const liuHe = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
@@ -2024,11 +2219,19 @@
       const yBranch = ((selectedAnnualYear - 4) % 12 + 12) % 12;
       const gzStr = `${STEMS[yStem]}${BRANCHES[yBranch]}`;
 
-      document.getElementById('chonghe-year-badge').textContent = `原局 + ${selectedAnnualYear} ${gzStr}年`;
+      document.getElementById('chonghe-year-badge').textContent = `原局 + ${selectedAnnualYear} 流年`;
       document.getElementById('annual-chonghe-title').textContent = `✦ ${selectedAnnualYear} ${gzStr}年流年沖合`;
 
-      // 1. Natal Four Pillars pairwise
+      // 1. Natal Four Pillars pairwise + 三會/三合
       const natalHits = [];
+      const natalBranches = pillars.map(p => p.branch);
+      const natalGroups = detectBranchGroupFormations(natalBranches);
+      natalGroups.sanHui.forEach(g => {
+        natalHits.push({ type: '地支三會', good: true, tag: g.name, desc: `原局湊齊【${g.name}】，${g.elem}行氣勢極旺，凝聚力與專精能量超強。` });
+      });
+      natalGroups.sanHe.filter(g => g.full).forEach(g => {
+        natalHits.push({ type: '地支三合（全）', good: true, tag: g.name, desc: `原局成【${g.name}】，貴人與人緣基礎深厚，處事圓融易得助力。` });
+      });
       for (let i = 0; i < pillars.length; i++) {
         for (let j = i + 1; j < pillars.length; j++) {
           natalHits.push(...analyzePairChongHe(pillars[i].branch, pillars[j].branch, pillars[i].stem, pillars[j].stem, pillars[i].label, pillars[j].label));
@@ -2039,8 +2242,15 @@
         ? natalHits.map(renderChongHeItem).join('')
         : `<p class="text-xs text-gray-400 py-3 text-center">原局四柱平和無沖無刑，氣場穩定安泰。</p>`;
 
-      // 2. Annual Year vs Four Pillars
+      // 2. Annual Year vs Four Pillars + 三會/三合
       const annualHits = [];
+      const annGroups = detectBranchGroupFormations(natalBranches, [yBranch]);
+      annGroups.sanHui.forEach(g => {
+        annualHits.push({ type: '流年三會局', good: true, tag: g.name, desc: `${selectedAnnualYear} 流年與原局湊成【${g.name}】，今年${g.elem}氣大爆發，順勢而為事半功倍！` });
+      });
+      annGroups.sanHe.filter(g => g.full).forEach(g => {
+        annualHits.push({ type: '流年三合局', good: true, tag: g.name, desc: `${selectedAnnualYear} 流年與原局湊成【${g.name}】，團隊合作與貴人運顯著提升。` });
+      });
       pillars.forEach(p => {
         annualHits.push(...analyzePairChongHe(yBranch, p.branch, yStem, p.stem, `${selectedAnnualYear}流年`, p.label));
       });
@@ -2844,35 +3054,193 @@
       const pA = computeSimpleBaZi(dA, document.getElementById('compat-a-hour').value);
       const pB = computeSimpleBaZi(dB, document.getElementById('compat-b-hour').value);
 
-      // Pairwise checks on Year Pillar (生肖) & Day Pillar (核心/夫妻宮)
-      const chongHeItems = [
-        ...analyzePairChongHe(pA.dayBranch, pB.dayBranch, pA.dayStem, pB.dayStem, '甲方日柱', '乙方日柱'),
-        ...analyzePairChongHe(pA.yearBranch, pB.yearBranch, pA.yearStem, pB.yearStem, '甲方生肖', '乙方生肖')
+      const branchesA = pA.pillars.map(x => x.branch);
+      const branchesB = pB.pillars.map(x => x.branch);
+      const groupFormations = detectBranchGroupFormations(branchesA, branchesB);
+
+      // Pairwise checks across corresponding 4 pillars (年對年、月對月、日對日、時對時)
+      const pillarWeights = [
+        { idx: 2, name: '日柱（夫妻宮）', weight: 1.0 },
+        { idx: 1, name: '月柱（價值觀）', weight: 0.7 },
+        { idx: 0, name: '年柱（生肖）', weight: 0.6 },
+        { idx: 3, name: '時柱（晚年子女）', weight: 0.5 }
       ];
 
-      let score = 74;
-      chongHeItems.forEach(it => {
-        if (it.type === '天干五合') score += 9;
-        else if (it.type === '地支六合') score += 10;
-        else if (it.type === '地支三合') score += 8;
-        else if (it.type === '地支六沖') score -= 9;
-        else if (it.type === '地支相刑') score -= 5;
-        else if (it.type === '地支相害') score -= 4;
+      const chongHeItems = [];
+      let stemHeScore = 0, stemHeTags = [];
+      let liuHeScore = 0, liuHeTags = [];
+      let chongScore = 0, chongTags = [];
+      let xingScore = 0, xingTags = [];
+      let haiScore = 0, haiTags = [];
+
+      pillarWeights.forEach(({ idx, name, weight }) => {
+        const aP = pA.pillars[idx];
+        const bP = pB.pillars[idx];
+        const hits = analyzePairChongHe(aP.branch, bP.branch, aP.stem, bP.stem, `甲方${name}`, `乙方${name}`);
+        hits.forEach(h => {
+          chongHeItems.push(h);
+          if (h.type === '天干五合') { stemHeScore += Math.round(9 * weight); stemHeTags.push(`${name}:${h.tag}`); }
+          else if (h.type === '地支六合') { liuHeScore += Math.round(10 * weight); liuHeTags.push(`${name}:${h.tag}`); }
+          else if (h.type === '地支六沖') { chongScore -= Math.round(10 * weight); chongTags.push(`${name}:${h.tag}`); }
+          else if (h.type === '地支相刑') { xingScore -= Math.round(6 * weight); xingTags.push(`${name}:${h.tag}`); }
+          else if (h.type === '地支相害') { haiScore -= Math.round(5 * weight); haiTags.push(`${name}:${h.tag}`); }
+        });
       });
 
-      // Five element complementarity
-      const aHelpsB = (pA.strong === pB.lucky || pA.dmElem === pB.lucky);
-      const bHelpsA = (pB.strong === pA.lucky || pB.dmElem === pA.lucky);
-      if (aHelpsB) score += 7;
-      if (bHelpsA) score += 7;
+      // Cross-pillar 六合 bonus if not already counted in same-pillar
+      if (liuHeScore === 0 && groupFormations.liuHe.length > 0) {
+        liuHeScore = Math.min(8, groupFormations.liuHe.length * 4);
+        liuHeTags = groupFormations.liuHe.map(g => `跨柱:${g.name}`);
+      }
 
-      // Day master element harmony
+      // 三會 & 三合 scalar values
+      const sanHuiScore = groupFormations.sanHui.length > 0 ? Math.min(14, groupFormations.sanHui.length * 10) : 0;
+      const fullSanHe = groupFormations.sanHe.filter(g => g.full);
+      const halfSanHe = groupFormations.sanHe.filter(g => !g.full);
+      const sanHeScore = fullSanHe.length > 0
+        ? Math.min(12, fullSanHe.length * 10)
+        : (halfSanHe.length > 0 ? Math.min(8, halfSanHe.length * 5) : 0);
+
+      // Day master element harmony scalar
       const cycle = ['木', '火', '土', '金', '水'];
       const diff = (cycle.indexOf(pB.dmElem) - cycle.indexOf(pA.dmElem) + 5) % 5;
-      if (diff === 1 || diff === 4) score += 5; // 相生
-      else if (diff === 0) score += 2; // 同類
+      let dmScore = 0;
+      let dmLabel = '平穩互動';
+      if (diff === 1 || diff === 4) { dmScore = 6; dmLabel = `五行相生（${pA.dmElem}與${pB.dmElem}相生）`; }
+      else if (diff === 0) { dmScore = 3; dmLabel = `五行比和（同屬${pA.dmElem}，三觀相近）`; }
+      else { dmScore = -3; dmLabel = `五行相剋（${pA.dmElem}與${pB.dmElem}互激，宜多包容）`; }
 
-      score = Math.max(48, Math.min(98, score));
+      // Five element complementarity scalar
+      const aHelpsB = (pA.strong === pB.lucky || pA.dmElem === pB.lucky);
+      const bHelpsA = (pB.strong === pA.lucky || pB.dmElem === pA.lucky);
+      const elemCompScore = (aHelpsB && bHelpsA) ? 12 : ((aHelpsB || bHelpsA) ? 6 : 0);
+      const elemCompLabel = (aHelpsB && bHelpsA)
+        ? `雙向大補（互為喜用神）`
+        : ((aHelpsB || bHelpsA) ? `單向旺運（一方補另一方喜用）` : `各自獨立（無衝突亦無強制補益）`);
+
+      // Build complete Scalar Breakdown (ALL 9 items always shown, including 0 分)
+      const scalarRows = [
+        {
+          icon: '🌊', name: '地支三會局', val: sanHuiScore,
+          detail: groupFormations.sanHui.length > 0 ? groupFormations.sanHui.map(g => g.name).join('、') : '未成三會局（氣場各自獨立）',
+          tip: '最強集體氣場，成局代表大方向高度同步。'
+        },
+        {
+          icon: '🔺', name: '地支三合局', val: sanHeScore,
+          detail: groupFormations.sanHe.length > 0 ? groupFormations.sanHe.map(g => g.name).join('、') : '未成三合／半合（無額外加減）',
+          tip: '主志同道合與合作共贏，成全三合最強。'
+        },
+        {
+          icon: '🤝', name: '地支六合', val: liuHeScore,
+          detail: liuHeTags.length > 0 ? liuHeTags.join('、') : '無地支六合（平穩自然相處）',
+          tip: '主親密引力與互相體諒，日柱六合最旺感情。'
+        },
+        {
+          icon: '💞', name: '天干五合', val: stemHeScore,
+          detail: stemHeTags.length > 0 ? stemHeTags.join('、') : '無天干五合（理念各自獨立）',
+          tip: '主外在契合、名分撮合與溝通順暢。'
+        },
+        {
+          icon: '💥', name: '地支六沖（迎沖）', val: chongScore,
+          detail: chongTags.length > 0 ? chongTags.join('、') : '無六沖迎沖（0 分代表無正面衝突！）',
+          tip: '迎沖代表觀念或習慣碰撞，0 分代表平順無沖。'
+        },
+        {
+          icon: '⚖️', name: '地支相刑', val: xingScore,
+          detail: xingTags.length > 0 ? xingTags.join('、') : '無地支相刑（0 分代表少內耗執著）',
+          tip: '相刑主細節摩擦或情緒糾結，0 分最省心。'
+        },
+        {
+          icon: '🌫️', name: '地支相害（相穿）', val: haiScore,
+          detail: haiTags.length > 0 ? haiTags.join('、') : '無地支相害（0 分代表無暗中誤會）',
+          tip: '相害主期望落差與小人干擾，0 分為佳。'
+        },
+        {
+          icon: '☯', name: '日主五行生剋', val: dmScore,
+          detail: dmLabel,
+          tip: '反映二人核心性格的原生磁場互動。'
+        },
+        {
+          icon: '✨', name: '雙方喜用神互補', val: elemCompScore,
+          detail: elemCompLabel,
+          tip: '互相補足對方最缺五行，越相處運勢越好。'
+        }
+      ];
+
+      const baseScore = 65;
+      const totalDelta = scalarRows.reduce((acc, r) => acc + r.val, 0);
+      const score = Math.max(20, Math.min(99, baseScore + totalDelta));
+
+      // Format scalar badge helper
+      const fmtScalar = (v) => {
+        if (v > 0) return { text: `+${v} 分`, cls: 'bg-jade/25 text-emerald-300 border-jade/50' };
+        if (v < 0) return { text: `${v} 分`, cls: 'bg-cinnabar/25 text-red-300 border-cinnabar/50' };
+        return { text: `0 分`, cls: 'bg-inkLight text-gray-300 border-white/20' };
+      };
+
+      // Render 三會 · 三合 · 六合 專屬檢測卡
+      const heCards = [
+        {
+          title: '地支三會（最強大局）',
+          val: sanHuiScore,
+          items: groupFormations.sanHui.map(g => g.name),
+          empty: '無成局（0 分 · 屬正常平和）',
+          hint: '寅卯辰木 / 巳午未火 / 申酉戌金 / 亥子丑水'
+        },
+        {
+          title: '地支三合（默契團隊）',
+          val: sanHeScore,
+          items: groupFormations.sanHe.map(g => g.name),
+          empty: '無成局（0 分 · 靠日常默契）',
+          hint: '申子辰水 / 亥卯未木 / 寅午戌火 / 巳酉丑金'
+        },
+        {
+          title: '地支六合（親密引力）',
+          val: liuHeScore,
+          items: groupFormations.liuHe.map(g => g.name),
+          empty: '無六合（0 分 · 無牽絆束縛）',
+          hint: '子丑 / 寅亥 / 卯戌 / 辰酉 / 巳申 / 午未'
+        }
+      ];
+
+      document.getElementById('compat-sanhui-sanhe-liuhe').innerHTML = heCards.map(c => {
+        const sc = fmtScalar(c.val);
+        return `
+          <div class="bg-obsidian/85 border ${c.val > 0 ? 'border-jade/45' : 'border-gold/20'} rounded-xl p-3.5 space-y-2">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-serif font-bold text-xs sm:text-sm text-parchment">${c.title}</span>
+              <span class="font-mono text-xs font-bold px-2 py-0.5 rounded-full border shrink-0 ${sc.cls}">${sc.text}</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5 min-h-[24px]">
+              ${c.items.length > 0
+                ? c.items.map(t => `<span class="text-[11px] px-2 py-0.5 rounded-lg bg-jade/20 text-emerald-200 border border-jade/40">${t}</span>`).join('')
+                : `<span class="text-[11px] text-gray-400">${c.empty}</span>`
+              }
+            </div>
+            <div class="text-[10px] text-gray-500">${c.hint}</div>
+          </div>
+        `;
+      }).join('');
+
+      // Render Scalar Table (all 9 rows, 0 分 included)
+      document.getElementById('compat-formula-badge').textContent =
+        `基礎 ${baseScore} ${totalDelta >= 0 ? '+' : ''} ${totalDelta} = ${score} 分`;
+
+      document.getElementById('compat-scalar-table').innerHTML = scalarRows.map(r => {
+        const sc = fmtScalar(r.val);
+        return `
+          <div class="bg-inkLight/70 border ${r.val > 0 ? 'border-jade/30' : (r.val < 0 ? 'border-cinnabar/35' : 'border-white/10')} rounded-xl p-3 flex items-start justify-between gap-3">
+            <div class="min-w-0 space-y-1">
+              <div class="font-serif font-bold text-xs sm:text-sm text-parchment flex items-center gap-1.5">
+                <span>${r.icon}</span><span>${r.name}</span>
+              </div>
+              <div class="text-xs ${r.val > 0 ? 'text-emerald-300' : (r.val < 0 ? 'text-red-300' : 'text-gray-300')}">${r.detail}</div>
+              <div class="text-[10px] text-gray-500">${r.tip}</div>
+            </div>
+            <span class="font-mono text-xs font-bold px-2.5 py-1 rounded-lg border shrink-0 ${sc.cls}">${sc.text}</span>
+          </div>
+        `;
+      }).join('');
 
       const relName = compatRelation === 'love' ? '情侶／夫妻' : (compatRelation === 'business' ? '生意拍檔' : '親子／摯友');
       let verdictTitle = '互補磨合 · 漸入佳境';
@@ -2898,7 +3266,7 @@
       vb.textContent = verdictBadge;
       vb.className = `text-xs px-2.5 py-0.5 rounded-full border ${badgeCls}`;
       document.getElementById('compat-summary-text').textContent =
-        `雙方以【${relName}】合盤：甲方（屬${pA.zodiac}，日主${STEMS[pA.dayStem]}${pA.dmElem}）與乙方（屬${pB.zodiac}，日主${STEMS[pB.dayStem]}${pB.dmElem}）綜合契合度為 ${score} 分。`;
+        `雙方以【${relName}】合盤：甲方（屬${pA.zodiac}，日主${STEMS[pA.dayStem]}${pA.dmElem}）與乙方（屬${pB.zodiac}，日主${STEMS[pB.dayStem]}${pB.dmElem}）綜合契合度為 ${score} 分（詳見下方各項 Scalar 分數明細）。`;
 
       // Mini pillars compare
       const renderMini = (title, p, g) => `
@@ -2923,7 +3291,7 @@
 
       document.getElementById('compat-chonghe-list').innerHTML = chongHeItems.length > 0
         ? chongHeItems.map(renderChongHeItem).join('')
-        : `<p class="text-xs text-gray-400 py-3 text-center">雙方年柱與日柱無明顯沖刑，屬於細水長流、平和互敬之格局。</p>`;
+        : `<p class="text-xs text-gray-400 py-3 text-center">雙方四柱對應無顯著沖刑（迎沖 0 分），屬於細水長流、平和互敬之格局。</p>`;
 
       const elemText = (aHelpsB && bHelpsA)
         ? `極佳！雙方五行「雙向互補」：甲方旺${pA.strong}正好補益乙方喜用神「${pB.lucky}」，乙方旺${pB.strong}亦旺甲方喜用神「${pA.lucky}」，越相處運勢越好！`
@@ -3492,6 +3860,390 @@
             </div>
             <p class="text-xs text-gray-300 leading-relaxed">${advice}</p>
           </div>
+        </div>
+      `;
+    }
+
+    /* ==========================================================
+       9.5 運氣曲線圖 · 每日／每月／每年運氣說明與點解
+    ========================================================== */
+    let luckCurveMode = 'daily';
+    let luckCurveData = [];
+    let luckCurveSelectedIdx = 0;
+
+    function setLuckCurveMode(mode) {
+      luckCurveMode = mode;
+      ['daily', 'monthly', 'yearly'].forEach(m => {
+        const btn = document.getElementById(`lc-tab-${m}`);
+        if (!btn) return;
+        btn.className = m === mode
+          ? 'lc-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition bg-gold/20 text-parchment border border-gold/40'
+          : 'lc-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium transition text-gray-400 hover:text-parchment border border-transparent';
+      });
+      luckCurveSelectedIdx = 0;
+      renderLuckCurveModule();
+    }
+
+    function evaluatePeriodLuck(pStem, pBranch, periodLabel, data) {
+      const { yearBranch, dayStem, dayBranch, dmElem, luckyElem } = data;
+      const pStemElem = STEM_ELEM[pStem];
+      const pBranchElem = BRANCH_ELEM[pBranch];
+      const liuHe = [1, 0, 11, 10, 9, 8, 7, 6, 5, 4, 3, 2];
+      const haiMap = [7, 6, 5, 4, 3, 2, 1, 0, 11, 10, 9, 8];
+      const xingPairs = [[0, 3], [3, 0], [2, 5], [5, 8], [8, 2], [1, 10], [10, 7], [7, 1]];
+      const tianyiMap = [[1, 7], [0, 8], [11, 9], [11, 9], [1, 7], [0, 8], [1, 7], [2, 6], [3, 5], [3, 5]];
+
+      let score = 68;
+      const reasons = [];
+
+      // 1. Ten Gods relation (日主與天干生剋)
+      const rel = getFiveElemRelation(dmElem, pStemElem);
+      const relPtsMap = { '財星年': 8, '印星年': 7, '食傷年': 5, '官殺年': 3, '比劫年': 2 };
+      const relPts = relPtsMap[rel.name] || 3;
+      const relShort = rel.name.replace('年', '');
+      score += relPts;
+      reasons.push({
+        label: `十神：${relShort}`,
+        pts: `+${relPts}`,
+        good: true,
+        why: `${periodLabel}天干「${STEMS[pStem]}${pStemElem}」對您日主「${STEMS[dayStem]}${dmElem}」屬【${relShort}】，${rel.desc}`
+      });
+
+      // 2. Lucky Element Match (喜用神加乘)
+      if (pStemElem === luckyElem || pBranchElem === luckyElem) {
+        const both = (pStemElem === luckyElem && pBranchElem === luckyElem);
+        const pts = both ? 14 : 9;
+        score += pts;
+        reasons.push({
+          label: `喜用神「${luckyElem}」當旺`,
+          pts: `+${pts}`,
+          good: true,
+          why: `${periodLabel}干支自帶您最需要的喜用神「${luckyElem}」${both ? '（干支雙透，力量極強！）' : ''}，天然幫您補運聚氣，做決定特別順手。`
+        });
+      } else {
+        reasons.push({
+          label: `喜用神未透`,
+          pts: `0`,
+          good: null,
+          why: `${periodLabel}干支為${pStemElem}/${pBranchElem}，未直接觸發喜用神「${luckyElem}」，建議靠穿戴「${ELEM_META[luckyElem].luckyColor}」色系自行補氣。`
+        });
+      }
+
+      // 3. Branch Interaction with Day/Year Branch (沖合刑害)
+      if (liuHe[dayBranch] === pBranch || liuHe[yearBranch] === pBranch) {
+        score += 9;
+        reasons.push({
+          label: '地支六合貴人',
+          pts: '+9',
+          good: true,
+          why: `${periodLabel}地支「${BRANCHES[pBranch]}」與您命盤構成【六合】，人緣極佳、易得身邊人遷就與暗中幫忙。`
+        });
+      } else if ((dayBranch - pBranch + 12) % 4 === 0 && dayBranch !== pBranch) {
+        score += 7;
+        reasons.push({
+          label: '地支三合旺氣',
+          pts: '+7',
+          good: true,
+          why: `${periodLabel}地支「${BRANCHES[pBranch]}」與您日支成【三合】，團隊合作、洽談或約會皆特別融洽。`
+        });
+      } else if ((dayBranch + 6) % 12 === pBranch || (yearBranch + 6) % 12 === pBranch) {
+        score -= 12;
+        reasons.push({
+          label: '地支六沖（迎沖）',
+          pts: '-12',
+          good: false,
+          why: `${periodLabel}地支「${BRANCHES[pBranch]}」正沖您的${(dayBranch + 6) % 12 === pBranch ? '日支（自身／感情宮）' : '年支（太歲／外部環境）'}，易有突發變動、計劃改期或口角，凡事留緩衝即可化解。`
+        });
+      } else if (xingPairs.some(p => (p[0] === dayBranch && p[1] === pBranch) || (p[0] === yearBranch && p[1] === pBranch))) {
+        score -= 6;
+        reasons.push({
+          label: '地支相刑',
+          pts: '-6',
+          good: false,
+          why: `${periodLabel}地支「${BRANCHES[pBranch]}」與原局帶刑，細節位易有小摩擦或自我糾結，簽約溝通宜多核對一次。`
+        });
+      } else if (haiMap[dayBranch] === pBranch) {
+        score -= 5;
+        reasons.push({
+          label: '地支相害',
+          pts: '-5',
+          good: false,
+          why: `${periodLabel}地支「${BRANCHES[pBranch]}」與日支相害，須防期望落差或小人背後議論，保持低調務實最穩妥。`
+        });
+      }
+
+      // 4. Tianyi GuiRen & Stem Five-Combination
+      if (tianyiMap[dayStem].includes(pBranch)) {
+        score += 8;
+        reasons.push({
+          label: '天乙貴人照臨',
+          pts: '+8',
+          good: true,
+          why: `地支「${BRANCHES[pBranch]}」正是您的【天乙貴人】，遇難題會有人雪中送炭，極利見客、求職或求助長輩。`
+        });
+      }
+      if (Math.abs(pStem - dayStem) === 5) {
+        score += 6;
+        reasons.push({
+          label: '天干五合',
+          pts: '+6',
+          good: true,
+          why: `天干「${STEMS[pStem]}」與日主「${STEMS[dayStem]}」構成五合，外在氣氛和諧、容易達成共識與促成合作。`
+        });
+      }
+
+      score = Math.max(38, Math.min(98, score));
+      let grade = '平穩順遂', gradeCls = 'bg-gold/20 text-parchment border-gold/45', action = '按部就班推進既有計劃，多運用喜用神色系能令效率倍增。';
+      if (score >= 82) {
+        grade = '大吉旺運';
+        gradeCls = 'bg-jade/25 text-emerald-300 border-jade/50';
+        action = '氣場處於高峰！極適合主動出擊、簽約談判、告白、投資佈局或展開重要新計劃。';
+      } else if (score < 65) {
+        grade = '宜守待時';
+        gradeCls = 'bg-cinnabar/25 text-red-300 border-cinnabar/50';
+        action = '氣場略有波動或受沖，宜低調穩守、避免衝動消費與硬碰硬，多休息養精蓄銳。';
+      }
+
+      const topReason = reasons.find(r => r.good === false) || reasons.find(r => r.pts !== '0') || reasons[0];
+      return {
+        score, grade, gradeCls, reasons, action,
+        shortWhy: `${topReason.label}（${topReason.pts}分）：${topReason.why}`
+      };
+    }
+
+    function buildLuckCurveSeries(mode, data) {
+      const now = new Date();
+      if (mode === 'daily') {
+        const list = [];
+        for (let i = 0; i < 14; i++) {
+          const dt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + i);
+          const y = dt.getFullYear(), m = dt.getMonth() + 1, d = dt.getDate();
+          const gz = getDayGanZhi(y, m, d);
+          const ev = evaluatePeriodLuck(gz.stem, gz.branch, '當日', data);
+          list.push({
+            shortLabel: i === 0 ? '今日' : `${m}/${d}`,
+            fullTitle: `${y}年${m}月${d}日（${WEEKDAYS[dt.getDay()]} · ${STEMS[gz.stem]}${BRANCHES[gz.branch]}日）`,
+            gz: `${STEMS[gz.stem]}${BRANCHES[gz.branch]}日`,
+            ...ev
+          });
+        }
+        return list;
+      }
+
+      if (mode === 'monthly') {
+        const list = [];
+        const yStem = ((selectedAnnualYear - 4) % 10 + 10) % 10;
+        for (let m = 1; m <= 12; m++) {
+          const solarMonthIdx = (m + 10) % 12;
+          const mBranch = (solarMonthIdx + 2) % 12;
+          const mStem = ((yStem % 5) * 2 + 2 + solarMonthIdx) % 10;
+          const ev = evaluatePeriodLuck(mStem, mBranch, '當月', data);
+          list.push({
+            shortLabel: `${m}月`,
+            fullTitle: `${selectedAnnualYear}年 ${m}月（${STEMS[mStem]}${BRANCHES[mBranch]}月）`,
+            gz: `${STEMS[mStem]}${BRANCHES[mBranch]}月`,
+            ...ev
+          });
+        }
+        return list;
+      }
+
+      // yearly: 10 years around selectedAnnualYear (selected - 2 to selected + 7)
+      const list = [];
+      const startYr = selectedAnnualYear - 2;
+      for (let i = 0; i < 10; i++) {
+        const yr = startYr + i;
+        const yStem = ((yr - 4) % 10 + 10) % 10;
+        const yBranch = ((yr - 4) % 12 + 12) % 12;
+        const ev = evaluatePeriodLuck(yStem, yBranch, '當年', data);
+        list.push({
+          shortLabel: `${yr}`,
+          fullTitle: `${yr} ${STEMS[yStem]}${BRANCHES[yBranch]}${ZODIAC[yBranch]}年`,
+          gz: `${STEMS[yStem]}${BRANCHES[yBranch]}年`,
+          ...ev
+        });
+      }
+      return list;
+    }
+
+    function renderLuckCurveModule() {
+      if (!lastCalculatedPillars) return;
+      const data = lastCalculatedPillars;
+
+      // 1. Render Trio Summary Cards (每日今日 / 每月本月 / 每年選定年 + 點解)
+      const now = new Date();
+      const todayGZ = getDayGanZhi(now.getFullYear(), now.getMonth() + 1, now.getDate());
+      const todayEv = evaluatePeriodLuck(todayGZ.stem, todayGZ.branch, '今日', data);
+
+      const curYear = now.getFullYear(), curMonth = now.getMonth() + 1;
+      const curYStem = ((curYear - 4) % 10 + 10) % 10;
+      const curSolarM = (curMonth + 10) % 12;
+      const curMBranch = (curSolarM + 2) % 12;
+      const curMStem = ((curYStem % 5) * 2 + 2 + curSolarM) % 10;
+      const monthEv = evaluatePeriodLuck(curMStem, curMBranch, '本月', data);
+
+      const selYStem = ((selectedAnnualYear - 4) % 10 + 10) % 10;
+      const selYBranch = ((selectedAnnualYear - 4) % 12 + 12) % 12;
+      const yearEv = evaluatePeriodLuck(selYStem, selYBranch, `${selectedAnnualYear}年`, data);
+
+      const trio = [
+        { mode: 'daily', icon: '📅', tag: `今日運氣 · ${STEMS[todayGZ.stem]}${BRANCHES[todayGZ.branch]}日`, ev: todayEv },
+        { mode: 'monthly', icon: '🗓️', tag: `本月運氣 · ${curMonth}月(${STEMS[curMStem]}${BRANCHES[curMBranch]})`, ev: monthEv },
+        { mode: 'yearly', icon: '🌟', tag: `${selectedAnnualYear} 流年 · ${STEMS[selYStem]}${BRANCHES[selYBranch]}年`, ev: yearEv }
+      ];
+
+      document.getElementById('lc-trio-summary').innerHTML = trio.map(t => `
+        <div onclick="setLuckCurveMode('${t.mode}')" class="cursor-pointer bg-obsidian/80 hover:bg-inkLight/80 border ${luckCurveMode === t.mode ? 'border-gold/55 shadow-[0_0_14px_rgba(212,175,55,0.16)]' : 'border-gold/20'} rounded-xl p-3.5 space-y-2 transition">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-serif font-bold text-parchment">${t.icon} ${t.tag}</span>
+            <span class="font-mono text-sm font-black ${t.ev.score >= 82 ? 'text-emerald-300' : (t.ev.score < 65 ? 'text-red-300' : 'text-gold')}">${t.ev.score}分</span>
+          </div>
+          <p class="text-[11px] text-gray-300 leading-relaxed"><span class="text-gold font-bold">點解：</span>${t.ev.shortWhy}</p>
+        </div>
+      `).join('');
+
+      // 2. Build Series & Default Selected Index
+      luckCurveData = buildLuckCurveSeries(luckCurveMode, data);
+      if (luckCurveMode === 'monthly' && luckCurveSelectedIdx === 0 && selectedAnnualYear === curYear) {
+        luckCurveSelectedIdx = curMonth - 1;
+      } else if (luckCurveMode === 'yearly' && luckCurveSelectedIdx === 0) {
+        luckCurveSelectedIdx = 2; // selectedAnnualYear
+      }
+      if (luckCurveSelectedIdx >= luckCurveData.length) luckCurveSelectedIdx = 0;
+
+      const titleMap = {
+        daily: '📅 未來 14 日每日運氣曲線（點擊節點看點解）',
+        monthly: `🗓️ ${selectedAnnualYear} 年 1–12 月每月運氣曲線（點擊節點看點解）`,
+        yearly: `🌟 ${selectedAnnualYear - 2}–${selectedAnnualYear + 7} 十年每年運氣曲線（點擊節點看點解）`
+      };
+      document.getElementById('lc-chart-title').textContent = titleMap[luckCurveMode];
+
+      // Peak / Low / Average stats
+      const maxItem = luckCurveData.reduce((a, b) => b.score > a.score ? b : a, luckCurveData[0]);
+      const minItem = luckCurveData.reduce((a, b) => b.score < a.score ? b : a, luckCurveData[0]);
+      const avgScore = Math.round(luckCurveData.reduce((s, x) => s + x.score, 0) / luckCurveData.length);
+      document.getElementById('lc-chart-stats').innerHTML = `
+        <span class="px-2 py-0.5 rounded-full bg-jade/20 text-emerald-300 border border-jade/40">最高：${maxItem.shortLabel} (${maxItem.score}分)</span>
+        <span class="px-2 py-0.5 rounded-full bg-cinnabar/20 text-red-300 border border-cinnabar/40">最低：${minItem.shortLabel} (${minItem.score}分)</span>
+        <span class="px-2 py-0.5 rounded-full bg-gold/15 text-parchment border border-gold/30">平均：${avgScore}分</span>
+      `;
+
+      renderLuckCurveSVG();
+      renderLuckCurveDetail(luckCurveSelectedIdx);
+    }
+
+    function selectLuckCurveNode(idx) {
+      luckCurveSelectedIdx = idx;
+      renderLuckCurveSVG();
+      renderLuckCurveDetail(idx);
+    }
+
+    function renderLuckCurveSVG() {
+      const svg = document.getElementById('luck-curve-svg');
+      if (!svg || luckCurveData.length === 0) return;
+
+      const W = 740, H = 230;
+      const padL = 42, padR = 24, padT = 26, padB = 38;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const minY = 30, maxY = 100;
+
+      const pts = luckCurveData.map((d, i) => {
+        const x = padL + (luckCurveData.length === 1 ? plotW / 2 : (i / (luckCurveData.length - 1)) * plotW);
+        const y = padT + ((maxY - d.score) / (maxY - minY)) * plotH;
+        return { x, y, ...d, idx: i };
+      });
+
+      // Smooth cubic Bezier path
+      let linePath = `M ${pts[0].x.toFixed(1)} ${pts[0].y.toFixed(1)}`;
+      for (let i = 0; i < pts.length - 1; i++) {
+        const p0 = pts[i], p1 = pts[i + 1];
+        const cx = ((p0.x + p1.x) / 2).toFixed(1);
+        linePath += ` C ${cx} ${p0.y.toFixed(1)}, ${cx} ${p1.y.toFixed(1)}, ${p1.x.toFixed(1)} ${p1.y.toFixed(1)}`;
+      }
+      const areaPath = `${linePath} L ${pts[pts.length - 1].x.toFixed(1)} ${(H - padB).toFixed(1)} L ${pts[0].x.toFixed(1)} ${(H - padB).toFixed(1)} Z`;
+
+      // Horizontal grid lines
+      const gridLevels = [100, 80, 60, 40];
+      const gridHTML = gridLevels.map(val => {
+        const gy = padT + ((maxY - val) / (maxY - minY)) * plotH;
+        return `
+          <line x1="${padL}" y1="${gy.toFixed(1)}" x2="${W - padR}" y2="${gy.toFixed(1)}" stroke="#d4af37" stroke-opacity="${val === 80 ? '0.25' : '0.12'}" stroke-dasharray="${val === 80 ? '4 4' : '2 4'}"/>
+          <text x="${padL - 8}" y="${(gy + 4).toFixed(1)}" text-anchor="end" fill="#8b8579" font-size="10" font-family="monospace">${val}</text>
+        `;
+      }).join('');
+
+      // Nodes
+      const nodesHTML = pts.map(p => {
+        const isSel = p.idx === luckCurveSelectedIdx;
+        const fill = p.score >= 82 ? '#34d399' : (p.score < 65 ? '#f87171' : '#d4af37');
+        return `
+          <g class="cursor-pointer" onclick="selectLuckCurveNode(${p.idx})">
+            ${isSel ? `<line x1="${p.x.toFixed(1)}" y1="${p.y.toFixed(1)}" x2="${p.x.toFixed(1)}" y2="${H - padB}" stroke="#d4af37" stroke-width="1" stroke-dasharray="3 3" opacity="0.65"/>` : ''}
+            ${isSel ? `<circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="11" fill="${fill}" opacity="0.22"/>` : ''}
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="${isSel ? 6 : 4.5}" fill="${fill}" stroke="#0f1115" stroke-width="2"/>
+            <text x="${p.x.toFixed(1)}" y="${(p.y - 11).toFixed(1)}" text-anchor="middle" fill="${isSel ? '#f3e5ab' : '#cfc8b8'}" font-size="${isSel ? 11 : 9.5}" font-weight="${isSel ? 'bold' : 'normal'}" font-family="monospace">${p.score}</text>
+            <text x="${p.x.toFixed(1)}" y="${H - 14}" text-anchor="middle" fill="${isSel ? '#d4af37' : '#9ca3af'}" font-size="${isSel ? 11 : 10}" font-weight="${isSel ? 'bold' : 'normal'}" font-family="Noto Sans TC">${p.shortLabel}</text>
+            <circle cx="${p.x.toFixed(1)}" cy="${p.y.toFixed(1)}" r="18" fill="transparent"/>
+          </g>
+        `;
+      }).join('');
+
+      svg.innerHTML = `
+        <defs>
+          <linearGradient id="lcAreaGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+            <stop offset="0%" stop-color="#d4af37" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#d4af37" stop-opacity="0.01"/>
+          </linearGradient>
+        </defs>
+        ${gridHTML}
+        <path d="${areaPath}" fill="url(#lcAreaGrad)"/>
+        <path d="${linePath}" fill="none" stroke="#d4af37" stroke-width="2.5" stroke-linecap="round"/>
+        ${nodesHTML}
+      `;
+    }
+
+    function renderLuckCurveDetail(idx) {
+      const box = document.getElementById('lc-selected-detail');
+      const item = luckCurveData[idx];
+      if (!box || !item) return;
+
+      const modeTag = luckCurveMode === 'daily' ? '每日運氣詳解' : (luckCurveMode === 'monthly' ? '每月運氣詳解' : '每年運氣詳解');
+      box.innerHTML = `
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-gold/15 pb-3">
+          <div>
+            <span class="text-[11px] text-gold tracking-widest uppercase">${modeTag}</span>
+            <h4 class="font-serif text-lg sm:text-xl font-bold text-parchment mt-0.5">${item.fullTitle}</h4>
+          </div>
+          <div class="flex items-center gap-2.5">
+            <span class="px-3 py-1 rounded-full text-xs font-bold border ${item.gradeCls}">${item.grade}</span>
+            <span class="font-mono text-2xl font-black text-parchment">${item.score}<span class="text-xs text-gold font-normal ml-0.5">分</span></span>
+          </div>
+        </div>
+
+        <div class="space-y-2.5">
+          <div class="text-xs font-bold text-gold tracking-widest">🔍 點解會係 ${item.score} 分？（命理原因逐項拆解）</div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-2.5">
+            ${item.reasons.map(r => {
+              const badgeCls = r.good === true
+                ? 'bg-jade/20 text-emerald-300 border-jade/40'
+                : (r.good === false ? 'bg-cinnabar/20 text-red-300 border-cinnabar/45' : 'bg-inkLight text-gray-300 border-white/15');
+              return `
+                <div class="bg-obsidian/80 border border-gold/15 rounded-xl p-3 space-y-1">
+                  <div class="flex items-center justify-between gap-2">
+                    <span class="font-serif font-bold text-xs text-parchment">${r.label}</span>
+                    <span class="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full border ${badgeCls}">${r.pts} 分</span>
+                  </div>
+                  <p class="text-xs text-gray-300 leading-relaxed">${r.why}</p>
+                </div>
+              `;
+            }).join('')}
+          </div>
+        </div>
+
+        <div class="bg-jade/10 border border-jade/30 rounded-xl p-3.5">
+          <div class="text-xs font-bold text-emerald-300 mb-1">💡 趨吉避凶行動建議</div>
+          <p class="text-xs sm:text-sm text-gray-200 leading-relaxed">${item.action}</p>
         </div>
       `;
     }

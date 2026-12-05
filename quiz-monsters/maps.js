@@ -6,6 +6,7 @@
  *   South America (7), Antarctica (5)
  * - 4 Corner Areas (TUNDRA, ZONE, OCEAN, BADLANDS)
  *   and NORTH_KOREA are detached and accessible ONLY via Fly.
+ * - All 17 Island Nations are surrounded by water (W) and require Surf.
  * - Regional Water & Deep-Sea Encounters divided across all 8 worlds.
  ********************************************************************/
 
@@ -129,6 +130,18 @@ const ANTARCTICA_MAP_IDS = new Set([
   'PARADISE_BAY', 'DRAKE_ICEBERG', 'WEDDELL_PACK', 'ROSS_SHELF', 'VOSTOK_DOME'
 ]);
 
+// All 17 Island Nations (surrounded by water; accessible only after Surf is unlocked)
+const ISLAND_NATION_MAP_IDS = new Set([
+  // East Asia
+  'TAIWAN', 'JAPAN',
+  // West Europe
+  'UK', 'IRELAND',
+  // North America / Caribbean
+  'BAHAMAS', 'CUBA', 'JAMAICA', 'HAITI', 'DOMINICAN_REPUBLIC',
+  // Oceania
+  'AUSTRALIA', 'NEW_ZEALAND', 'TUVALU', 'SAMOA', 'FIJI', 'TONGA', 'VANUATU', 'SOLOMON_ISLANDS'
+]);
+
 const ULTRA_BEAST_IDS = new Set([
   'nihilego', 'buzzwole', 'pheromosa', 'xurkitree', 'celesteela', 'kartana', 'guzzlord'
 ]);
@@ -215,13 +228,13 @@ const FALLBACK_AREA_META = {
 };
 
 const REGION_PORTAL_TIERS = [
-  { id: 'EAST_ASIA',       name: 'EAST ASIA REGION',       hubMap: 'HONG_KONG',    requiredDex: 50 },
-  { id: 'WEST_EUROPE',     name: 'WEST EUROPE REGION',     hubMap: 'UK',           requiredDex: 60 },
-  { id: 'NORTH_AMERICA',   name: 'NORTH AMERICA REGION',   hubMap: 'CANADA',       requiredDex: 70 },
-  { id: 'SOUTHERN_AFRICA', name: 'SOUTHERN AFRICA REGION', hubMap: 'SOUTH_AFRICA', requiredDex: 80 },
-  { id: 'OCEANIA',         name: 'OCEANIA REGION',         hubMap: 'AUSTRALIA',    requiredDex: 90 },
-  { id: 'SOUTH_AMERICA',   name: 'SOUTH AMERICA REGION',   hubMap: 'ECUADOR',      requiredDex: 100 },
-  { id: 'ANTARCTICA',      name: 'ANTARCTICA REGION',      hubMap: 'PARADISE_BAY', requiredDex: 110 }
+  { id: 'EAST_ASIA',       name: 'EAST ASIA REGION',       hubMap: 'HONG_KONG',   requiredDex: 50 },
+  { id: 'WEST_EUROPE',     name: 'WEST EUROPE REGION',     hubMap: 'UK',          requiredDex: 60 },
+  { id: 'NORTH_AMERICA',   name: 'NORTH AMERICA REGION',   hubMap: 'CANADA',      requiredDex: 70 },
+  { id: 'SOUTHERN_AFRICA', name: 'SOUTHERN AFRICA REGION', hubMap: 'SOUTH_AFRICA',requiredDex: 80 },
+  { id: 'OCEANIA',         name: 'OCEANIA REGION',         hubMap: 'AUSTRALIA',   requiredDex: 90 },
+  { id: 'SOUTH_AMERICA',   name: 'SOUTH AMERICA REGION',   hubMap: 'ECUADOR',     requiredDex: 100 },
+  { id: 'ANTARCTICA',      name: 'ANTARCTICA REGION',      hubMap: 'PARADISE_BAY',requiredDex: 110 }
 ];
 
 const LEGENDARY_MONSTER_IDS = new Set([
@@ -1783,7 +1796,7 @@ const WORLD_MAPS = {
   HONG_KONG: {
     id: 'HONG_KONG',
     name: 'Ivory Metro',
-    subtitle: 'N: Vermilion Wall • E: Viridian Isle • W: Gilded Casino • PORTAL: Beige Village',
+    subtitle: 'N: Vermilion Wall • E(SWIM): Viridian Isle • W: Gilded Casino • PORTAL: Beige Village',
     region: 'EAST_ASIA',
     theme: { groundA: '#1e293b', groundB: '#334155', path: '#f43f5e', grass: '#0d9488', grassTip: '#2dd4bf', tree: '#0f172a', treeTop: '#fb7185', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#0f172a' },
     encounters: ['mienfoo', 'stufful', 'greavard', 'patrat', 'pidove', 'trubbish'],
@@ -1797,8 +1810,8 @@ const WORLD_MAPS = {
       "H........P........P........H",
       "H.GGGGGG.P.PPPPPP.P.GGGGGG.H",
       "H........P.P....P.P........H",
-      "EPPPPPPPPP.P....P.PPPPPPPPPE",
-      "EPPPPPPPPP.P....P.PPPPPPPPPE",
+      "EPPPPPPPPP.P....P.PPPPPPWWWE",
+      "EPPPPPPPPP.P....P.PPPPPPWWWE",
       "H........P.PPPPPP.P........H",
       "HWWWWWWWWP........PWWWWWWWWH",
       "HWWWWWWWWBBBBBBBBBBWWWWWWWWH",
@@ -1909,7 +1922,7 @@ const WORLD_MAPS = {
   CHINA: {
     id: 'CHINA',
     name: 'Vermilion Wall',
-    subtitle: 'S: Ivory Metro • N: Khaki Steppe • E: Monster Island',
+    subtitle: 'S: Ivory Metro • N: Khaki Steppe • E(SWIM): Monster Island',
     region: 'EAST_ASIA',
     theme: { groundA: '#7f1d1d', groundB: '#991b1b', path: '#facc15', grass: '#b91c1c', grassTip: '#fde047', tree: '#450a0a', treeTop: '#ef4444', rock: '#57534e', rockLight: '#d6d3d1', rockDark: '#1c1917' },
     encounters: ['pancham', 'axew', 'drampa', 'falinks', 'darumaka', 'charcadet', 'sawk'],
@@ -1923,8 +1936,8 @@ const WORLD_MAPS = {
       "R........P..ZZZZ..P........R",
       "R..ZZZZ..P..ZZZZ..P..ZZZZ..R",
       "R........PPPPPPPPPP........R",
-      "R...........PPPPPPPPPPPPPPPE",
-      "R...........PPPPPPPPPPPPPPPE",
+      "R...........PPPPPPPPPPPPWWWE",
+      "R...........PPPPPPPPPPPPWWWE",
       "R..GGGG..PPPPPPPPPP..GGGG..R",
       "R..GGGG..P........P..GGGG..R",
       "R........P..FFFF..P........R",
@@ -1963,31 +1976,31 @@ const WORLD_MAPS = {
   TAIWAN: {
     id: 'TAIWAN',
     name: 'Viridian Isle',
-    subtitle: 'W: Ivory Metro • N: Monster Island • PLUM BLOSSOMS',
+    subtitle: 'SWIM EXITS: W-Ivory Metro • N-Monster Island • PLUM BLOSSOMS',
     region: 'EAST_ASIA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#fcd34d', grass: '#15803d', grassTip: '#86efac', tree: '#064e3b', treeTop: '#34d399', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['pansage', 'applin', 'poltchageist', 'sewaddle', 'petilil', 'fomantis', 'ledyba', 'spinarak'],
     rows: [
-      "TTTTTTTTTTTTTEETTTTTTTTTTTTT",
-      "T..OO..GGGG..PP..GGGG..OO..T",
-      "T......GGGG.PPPP.GGGG..OO..T",
-      "T..OO.......P..P.......RR..T",
-      "T......PPPPPP..PPPPPP......T",
-      "T..GGGGP....O..O....PGGGG..T",
-      "T..GGGGP............PGGGG..T",
-      "T......P..OO....OO..P......T",
-      "T......PPPPPPPPPPPPPP......T",
-      "EPPPPPPPPPPPPPPPP..........T",
-      "EPPPPPPPPPPPPPPPP..........T",
-      "T......PPPPPPPPPPPPPP......T",
-      "TWWWWWWP............P..OO..T",
-      "TWWWWWWP....O..O....P..OO..T",
-      "TWWWWWWPPPPPPPPPPPPPP......T",
-      "T...........P..P...........T",
-      "T......GGGG.PPPP.GGGG......T",
-      "T......GGGG......GGGG......T",
-      "TWWWWWWWWWWWWWWWWWWWWWWWWWWT",
-      "TTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW..OO..GGGG....GGGG..OO..WW",
+      "WW......GGGGPPPPGGGG..OO..WW",
+      "WW..OO......P..P......RR..WW",
+      "WW.....PPPPPP..PPPPPP.....WW",
+      "WW.GGGGP....O..O....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "EWW....P....PPPP....P.....WW",
+      "EWW....P....PPPP....P.....WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW.GGGGP............P..OO.WW",
+      "WW.GGGGP....O..O....P..OO.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..........P..P..........WW",
+      "WW.....GGGG.PPPP.GGGG.....WW",
+      "WW.....GGGG......GGGG.....WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
     ],
     exits: {
       west:  { targetMap: 'HONG_KONG', spawnX: 26, spawnY: 9 },
@@ -2016,31 +2029,31 @@ const WORLD_MAPS = {
   JAPAN: {
     id: 'JAPAN',
     name: 'Monster Island',
-    subtitle: 'W: Vermilion Wall • S: Viridian Isle • N: Electric Plaza',
+    subtitle: 'SWIM EXITS: W-Vermilion Wall • S-Viridian Isle • N-Electric Plaza',
     region: 'EAST_ASIA',
     theme: { groundA: '#4c1d95', groundB: '#5b21b6', path: '#fbcfe8', grass: '#be185d', grassTip: '#f9a8d4', tree: '#3b0764', treeTop: '#f472b6', rock: '#64748b', rockLight: '#f8fafc', rockDark: '#1e293b' },
     encounters: ['panpour', 'tatsugiri', 'dondozo', 'zorua', 'throh', 'cherubi'],
     rows: [
-      "JJJJJJJJJJJJJEEJJJJJJJJJJJJJ",
-      "J..JJ..GGGG..PP..GGGG..SS..J",
-      "J......GGGG.PPPP.GGGG..SS..J",
-      "J..JJ.......P..P...........J",
-      "J......PPPPPP..PPPPPP......J",
-      "J..GGGGP...RRRRRR...PGGGG..J",
-      "J..GGGGP..RIIIIIIR..PGGGG..J",
-      "J......P..RIIIIIIR..P......J",
-      "J......PPPPPPPPPPPPPP......J",
-      "EPPPPPPPPPPPPPPPP..........J",
-      "EPPPPPPPPPPPPPPPP..........J",
-      "J......PPPPPPPPPPPPPP......J",
-      "J..SS..P....J..J....P..JJ..J",
-      "J..SS..P............P..JJ..J",
-      "J......PPPPPPPPPPPPPP......J",
-      "J...........P..P...........J",
-      "J......GGGG.PPPP.GGGG......J",
-      "J..JJ..GGGG..PP..GGGG..JJ..J",
-      "J............PP............J",
-      "JJJJJJJJJJJJJEEJJJJJJJJJJJJJ"
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW..JJ..GGGGPPPPGGGG..SS..WW",
+      "WW..JJ..GGGGP..PGGGG..SS..WW",
+      "WW.....PPPPPP..PPPPPP.....WW",
+      "WW.GGGGP...RRRRRR...PGGGG.WW",
+      "WW.GGGGP..RIIIIIIR..PGGGG.WW",
+      "WW.....P..RIIIIIIR..P.....WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "EWW....PPPPPPPPPP.........WW",
+      "EWW....PPPPPPPPPP.........WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..SS.P....J..J....P.JJ..WW",
+      "WW..SS.P............P.JJ..WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..........P..P..........WW",
+      "WW.....GGGG.PPPP.GGGG.....WW",
+      "WW..JJ.GGGG..PP..GGGG.JJ..WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       west:  { targetMap: 'CHINA',       spawnX: 26, spawnY: 9 },
@@ -2070,7 +2083,7 @@ const WORLD_MAPS = {
   SOUTH_KOREA: {
     id: 'SOUTH_KOREA',
     name: 'Electric Plaza',
-    subtitle: 'S: Monster Island • KIMCHI ONGGI JARS & ESPORTS ARENA',
+    subtitle: 'S(SWIM): Monster Island • KIMCHI ONGGI JARS & ESPORTS ARENA',
     region: 'EAST_ASIA',
     theme: { groundA: '#1e1b4b', groundB: '#312e81', path: '#93c5fd', grass: '#1d4ed8', grassTip: '#60a5fa', tree: '#0f172a', treeTop: '#ec4899', rock: '#334155', rockLight: '#e2e8f0', rockDark: '#0f172a' },
     encounters: ['joltik', 'emolga', 'dedenne', 'togedemaru', 'morpeko', 'pawmi', 'klink', 'tynamo'],
@@ -2093,7 +2106,7 @@ const WORLD_MAPS = {
       "H..kk.......P..P.......YY..H",
       "H......GGGG.PPPP.GGGG......H",
       "H..kk..GGGG..PP..GGGG..YY..H",
-      "H............PP............H",
+      "H...........WWWW...........H",
       "HHHHHHHHHHHHHEEHHHHHHHHHHHHH"
     ],
     exits: {
@@ -2219,31 +2232,31 @@ const WORLD_MAPS = {
   UK: {
     id: 'UK',
     name: 'Royal Wharf',
-    subtitle: 'W: Clover Causeway • E: Tangerine Polder • S: Lavender Fields • PORTAL: Beige Village',
+    subtitle: 'SWIM EXITS: W-Clover Causeway • E-Tangerine Polder • S-Lavender Fields',
     region: 'WEST_EUROPE',
     theme: { groundA: '#1e293b', groundB: '#334155', path: '#cbd5e1', grass: '#15803d', grassTip: '#4ade80', tree: '#0f172a', treeTop: '#16a34a', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#0f172a' },
     encounters: ['hoothoot', 'togepi', 'grookey', 'scorbunny', 'sobble', 'stonjourner', 'sinistea'],
     rows: [
-      "HHHHHHHHHHHHHHHHHHHHHHHHHHHH",
-      "H..NNNN..PPPPPPPPPP..NNNN..H",
-      "H.GGGGGG.P..HHHH..P.GGGGGG.H",
-      "H.GGGGGG.P..HDDH..P.GGGGGG.H",
-      "H........P........P........H",
-      "H..NNNN..PPPPPPPPPP..NNNN..H",
-      "H........P........P........H",
-      "H.GGGGGG.P.PPPPPP.P.GGGGGG.H",
-      "H........P.P....P.P........H",
-      "EPPPPPPPPP.P....P.PPPPPPPPPE",
-      "EPPPPPPPPP.P....P.PPPPPPPPPE",
-      "H........P.PPPPPP.P........H",
-      "HWWWWWWWWP........PWWWWWWWWH",
-      "HWWWWWWWWBBBBBBBBBBWWWWWWWWH",
-      "HWWWWWWWWPPPPPPPPPPWWWWWWWWH",
-      "H..NNNN......PP......NNNN..H",
-      "H.GGGGGGG.PPPPPPPP.GGGGGGG.H",
-      "H.GGGGGGG.P..FF..P.GGGGGGG.H",
-      "H.........P..PP..P.........H",
-      "HHHHHHHHHHHHHEEHHHHHHHHHHHHH"
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW.GGGG.PP..HHHH..PP.GGGG.WW",
+      "WW.GGGG.PP..HDDH..PP.GGGG.WW",
+      "WW......P..........P......WW",
+      "WW..NN..PPPPPPPPPPPP..NN..WW",
+      "WW......P..........P......WW",
+      "WW.GGGG.P..PPPPPP..P.GGGG.WW",
+      "WW......P..P....P..P......WW",
+      "EWW.....PPPP....PPPP.....WWE",
+      "EWW.....PPPP....PPPP.....WWE",
+      "WW......PPPPPPPPPPPP......WW",
+      "WW.GGGG.P..........P.GGGG.WW",
+      "WW.GGGG.PPPPPPPPPPPP.GGGG.WW",
+      "WW..NN......P..P......NN..WW",
+      "WW.GGGG...PPPPPPPP...GGGG.WW",
+      "WW.GGGG...P..FF..P...GGGG.WW",
+      "WW........P..PP..P........WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       west:  { targetMap: 'IRELAND',     spawnX: 26, spawnY: 9 },
@@ -2259,7 +2272,7 @@ const WORLD_MAPS = {
       {
         id: 'uk_nurse_joy', name: 'NURSE JOY (UK)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4,
         skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true,
-        fact: "NURSE JOY: Welcome to Royal Wharf! Your party is fully restored! Step onto the 2x2 Portal in the center to warp back to Beige Village!"
+        fact: "NURSE JOY: Welcome to Royal Wharf! Your party is fully restored! Surf across the surrounding ocean waters to explore Ireland, France, and the Netherlands!"
       }
     ]
   },
@@ -2268,31 +2281,31 @@ const WORLD_MAPS = {
   IRELAND: {
     id: 'IRELAND',
     name: 'Clover Causeway',
-    subtitle: 'E: Royal Wharf • BASALT COLUMNS & LUSH MEADOWS',
+    subtitle: 'SWIM EXITS: E-Royal Wharf • BASALT COLUMNS & LUSH MEADOWS',
     region: 'WEST_EUROPE',
     theme: { groundA: '#14532d', groundB: '#166534', path: '#d6d3d1', grass: '#15803d', grassTip: '#86efac', tree: '#052e16', treeTop: '#22c55e', rock: '#334155', rockLight: '#94a3b8', rockDark: '#0f172a' },
     encounters: ['deerling', 'skiddo', 'skwovet'],
     rows: [
-      "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
-      "R..FF..GGGG......GGGG..FF..R",
-      "R......GGGG.PPPP.GGGG......R",
-      "R..FF.......P..P.......FF..R",
-      "R......PPPPPP..PPPPPP......R",
-      "R..GGGGP....F..F....PGGGG..R",
-      "R..GGGGP....WWWW....PGGGG..R",
-      "R......P..FFWWWWFF..P......R",
-      "R......PPPPPPPPPPPPPP......R",
-      "R...........PPPPPPPPPPPPPPPE",
-      "R...........PPPPPPPPPPPPPPPE",
-      "R......PPPPPPPPPPPPPP......R",
-      "R..GGGGP....R..R....PGGGG..R",
-      "R..GGGGP............PGGGG..R",
-      "R......PPPPPPPPPPPPPP......R",
-      "R..FF.......P..P.......FF..R",
-      "R......GGGG.PPPP.GGGG......R",
-      "R..FF..GGGG......GGGG..FF..R",
-      "RWWWWWWWWWWWWWWWWWWWWWWWWWWR",
-      "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW..FF..GGGG....GGGG..FF..WW",
+      "WW......GGGGPPPPGGGG......WW",
+      "WW..FF......P..P......FF..WW",
+      "WW.....PPPPPP..PPPPPP.....WW",
+      "WW.GGGGP....F..F....PGGGG.WW",
+      "WW.GGGGP....WWWW....PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..........PPPP.........WWE",
+      "WW..........PPPP.........WWE",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW.GGGGP....R..R....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..FF......P..P......FF..WW",
+      "WW.....GGGG.PPPP.GGGG.....WW",
+      "WW..FF.GGGG......GGGG.FF..WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
     ],
     exits: {
       east: { targetMap: 'UK', spawnX: 1, spawnY: 9 }
@@ -2315,26 +2328,26 @@ const WORLD_MAPS = {
   FRANCE: {
     id: 'FRANCE',
     name: 'Lavender Fields',
-    subtitle: 'N: Royal Wharf • E: Copper Square • S: Saffron Sierra',
+    subtitle: 'N(SWIM): Royal Wharf • E: Copper Square • S: Saffron Sierra • PORTAL: Beige Village',
     region: 'WEST_EUROPE',
     theme: { groundA: '#4c1d95', groundB: '#5b21b6', path: '#fef08a', grass: '#6d28d9', grassTip: '#d8b4fe', tree: '#2e1065', treeTop: '#a855f7', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#1e293b' },
     encounters: ['flabebe', 'furfrou', 'indeedee'],
     rows: [
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT",
-      "T..FF..GGGG..PP..GGGG..FF..T",
-      "T......GGGG.PPPP.GGGG......T",
-      "T..FF.......P..P.......FF..T",
-      "T......PPPPPP..PPPPPP......T",
-      "T..GGGGP....A..A....PGGGG..T",
-      "T..GGGGP....FFFF....PGGGG..T",
-      "T......P..AAFFFFAA..P......T",
-      "T......PPPPPPPPPPPPPP......T",
-      "T...........PPPPPPPPPPPPPPPE",
-      "T...........PPPPPPPPPPPPPPPE",
-      "T......PPPPPPPPPPPPPP......T",
-      "T..GGGGP....F..F....PGGGG..T",
-      "T..GGGGP............PGGGG..T",
-      "T......PPPPPPPPPPPPPP......T",
+      "T...........WWWW...........T",
+      "T.GGGGGG.P..HHHH..P.GGGGGG.T",
+      "T.GGGGGG.P..HDDH..P.GGGGGG.T",
+      "T........P........P........T",
+      "T..FF....PPPPPPPPPP....FF..T",
+      "T........P........P........T",
+      "T.GGGGGG.P.PPPPPP.P.GGGGGG.T",
+      "T........P.P....P.P........T",
+      "T........P.P....P.PPPPPPPPPE",
+      "T........P.P....P.PPPPPPPPPE",
+      "T........P.PPPPPP.P........T",
+      "T..GGGG..P........P..GGGG..T",
+      "T..GGGG..PPPPPPPPPP..GGGG..T",
+      "T...........P..P...........T",
       "T..FF.......P..P.......FF..T",
       "T......GGGG.PPPP.GGGG......T",
       "T..FF..GGGG..PP..GGGG..FF..T",
@@ -2356,6 +2369,11 @@ const WORLD_MAPS = {
         id: 'france_physicist_curie', name: 'MADAME CURIE', topic: 'PHYSICIST • RADIOACTIVITY', x: 16, y: 11,
         skinColor: '#fde68a', hatColor: '#7e22ce', shirtColor: '#f3e8ff',
         fact: "MADAME CURIE: I discovered Polonium and Radium! Radioactive decay occurs when an unstable atomic nucleus emits alpha, beta, or gamma radiation!"
+      },
+      {
+        id: 'fr_nurse_joy', name: 'NURSE JOY (FRANCE)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4,
+        skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true,
+        fact: "NURSE JOY: Welcome to Lavender Fields, the West Europe Hub! Your party is fully restored! Unlock Surf at 70 Dex to cross the English Channel to the UK and Ireland!"
       }
     ]
   },
@@ -2518,7 +2536,7 @@ const WORLD_MAPS = {
   NETHERLANDS: {
     id: 'NETHERLANDS',
     name: 'Tangerine Polder',
-    subtitle: 'W: Royal Wharf • S: Copper Square',
+    subtitle: 'W(SWIM): Royal Wharf • S: Copper Square',
     region: 'WEST_EUROPE',
     theme: { groundA: '#047857', groundB: '#065f46', path: '#fde047', grass: '#16a34a', grassTip: '#f97316', tree: '#064e3b', treeTop: '#fb923c', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['roselia', 'surskit', 'wingull', 'gossifleur', 'comfey', 'scatterbug', 'tarountula'],
@@ -2532,8 +2550,8 @@ const WORLD_MAPS = {
       "W..GGGGP............PGGGG..W",
       "W......P..nn....nn..P......W",
       "W......PPPPPPPPPPPPPP......W",
-      "EPPPPPPPPPPPPPPPP..........W",
-      "EPPPPPPPPPPPPPPPP..........W",
+      "EWWWPPPPPPPPPPPPP..........W",
+      "EWWWPPPPPPPPPPPPP..........W",
       "W......PPPPPPPPPPPPPP......W",
       "W..GGGGP....n..n....PGGGG..W",
       "W..GGGGP............PGGGG..W",
@@ -2604,7 +2622,7 @@ const WORLD_MAPS = {
     subtitle: 'S: Rust Canyon • 2x2 PORTAL: Beige Village',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#7f1d1d', groundB: '#991b1b', path: '#fef3c7', grass: '#14532d', grassTip: '#4ade80', tree: '#450a0a', treeTop: '#ef4444', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#0f172a' },
-    encounters: ['spheal', 'cubchoo', 'basculin', 'ursaring'],
+    encounters: ['spheal', 'cubchoo', 'basculin', 'teddiursa'],
     rows: [
       "mmmmmmmmmmmmmmmmmmmmmmmmmmmm",
       "m..mmmm..PPPPPPPPPP..mmmm..m",
@@ -2641,7 +2659,7 @@ const WORLD_MAPS = {
   USA: {
     id: 'USA',
     name: 'Rust Canyon',
-    subtitle: 'N: Maple Boreal • W: Ochre Pyramid • E: Turquoise Cay • S: Coral Malecon',
+    subtitle: 'N: Maple Boreal • S: Ochre Pyramid • W(SWIM): Coral Malecon • E(SWIM): Maroon Peak',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#1e3a8a', groundB: '#1d4ed8', path: '#f8fafc', grass: '#15803d', grassTip: '#86efac', tree: '#0f172a', treeTop: '#38bdf8', rock: '#78350f', rockLight: '#fca5a5', rockDark: '#451a03' },
     encounters: ['taillow', 'tyrunt', 'rockruff', 'yungoos', 'rufflet'],
@@ -2655,8 +2673,8 @@ const WORLD_MAPS = {
       "R..GGGGP............PGGGG..R",
       "R......P..ss....ss..P......R",
       "R......PPPPPPPPPPPPPP......R",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
+      "EWWWPPPPPPPPPPPPPPPPPPPPWWWE",
+      "EWWWPPPPPPPPPPPPPPPPPPPPWWWE",
       "R......PPPPPPPPPPPPPP......R",
       "R..GGGGP....s..s....PGGGG..R",
       "R..GGGGP............PGGGG..R",
@@ -2668,10 +2686,10 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRREERRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'CANADA',  spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'MEXICO',  spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'BAHAMAS', spawnX: 1,  spawnY: 9 },
-      south: { targetMap: 'CUBA',    spawnX: 13, spawnY: 1 }
+      north: { targetMap: 'CANADA', spawnX: 13, spawnY: 18 },
+      south: { targetMap: 'MEXICO', spawnX: 13, spawnY: 1 },
+      west:  { targetMap: 'CUBA',   spawnX: 26, spawnY: 9 },
+      east:  { targetMap: 'HAITI',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       { id: 'usa_physicist_feynman', name: 'PROF. FEYNMAN', topic: 'QUANTUM ELECTRODYNAMICS', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#1d4ed8', shirtColor: '#f8fafc', fact: "PROF. FEYNMAN: Surely you're joking! Feynman diagrams visualize how subatomic particles interact by exchanging virtual photons!" },
@@ -2683,13 +2701,13 @@ const WORLD_MAPS = {
   MEXICO: {
     id: 'MEXICO',
     name: 'Ochre Pyramid',
-    subtitle: 'E: Rust Canyon • AGAVE HIGHLANDS & CENOTES',
+    subtitle: 'N: Rust Canyon • E(SWIM): Topaz Cove • AGAVE HIGHLANDS & CENOTES',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#b45309', groundB: '#92400e', path: '#fde047', grass: '#15803d', grassTip: '#4ade80', tree: '#451a03', treeTop: '#22c55e', rock: '#78350f', rockLight: '#fcd34d', rockDark: '#451a03' },
-    encounters: ['ludicolo', 'maractus', 'hawlucha', 'capsakid'],
+    encounters: ['lotad', 'maractus', 'hawlucha', 'capsakid'],
     rows: [
-      "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
-      "R..ff..GGGG......GGGG..CC..R",
+      "RRRRRRRRRRRRREERRRRRRRRRRRRR",
+      "R..ff..GGGG..PP..GGGG..CC..R",
       "R......GGGG.PPPP.GGGG......R",
       "R..ff.......P..P.......CC..R",
       "R......PPPPPP..PPPPPP......R",
@@ -2697,8 +2715,8 @@ const WORLD_MAPS = {
       "R..GGGGP............PGGGG..R",
       "R......P..ff....ff..P......R",
       "R......PPPPPPPPPPPPPP......R",
-      "R...........PPPPPPPPPPPPPPPE",
-      "R...........PPPPPPPPPPPPPPPE",
+      "R...........PPPPPPPPPPPPWWWE",
+      "R...........PPPPPPPPPPPPWWWE",
       "R......PPPPPPPPPPPPPP......R",
       "R..GGGGP....C..C....PGGGG..R",
       "R..GGGGP............PGGGG..R",
@@ -2710,7 +2728,8 @@ const WORLD_MAPS = {
       "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
     ],
     exits: {
-      east: { targetMap: 'USA', spawnX: 1, spawnY: 9 }
+      north: { targetMap: 'USA',                spawnX: 13, spawnY: 18 },
+      east:  { targetMap: 'DOMINICAN_REPUBLIC', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       { id: 'mx_chemist_molina', name: 'DR. MARIO MOLINA', topic: 'ATMOSPHERIC CHEMIST • OZONE LAYER', x: 13, y: 8, skinColor: '#e59866', hatColor: '#16a34a', shirtColor: '#f8fafc', fact: "DR. MARIO MOLINA: My research showed how CFC gases catalytically destroy stratospheric Ozone (O3), which shields Earth from ultraviolet radiation!" },
@@ -2722,34 +2741,34 @@ const WORLD_MAPS = {
   BAHAMAS: {
     id: 'BAHAMAS',
     name: 'Turquoise Cay',
-    subtitle: 'W: Rust Canyon • CONCH SALAD & FESTIVAL MUSEUM',
+    subtitle: 'SWIM EXITS: S-Maroon Peak • CONCH SALAD & FESTIVAL MUSEUM',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#0284c7', groundB: '#0369a1', path: '#fef08a', grass: '#0d9488', grassTip: '#5eead4', tree: '#14532d', treeTop: '#4ade80', rock: '#f472b6', rockLight: '#fce7f3', rockDark: '#be185d' },
-    encounters: ['pyukumuku', 'bruxish', 'brionne'],
+    encounters: ['pyukumuku', 'bruxish','clamperl'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "W..qq..GGGG......GGGG..qq..W",
-      "W......GGGG.PPPP.GGGG......W",
-      "W..qq.......P..P.......qq..W",
-      "W......PPPPPP..PPPPPP......W",
-      "W..GGGGP....q..q....PGGGG..W",
-      "W..GGGGP............PGGGG..W",
-      "W......P..qq....qq..P......W",
-      "W......PPPPPPPPPPPPPP......W",
-      "EPPPPPPPPPPPPPPPP..........W",
-      "EPPPPPPPPPPPPPPPP..........W",
-      "W......PPPPPPPPPPPPPP......W",
-      "W..GGGGP....q..q....PGGGG..W",
-      "W..GGGGP............PGGGG..W",
-      "W......PPPPPPPPPPPPPP......W",
-      "W..qq.......P..P.......qq..W",
-      "W......GGGG.PPPP.GGGG......W",
-      "W..qq..GGGG......GGGG..qq..W",
-      "W..........................W",
-      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW..qq..GGGG....GGGG..qq..WW",
+      "WW......GGGGPPPPGGGG......WW",
+      "WW..qq......P..P......qq..WW",
+      "WW.....PPPPPP..PPPPPP.....WW",
+      "WW.GGGGP....q..q....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..........PPPP..........WW",
+      "WW..........PPPP..........WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW.GGGGP....q..q....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..qq......P..P......qq..WW",
+      "WW.....GGGG.PPPP.GGGG.....WW",
+      "WW..qq.GGGG..PP..GGGG.qq..WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
-      west: { targetMap: 'USA', spawnX: 26, spawnY: 9 }
+      south: { targetMap: 'HAITI', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       { id: 'bs_nassau_curator', name: 'CURATOR MARCUS (NASSAU)', topic: 'JUNKANOO FESTIVAL MUSEUM & CONCH', x: 13, y: 8, skinColor: '#784212', hatColor: '#f43f5e', shirtColor: '#fde047', fact: "CURATOR MARCUS: Welcome to Nassau's Junkanoo Festival Museum! Fresh Bahamian conch salad uses citrus acid (lime juice) to denature proteins in raw queen conch—just like ceviche!" }
@@ -2760,36 +2779,35 @@ const WORLD_MAPS = {
   CUBA: {
     id: 'CUBA',
     name: 'Coral Malecon',
-    subtitle: 'N: Rust Canyon • W: Verdant Ridge • E: Maroon Peak',
+    subtitle: 'SWIM EXITS: N-Verdant Ridge • E-Rust Canyon',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#0f766e', groundB: '#115e59', path: '#fde68a', grass: '#15803d', grassTip: '#86efac', tree: '#064e3b', treeTop: '#22c55e', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['oricorio', 'squawkabilly', 'flamigo'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
-      "W..aa..GGGG..PP..GGGG..aa..W",
-      "W......GGGG.PPPP.GGGG......W",
-      "W..aa.......P..P.......aa..W",
-      "W......PPPPPP..PPPPPP......W",
-      "W..GGGGP....a..a....PGGGG..W",
-      "W..GGGGP............PGGGG..W",
-      "W......P..aa....aa..P......W",
-      "W......PPPPPPPPPPPPPP......W",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
-      "W......PPPPPPPPPPPPPP......W",
-      "W..GGGGP....a..a....PGGGG..W",
-      "W..GGGGP............PGGGG..W",
-      "W......PPPPPPPPPPPPPP......W",
-      "W..aa.......P..P.......aa..W",
-      "W......GGGG.PPPP.GGGG......W",
-      "W..aa..GGGG......GGGG..aa..W",
-      "W..........................W",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW..aa..GGGG....GGGG..aa..WW",
+      "WW......GGGGPPPPGGGG......WW",
+      "WW..aa......P..P......aa..WW",
+      "WW.....PPPPPP..PPPPPP.....WW",
+      "WW.GGGGP....a..a....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..........PPPP.........WWE",
+      "WW..........PPPP.........WWE",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW.GGGGP....a..a....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..aa......P..P......aa..WW",
+      "WW.....GGGG.PPPP.GGGG.....WW",
+      "WW..aa.GGGG......GGGG.aa..WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
     ],
     exits: {
-      north: { targetMap: 'USA',     spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'JAMAICA', spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'HAITI',   spawnX: 1,  spawnY: 9 }
+      north: { targetMap: 'JAMAICA', spawnX: 13, spawnY: 18 },
+      east:  { targetMap: 'USA',     spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       { id: 'cu_doctor_finlay', name: 'DR. CARLOS FINLAY', topic: 'EPIDEMIOLOGIST • VECTOR BIOLOGY', x: 13, y: 8, skinColor: '#f5cba7', hatColor: '#f8fafc', shirtColor: '#38bdf8', fact: "DR. CARLOS FINLAY: In Havana, I discovered that Yellow Fever is transmitted by Aedes aegypti mosquitoes, founding modern vector epidemiology!" }
@@ -2800,34 +2818,34 @@ const WORLD_MAPS = {
   JAMAICA: {
     id: 'JAMAICA',
     name: 'Verdant Ridge',
-    subtitle: 'E: Coral Malecon • REGGAE ACOUSTICS & CLOUD FORESTS',
+    subtitle: 'SWIM EXITS: S-Coral Malecon • REGGAE ACOUSTICS & CLOUD FORESTS',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#14532d', groundB: '#166534', path: '#facc15', grass: '#15803d', grassTip: '#fde047', tree: '#052e16', treeTop: '#22c55e', rock: '#1e293b', rockLight: '#facc15', rockDark: '#0f172a' },
-    encounters: ['noibat', 'grubbin', 'venipede', 'foongus', 'morelull', 'gloom', 'ivysaur'],
+    encounters: ['noibat', 'grubbin', 'venipede', 'foongus', 'morelull'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
-      "W..jj..GGGG......GGGG..ll..W",
-      "W......GGGG.PPPP.GGGG......W",
-      "W..jj.......P..P.......ll..W",
-      "W......PPPPPP..PPPPPP......W",
-      "W..GGGGP....j..j....PGGGG..W",
-      "W..GGGGP............PGGGG..W",
-      "W......P..jj....jj..P......W",
-      "W......PPPPPPPPPPPPPP......W",
-      "W...........PPPPPPPPPPPPPPPE",
-      "W...........PPPPPPPPPPPPPPPE",
-      "W......PPPPPPPPPPPPPP......W",
-      "W..GGGGP....l..l....PGGGG..W",
-      "W..GGGGP............PGGGG..W",
-      "W......PPPPPPPPPPPPPP......W",
-      "W..jj.......P..P.......ll..W",
-      "W......GGGG.PPPP.GGGG......W",
-      "W..jj..GGGG......GGGG..ll..W",
-      "W..........................W",
-      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW..jj..GGGG....GGGG..ll..WW",
+      "WW......GGGGPPPPGGGG......WW",
+      "WW..jj......P..P......ll..WW",
+      "WW.....PPPPPP..PPPPPP.....WW",
+      "WW.GGGGP....j..j....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..........PPPP..........WW",
+      "WW..........PPPP..........WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW.GGGGP....l..l....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..jj......P..P......ll..WW",
+      "WW.....GGGG.PPPP.GGGG.....WW",
+      "WW..jj.GGGG..PP..GGGG.ll..WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
-      east: { targetMap: 'CUBA', spawnX: 1, spawnY: 9 }
+      south: { targetMap: 'CUBA', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       { id: 'jm_sound_engineer_king', name: 'DUB ENGINEER OSBOURNE', topic: 'ACOUSTICAL ENGINEER • BASS FREQUENCIES', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#dc2626', shirtColor: '#facc15', fact: "DUB ENGINEER OSBOURNE: Reggae dub music pioneered spring reverb and high-pass/low-pass frequency filtering! Sub-bass sound waves (20-60 Hz) have wavelengths up to 17 meters long!" }
@@ -2838,34 +2856,35 @@ const WORLD_MAPS = {
   HAITI: {
     id: 'HAITI',
     name: 'Maroon Peak',
-    subtitle: 'W: Coral Malecon • S: Topaz Cove',
+    subtitle: 'SWIM EXITS: N-Turquoise Cay • W-Rust Canyon • S-Topaz Cove',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#1e3a8a', groundB: '#7f1d1d', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#334155', rockLight: '#94a3b8', rockDark: '#0f172a' },
     encounters: ['yamask', 'mimikyu', 'phantump', 'pumpkaboo', 'woobat'],
     rows: [
-      "RRRRRRRRRRRRRRRRRRRRRRRRRRRR",
-      "R..hh..GGGG......GGGG..hh..R",
-      "R......GGGG.PPPP.GGGG......R",
-      "R..hh.......P..P.......hh..R",
-      "R......PPPPPP..PPPPPP......R",
-      "R..GGGGP....h..h....PGGGG..R",
-      "R..GGGGP............PGGGG..R",
-      "R......P..hh....hh..P......R",
-      "R......PPPPPPPPPPPPPP......R",
-      "EPPPPPPPPPPPPPPPP..........R",
-      "EPPPPPPPPPPPPPPPP..........R",
-      "R......PPPPPPPPPPPPPP......R",
-      "R..GGGGP....h..h....PGGGG..R",
-      "R..GGGGP............PGGGG..R",
-      "R......PPPPPPPPPPPPPP......R",
-      "R..hh.......P..P.......hh..R",
-      "R......GGGG.PPPP.GGGG......R",
-      "R..hh..GGGG..PP..GGGG..hh..R",
-      "R............PP............R",
-      "RRRRRRRRRRRRREERRRRRRRRRRRRR"
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW..hh..GGGG....GGGG..hh..WW",
+      "WW......GGGGPPPPGGGG......WW",
+      "WW..hh......P..P......hh..WW",
+      "WW.....PPPPPP..PPPPPP.....WW",
+      "WW.GGGGP....h..h....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "EWW.........PPPP..........WW",
+      "EWW.........PPPP..........WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW.GGGGP....h..h....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..hh......P..P......hh..WW",
+      "WW.....GGGG.PPPP.GGGG.....WW",
+      "WW..hh.GGGG..PP..GGGG.hh..WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
-      west:  { targetMap: 'CUBA',               spawnX: 26, spawnY: 9 },
+      north: { targetMap: 'BAHAMAS',            spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'USA',                spawnX: 26, spawnY: 9 },
       south: { targetMap: 'DOMINICAN_REPUBLIC', spawnX: 13, spawnY: 1 }
     },
     npcs: [
@@ -2877,34 +2896,35 @@ const WORLD_MAPS = {
   DOMINICAN_REPUBLIC: {
     id: 'DOMINICAN_REPUBLIC',
     name: 'Topaz Cove',
-    subtitle: 'N: Maroon Peak • FOSSIL AMBER MINES & CORAL LIMESTONE',
+    subtitle: 'SWIM EXITS: N-Maroon Peak • W-Ochre Pyramid • FOSSIL AMBER MINES & CORAL LIMESTONE',
     region: 'NORTH_AMERICA',
     theme: { groundA: '#0369a1', groundB: '#b45309', path: '#fef3c7', grass: '#15803d', grassTip: '#fde047', tree: '#14532d', treeTop: '#4ade80', rock: '#d97706', rockLight: '#fef08a', rockDark: '#78350f' },
     encounters: ['archen', 'wimpod', 'dwebble', 'sandygast', 'crabrawler'],
     rows: [
-      "RRRRRRRRRRRRREERRRRRRRRRRRRR",
-      "R..dd..GGGG..PP..GGGG..ll..R",
-      "R......GGGG.PPPP.GGGG......R",
-      "R..dd.......P..P.......ll..R",
-      "R......PPPPPP..PPPPPP......R",
-      "R..GGGGP....d..d....PGGGG..R",
-      "R..GGGGP............PGGGG..R",
-      "R......P..dd....dd..P......R",
-      "R......PPPPPPPPPPPPPP......R",
-      "R...........PPPP...........R",
-      "R...........PPPP...........R",
-      "R......PPPPPPPPPPPPPP......R",
-      "R..GGGGP....l..l....PGGGG..R",
-      "R..GGGGP............PGGGG..R",
-      "R......PPPPPPPPPPPPPP......R",
-      "RWWWWWWWW...P..P...WWWWWWWWR",
-      "RWWWWWWWWGG.PPPP.GGWWWWWWWWR",
-      "RWWWWWWWWGG......GGWWWWWWWWR",
-      "RWWWWWWWWWWWWWWWWWWWWWWWWWWR",
-      "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WW..dd..GGGG....GGGG..ll..WW",
+      "WW......GGGGPPPPGGGG......WW",
+      "WW..dd......P..P......ll..WW",
+      "WW.....PPPPPP..PPPPPP.....WW",
+      "WW.GGGGP....d..d....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "EWW.........PPPP..........WW",
+      "EWW.........PPPP..........WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW.GGGGP....l..l....PGGGG.WW",
+      "WW.GGGGP............PGGGG.WW",
+      "WW.....PPPPPPPPPPPPPP.....WW",
+      "WW..dd......P..P......ll..WW",
+      "WW.....GGGG.PPPP.GGGG.....WW",
+      "WW..dd.GGGG......GGGG.ll..WW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
+      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
     ],
     exits: {
-      north: { targetMap: 'HAITI', spawnX: 13, spawnY: 18 }
+      north: { targetMap: 'HAITI',  spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'MEXICO', spawnX: 26, spawnY: 9 }
     },
     npcs: [
       { id: 'do_paleontologist_amber', name: 'PALEONTOLOGIST SOFIA', topic: 'FOSSILIZATION • DOMINICAN AMBER', x: 13, y: 8, skinColor: '#e59866', hatColor: '#d97706', shirtColor: '#fef3c7', fact: "PALEONTOLOGIST SOFIA: Dominican Amber is fossilized resin from the extinct Hymenaea protera tree! Free-radical polymerization preserved 20-million-year-old Miocene insects in 3D detail!" },
@@ -4298,7 +4318,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   CHINA: [
     { monsterId: 'kubfu',        name: 'WUSHU KUBFU',           x: 10, y: 8,  fact: "(Kubfu trains rigorously in martial arts high in the misty mountain temples!)" },
     { monsterId: 'urshifu',      name: 'WUSHU URSHIFU',         x: 16, y: 8,  fact: "(Urshifu masters both the single-strike and rapid-strike kung fu styles!)" },
-    { monsterId: 'ting_lu',      name: 'RUIN TING-LU',          x: 13, y: 11, fact: "(Ting-Lu's ancient bronze vessel can cleave 150-foot fissures into the earth!)" }
+    { monsterId: 'ting_lu',      name: 'RUIN TING-LU',          x: 13, y: 14, fact: "(Ting-Lu's ancient bronze vessel can cleave 150-foot fissures into the earth!)" }
   ],
   TAIWAN: [
     { monsterId: 'ogerpon',      name: 'MASK OGERPON',          x: 10, y: 8,  fact: "(Ogerpon dances among the mountain blossoms wearing its sparkling Teal Mask!)" }
@@ -4517,20 +4537,26 @@ const WATER_ENCOUNTERS_BY_MAP = {
   // --- EAST ASIA (FRESH / COASTAL) ---
   HONG_KONG:          ['oshawott', 'panpour', 'remoraid'],
   MACAU:              ['finneon', 'binacle', 'chewtle'],
+  CHINA:              ['feebas', 'barboach', 'poliwag'],
+  JAPAN:              ['magikarp', 'horsea', 'tatsugiri'],
   TAIWAN:             ['surskit', 'froakie', 'dewpider'],
   SOUTH_KOREA:        ['basculin', 'tynamo', 'inkay'],
 
   // --- WEST EUROPE (FRESH / COASTAL & DEEP SEA) ---
   UK:                 ['sobble', 'arrokuda', 'cramorant'],
   IRELAND:            ['piplup', 'marill', 'azurill'],
+  FRANCE:             ['clauncher', 'skrelp', 'froakie'],
   SPAIN:              ['quaxly', 'wiglett', 'wattrel'],
   NETHERLANDS:        ['wingull', 'surskit', 'ducklett'],
   PORTUGAL:           ['alomomola', 'finizen', 'veluza', 'corsola'], // DEEP SEA
 
   // --- NORTH AMERICA (FRESH / COASTAL & DEEP SEA) ---
   CANADA:             ['bidoof', 'buizel', 'spheal'],
+  USA:                ['corphish', 'totodile', 'buizel'],
+  MEXICO:             ['wooper', 'lotad', 'corphish'],
   CUBA:               ['totodile', 'clauncher', 'skrelp'],
   JAMAICA:            ['poliwag', 'lotad', 'corphish'],
+  HAITI:              ['corsola', 'krabby', 'staryu'],
   DOMINICAN_REPUBLIC: ['wimpod', 'sandygast', 'krabby'],
   BAHAMAS:            ['pyukumuku', 'bruxish', 'mareanie', 'corsola'], // DEEP SEA
 

@@ -629,12 +629,15 @@ function refreshStudioVisualsOnly() {
 
     if (codeArea && typeof MONSTER_SPECIES !== 'undefined') {
       const monId = state.studio.selectedMonsterId;
-      const species = MONSTER_SPECIES.find(m => m.id === monId);
       const art = getActiveStudioTargetArt();
-      if (species && art) {
-        const pixelCode = `${species.id}: { palette: ${JSON.stringify(art.palette)}, grid: ${JSON.stringify(art.grid)} },`;
-        const speciesCode = `{ id: '${species.id}', pokedexNo: ${species.pokedexNo}, name: '${species.name}', type: '${species.type}', baseHp: ${species.baseHp}, level: ${species.level} },`;
-        codeArea.value = `${pixelCode}\n${speciesCode}`;
+      if (monId && art) {
+        const paletteStr = Object.entries(art.palette || {})
+          .map(([k, v]) => `${k}: '${v}'`)
+          .join(', ');
+        const gridStr = (art.grid || [])
+          .map(row => `"${row}"`)
+          .join(',');
+        codeArea.value = `${monId}: { palette: { ${paletteStr} }, grid: [${gridStr}] },`;
       }
     }
   }

@@ -514,12 +514,15 @@ function pickRandomQuestion(elementType = null, difficulty = null) {
   const mapId = state ? state.currentMapId : null;
   const isEastAsia = (typeof EAST_ASIA_MAP_IDS !== 'undefined' && mapId && EAST_ASIA_MAP_IDS.has(mapId));
   const isWestEurope = (typeof WEST_EUROPE_MAP_IDS !== 'undefined' && mapId && WEST_EUROPE_MAP_IDS.has(mapId));
+  const isNorthAmerica = (typeof NORTH_AMERICA_MAP_IDS !== 'undefined' && mapId && NORTH_AMERICA_MAP_IDS.has(mapId));
 
   let pool;
   if (isEastAsia && typeof EAST_ASIA_QUESTIONS !== 'undefined' && EAST_ASIA_QUESTIONS.length > 0) {
     pool = EAST_ASIA_QUESTIONS;
   } else if (isWestEurope && typeof WEST_EUROPE_QUESTIONS !== 'undefined' && WEST_EUROPE_QUESTIONS.length > 0) {
     pool = WEST_EUROPE_QUESTIONS;
+  } else if (isNorthAmerica && typeof NORTH_AMERICA_QUESTIONS !== 'undefined' && NORTH_AMERICA_QUESTIONS.length > 0) {
+    pool = NORTH_AMERICA_QUESTIONS;
   } else if (typeof OG_REGION_QUESTIONS !== 'undefined' && OG_REGION_QUESTIONS.length > 0) {
     pool = OG_REGION_QUESTIONS;
   } else {

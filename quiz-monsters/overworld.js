@@ -895,7 +895,7 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
           runShutterTransition(`WARPING TO ${areaTitle}...`, () => {
             clearAreaLegendaryStateOnTransit();
             state.currentMapId = mapKey;
-            teleportPlayerToGrid(13, 12);
+        placePlayerAndPartnerBelowPortal();
             sfx.startBGM(state.currentMapId);
             updateOverworldHUD();
             if (typeof saveGameProgress === 'function') saveGameProgress();
@@ -1045,6 +1045,39 @@ function teleportPlayerToGrid(gx, gy) {
 
   spawnFloorItemsForCurrentMap();
 }
+
+function placePlayerAndPartnerBelowPortal() {
+  const playerX = 14;
+  const playerY = 11;
+  teleportPlayerToGrid(playerX, playerY);
+
+  const p = state.playerWorld;
+  const downDir = (p && typeof p.dir === 'string' && p.dir.length > 0 && p.dir === p.dir.toUpperCase())
+    ? 'DOWN'
+    : 'down';
+
+  if (p) {
+    p.dir = downDir;
+    p.isStepping = false;
+  }
+
+  const pw = state.partnerWorld;
+  if (pw) {
+    const partnerX = playerX - 1; // (13, 11) — directly to the left of the player
+    const partnerY = playerY;
+    pw.gridX = partnerX;
+    pw.gridY = partnerY;
+    pw.pixelX = partnerX * TILE_SIZE;
+    pw.pixelY = partnerY * TILE_SIZE;
+    pw.startX = pw.pixelX;
+    pw.startY = pw.pixelY;
+    pw.targetX = pw.pixelX;
+    pw.targetY = pw.pixelY;
+    pw.dir = downDir;
+    pw.isStepping = false;
+  }
+}
+
 
 function getFacingTileCoords() {
   const p = state.playerWorld;
@@ -1369,7 +1402,7 @@ function onSingleBlockStepLanded() {
       runShutterTransition(`WARPING TO ${destObj.name}...`, () => {
         clearAreaLegendaryStateOnTransit();
         state.currentMapId = destMapKey;
-        teleportPlayerToGrid(13, 12);
+        placePlayerAndPartnerBelowPortal();
         sfx.startBGM(state.currentMapId);
         updateOverworldHUD();
         if (typeof saveGameProgress === 'function') saveGameProgress();

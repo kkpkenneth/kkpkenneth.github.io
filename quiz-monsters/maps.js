@@ -3111,7 +3111,7 @@ const WORLD_MAPS = {
     subtitle: 'E: Aqua Delta • S: Terracotta Mesa • IRON-OXIDE STAR DUNES & SKELETON COAST',
     region: 'SOUTHERN_AFRICA',
     theme: { groundA: '#c2410c', groundB: '#9a3412', path: '#fde68a', grass: '#b45309', grassTip: '#facc15', tree: '#431407', treeTop: '#f97316', rock: '#7c2d12', rockLight: '#fdba74', rockDark: '#431407' },
-    encounters: ['trapinch', 'cacnea', 'drizzile', 'helioptile', 'sandile', 'silicobra', 'rellor'],
+    encounters: ['trapinch', 'cacnea', 'helioptile', 'sandile', 'silicobra', 'rellor'],
     rows: [
       "yyyyyyyyyyyyyyyyyyyyyyyyyyyy",
       "y..yy..GGGG......GGGG..yy..y",

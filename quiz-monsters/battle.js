@@ -769,6 +769,7 @@ function startCaptureBallSequence() {
           spawnFloatingText('enemy', `SHAKE ${currentShake}...`, 'text-amber-300');
           setTimeout(runNextShake, 750);
         } else if (isCaught) {
+          state.enemyCaughtInBattle = true;
           sfx.captureFanfare();
           enemyWrapper.innerHTML = renderCaptureBallSVG(true);
           spawnFloatingText('enemy', 'GOTCHA!', 'text-emerald-300');

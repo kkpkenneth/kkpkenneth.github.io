@@ -110,9 +110,9 @@ const OCEANIA_MAP_IDS = new Set([
 
 // 7. South America 3x3 Grand Map (7 Countries)
 const SOUTH_AMERICA_MAP_GRID = [
-  ['ECUADOR', 'PERU',      'BOLIVIA'],
-  ['CHILE',   'PARAGUAY',  'URUGUAY'],
-  [null,      'ARGENTINA', null]
+  ['ECUADOR', 'PERU',      null],
+  ['BOLIVIA', 'PARAGUAY',  null],
+  ['CHILE',   'ARGENTINA', 'URUGUAY']
 ];
 
 const SOUTH_AMERICA_MAP_IDS = new Set([
@@ -3318,7 +3318,7 @@ const WORLD_MAPS = {
     subtitle: 'SWIM EXITS: N-Cinnabar Outback • E-Midnight Trench • GEOTHERMAL GEYSERS & MAORI POU',
     region: 'OCEANIA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#d6d3d1', grass: '#15803d', grassTip: '#4ade80', tree: '#064e3b', treeTop: '#34d399', rock: '#334155', rockLight: '#cbd5e1', rockDark: '#0f172a' },
-    encounters: ['piplup', 'starly', 'mareep', 'snover', 'abomasnow', 'cetoddle', 'frigibax'],
+    encounters: ['piplup', 'starly', 'mareep', 'snover', 'cetoddle', 'frigibax'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -3358,7 +3358,7 @@ const WORLD_MAPS = {
     subtitle: 'SWIM EXITS: S-Cinnabar Outback • W-Malachite Strait • E-Beryl Lagoon',
     region: 'OCEANIA',
     theme: { groundA: '#0284c7', groundB: '#0369a1', path: '#fef08a', grass: '#0d9488', grassTip: '#5eead4', tree: '#15803d', treeTop: '#4ade80', rock: '#38bdf8', rockLight: '#e0f2fe', rockDark: '#0369a1' },
-    encounters: ['finneon', 'mantyke', 'shellos', 'wingull', 'phione', 'wishiwashi', 'pincurchin'],
+    encounters: ['finneon', 'mantyke', 'shellos', 'wingull', 'wishiwashi', 'pincurchin'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -3389,7 +3389,8 @@ const WORLD_MAPS = {
     npcs: [
       { id: 'tv_climatologist_teafa', name: 'WALKER TEAFA (FUNAFUTI)', topic: 'CLIMATOLOGIST • ATOLL ELEVATION', x: 12, y: 8, skinColor: '#ca8a5b', hatColor: '#0284c7', shirtColor: '#fef08a', fact: "WALKER TEAFA: You can walk across narrow Funafuti Atoll from the southern tip to the northern tip! Coral atolls average under 2 meters above sea level, making tide gauge monitoring vital!" },
       { id: 'chef_country_tv', name: 'CHEF MELE (TUVALU)', topic: 'COUNTRY CHEF • PULAKA & TUNA PALUSAMI', x: 14, y: 11, skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF MELE: Tuvalu's staple is Pulaka (swamp taro) and Tuna Palusami! We bake giant swamp taro corms and fresh yellowfin tuna wrapped in taro leaves with thick pressed coconut cream, onion, and sea salt!" },
-      { id: 'overworld_manaphy', name: 'PRINCE MANAPHY', topic: 'LEGENDARY POKEMON • LAGOON HEART', x: 13, y: 4, isMonster: true, monsterId: 'manaphy', isLegendary: true, fact: "MANAPHY: Mana-phy! (Born on the warm tropical seafloor, Manaphy's body is 80% pure ocean water!)" }
+      { id: 'overworld_manaphy', name: 'PRINCE MANAPHY', topic: 'LEGENDARY POKEMON • LAGOON HEART', x: 13, y: 4, isMonster: true, monsterId: 'manaphy', isLegendary: true, fact: "MANAPHY: Mana-phy! (Born on the warm tropical seafloor, Manaphy's body is 80% pure ocean water!)" },
+      { id: 'overworld_phione', name: 'SEA DRIFT PHIONE', topic: 'LEGENDARY POKEMON • WARM CURRENTS', x: 14, y: 4, isMonster: true, monsterId: 'phione', isLegendary: true, fact: "PHIONE: Phio-ne! (Phione inflates the flotation sac on its head to drift along warm ocean currents right beside Manaphy!)" }
     ]
   },
 
@@ -3603,7 +3604,7 @@ const WORLD_MAPS = {
   ECUADOR: {
     id: 'ECUADOR',
     name: 'Chartreuse Haven',
-    subtitle: 'E: Quartz Sanctuary • S: Starlight Basin • 2x2 PORTAL: Beige Village',
+    subtitle: 'E: Quartz Sanctuary • S: Alabaster Flats • 2x2 PORTAL: Beige Village',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['turtwig', 'torkoal', 'wingull', 'chatot', 'carnivine', 'chewtle'],
@@ -3630,8 +3631,8 @@ const WORLD_MAPS = {
       "TTTTTTTTTTTTTEETTTTTTTTTTTTT"
     ],
     exits: {
-      east:  { targetMap: 'PERU',  spawnX: 1,  spawnY: 9 },
-      south: { targetMap: 'CHILE', spawnX: 13, spawnY: 1 }
+      east:  { targetMap: 'PERU',    spawnX: 1,  spawnY: 9 },
+      south: { targetMap: 'BOLIVIA', spawnX: 13, spawnY: 1 }
     },
     npcs: [
       { id: 'ec_biologist_darwin', name: 'NATURALIST DARWIN', topic: 'EVOLUTIONARY BIOLOGIST • GALAPAGOS FINCHES', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#78350f', shirtColor: '#fef3c7', fact: "NATURALIST DARWIN: On the Galapagos Islands of Ecuador, adaptive radiation shaped 13 finch species with distinct beak morphologies specialized for different seeds and insects!" },
@@ -3644,7 +3645,7 @@ const WORLD_MAPS = {
   PERU: {
     id: 'PERU',
     name: 'Quartz Sanctuary',
-    subtitle: 'W: Chartreuse Haven • E: Alabaster Flats • S: Sage Wetlands',
+    subtitle: 'W: Chartreuse Haven • S: Sage Wetlands',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#57534e', groundB: '#44403c', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#78716c', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['natu', 'sigilyph', 'glimmet', 'carvanha', 'elgyem', 'tinkatink'],
@@ -3658,8 +3659,8 @@ const WORLD_MAPS = {
       "R..WWWWP............PGGGG..R",
       "R......P..ff....ff..P......R",
       "R......PPPPPPPPPPPPPP......R",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
+      "EPPPPPPPPPPPPPPPP..........R",
+      "EPPPPPPPPPPPPPPPP..........R",
       "R......PPPPPPPPPPPPPP......R",
       "R..GGGGP....f..f....PGGGG..R",
       "R..GGGGP............PGGGG..R",
@@ -3672,7 +3673,6 @@ const WORLD_MAPS = {
     ],
     exits: {
       west:  { targetMap: 'ECUADOR',  spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'BOLIVIA',  spawnX: 1,  spawnY: 9 },
       south: { targetMap: 'PARAGUAY', spawnX: 13, spawnY: 1 }
     },
     npcs: [
@@ -3685,13 +3685,13 @@ const WORLD_MAPS = {
   BOLIVIA: {
     id: 'BOLIVIA',
     name: 'Alabaster Flats',
-    subtitle: 'W: Quartz Sanctuary • S: Sage Wetlands • LITHIUM BRINE MIRROR',
+    subtitle: 'N: Chartreuse Haven • E: Sage Wetlands • S: Starlight Basin • LITHIUM BRINE MIRROR',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#e0f2fe', groundB: '#bae6fd', path: '#f8fafc', grass: '#0284c7', grassTip: '#7dd3fc', tree: '#0f172a', treeTop: '#38bdf8', rock: '#94a3b8', rockLight: '#ffffff', rockDark: '#475569' },
     encounters: ['magnemite', 'carbink', 'nacli', 'solrock', 'lunatone'],
     rows: [
-      "IIIIIIIIIIIIIIIIIIIIIIIIIIII",
-      "I..AA..GGGG......GGGG..AA..I",
+      "IIIIIIIIIIIIIEEIIIIIIIIIIIII",
+      "I..AA..GGGG..PP..GGGG..AA..I",
       "I......GGGG.PPPP.GGGG......I",
       "I..AA.......P..P.......AA..I",
       "I......PPPPPP..PPPPPP......I",
@@ -3699,8 +3699,8 @@ const WORLD_MAPS = {
       "I..GGGGP............PGGGG..I",
       "I......P..AA....AA..P......I",
       "I......PPPPPPPPPPPPPP......I",
-      "EPPPPPPPPPPPPPPPP..........I",
-      "EPPPPPPPPPPPPPPPP..........I",
+      "I...........PPPPPPPPPPPPPPPE",
+      "I...........PPPPPPPPPPPPPPPE",
       "I......PPPPPPPPPPPPPP......I",
       "I..GGGGP....A..A....PGGGG..I",
       "I..GGGGP............PGGGG..I",
@@ -3712,8 +3712,9 @@ const WORLD_MAPS = {
       "IIIIIIIIIIIIIEEIIIIIIIIIIIII"
     ],
     exits: {
-      west:  { targetMap: 'PERU',     spawnX: 26, spawnY: 9 },
-      south: { targetMap: 'PARAGUAY', spawnX: 13, spawnY: 1 }
+      north: { targetMap: 'ECUADOR',  spawnX: 13, spawnY: 18 },
+      east:  { targetMap: 'PARAGUAY', spawnX: 1,  spawnY: 9 },
+      south: { targetMap: 'CHILE',    spawnX: 13, spawnY: 1 }
     },
     npcs: [
       { id: 'bo_chemist_uyuni', name: 'CHEMIST NAYRA', topic: 'INORGANIC CHEMIST • SALAR DE UYUNI LITHIUM', x: 13, y: 8, skinColor: '#ca8a5b', hatColor: '#0284c7', shirtColor: '#f8fafc', fact: "CHEMIST NAYRA: Salar de Uyuni is the world's largest salt flat! Beneath its halite (NaCl) crust lies brine rich in Lithium ions (Li+), the lightest metal on the periodic table and key to rechargeable batteries!" },
@@ -3725,7 +3726,7 @@ const WORLD_MAPS = {
   PARAGUAY: {
     id: 'PARAGUAY',
     name: 'Sage Wetlands',
-    subtitle: 'N: Quartz Sanctuary • W: Starlight Basin • E: Pearl Estuary • S: Glacial Pampas',
+    subtitle: 'N: Quartz Sanctuary • W: Alabaster Flats • S: Glacial Pampas',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#14532d', groundB: '#166534', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#052e16', treeTop: '#22c55e', rock: '#57534e', rockLight: '#d6d3d1', rockDark: '#292524' },
     encounters: ['toedscool'],
@@ -3739,8 +3740,8 @@ const WORLD_MAPS = {
       "T..GGGGP............PGGGG..T",
       "T......P..MM....MM..P......T",
       "T......PPPPPPPPPPPPPP......T",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
-      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
+      "EPPPPPPPPPPPPPPPP..........T",
+      "EPPPPPPPPPPPPPPPP..........T",
       "T......PPPPPPPPPPPPPP......T",
       "T..GGGGP....M..M....PGGGG..T",
       "T..GGGGP............PGGGG..T",
@@ -3753,8 +3754,7 @@ const WORLD_MAPS = {
     ],
     exits: {
       north: { targetMap: 'PERU',      spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'CHILE',     spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'URUGUAY',   spawnX: 1,  spawnY: 9 },
+      west:  { targetMap: 'BOLIVIA',   spawnX: 26, spawnY: 9 },
       south: { targetMap: 'ARGENTINA', spawnX: 13, spawnY: 1 }
     },
     npcs: [
@@ -3767,7 +3767,7 @@ const WORLD_MAPS = {
   CHILE: {
     id: 'CHILE',
     name: 'Starlight Basin',
-    subtitle: 'N: Chartreuse Haven • E: Sage Wetlands • S: Glacial Pampas',
+    subtitle: 'N: Alabaster Flats • E: Glacial Pampas',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#7c2d12', groundB: '#9a3412', path: '#fde68a', grass: '#b45309', grassTip: '#facc15', tree: '#431407', treeTop: '#f97316', rock: '#57534e', rockLight: '#cbd5e1', rockDark: '#1e293b' },
     encounters: ['sandygast'],
@@ -3789,14 +3789,13 @@ const WORLD_MAPS = {
       "R......PPPPPPPPPPPPPP......R",
       "R..~~.......P..P.......~~..R",
       "R......GGGG.PPPP.GGGG......R",
-      "R..~~..GGGG..PP..GGGG..~~..R",
-      "R............PP............R",
-      "RRRRRRRRRRRRREERRRRRRRRRRRRR"
+      "R..~~..GGGG......GGGG..~~..R",
+      "R..........................R",
+      "RRRRRRRRRRRRRRRRRRRRRRRRRRRR"
     ],
     exits: {
-      north: { targetMap: 'ECUADOR',   spawnX: 13, spawnY: 18 },
-      east:  { targetMap: 'PARAGUAY',  spawnX: 1,  spawnY: 9 },
-      south: { targetMap: 'ARGENTINA', spawnX: 13, spawnY: 1 }
+      north: { targetMap: 'BOLIVIA',   spawnX: 13, spawnY: 18 },
+      east:  { targetMap: 'ARGENTINA', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
       { id: 'cl_astronomer_alma', name: 'ASTRONOMER VALENTINA', topic: 'RADIO ASTRONOMER • ATACAMA INTERFEROMETRY', x: 13, y: 8, skinColor: '#f5cba7', hatColor: '#1e3a8a', shirtColor: '#e0f2fe', fact: "ASTRONOMER VALENTINA: Because the high-altitude Atacama Desert has near-zero humidity and zero light pollution, our 66 ALMA radio telescopes combine signals via interferometry to image protoplanetary disks!" },
@@ -3808,7 +3807,7 @@ const WORLD_MAPS = {
   ARGENTINA: {
     id: 'ARGENTINA',
     name: 'Glacial Pampas',
-    subtitle: 'N: Sage Wetlands • E: Pearl Estuary',
+    subtitle: 'N: Sage Wetlands • W: Starlight Basin • E: Pearl Estuary',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#0284c7', groundB: '#15803d', path: '#fef08a', grass: '#16a34a', grassTip: '#86efac', tree: '#14532d', treeTop: '#4ade80', rock: '#475569', rockLight: '#e2e8f0', rockDark: '#1e293b' },
     encounters: ['mudbray', 'dracozolt', 'arctozolt', 'dracovish', 'arctovish'],
@@ -3822,8 +3821,8 @@ const WORLD_MAPS = {
       "R..GGGGP............PGGGG..R",
       "R......P..FF....FF..P......R",
       "R......PPPPPPPPPPPPPP......R",
-      "R...........PPPPPPPPPPPPPPPE",
-      "R...........PPPPPPPPPPPPPPPE",
+      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
+      "EPPPPPPPPPPPPPPPPPPPPPPPPPPE",
       "R......PPPPPPPPPPPPPP......R",
       "R..GGGGP....I..I....PGGGG..R",
       "R..GGGGP............PGGGG..R",
@@ -3836,6 +3835,7 @@ const WORLD_MAPS = {
     ],
     exits: {
       north: { targetMap: 'PARAGUAY', spawnX: 13, spawnY: 18 },
+      west:  { targetMap: 'CHILE',    spawnX: 26, spawnY: 9 },
       east:  { targetMap: 'URUGUAY',  spawnX: 1,  spawnY: 9 }
     },
     npcs: [
@@ -3848,7 +3848,7 @@ const WORLD_MAPS = {
   URUGUAY: {
     id: 'URUGUAY',
     name: 'Pearl Estuary',
-    subtitle: 'W: Sage Wetlands • RIO DE LA PLATA ESTUARY',
+    subtitle: 'W: Glacial Pampas • RIO DE LA PLATA ESTUARY',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#0369a1', groundB: '#0284c7', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#64748b', rockLight: '#e2e8f0', rockDark: '#1e293b' },
     encounters: ['ducklett'],
@@ -3875,7 +3875,7 @@ const WORLD_MAPS = {
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
     ],
     exits: {
-      west: { targetMap: 'PARAGUAY', spawnX: 26, spawnY: 9 }
+      west: { targetMap: 'ARGENTINA', spawnX: 26, spawnY: 9 }
     },
     npcs: [
       { id: 'uy_engineer_wind', name: 'ENGINEER LUCIA (MONTEVIDEO)', topic: 'RENEWABLE GRID ENG. • 98% CLEAN POWER', x: 13, y: 8, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#fef08a', fact: "ENGINEER LUCIA: Uruguay generates over 98% of its national electricity from renewable hydropower, coastal wind turbines, and biomass!" },
@@ -3893,7 +3893,7 @@ const WORLD_MAPS = {
     subtitle: 'N: Drake Passage • S: Vostok Dome • W: Weddell Pack • E: Ross Shelf • 2x2 PORTAL',
     region: 'ANTARCTICA',
     theme: { groundA: '#bae6fd', groundB: '#7dd3fc', path: '#f0f9ff', grass: '#0284c7', grassTip: '#e0f2fe', tree: '#0f172a', treeTop: '#38bdf8', rock: '#0369a1', rockLight: '#e0f2fe', rockDark: '#0c4a6e' },
-    encounters: ['prinplup', 'spheal', 'delibird'],
+    encounters: ['spheal', 'delibird'],
     rows: [
       "IIIIIIIIIIIIIEEIIIIIIIIIIIII",
       "I..IIII..PPPPPPPPPP..IIII..I",
@@ -3936,7 +3936,7 @@ const WORLD_MAPS = {
     subtitle: 'S: Paradise Bay • CIRCUMPOLAR CURRENT & ULTRA BEAST PHEROMOSA',
     region: 'ANTARCTICA',
     theme: { groundA: '#0284c7', groundB: '#0369a1', path: '#e0f2fe', grass: '#075985', grassTip: '#7dd3fc', tree: '#0f172a', treeTop: '#38bdf8', rock: '#bae6fd', rockLight: '#ffffff', rockDark: '#0284c7' },
-    encounters: ['lapras', 'sealeo', 'cloyster', 'vanillite'],
+    encounters: ['lapras','vanillite'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "W..II..GGGG......GGGG..II..W",
@@ -4010,7 +4010,7 @@ const WORLD_MAPS = {
     subtitle: 'W: Paradise Bay • TABULAR GLACIER & ULTRA BEASTS XURKITREE & KARTANA',
     region: 'ANTARCTICA',
     theme: { groundA: '#e0f2fe', groundB: '#bae6fd', path: '#ffffff', grass: '#0284c7', grassTip: '#7dd3fc', tree: '#0f172a', treeTop: '#38bdf8', rock: '#0369a1', rockLight: '#f0f9ff', rockDark: '#0c4a6e' },
-    encounters: ['sneasel', 'snover', 'jynx', 'glaceon', 'eiscue'],
+    encounters: ['sneasel', 'snover', 'jynx', 'eiscue'],
     rows: [
       "IIIIIIIIIIIIIIIIIIIIIIIIIIII",
       "I..II..GGGG......GGGG..II..I",
@@ -4048,7 +4048,7 @@ const WORLD_MAPS = {
     subtitle: 'N: Paradise Bay • ICE CORE ARCHIVE & ULTRA BEAST GUZZLORD',
     region: 'ANTARCTICA',
     theme: { groundA: '#0f172a', groundB: '#1e293b', path: '#7dd3fc', grass: '#0369a1', grassTip: '#38bdf8', tree: '#020617', treeTop: '#a855f7', rock: '#334155', rockLight: '#bae6fd', rockDark: '#0f172a' },
-    encounters: ['bergmite', 'glalie', 'cryogonal', 'amaura'],
+    encounters: ['bergmite', 'cryogonal', 'amaura'],
     rows: [
       "IIIIIIIIIIIIIEEIIIIIIIIIIIII",
       "I..AA..GGGG..PP..GGGG..AA..I",

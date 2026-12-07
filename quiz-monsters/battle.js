@@ -161,6 +161,7 @@ function setupBattleEncounter(chosenSpecies) {
   }
 
   state.enemy = createMonsterInstance(chosenSpecies);
+  state.enemyCaughtInBattle = false;
 
   const enemyWrapper = document.getElementById('enemySpriteWrapper');
   const playerWrapper = document.getElementById('playerSpriteWrapper');

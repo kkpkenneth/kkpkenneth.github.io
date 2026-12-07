@@ -2,11 +2,13 @@
  * overworld.js
  * 8-Region Overworld Engine, Tiered +10 Dex Portal Unlocks,
  * Silver (*) Non-Legendary & Gold (*) Full Area & World Completion
- * Asterisks, Regional Water/Surf Encounters, Deep-Sea Freshwater
- * Exclusion, Respawning Ultra Beasts & Paradox Pokemon at Random
- * Walkable Coordinates on Every Map Entry, Letter-Based Pokemon Calls
- * (1st, 3rd, 4th-last, 2nd-last), Chef + Nurse Party Healing &
- * 60 FPS Optimized Render Loop
+ * Asterisks, Regional Water/Surf Encounters, Island Nation Surf Lock,
+ * Deep-Sea Freshwater Exclusion, Respawning Ultra Beasts & Paradox
+ * Pokemon at Random Walkable Coordinates on Every Map Entry,
+ * 1% Standard Legendary Respawn Chance on Map Entry,
+ * Portal Exit Placement (Player & Partner Facing Down Below Portal),
+ * Letter-Based Pokemon Calls (1st, 3rd, 4th-last, 2nd-last),
+ * Chef + Nurse Party Healing & 60 FPS Optimized Render Loop
  ********************************************************************/
 
 const HUMAN_SKIN_PALETTE = [
@@ -339,22 +341,64 @@ function isNPCActiveOnMap(npc) {
     return true;
   }
 
-  // Standard Legendaries hide once caught in Dex or defeated during the current visit
+  // Standard Legendaries hide once caught in Dex or defeated during the current visit,
+  // unless they rolled the 1% respawn on map entry
   const isLeg = Boolean(npc.isLegendary || isLegendarySpeciesId(rawId));
   if (isLeg) {
-    if (state.dex && state.dex.some(p => p.id.toLowerCase() === rawId)) {
+    if (Array.isArray(state.defeatedLegendariesInArea) && state.defeatedLegendariesInArea.includes(rawId)) {
       return false;
     }
-    if (Array.isArray(state.defeatedLegendariesInArea) && state.defeatedLegendariesInArea.includes(rawId)) {
+    if (
+      Array.isArray(state.tempRespawnedLegendaries) &&
+      (state.tempRespawnedLegendaries.includes(rawId) || state.tempRespawnedLegendaries.includes(npc.id))
+    ) {
+      return true;
+    }
+    if (state.dex && state.dex.some(p => p.id.toLowerCase() === rawId)) {
       return false;
     }
   }
   return true;
 }
 
+const LEGENDARY_RESPAWN_CHANCE = 0.01; // 1% chance per map entry
+
+function isStandardLegendaryNpc(npc) {
+  if (!npc || (!npc.isMonster && !npc.monsterId)) return false;
+  const monId = getCanonicalLegendaryId(npc);
+  const isLeg = Boolean(npc.isLegendary || isLegendarySpeciesId(monId));
+  return isLeg && !isRespawningBossNPC(npc);
+}
+
+function rollLegendaryRespawnsForMap(mapId) {
+  state.tempRespawnedLegendaries = [];
+  const mapObj = WORLD_MAPS[mapId];
+  if (!mapObj) return [];
+
+  const allNpcs = [
+    ...(Array.isArray(mapObj.npcs) ? mapObj.npcs : []),
+    ...(Array.isArray(mapObj.pokeNpcs) ? mapObj.pokeNpcs : [])
+  ];
+
+  const respawnedNames = [];
+  allNpcs.forEach(npc => {
+    if (!isStandardLegendaryNpc(npc)) return;
+    // Only roll if this legendary was already caught/defeated
+    if (!isNPCActiveOnMap(npc) && Math.random() < LEGENDARY_RESPAWN_CHANCE) {
+      const monId = getCanonicalLegendaryId(npc);
+      if (monId && !state.tempRespawnedLegendaries.includes(monId)) {
+        state.tempRespawnedLegendaries.push(monId);
+        respawnedNames.push(npc.name || monId.toUpperCase());
+      }
+    }
+  });
+  return respawnedNames;
+}
+
 function clearAreaLegendaryStateOnTransit() {
   state.pendingLegendaryChallengeId = null;
   state.defeatedLegendariesInArea = [];
+  state.tempRespawnedLegendaries = [];
 }
 
 function renderMapThumbnailDataURL(mapObj) {
@@ -830,9 +874,20 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
       const targetRegion = getRegionOfMapId(mapKey);
       const sameRegionAsPlayer = (currentRegion === targetRegion);
       const reqDexForTarget = getRequiredDexForRegion(targetRegion);
+      const isHubPortal = (
+        mapKey === 'VILLAGE' || mapKey === 'HONG_KONG' ||
+        mapKey === 'UK' || mapKey === 'CANADA' ||
+        mapKey === 'SOUTH_AFRICA' || mapKey === 'AUSTRALIA' ||
+        mapKey === 'ECUADOR' || mapKey === 'PARADISE_BAY'
+      );
       const isLockedPortalRegion = !isRegionUnlocked(targetRegion);
-      const allowFastTravelHere = Boolean(mapObj && canFly && !isCurrent && sameRegionAsPlayer && !isLockedPortalRegion);
-      const allowPortalTransitHere = Boolean(mapObj && !sameRegionAsPlayer && !isLockedPortalRegion);
+      const isIslandNation = (typeof ISLAND_NATION_MAP_IDS !== 'undefined')
+        ? ISLAND_NATION_MAP_IDS.has(mapKey)
+        : OCEANIA_MAP_IDS.has(mapKey);
+      const isLockedIsland = Boolean(isIslandNation && !isHubPortal && !isSurfUnlocked());
+      const isLockedCard = isLockedPortalRegion || isLockedIsland;
+      const allowFastTravelHere = Boolean(mapObj && canFly && !isCurrent && sameRegionAsPlayer && !isLockedCard);
+      const allowPortalTransitHere = Boolean(mapObj && !sameRegionAsPlayer && !isLockedCard);
 
       const bgHex = mapKey === 'VILLAGE'
         ? '#d6b37c'
@@ -842,17 +897,11 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
       const areaComp = getAreaCompletionStatus(mapObj);
       const starHtml = areaComp.html;
       const thumbUrl = mapObj ? renderMapThumbnailDataURL(mapObj) : '';
-      const isHubPortal = (
-        mapKey === 'VILLAGE' || mapKey === 'HONG_KONG' ||
-        mapKey === 'UK' || mapKey === 'CANADA' ||
-        mapKey === 'SOUTH_AFRICA' || mapKey === 'AUSTRALIA' ||
-        mapKey === 'ECUADOR' || mapKey === 'PARADISE_BAY'
-      );
 
       const card = document.createElement('div');
       card.className = `pixel-btn p-1.5 sm:p-2 flex flex-col justify-between gap-1 text-left min-h-[108px] ${
         isCurrent ? 'ring-2 ring-amber-400 border-amber-400 scale-[1.02]' : ''
-      } ${isLockedPortalRegion ? 'opacity-55 grayscale' : ''}`;
+      } ${isLockedCard ? 'opacity-55 grayscale' : ''}`;
       card.style.backgroundColor = bgHex;
       card.style.color = '#ffffff';
 
@@ -868,7 +917,7 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
           }
           ${isHubPortal && !isLockedPortalRegion ? '<span class="absolute bottom-0.5 right-0.5 text-[6px] bg-purple-700 text-white px-1 rounded border border-white">PORTAL</span>' : ''}
           ${mapKey === 'NORTH_KOREA' ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-red-800 text-white px-1 rounded border border-white">FLY ONLY</span>' : ''}
-          ${OCEANIA_MAP_IDS.has(mapKey) ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-sky-700 text-white px-1 rounded border border-white">SWIM EXITS</span>' : ''}
+          ${isIslandNation ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-sky-700 text-white px-1 rounded border border-white">SWIM EXITS</span>' : ''}
           ${ANTARCTICA_MAP_IDS.has(mapKey) ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-indigo-700 text-white px-1 rounded border border-white">ULTRA BEAST</span>' : ''}
         </div>
         <div class="flex items-center justify-between gap-1 mt-auto">
@@ -877,15 +926,17 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
           }</span>
           ${isLockedPortalRegion
             ? `<span class="text-[6px] bg-red-800 text-white px-1 py-0.5 rounded font-bold">NEED ${reqDexForTarget} DEX</span>`
-            : (allowFastTravelHere
-              ? `<button type="button" class="bg-sky-400 hover:bg-sky-300 text-slate-950 text-[6px] sm:text-[7px] px-1.5 py-0.5 rounded font-bold border border-slate-950 shadow">FLY</button>`
-              : (!sameRegionAsPlayer && !isCurrent && !isLockedPortalRegion ? `<button type="button" class="bg-purple-600 hover:bg-purple-500 text-white text-[6px] sm:text-[7px] px-1.5 py-0.5 rounded font-bold border border-slate-950 shadow">PORTAL</button>` : ''))}
+            : (isLockedIsland
+              ? `<span class="text-[6px] bg-sky-900 text-sky-200 px-1 py-0.5 rounded font-bold">NEED SURF</span>`
+              : (allowFastTravelHere
+                ? `<button type="button" class="bg-sky-400 hover:bg-sky-300 text-slate-950 text-[6px] sm:text-[7px] px-1.5 py-0.5 rounded font-bold border border-slate-950 shadow">FLY</button>`
+                : (!sameRegionAsPlayer && !isCurrent && !isLockedCard ? `<button type="button" class="bg-purple-600 hover:bg-purple-500 text-white text-[6px] sm:text-[7px] px-1.5 py-0.5 rounded font-bold border border-slate-950 shadow">PORTAL</button>` : '')))}
         </div>
       `;
 
       if (allowFastTravelHere || allowPortalTransitHere) {
         card.addEventListener('click', () => {
-          if (isLockedPortalRegion || !mapObj) {
+          if (isLockedCard || !mapObj) {
             sfx.wrongBuzzer();
             return;
           }
@@ -895,11 +946,20 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
           runShutterTransition(`WARPING TO ${areaTitle}...`, () => {
             clearAreaLegendaryStateOnTransit();
             state.currentMapId = mapKey;
-        placePlayerAndPartnerBelowPortal();
+            const respawnedLegendaries = rollLegendaryRespawnsForMap(state.currentMapId);
+            if (isHubPortal) placePlayerAndPartnerBelowPortal();
+            else teleportPlayerToGrid(13, 12);
             sfx.startBGM(state.currentMapId);
             updateOverworldHUD();
             if (typeof saveGameProgress === 'function') saveGameProgress();
-            setOverworldDialogue(`Warped directly to ${areaTitle}!`, areaTitle, 'GRAND MAP WARP');
+            const warpMsg = respawnedLegendaries.length > 0
+              ? `A rare aura shimmers! ${respawnedLegendaries.join(', ')} respawned in ${areaTitle}!`
+              : `Warped directly to ${areaTitle}!`;
+            setOverworldDialogue(
+              warpMsg,
+              respawnedLegendaries.length > 0 ? 'RARE RESPAWN (1%)' : areaTitle,
+              respawnedLegendaries.length > 0 ? areaTitle : 'GRAND MAP WARP'
+            );
           });
         });
       }
@@ -1077,7 +1137,6 @@ function placePlayerAndPartnerBelowPortal() {
     pw.isStepping = false;
   }
 }
-
 
 function getFacingTileCoords() {
   const p = state.playerWorld;
@@ -1402,11 +1461,19 @@ function onSingleBlockStepLanded() {
       runShutterTransition(`WARPING TO ${destObj.name}...`, () => {
         clearAreaLegendaryStateOnTransit();
         state.currentMapId = destMapKey;
+        const respawnedLegendaries = rollLegendaryRespawnsForMap(state.currentMapId);
         placePlayerAndPartnerBelowPortal();
         sfx.startBGM(state.currentMapId);
         updateOverworldHUD();
         if (typeof saveGameProgress === 'function') saveGameProgress();
-        setOverworldDialogue(`Warped through the 2x2 Dimensional Portal to ${destObj.name}!`, destObj.name, 'REGION PORTAL');
+        const portalMsg = respawnedLegendaries.length > 0
+          ? `A rare aura shimmers! ${respawnedLegendaries.join(', ')} respawned in ${destObj.name}!`
+          : `Warped through the 2x2 Dimensional Portal to ${destObj.name}!`;
+        setOverworldDialogue(
+          portalMsg,
+          respawnedLegendaries.length > 0 ? 'RARE RESPAWN (1%)' : destObj.name,
+          respawnedLegendaries.length > 0 ? destObj.name : 'REGION PORTAL'
+        );
         state.busy = false;
       });
       return;
@@ -1429,11 +1496,19 @@ function onSingleBlockStepLanded() {
       runShutterTransition(`ENTERING ${targetMapObj.name}...`, () => {
         clearAreaLegendaryStateOnTransit();
         state.currentMapId = exitCfg.targetMap;
+        const respawnedLegendaries = rollLegendaryRespawnsForMap(state.currentMapId);
         teleportPlayerToGrid(exitCfg.spawnX, exitCfg.spawnY);
         sfx.startBGM(state.currentMapId);
         updateOverworldHUD();
         if (typeof saveGameProgress === 'function') saveGameProgress();
-        setOverworldDialogue(`Entered ${targetMapObj.name}! Localized Berries, Evolutionary Stones, Ultra Beasts, and Paradox Pokemon have refreshed!`, targetMapObj.name, 'AREA TRANSIT');
+        const transitMsg = respawnedLegendaries.length > 0
+          ? `A rare aura shimmers! ${respawnedLegendaries.join(', ')} respawned in ${targetMapObj.name}!`
+          : `Entered ${targetMapObj.name}! Localized Berries, Evolutionary Stones, Ultra Beasts, and Paradox Pokemon have refreshed!`;
+        setOverworldDialogue(
+          transitMsg,
+          respawnedLegendaries.length > 0 ? 'RARE RESPAWN (1%)' : targetMapObj.name,
+          respawnedLegendaries.length > 0 ? targetMapObj.name : 'AREA TRANSIT'
+        );
         state.busy = false;
       });
       return;
@@ -1496,6 +1571,7 @@ function enterOverworldFromTitle() {
   sfx.blip();
   applyOriginalRegionAreaNames();
   clearAreaLegendaryStateOnTransit();
+  rollLegendaryRespawnsForMap(state.currentMapId);
   spawnFloorItemsForCurrentMap();
 
   runShutterTransition('ENTERING OVERWORLD...', () => {
@@ -1646,17 +1722,29 @@ function returnToOverworldFromBattle(statusMessage = null) {
     const legId = state.enemy.id.toLowerCase();
     const isRespawning = isParadoxOrUltraBeastId(legId);
     const isLeg = isLegendarySpeciesId(legId);
+    const wasRespawned = Array.isArray(state.tempRespawnedLegendaries) &&
+      (state.tempRespawnedLegendaries.includes(legId) || state.tempRespawnedLegendaries.includes(`overworld_${legId}`));
+    const caughtNow = (typeof state.enemyCaughtInBattle === 'boolean')
+      ? state.enemyCaughtInBattle
+      : (!wasRespawned && state.dex.some(p => p.id.toLowerCase() === legId));
+    const battleResolved = Boolean(state.enemy.hp <= 0 || caughtNow);
 
     // Hide defeated/caught Ultra Beast, Paradox, or Legendary for the remainder of the current map visit
-    if ((isRespawning || isLeg) && (state.enemy.hp <= 0 || state.dex.some(p => p.id.toLowerCase() === legId))) {
+    if ((isRespawning || isLeg) && battleResolved) {
       if (!Array.isArray(state.defeatedLegendariesInArea)) {
         state.defeatedLegendariesInArea = [];
       }
       if (!state.defeatedLegendariesInArea.includes(legId)) {
         state.defeatedLegendariesInArea.push(legId);
       }
+      if (Array.isArray(state.tempRespawnedLegendaries)) {
+        state.tempRespawnedLegendaries = state.tempRespawnedLegendaries.filter(
+          id => id.toLowerCase() !== legId && id.toLowerCase() !== `overworld_${legId}`
+        );
+      }
     }
   }
+  state.enemyCaughtInBattle = false;
   state.inLegendaryBattle = false;
 
   runShutterTransition('RETURNING TO AREA...', () => {

@@ -291,7 +291,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   ],
   SPAIN: [
     { monsterId: 'koraidon',     name: 'WINGED KING KORAIDON',  x: 13, y: 11, fact: "(Koraidon's ancient pulse powers its feathered crest with prehistoric strength!)" },
-    { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',        x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
+    { monsterId: 'iron_jugulis', name: 'PARADOX IRON JUGULIS',  x: 20, y: 8,  fact: "(Iron Jugulis is a futuristic three-headed cyber-dragon that rules the skies!)" }
   ],
   PORTUGAL: [
     { monsterId: 'roaring_moon', name: 'PARADOX ROARING MOON',  x: 13, y: 11, fact: "(Roaring Moon soars on crescent wings reminiscent of a primordial mega-dragon!)" }
@@ -371,7 +371,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
 
   // --- SOUTH AMERICA & ANTARCTICA ---
   ECUADOR: [
-    { monsterId: 'iron_jugulis', name: 'PARADOX IRON JUGULIS',  x: 20, y: 8,  fact: "(Iron Jugulis is a futuristic three-headed cyber-dragon that rules the skies!)" }
+    { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',        x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
   ],
   VOSTOK_DOME: [
     { monsterId: 'iron_bundle',  name: 'PARADOX IRON BUNDLE',   x: 10, y: 8,  fact: "(Iron Bundle skis across subglacial ice domes on cryogenic hydro-jets!)" },
@@ -498,7 +498,7 @@ const WATER_ENCOUNTERS_BY_MAP = {
   SOLOMON_ISLANDS:    ['relicanth', 'clamperl', 'chinchou'], // DEEP SEA
 
   // --- SOUTH AMERICA (FRESH / COASTAL) ---
-  ECUADOR:            ['chewtle', 'wingull', 'tirtouga'],
+  ECUADOR:            ['chewtle', 'wingull', 'tirtouga', 'cramorant'],
   PERU:               ['carvanha', 'barboach', 'wooper'],
   URUGUAY:            ['ducklett', 'buizel', 'shellos'],
 

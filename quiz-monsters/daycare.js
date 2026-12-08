@@ -478,6 +478,113 @@ function drawFollowingEggOnCanvas(ctx, animTick) {
         ctx.fillRect(sx - 2, sy - 2, 4, 4);
       }
 
+    } else if (elapsed < 6500) {
+      // Straight-line drop from above, capture shake, and fade-out at the end
+      const localMs = elapsed - 3700;
+      const monArt =
+        (typeof getMonsterPixelData === 'function' && getMonsterPixelData(anim.speciesId)) ||
+        (state.customSprites && state.customSprites[anim.speciesId]) ||
+        (typeof DEFAULT_MONSTER_PIXELS !== 'undefined' && DEFAULT_MONSTER_PIXELS[anim.speciesId]);
+
+      const drawPokeballSprite = (bx, by, radius, tiltAngle, locked, alpha = 1) => {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, Math.min(1, alpha));
+        ctx.translate(bx, by);
+        ctx.rotate(tiltAngle);
+
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
+        ctx.fillRect(-radius + 1, radius - 1, radius * 2 - 2, 3);
+
+        ctx.fillStyle = '#ef4444';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, Math.PI, 0);
+        ctx.fill();
+
+        ctx.fillStyle = '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI);
+        ctx.fill();
+
+        ctx.fillStyle = '#0f172a';
+        ctx.fillRect(-radius, -1.5, radius * 2, 3);
+
+        ctx.strokeStyle = '#0f172a';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(0, 0, radius, 0, Math.PI * 2);
+        ctx.stroke();
+
+        ctx.fillStyle = locked ? '#fde047' : '#f8fafc';
+        ctx.beginPath();
+        ctx.arc(0, 0, Math.max(2.5, radius * 0.32), 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      };
+
+      const landY = cy - 5;
+      const startDropY = cy - 15;
+
+      if (localMs < 450) {
+        if (!anim.flags.ballDrop) {
+          anim.flags.ballDrop = true;
+          if (typeof sfx !== 'undefined' && typeof sfx.blip === 'function') sfx.blip();
+        }
+        const t = localMs / 450;
+        if (monArt && monArt.grid && monArt.palette && typeof drawBitmap16 === 'function') {
+          drawBitmap16(ctx, monArt.grid, monArt.palette, anim.x, anim.y, TILE_SIZE, false);
+        }
+        const dropY = startDropY + (landY - startDropY) * t;
+        drawPokeballSprite(cx, dropY, 8, 0, false, 1);
+      } else if (localMs < 850) {
+        if (!anim.flags.ballCapture) {
+          anim.flags.ballCapture = true;
+          if (typeof sfx !== 'undefined' && typeof sfx.transformEffect === 'function') sfx.transformEffect();
+        }
+        const t = (localMs - 450) / 400;
+        const scale = Math.max(0.05, 1 - t);
+        const sz = Math.max(2, Math.round(TILE_SIZE * scale));
+        if (monArt && monArt.grid && monArt.palette && typeof drawBitmap16 === 'function') {
+          drawBitmap16(ctx, monArt.grid, monArt.palette, cx - sz / 2, cy - sz / 2, sz, false);
+        }
+        ctx.fillStyle = `rgba(239, 68, 68, ${(0.6 * (1 - t)).toFixed(2)})`;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 16 * (1 - t * 0.4), 0, Math.PI * 2);
+        ctx.fill();
+        drawPokeballSprite(cx, landY, 9, 0, false, 1);
+      } else if (localMs < 1900) {
+        const shakeIdx = Math.floor((localMs - 850) / 350);
+        if (shakeIdx === 0 && !anim.flags.shake1) {
+          anim.flags.shake1 = true;
+          if (typeof sfx !== 'undefined' && typeof sfx.ballShake === 'function') sfx.ballShake();
+        } else if (shakeIdx === 1 && !anim.flags.shake2) {
+          anim.flags.shake2 = true;
+          if (typeof sfx !== 'undefined' && typeof sfx.ballShake === 'function') sfx.ballShake();
+        } else if (shakeIdx === 2 && !anim.flags.shake3) {
+          anim.flags.shake3 = true;
+          if (typeof sfx !== 'undefined' && typeof sfx.ballShake === 'function') sfx.ballShake();
+        }
+        const shakePhase = (localMs - 850) / 350;
+        const tilt = Math.sin(shakePhase * Math.PI * 2) * 0.35;
+        drawPokeballSprite(cx, landY, 9, tilt, false, 1);
+      } else if (localMs < 2350) {
+        if (!anim.flags.caughtLock) {
+          anim.flags.caughtLock = true;
+          if (typeof sfx !== 'undefined' && typeof sfx.captureFanfare === 'function') sfx.captureFanfare();
+        }
+        drawPokeballSprite(cx, landY, 9, 0, true, 1);
+        const starT = Math.min(1, (localMs - 1900) / 450);
+        [[-14, -12], [0, -18], [14, -12]].forEach(([dx, dy]) => {
+          ctx.fillStyle = '#fde047';
+          ctx.fillRect(Math.round(cx + dx * starT - 2), Math.round(cy + dy * starT - 2), 4, 4);
+        });
+      } else {
+        const fadeT = Math.min(1, (localMs - 2350) / 450);
+        const fadeAlpha = 1 - fadeT;
+        drawPokeballSprite(cx, landY, 9, 0, true, fadeAlpha);
+      }
+
     } else {
       state.eggHatchAnim = null;
       state.eggWorld = null;

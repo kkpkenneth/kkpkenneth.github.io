@@ -10,7 +10,7 @@ registerWorldMaps({
     subtitle: 'SWIM EXITS: N-Atoll • S-Fjord • W-Caldera • E-Valley • 2x2 PORTAL',
     region: 'OCEANIA',
     theme: { groundA: '#c2410c', groundB: '#9a3412', path: '#fde68a', grass: '#15803d', grassTip: '#84cc16', tree: '#431407', treeTop: '#22c55e', rock: '#7c2d12', rockLight: '#fdba74', rockDark: '#431407' },
-    encounters: ['kangaskhan', 'skorupi', 'gible', 'komala', 'cyclizar', 'heatmor'],
+    encounters: ['skorupi', 'gible', 'komala', 'cyclizar', 'heatmor', 'bramblin'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -52,7 +52,7 @@ registerWorldMaps({
     subtitle: 'SWIM EXITS: N-Outback • E-Trench • GEOTHERMAL GEYSERS & MAORI POU',
     region: 'OCEANIA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#d6d3d1', grass: '#15803d', grassTip: '#4ade80', tree: '#064e3b', treeTop: '#34d399', rock: '#334155', rockLight: '#cbd5e1', rockDark: '#0f172a' },
-    encounters: ['piplup', 'starly', 'mareep', 'snover', 'cetoddle', 'frigibax', 'wooloo'],
+    encounters: ['starly', 'mareep', 'snover', 'cetoddle', 'frigibax', 'wooloo'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -91,7 +91,7 @@ registerWorldMaps({
     subtitle: 'SWIM EXITS: S-Outback • W-Strait • E-Lagoon',
     region: 'OCEANIA',
     theme: { groundA: '#0284c7', groundB: '#0369a1', path: '#fef08a', grass: '#0d9488', grassTip: '#5eead4', tree: '#15803d', treeTop: '#4ade80', rock: '#38bdf8', rockLight: '#e0f2fe', rockDark: '#0369a1' },
-    encounters: ['finneon', 'shellos', 'wingull', 'wishiwashi', 'pincurchin'],
+    encounters: ['finneon', 'shellos', 'wishiwashi', 'pincurchin'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -133,7 +133,7 @@ registerWorldMaps({
     subtitle: 'SWIM EXITS: W-Atoll • S-Valley • OPEN-AIR FALES & OCEAN TRENCH',
     region: 'OCEANIA',
     theme: { groundA: '#0d9488', groundB: '#0f766e', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
-    encounters: ['mareanie', 'frillish', 'veluza', 'pansear', 'popplio'],
+    encounters: ['mareanie', 'frillish', 'veluza', 'pansear'],
     rows: [
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -172,7 +172,7 @@ registerWorldMaps({
     subtitle: 'SWIM EXITS: N-Lagoon • W-Outback • S-Trench',
     region: 'OCEANIA',
     theme: { groundA: '#0369a1', groundB: '#0284c7', path: '#fef08a', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#4ade80', rock: '#d946ef', rockLight: '#f5d0fe', rockDark: '#701a75' },
-    encounters: ['carnivine', 'pikipek', 'bounsweet', 'jangmo_o', 'rowlet'],
+    encounters: ['carnivine', 'pikipek', 'bounsweet', 'jangmo_o'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -213,7 +213,7 @@ registerWorldMaps({
     subtitle: 'SWIM EXITS: N-Valley • W-Fjord • HUMPBACK WHALES & FIRE DANCES',
     region: 'OCEANIA',
     theme: { groundA: '#1e3a8a', groundB: '#1d4ed8', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#22c55e', rock: '#d6d3d1', rockLight: '#f5f5f4', rockDark: '#57534e' },
-    encounters: ['wailmer', 'finneon', 'inkay', 'dhelmise', 'bombirdier', 'drifloon'],
+    encounters: ['wailmer', 'inkay', 'dhelmise', 'bombirdier', 'drifloon'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",
@@ -252,7 +252,7 @@ registerWorldMaps({
     subtitle: 'SWIM EXITS: N-Strait • E-Outback • TANNA ACTIVE VOLCANO',
     region: 'OCEANIA',
     theme: { groundA: '#450a0a', groundB: '#7f1d1d', path: '#fca5a5', grass: '#15803d', grassTip: '#f97316', tree: '#1c1917', treeTop: '#dc2626', rock: '#44403c', rockLight: '#f97316', rockDark: '#1c1917' },
-    encounters: ['slugma', 'crabrawler', 'larvesta', 'salandit', 'turtonator', 'litten'],
+    encounters: ['slugma', 'larvesta', 'salandit', 'turtonator'],
     rows: [
       "WWWWWWWWWWWWWEEWWWWWWWWWWWWW",
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW",

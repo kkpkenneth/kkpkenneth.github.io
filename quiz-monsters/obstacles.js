@@ -761,6 +761,226 @@ const DEFAULT_OBSTACLE_DEFS = {
       "dddddddddddddddd",
       "dddddddddddddddd"
     ]
+  },
+  '@': {
+    id: '@', name: 'AURORA PRISM MONOLITH', walkable: false,
+    palette: { p: '#22d3ee', d: '#4c1d95', l: '#e0f2fe', b: '#0f172a', s: '#a855f7', t: '#34d399' },
+    grid: [
+      ".......ll.......",
+      "......lttl......",
+      ".....lttttl.....",
+      ".....pppptt.....",
+      "....pppssppp....",
+      "....ppsssspp....",
+      "...pppplspppp...",
+      "...pppssssppp...",
+      "...ddppssppdd...",
+      "....ddssssdd....",
+      "....ddppppdd....",
+      ".....dddddd.....",
+      "....dddddddd....",
+      "...dddddddddd...",
+      "................",
+      "................"
+    ]
+  },
+  '$': {
+    id: '$', name: 'CHICXULUB METEOR RELIC', walkable: false,
+    palette: { p: '#6366f1', d: '#312e81', l: '#c7d2fe', b: '#0f172a', s: '#f59e0b', t: '#475569' },
+    grid: [
+      "................",
+      ".....llllll.....",
+      "...llppppppdd...",
+      "..lpppssspppdd..",
+      "..lpppsssppppd..",
+      ".tppppppppppddd.",
+      ".tppplllppppddd.",
+      ".tppplppppppddd.",
+      ".ttppppppppdddd.",
+      "..ttddddddttdd..",
+      "...tttttttttt...",
+      "....tttttttt....",
+      ".....dddddd.....",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  '%': {
+    id: '%', name: 'ALPINE WIND ANEMOMETER', walkable: false,
+    palette: { p: '#94a3b8', d: '#475569', l: '#f8fafc', b: '#0f172a', s: '#ef4444', t: '#38bdf8' },
+    grid: [
+      ".......ll.......",
+      "..ss...pp...tt..",
+      ".sssppppppppttt.",
+      "..ss...pp...tt..",
+      ".......dd.......",
+      ".......pp.......",
+      "......lppd......",
+      ".......pp.......",
+      ".......pp.......",
+      ".......pp.......",
+      "......pppp......",
+      ".....ppddpp.....",
+      "....dddddddd....",
+      "...dddddddddd...",
+      "................",
+      "................"
+    ]
+  },
+  '?': {
+    id: '?', name: 'AMBER SANDSTONE FORGE ANVIL', walkable: false,
+    palette: { p: '#78716c', d: '#44403c', l: '#d6d3d1', b: '#1c1917', s: '#f97316', t: '#fde047' },
+    grid: [
+      "................",
+      "......stts......",
+      ".......ss.......",
+      ".llllllllllllll.",
+      "..ppppppppppppp.",
+      "...ppppppppppd..",
+      "....dddddddd....",
+      ".....dddddd.....",
+      "......pppp......",
+      "......pddp......",
+      ".....pppppp.....",
+      "....ppddddpp....",
+      "...dddddddddd...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  '^': {
+    id: '^', name: 'POWER GRID TRANSFORMER', walkable: false,
+    palette: { p: '#64748b', d: '#334155', l: '#facc15', b: '#0f172a', s: '#38bdf8', t: '#cbd5e1' },
+    grid: [
+      "....tt....tt....",
+      "....ss....ss....",
+      "....tt....tt....",
+      "...tttttttttt...",
+      "..pppppppppppp..",
+      "..ptttlllltttd..",
+      "..ptttllttttdd..",
+      "..pttttlllttdd..",
+      "..ptttttllttdd..",
+      "..ptttllllttdd..",
+      "..ppppppppppdd..",
+      "..dddddddddddd..",
+      "...dd......dd...",
+      "...dd......dd...",
+      "................",
+      "................"
+    ]
+  },
+  '&': {
+    id: '&', name: 'MYSTIC RUNE MONOLITH', walkable: false,
+    palette: { p: '#6d28d9', d: '#3b0764', l: '#e879f9', b: '#0f172a', s: '#38bdf8', t: '#c084fc' },
+    grid: [
+      "......tttt......",
+      ".....tppppt.....",
+      "....tppddppt....",
+      "....ppllllpp....",
+      "....ppdllppp....",
+      "...pppplppppd...",
+      "...pppssspppd...",
+      "...pppplppppd...",
+      "...ppdlllpppd...",
+      "...ppppppppdd...",
+      "...ppddddddpd...",
+      "...dddddddddd...",
+      "..dddddddddddd..",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  '(': {
+    id: '(', name: 'GIANT RAFFLESIA BLOSSOM', walkable: false,
+    palette: { p: '#dc2626', d: '#7f1d1d', l: '#fca5a5', b: '#0f172a', s: '#fde047', t: '#15803d' },
+    grid: [
+      ".....pppppp.....",
+      "...ppplppplpp...",
+      "..pplppppppppp..",
+      ".pppppddddppppp.",
+      ".plppddssddpplp.",
+      ".ppppdssssdpppp.",
+      ".ppppdssssdpppp.",
+      "..pppddssddppd..",
+      "..ppplddddlppd..",
+      "...ppppppppdd...",
+      "....ppddddpp....",
+      "..tttddddddttt..",
+      ".tttttt..tttttt.",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  ')': {
+    id: ')', name: 'COASTAL HARBOR LIGHTHOUSE', walkable: false,
+    palette: { p: '#f8fafc', d: '#dc2626', l: '#fef08a', b: '#0f172a', s: '#38bdf8', t: '#94a3b8' },
+    grid: [
+      ".......dd.......",
+      "......dddd......",
+      "....llllslll....",
+      "....llllslll....",
+      ".....tttttt.....",
+      ".....dddddd.....",
+      ".....pppppp.....",
+      ".....pppppp.....",
+      "....dddddddd....",
+      "....pppppppp....",
+      "....pppppppp....",
+      "...dddddddddd...",
+      "...pppppppppp...",
+      "..tttttttttttt..",
+      "................",
+      "................"
+    ]
+  },
+  '-': {
+    id: '-', name: 'SUNKEN AMMONITE FOSSIL ARCH', walkable: false,
+    palette: { p: '#38bdf8', d: '#0e7490', l: '#e0f2fe', b: '#0f172a', s: '#fde68a', t: '#155e75' },
+    grid: [
+      ".....llllll.....",
+      "...llssssssll...",
+      "..lsspppppplsl..",
+      ".lsspddddppsssl.",
+      ".lsdpp....ppssl.",
+      ".lsdp..ss..ppsl.",
+      ".lsdp.sddp.ppsl.",
+      ".lsdp.s..p.ppsl.",
+      ".lsdp..ppp.ppdl.",
+      "..lsdpppppdddl..",
+      "...ttdddddddtt..",
+      "..tttttttttttt..",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  _: {
+    id: '_', name: 'HYDROTHERMAL BLACK SMOKER', walkable: false,
+    palette: { p: '#334155', d: '#1e293b', l: '#94a3b8', b: '#020617', s: '#f97316', t: '#2dd4bf' },
+    grid: [
+      "....ll....ll....",
+      "...lll..lll.....",
+      ".....llll.......",
+      "......ss........",
+      ".....pssp.......",
+      ".....pppp.......",
+      "....ppddpp......",
+      "....pppppp......",
+      "...ppddddpp.....",
+      "...ppttpppd.....",
+      "..ppddddpppd....",
+      "..pddddddddd....",
+      ".dddddddddddd...",
+      "................",
+      "................",
+      "................"
+    ]
   }
 };
 
@@ -855,7 +1075,31 @@ const OBSTACLE_FACTS_MAP = {
   '9': ["Waterfalls form where a river flows over hard erosion-resistant rock onto softer rock below, carving a deep plunge pool through hydraulic erosion!", "WATERFALL", "GEOLOGY • HYDROLOGY"],
   '*': ["A campfire is an exothermic combustion reaction requiring three things—the Fire Triangle: fuel (wood), heat, and oxygen from the air!", "CAMPFIRE", "CHEMISTRY • COMBUSTION"],
   '!': ["Modern LED street lights use semiconductor diodes to emit bright light using up to 75% less electrical energy than old incandescent bulbs!", "STREET LIGHT", "PHYSICS • OPTICS & LEDS"],
-  '#': ["Aerosol spray paint uses pressurized propellant gas inside a sealed can to atomize liquid pigment into a fine mist when the nozzle valve opens!", "GRAFFITI WALL", "PHYSICS • FLUID PRESSURE"]
+  '#': ["Aerosol spray paint uses pressurized propellant gas inside a sealed can to atomize liquid pigment into a fine mist when the nozzle valve opens!", "GRAFFITI WALL", "PHYSICS • FLUID PRESSURE"],
+  // --- 23 NEW AREA-UNIQUE OBSTACLES (CHROMA, AFRICA, SOUTH AMERICA, ANTARCTICA) ---
+  '@': ["Aurora Borealis ribbons form 100-300 km above Earth when solar wind electrons excite atmospheric oxygen (green) and nitrogen (violet)!", "AURORA PRISM MONOLITH", "SPACE WEATHER"],
+  '$': ["Iron-nickel meteorites preserve Iridium-rich alloys from the early Solar System—the same element found in the worldwide K-Pg dinosaur extinction clay layer!", "METEOR RELIC", "ASTROGEOLOGY"],
+  '%': ["A cup anemometer measures wind speed by counting revolutions per minute as moving air pushes against its curved hemispherical cups!", "WIND ANEMOMETER", "METEOROLOGY"],
+  '?': ["Blacksmith anvils are forged from high-carbon tool steel so their massive inertia absorbs hammer blows and rebounds kinetic energy back into hot metal!", "FORGE ANVIL", "METALLURGY"],
+  '^': ["Electrical transformers use Faraday's Law of Electromagnetic Induction to step voltage up for long-distance power lines and step it safely down for homes!", "GRID TRANSFORMER", "ELECTRICAL ENG."],
+  '&': ["Fluorescent minerals absorb invisible ultraviolet photons and immediately re-emit lower-energy visible neon light—a phenomenon called photoluminescence!", "RUNE MONOLITH", "OPTICS & MINERALS"],
+  '(': ["Rafflesia arnoldii produces the largest single flower on Earth—over 1 meter wide—and mimics rotting flesh scent to attract carrion-fly pollinators!", "RAFFLESIA BLOSSOM", "TROPICAL BOTANY"],
+  ')': ["Lighthouses focus lantern beams through stepped concentric glass Fresnel lenses, projecting guiding light over 30 kilometers across stormy coastlines!", "HARBOR LIGHTHOUSE", "OPTICS & MARITIME"],
+  '-': ["Extinct marine Ammonites grew chambered aragonite shells in a logarithmic spiral and regulated underwater buoyancy with gas-filled chambers just like Nautilus!", "AMMONITE FOSSIL", "PALEONTOLOGY"],
+  '_': ["Deep-sea hydrothermal vents ('black smokers') superheat mineral-rich water to 400C, fueling chemosynthetic bacteria that thrive with zero sunlight!", "HYDROTHERMAL VENT", "DEEP-SEA ECOLOGY"],
+  '=': ["Sibebe Rock in Eswatini is a 3-billion-year-old plutonic granite batholith—the world's second-largest exposed granite monolith!", "SIBEBE GRANITE DOME", "GEOLOGY"],
+  '+': ["Ecuador's Mitad del Mundo marks Latitude 0° where Earth's Equatorial bulge puts Mount Chimborazo's peak farthest from the planet's center!", "EQUATOR MONUMENT", "GEODESY"],
+  '[': ["Carved from living granite at Machu Picchu, the Inca Intihuatana ('hitching post of the sun') casts no shadow at solar noon on the equinoxes!", "INTIHUATANA STONE", "ARCHAEOASTRONOMY"],
+  ']': ["Salar de Uyuni's hexagonal salt polygons form as evaporating brine precipitates cubic Halite (NaCl) crystals over lithium-rich geothermal brines!", "SALT CRYSTAL PILLAR", "CRYSTALLOGRAPHY"],
+  '{': ["Paraguay's Itaipu Dam channels 12,600 cubic meters of Parana River water per second through 20 Francis turbines, generating 14 gigawatts of hydroelectricity!", "HYDRO TURBINE", "HYDROELECTRICITY"],
+  '}': ["Rapa Nui's volcanic tuff Moai statues (Chile) were carved with basalt tools and 'walked' upright along roads using rocking ropes and center-of-mass physics!", "MOAI STATUE", "ARCHAEOLOGY"],
+  ';': ["Patagonia's jagged granite towers like Mount Fitz Roy were sculpted by Pleistocene alpine glaciers grinding softer surrounding rock away!", "GLACIER SPIRE", "GLACIOLOGY"],
+  ':': ["Uruguay's famous La Mano ('The Hand') in Punta del Este rises from Atlantic beach quartz sand using steel-reinforced concrete that resists coastal salt spray!", "LA MANO SCULPTURE", "ART & MATERIALS"],
+  '<': ["Antarctic geodesic radomes shield satellite antennas from 200 km/h katabatic winds using dielectric fiberglass panels transparent to radio waves!", "POLAR RADOME", "TELECOMMUNICATIONS"],
+  '>': ["Ancient glacial icebergs glow deep sapphire blue because compressed ice squeezes out air bubbles and absorbs red wavelengths while scattering blue light!", "BLUE ICEBERG ARCH", "OPTICS & ICE"],
+  ',': ["Emperor Penguins huddle together on Weddell Sea pack ice, rotating from the cold rim to the warm center to cut convective heat loss in half!", "EMPEROR PENGUIN", "THERMOREGULATION"],
+  '|': ["Antarctica's Mount Erebus vents volcanic steam into -40C polar air, instantly freezing vapor into towering hollow ice chimneys called ice fumaroles!", "ICE FUMAROLE", "VOLCANOLOGY"],
+  '/': ["Deep ice cores drilled 3.6 km down at Lake Vostok trap ancient air bubbles that preserve Earth's atmospheric CO2 record over the past 800,000 years!", "ICE-CORE DRILL", "PALEOCLIMATOLOGY"]
 };
 
 function getObstacleFact(tile) {

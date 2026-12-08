@@ -7,6 +7,54 @@
  * & EXP Bar Animation
  ********************************************************************/
 
+const ELEMENT_TYPES = {
+  NORMAL:   { id: 'NORMAL',   name: 'Normal',   subject: 'Common Sense',                 btnClass: 'bg-slate-500 hover:bg-slate-400 text-white', badgeClass: 'bg-slate-500' },
+  FIRE:     { id: 'FIRE',     name: 'Fire',     subject: 'Languages',                    btnClass: 'bg-orange-600 hover:bg-orange-500 text-white', badgeClass: 'bg-orange-600' },
+  ELECTRIC: { id: 'ELECTRIC', name: 'Electric', subject: 'Mathematics',                  btnClass: 'bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold', badgeClass: 'bg-amber-500' },
+  GRASS:    { id: 'GRASS',    name: 'Grass',    subject: 'Biology',                      btnClass: 'bg-emerald-600 hover:bg-emerald-500 text-white', badgeClass: 'bg-emerald-600' },
+  POISON:   { id: 'POISON',   name: 'Poison',   subject: 'Chemistry',                    btnClass: 'bg-purple-700 hover:bg-purple-600 text-white', badgeClass: 'bg-purple-700' },
+  ROCK:     { id: 'ROCK',     name: 'Rock',     subject: 'Physics',                      btnClass: 'bg-amber-800 hover:bg-amber-700 text-white', badgeClass: 'bg-amber-800' },
+  GROUND:   { id: 'GROUND',   name: 'Ground',   subject: 'Earth & Space Science',        btnClass: 'bg-yellow-700 hover:bg-yellow-600 text-white', badgeClass: 'bg-yellow-700' },
+  GHOST:    { id: 'GHOST',    name: 'Ghost',    subject: 'History',                      btnClass: 'bg-indigo-900 hover:bg-indigo-800 text-white', badgeClass: 'bg-indigo-900' },
+  WATER:    { id: 'WATER',    name: 'Water',    subject: 'Geography',                    btnClass: 'bg-blue-600 hover:bg-blue-500 text-white', badgeClass: 'bg-blue-600' },
+  ICE:      { id: 'ICE',      name: 'Ice',      subject: 'Civics & Law',                 btnClass: 'bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold', badgeClass: 'bg-cyan-500' },
+  DARK:     { id: 'DARK',     name: 'Dark',     subject: 'Economics & Business',         btnClass: 'bg-zinc-800 hover:bg-zinc-700 text-white', badgeClass: 'bg-zinc-800' },
+  FIGHTING: { id: 'FIGHTING', name: 'Fighting', subject: 'Physical & Health Education',  btnClass: 'bg-red-700 hover:bg-red-600 text-white', badgeClass: 'bg-red-700' },
+  FAIRY:    { id: 'FAIRY',    name: 'Fairy',    subject: 'Visual Arts',                  btnClass: 'bg-rose-400 hover:bg-rose-300 text-slate-950 font-bold', badgeClass: 'bg-rose-400' },
+  BUG:      { id: 'BUG',      name: 'Bug',      subject: 'Music',                        btnClass: 'bg-lime-600 hover:bg-lime-500 text-slate-950 font-bold', badgeClass: 'bg-lime-600' },
+  DRAGON:   { id: 'DRAGON',   name: 'Dragon',   subject: 'Drama & Dance',                btnClass: 'bg-blue-900 hover:bg-blue-800 text-white', badgeClass: 'bg-blue-900' },
+  STEEL:    { id: 'STEEL',    name: 'Steel',    subject: 'Computer Science & Coding',    btnClass: 'bg-slate-400 hover:bg-slate-300 text-slate-950 font-bold', badgeClass: 'bg-slate-400' },
+  FLYING:   { id: 'FLYING',   name: 'Flying',   subject: 'Applied Design & Trades',      btnClass: 'bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold', badgeClass: 'bg-sky-500' },
+  PSYCHIC:  { id: 'PSYCHIC',  name: 'Psychic',  subject: 'Career & Life Education',      btnClass: 'bg-pink-600 hover:bg-pink-500 text-white', badgeClass: 'bg-pink-600' }
+};
+
+function getEffectiveness(atkType, defType) {
+  const chart = {
+    FIRE: { GRASS: 2, ICE: 2, BUG: 2, STEEL: 2, WATER: 0.5, FIRE: 0.5, ROCK: 0.5, DRAGON: 0.5 },
+    WATER: { FIRE: 2, GROUND: 2, ROCK: 2, WATER: 0.5, GRASS: 0.5, DRAGON: 0.5 },
+    GRASS: { WATER: 2, GROUND: 2, ROCK: 2, FIRE: 0.5, GRASS: 0.5, POISON: 0.5, FLYING: 0.5, BUG: 0.5, DRAGON: 0.5, STEEL: 0.5 },
+    ELECTRIC: { WATER: 2, FLYING: 2, ELECTRIC: 0.5, GRASS: 0.5, DRAGON: 0.5, GROUND: 0 },
+    ICE: { GRASS: 2, GROUND: 2, FLYING: 2, DRAGON: 2, FIRE: 0.5, WATER: 0.5, ICE: 0.5, STEEL: 0.5 },
+    FIGHTING: { NORMAL: 2, ICE: 2, ROCK: 2, DARK: 2, STEEL: 2, POISON: 0.5, FLYING: 0.5, PSYCHIC: 0.5, BUG: 0.5, FAIRY: 0.5, GHOST: 0 },
+    POISON: { GRASS: 2, FAIRY: 2, POISON: 0.5, GROUND: 0.5, ROCK: 0.5, GHOST: 0.5, STEEL: 0 },
+    GROUND: { FIRE: 2, ELECTRIC: 2, POISON: 2, ROCK: 2, STEEL: 2, GRASS: 0.5, BUG: 0.5, FLYING: 0 },
+    FLYING: { GRASS: 2, FIGHTING: 2, BUG: 2, ELECTRIC: 0.5, ROCK: 0.5, STEEL: 0.5 },
+    PSYCHIC: { FIGHTING: 2, POISON: 2, PSYCHIC: 0.5, STEEL: 0.5, DARK: 0 },
+    BUG: { GRASS: 2, PSYCHIC: 2, DARK: 2, FIRE: 0.5, FIGHTING: 0.5, POISON: 0.5, FLYING: 0.5, GHOST: 0.5, STEEL: 0.5, FAIRY: 0.5 },
+    ROCK: { FIRE: 2, ICE: 2, FLYING: 2, BUG: 2, FIGHTING: 0.5, GROUND: 0.5, STEEL: 0.5 },
+    GHOST: { PSYCHIC: 2, GHOST: 2, DARK: 0.5, NORMAL: 0 },
+    DRAGON: { DRAGON: 2, STEEL: 0.5, FAIRY: 0 },
+    DARK: { PSYCHIC: 2, GHOST: 2, FIGHTING: 0.5, DARK: 0.5, FAIRY: 0.5 },
+    STEEL: { ICE: 2, ROCK: 2, FAIRY: 2, FIRE: 0.5, WATER: 0.5, ELECTRIC: 0.5, STEEL: 0.5 },
+    FAIRY: { FIGHTING: 2, DRAGON: 2, DARK: 2, FIRE: 0.5, POISON: 0.5, STEEL: 0.5 }
+  };
+  if (chart[atkType] && chart[atkType][defType] !== undefined) {
+    return chart[atkType][defType];
+  }
+  return 1.0;
+}
+
+
 function createMonsterInstance(template) {
   const liveSpecies = (typeof MONSTER_SPECIES !== 'undefined' ? MONSTER_SPECIES.find(m => m.id === template.id) : null) || template;
   const allTypes = Object.keys(ELEMENT_TYPES);
@@ -512,29 +560,85 @@ function renderMoveButtons() {
 }
 
 function pickRandomQuestion(elementType = null, difficulty = null) {
-  const mapId = state ? state.currentMapId : null;
-  const isEastAsia = (typeof EAST_ASIA_MAP_IDS !== 'undefined' && mapId && EAST_ASIA_MAP_IDS.has(mapId));
-  const isWestEurope = (typeof WEST_EUROPE_MAP_IDS !== 'undefined' && mapId && WEST_EUROPE_MAP_IDS.has(mapId));
-  const isNorthAmerica = (typeof NORTH_AMERICA_MAP_IDS !== 'undefined' && mapId && NORTH_AMERICA_MAP_IDS.has(mapId));
+  const mapId = (typeof state !== 'undefined' && state) ? state.currentMapId : null;
+  const resolvedRegion = (typeof getRegionOfMapId === 'function' && mapId)
+    ? getRegionOfMapId(mapId)
+    : null;
 
-  let pool;
-  if (isEastAsia && typeof EAST_ASIA_QUESTIONS !== 'undefined' && EAST_ASIA_QUESTIONS.length > 0) {
-    pool = EAST_ASIA_QUESTIONS;
-  } else if (isWestEurope && typeof WEST_EUROPE_QUESTIONS !== 'undefined' && WEST_EUROPE_QUESTIONS.length > 0) {
-    pool = WEST_EUROPE_QUESTIONS;
-  } else if (isNorthAmerica && typeof NORTH_AMERICA_QUESTIONS !== 'undefined' && NORTH_AMERICA_QUESTIONS.length > 0) {
-    pool = NORTH_AMERICA_QUESTIONS;
-  } else if (typeof OG_REGION_QUESTIONS !== 'undefined' && OG_REGION_QUESTIONS.length > 0) {
-    pool = OG_REGION_QUESTIONS;
-  } else {
-    pool = (state && Array.isArray(state.questions) && state.questions.length > 0)
-      ? state.questions
-      : (typeof DEFAULT_QUESTIONS !== 'undefined' ? DEFAULT_QUESTIONS : []);
+  const inMapSet = (setName) => {
+    try {
+      const s = (typeof globalThis !== 'undefined' && globalThis[setName]) ||
+        (typeof window !== 'undefined' && window[setName]);
+      return Boolean(s && typeof s.has === 'function' && mapId && s.has(mapId));
+    } catch (e) {
+      return false;
+    }
+  };
+
+  const getBank = (bankName) => {
+  try {
+    let arr;
+    switch (bankName) {
+      case 'OG_REGION_QUESTIONS': arr = typeof OG_REGION_QUESTIONS !== 'undefined' ? OG_REGION_QUESTIONS : undefined; break;
+      case 'EAST_ASIA_QUESTIONS': arr = typeof EAST_ASIA_QUESTIONS !== 'undefined' ? EAST_ASIA_QUESTIONS : undefined; break;
+      case 'ASIA_QUESTIONS': arr = typeof ASIA_QUESTIONS !== 'undefined' ? ASIA_QUESTIONS : undefined; break;
+      case 'WEST_EUROPE_QUESTIONS': arr = typeof WEST_EUROPE_QUESTIONS !== 'undefined' ? WEST_EUROPE_QUESTIONS : undefined; break;
+      case 'EUROPE_QUESTIONS': arr = typeof EUROPE_QUESTIONS !== 'undefined' ? EUROPE_QUESTIONS : undefined; break;
+      case 'NORTH_AMERICA_QUESTIONS': arr = typeof NORTH_AMERICA_QUESTIONS !== 'undefined' ? NORTH_AMERICA_QUESTIONS : undefined; break;
+      case 'SOUTH_AMERICA_QUESTIONS': arr = typeof SOUTH_AMERICA_QUESTIONS !== 'undefined' ? SOUTH_AMERICA_QUESTIONS : undefined; break;
+      case 'AFRICA_QUESTIONS': arr = typeof AFRICA_QUESTIONS !== 'undefined' ? AFRICA_QUESTIONS : undefined; break;
+      case 'SOUTHERN_AFRICA_QUESTIONS': arr = typeof SOUTHERN_AFRICA_QUESTIONS !== 'undefined' ? SOUTHERN_AFRICA_QUESTIONS : undefined; break;
+      case 'OCEANIA_QUESTIONS': arr = typeof OCEANIA_QUESTIONS !== 'undefined' ? OCEANIA_QUESTIONS : undefined; break;
+      case 'ANTARCTICA_QUESTIONS': arr = typeof ANTARCTICA_QUESTIONS !== 'undefined' ? ANTARCTICA_QUESTIONS : undefined; break;
+      case 'DEFAULT_QUESTIONS': arr = typeof DEFAULT_QUESTIONS !== 'undefined' ? DEFAULT_QUESTIONS : undefined; break;
+      default:
+        arr = (typeof globalThis !== 'undefined' && globalThis[bankName]) ||
+          (typeof window !== 'undefined' && window[bankName]);
+    }
+    return (Array.isArray(arr) && arr.length > 0) ? arr : null;
+  } catch (e) {
+    return null;
+  }
+};
+
+  const isEastAsia = resolvedRegion === 'EAST_ASIA' || resolvedRegion === 'ASIA' ||
+    inMapSet('EAST_ASIA_MAP_IDS') || inMapSet('ASIA_MAP_IDS');
+  const isWestEurope = resolvedRegion === 'WEST_EUROPE' || resolvedRegion === 'EUROPE' ||
+    inMapSet('WEST_EUROPE_MAP_IDS') || inMapSet('EUROPE_MAP_IDS');
+  const isNorthAmerica = resolvedRegion === 'NORTH_AMERICA' || inMapSet('NORTH_AMERICA_MAP_IDS');
+  const isSouthAmerica = resolvedRegion === 'SOUTH_AMERICA' || inMapSet('SOUTH_AMERICA_MAP_IDS');
+  const isSouthernAfrica = resolvedRegion === 'SOUTHERN_AFRICA' || resolvedRegion === 'AFRICA' ||
+    inMapSet('SOUTHERN_AFRICA_MAP_IDS') || inMapSet('AFRICA_MAP_IDS');
+  const isOceania = resolvedRegion === 'OCEANIA' || inMapSet('OCEANIA_MAP_IDS');
+  const isAntarctica = resolvedRegion === 'ANTARCTICA' || inMapSet('ANTARCTICA_MAP_IDS');
+
+  let pool = null;
+  if (isEastAsia) {
+    pool = getBank('EAST_ASIA_QUESTIONS');
+  } else if (isWestEurope) {
+    pool = getBank('WEST_EUROPE_QUESTIONS');
+  } else if (isNorthAmerica) {
+    pool = getBank('NORTH_AMERICA_QUESTIONS');
+  } else if (isSouthAmerica) {
+    pool = getBank('SOUTH_AMERICA_QUESTIONS');
+  } else if (isSouthernAfrica) {
+    pool = getBank('AFRICA_QUESTIONS');
+  } else if (isOceania) {
+    pool = getBank('OCEANIA_QUESTIONS');
+  } else if (isAntarctica) {
+    pool = getBank('ANTARCTICA_QUESTIONS');
   }
 
-  if (pool.length === 0) {
+  if (!pool) {
+    pool = getBank('OG_REGION_QUESTIONS') ||
+      ((typeof state !== 'undefined' && Array.isArray(state.questions) && state.questions.length > 0)
+        ? state.questions
+        : (getBank('DEFAULT_QUESTIONS') || []));
+  }
+
+  if (!Array.isArray(pool) || pool.length === 0) {
     return {
-      chosen: { q: 'What is 2 + 2?', options: ['4', '5', '3', '6'], answer: 0, difficulty: 1, type: 'NORMAL' },
+      chosen: { q: 'What is 2 + 2?', options: ['4', '5', '3', '6'], answer: 0, difficulty: 1, type: elementType || 'NORMAL' },
       indexedOptions: [
         { text: '4', isCorrect: true },
         { text: '5', isCorrect: false },
@@ -548,7 +652,7 @@ function pickRandomQuestion(elementType = null, difficulty = null) {
     const filtered = pool.filter(q => q.type === elementType);
     if (filtered.length > 0) pool = filtered;
   }
-  if (difficulty !== null) {
+  if (difficulty !== null && difficulty !== undefined) {
     const diffPool = pool.filter(q => q.difficulty === difficulty);
     if (diffPool.length > 0) pool = diffPool;
   }
@@ -565,7 +669,6 @@ function pickRandomQuestion(elementType = null, difficulty = null) {
   }
   return { chosen, indexedOptions };
 }
-
 function getDifficultyMultiplier(diff) {
   if (diff === 3) return 1.75;
   if (diff === 2) return 1.35;

@@ -1,13 +1,28 @@
 /********************************************************************
  * questions.js
- * Regional Trivia Question Banks:
- * 1. OG_REGION_QUESTIONS: Very easy questions across all 18 types
- * 2. EAST_ASIA_QUESTIONS: Chinese character (Hanzi) questions across all 18 types
- * (Original scientific trivia questions preserved in comments below)
+ * Standardized 18-Type Curriculum Question Banks:
+ *  1. NORMAL   -> Common Sense (kept as existing questions)
+ *  2. FIRE     -> Languages (English, French, Chinese, etc.)
+ *  3. ELECTRIC -> Mathematics
+ *  4. GRASS    -> Biology
+ *  5. POISON   -> Chemistry
+ *  6. ROCK     -> Physics
+ *  7. GROUND   -> Earth & Space Science
+ *  8. GHOST    -> History
+ *  9. WATER    -> Geography
+ * 10. ICE      -> Civics & Law
+ * 11. DARK     -> Economics & Business
+ * 12. FIGHTING -> Physical & Health Education
+ * 13. FAIRY    -> Visual Arts
+ * 14. BUG      -> Music
+ * 15. DRAGON   -> Drama & Dance
+ * 16. STEEL    -> Computer Science & Coding
+ * 17. FLYING   -> Applied Design & Trades
+ * 18. PSYCHIC  -> Career & Life Education
  ********************************************************************/
 
 const OG_REGION_QUESTIONS = [
-  // --- NORMAL ---
+  // --- NORMAL (1. Common Sense) ---
   { type: 'NORMAL', difficulty: 1, q: 'How many legs does a pet dog have?', options: ['4', '2', '6', '8'], answer: 0 },
   { type: 'NORMAL', difficulty: 1, q: 'What sound does a house cat make?', options: ['Meow', 'Woof', 'Moo', 'Quack'], answer: 0 },
   { type: 'NORMAL', difficulty: 2, q: 'How many days are in one week?', options: ['7', '5', '10', '12'], answer: 0 },
@@ -31,7 +46,6 @@ const OG_REGION_QUESTIONS = [
   { type: 'NORMAL', difficulty: 1, q: 'What calendar month comes immediately after October?', options: ['December', 'November', 'September', 'January'], answer: 1 },
   { type: 'NORMAL', difficulty: 1, q: 'What calendar month comes immediately after November?', options: ['October', 'January', 'February', 'December'], answer: 3 },
   { type: 'NORMAL', difficulty: 1, q: 'What calendar month comes immediately after December?', options: ['January', 'February', 'November', 'March'], answer: 0 },
-
   { type: 'NORMAL', difficulty: 1, q: 'What day of the week comes immediately after Monday?', options: ['Wednesday', 'Tuesday', 'Sunday', 'Thursday'], answer: 1 },
   { type: 'NORMAL', difficulty: 1, q: 'What day of the week comes immediately after Tuesday?', options: ['Thursday', 'Monday', 'Wednesday', 'Friday'], answer: 2 },
   { type: 'NORMAL', difficulty: 1, q: 'What day of the week comes immediately after Wednesday?', options: ['Tuesday', 'Friday', 'Saturday', 'Thursday'], answer: 3 },
@@ -39,325 +53,550 @@ const OG_REGION_QUESTIONS = [
   { type: 'NORMAL', difficulty: 1, q: 'What day of the week comes immediately after Friday?', options: ['Sunday', 'Saturday', 'Thursday', 'Monday'], answer: 1 },
   { type: 'NORMAL', difficulty: 1, q: 'What day of the week comes immediately after Saturday?', options: ['Friday', 'Monday', 'Sunday', 'Tuesday'], answer: 2 },
   { type: 'NORMAL', difficulty: 1, q: 'What day of the week comes immediately after Sunday?', options: ['Tuesday', 'Saturday', 'Wednesday', 'Monday'], answer: 3 },
-
   { type: 'NORMAL', difficulty: 1, q: 'Which season comes immediately after Spring?', options: ['Summer', 'Autumn', 'Winter', 'Fall'], answer: 0 },
   { type: 'NORMAL', difficulty: 1, q: 'Which season comes immediately after Summer?', options: ['Winter', 'Spring', 'Autumn', 'Dry'], answer: 2 },
   { type: 'NORMAL', difficulty: 1, q: 'Which season comes immediately after Autumn?', options: ['Spring', 'Summer', 'Monsoon', 'Winter'], answer: 3 },
   { type: 'NORMAL', difficulty: 1, q: 'Which season comes immediately after Winter?', options: ['Summer', 'Spring', 'Autumn', 'Fall'], answer: 1 },
-
-  // --- FIRE ---
-  { type: 'FIRE', difficulty: 1, q: 'Is fire hot or cold?', options: ['Hot', 'Cold', 'Frozen', 'Wet'], answer: 0 },
-  { type: 'FIRE', difficulty: 1, q: 'What bright object in the sky gives us warmth during the day?', options: ['The Sun', 'The Moon', 'A Cloud', 'A Rainbow'], answer: 0 },
-  { type: 'FIRE', difficulty: 2, q: 'What do you use to put out a campfire?', options: ['Water', 'Paper', 'Dry leaves', 'Wood'], answer: 0 },
-
-  // --- WATER ---
-  { type: 'WATER', difficulty: 1, q: 'What animal lives and swims in the water?', options: ['Fish', 'Squirrel', 'Chicken', 'Camel'], answer: 0 },
-  { type: 'WATER', difficulty: 1, q: 'What falls from clouds when it is raining?', options: ['Water', 'Sand', 'Rocks', 'Leaves'], answer: 0 },
-  { type: 'WATER', difficulty: 2, q: 'What do we drink when we feel thirsty?', options: ['Water', 'Rocks', 'Sand', 'Paper'], answer: 0 },
-
-  // --- GRASS ---
+  // --- FIRE (2. Languages) ---
+  { type: 'FIRE', difficulty: 1, q: 'In English, which part of speech names a person, place, thing, or idea?', options: ['Noun', 'Verb', 'Adjective', 'Preposition'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In English, which word is a synonym for "happy"?', options: ['Joyful', 'Angry', 'Tired', 'Afraid'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In English, which word is the antonym (opposite) of "hot"?', options: ['Cold', 'Warm', 'Bright', 'Fast'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In English, which punctuation mark usually ends a direct question?', options: ['Question mark (?)', 'Comma (,)', 'Semicolon (;)', 'Colon (:)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In English, what is the plural form of "child"?', options: ['Children', 'Childs', 'Childrens', 'Childes'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In English, which word is a verb (an action word)?', options: ['Run', 'Blue', 'Table', 'Quickly'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In English, which word is an adjective (describing a noun)?', options: ['Tall', 'Jump', 'Slowly', 'Under'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In English, what is the past tense of "go"?', options: ['Went', 'Goed', 'Gone', 'Going'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In English, which pair of words are homophones (sound the same, different meaning)?', options: ['Sea and see', 'Cat and dog', 'Big and large', 'Fast and slow'], answer: 0 },
+  // --- ELECTRIC (3. Mathematics) ---
+  { type: 'ELECTRIC', difficulty: 2, q: 'What is 5 + 5?', options: ['10', '8', '12', '55'], answer: 0 },
+  // --- GRASS (4. Biology) ---
   { type: 'GRASS', difficulty: 1, q: 'What color is healthy grass on a lawn?', options: ['Green', 'Blue', 'Purple', 'Red'], answer: 0 },
   { type: 'GRASS', difficulty: 1, q: 'What do plants need from the sky to grow?', options: ['Sunlight and rain', 'Toys', 'Shoes', 'rocks'], answer: 0 },
   { type: 'GRASS', difficulty: 2, q: 'Which part of a tree grows underground?', options: ['Roots', 'Leaves', 'Branches', 'Apples'], answer: 0 },
-
-  // --- ELECTRIC ---
-  { type: 'ELECTRIC', difficulty: 1, q: 'What bright flash appears in the sky during a thunderstorm?', options: ['Lightning', 'Snow', 'Fog', 'Rainbow'], answer: 0 },
-  { type: 'ELECTRIC', difficulty: 1, q: 'What do you put inside a flashlight or TV remote to power it?', options: ['Batteries', 'Coins', 'Marbles', 'Cookies'], answer: 0 },
-  { type: 'ELECTRIC', difficulty: 2, q: 'What do you flip on the wall to turn on a room light?', options: ['Light switch', 'Door handle', 'Window lock', 'Faucet'], answer: 0 },
-
-  // --- ICE ---
-  { type: 'ICE', difficulty: 1, q: 'What happens to water when it gets very, very cold?', options: ['It freezes into ice', 'It boils', 'It turns into fire', 'It disappears'], answer: 0 },
-  { type: 'ICE', difficulty: 1, q: 'What cold white flakes fall from the sky in winter?', options: ['Snow', 'Sand', 'Leaves', 'Confetti'], answer: 0 },
-  { type: 'ICE', difficulty: 2, q: 'What cold sweet treat do people eat on a cone in summer?', options: ['Ice cream', 'Hot soup', 'Toast', 'Oatmeal'], answer: 0 },
-
-  // --- FIGHTING ---
-  { type: 'FIGHTING', difficulty: 1, q: 'What part of your body do you use to kick a soccer ball?', options: ['Foot', 'Ear', 'Nose', 'Elbow'], answer: 0 },
-  { type: 'FIGHTING', difficulty: 1, q: 'Why do people exercise and play sports?', options: ['To stay strong and healthy', 'To fall asleep in class', 'To break their shoes', 'To get hungry'], answer: 0 },
-  { type: 'FIGHTING', difficulty: 2, q: 'What padded gear do boxers wear on their hands?', options: ['Boxing gloves', 'Mittens', 'Socks', 'Boots'], answer: 0 },
-
-  // --- POISON ---
+  { type: 'GRASS', difficulty: 1, q: 'What colorful insect does a caterpillar turn into?', options: ['Butterfly', 'Beetle', 'Ant', 'Grasshopper'], answer: 0 },
+  { type: 'GRASS', difficulty: 2, q: 'What machine made of metal parts can be programmed to help people?', options: ['Robot', 'Pillow', 'Tree', 'Cloud'], answer: 0 },
+  // --- POISON (5. Chemistry) ---
+  { type: 'POISON', difficulty: 1, q: 'Is fire hot or cold?', options: ['Hot', 'Cold', 'Frozen', 'Wet'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'What do you use to put out a campfire?', options: ['Water', 'Paper', 'Dry leaves', 'Wood'], answer: 0 },
+  { type: 'POISON', difficulty: 1, q: 'What happens to water when it gets very, very cold?', options: ['It freezes into ice', 'It boils', 'It turns into fire', 'It disappears'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'What cold sweet treat do people eat on a cone in summer?', options: ['Ice cream', 'Hot soup', 'Toast', 'Oatmeal'], answer: 0 },
   { type: 'POISON', difficulty: 1, q: 'Should you ever eat wild mushrooms you find on the ground?', options: ['No, they can be poisonous', 'Yes, always', 'Only purple ones', 'Only at night'], answer: 0 },
   { type: 'POISON', difficulty: 1, q: 'Why should you wash your hands with soap before eating?', options: ['To wash away germs', 'To make your hands cold', 'To waste water', 'To paint your hands'], answer: 0 },
   { type: 'POISON', difficulty: 2, q: 'Which slithering animal can sometimes have venomous fangs?', options: ['Snake', 'Rabbit', 'Pigeon', 'Goldfish'], answer: 0 },
-
-  // --- GROUND ---
+  { type: 'POISON', difficulty: 2, q: 'What happens when dirt mixes with rain water?', options: ['It turns into mud', 'It turns into gold', 'It floats into space', 'It catches fire'], answer: 0 },
+  { type: 'POISON', difficulty: 1, q: 'In storybooks, what does a mythical dragon breathe from its mouth?', options: ['Fire', 'Bubbles', 'Confetti', 'Feathers'], answer: 0 },
+  // --- ROCK (6. Physics) ---
+  // --- GROUND (7. Earth & Space Science) ---
+  { type: 'GROUND', difficulty: 1, q: 'What bright object in the sky gives us warmth during the day?', options: ['The Sun', 'The Moon', 'A Cloud', 'A Rainbow'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'What falls from clouds when it is raining?', options: ['Water', 'Sand', 'Rocks', 'Leaves'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'What do we drink when we feel thirsty?', options: ['Water', 'Rocks', 'Sand', 'Paper'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'What bright flash appears in the sky during a thunderstorm?', options: ['Lightning', 'Snow', 'Fog', 'Rainbow'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'What cold white flakes fall from the sky in winter?', options: ['Snow', 'Sand', 'Leaves', 'Confetti'], answer: 0 },
   { type: 'GROUND', difficulty: 1, q: 'What is a sandy beach covered with?', options: ['Sand', 'Carpet', 'Snow', 'Bricks'], answer: 0 },
   { type: 'GROUND', difficulty: 1, q: 'What do you dig into when planting a garden?', options: ['Soil / Dirt', 'Clouds', 'Glass', 'Plastic'], answer: 0 },
-  { type: 'GROUND', difficulty: 2, q: 'What happens when dirt mixes with rain water?', options: ['It turns into mud', 'It turns into gold', 'It floats into space', 'It catches fire'], answer: 0 },
-
-  // --- FLYING ---
-  { type: 'FLYING', difficulty: 1, q: 'What body parts do birds use to fly in the sky?', options: ['Wings', 'Fins', 'Horns', 'Shells'], answer: 0 },
-  { type: 'FLYING', difficulty: 1, q: 'Which machine flies passengers high above the clouds?', options: ['Airplane', 'Submarine', 'Train', 'Bicycle'], answer: 0 },
-  { type: 'FLYING', difficulty: 2, q: 'What covers a bird\'s body to help it fly and stay warm?', options: ['Feathers', 'Scales', 'Fur', 'Shell'], answer: 0 },
-
-  // --- PSYCHIC ---
-  { type: 'PSYCHIC', difficulty: 1, q: 'Which organ inside your head do you use to think and learn?', options: ['Brain', 'Stomach', 'Knee', 'Toe'], answer: 0 },
-  { type: 'PSYCHIC', difficulty: 1, q: 'What do we experience in our minds while sleeping at night?', options: ['Dreams', 'Homework', 'Running', 'Cooking'], answer: 0 },
-  { type: 'PSYCHIC', difficulty: 2, q: 'What is 5 + 5?', options: ['10', '8', '12', '55'], answer: 0 },
-
-  // --- BUG ---
-  { type: 'BUG', difficulty: 1, q: 'What colorful insect does a caterpillar turn into?', options: ['Butterfly', 'Beetle', 'Ant', 'Grasshopper'], answer: 0 },
-  { type: 'BUG', difficulty: 1, q: 'Which buzzing insect makes sweet honey?', options: ['Bee', 'Mosquito', 'Fly', 'Cricket'], answer: 0 },
-  { type: 'BUG', difficulty: 2, q: 'Which small red bug has black spots on its back?', options: ['Ladybug', 'Dragonfly', 'Moth', 'Wasp'], answer: 0 },
-
-  // --- ROCK ---
-  { type: 'ROCK', difficulty: 1, q: 'Is a rock hard or soft?', options: ['Hard', 'Soft like a pillow', 'Fluffy', 'Liquid'], answer: 0 },
-  { type: 'ROCK', difficulty: 1, q: 'What are small, smooth rocks found by a river called?', options: ['Pebbles', 'Boulders', 'Clouds', 'Leaves'], answer: 0 },
-  { type: 'ROCK', difficulty: 2, q: 'What giant landforms are made of towering rock?', options: ['Mountains', 'Puddles', 'Meadows', 'Ponds'], answer: 0 },
-
-  // --- GHOST ---
+  { type: 'GROUND', difficulty: 1, q: 'What do we experience in our minds while sleeping at night?', options: ['Dreams', 'Homework', 'Running', 'Cooking'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'Is a rock hard or soft?', options: ['Hard', 'Soft like a pillow', 'Fluffy', 'Liquid'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'What are small, smooth rocks found by a river called?', options: ['Pebbles', 'Boulders', 'Clouds', 'Leaves'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'What giant landforms are made of towering rock?', options: ['Mountains', 'Puddles', 'Meadows', 'Ponds'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'When does the sky become dark?', options: ['At night', 'At noon', 'In the morning', 'At lunchtime'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'What shines in the night sky along with the stars?', options: ['The Moon', 'A Rainbow', 'The Sun', 'A Cloud'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'Which bird stays awake at night and says "Hoot"?', options: ['Owl', 'Robin', 'Duck', 'Penguin'], answer: 0 },
+  // --- GHOST (8. History) ---
   { type: 'GHOST', difficulty: 1, q: 'What holiday features carved pumpkins and spooky costumes?', options: ['Halloween', 'Valentine\'s Day', 'New Year\'s Day', 'Earth Day'], answer: 0 },
   { type: 'GHOST', difficulty: 1, q: 'What dark shape follows you on the ground when the sun shines?', options: ['Your shadow', 'A puddle', 'A cloud', 'A rainbow'], answer: 0 },
   { type: 'GHOST', difficulty: 2, q: 'What traditional sound does a cartoon ghost make?', options: ['Boo!', 'ribbit!', 'Cock-a-doodle-doo!', 'Chirp!'], answer: 0 },
-
-  // --- DRAGON ---
-  { type: 'DRAGON', difficulty: 1, q: 'In storybooks, what does a mythical dragon breathe from its mouth?', options: ['Fire', 'Bubbles', 'Confetti', 'Feathers'], answer: 0 },
-  { type: 'DRAGON', difficulty: 1, q: 'What giant reptiles lived on Earth millions of years ago?', options: ['Dinosaurs', 'Puppies', 'Kittens', 'Hamsters'], answer: 0 },
-  { type: 'DRAGON', difficulty: 2, q: 'Does a mythical flying dragon have wings?', options: ['Yes', 'No, it has wheels', 'No, it has fins only', 'No'], answer: 0 },
-
-  // --- DARK ---
-  { type: 'DARK', difficulty: 1, q: 'When does the sky become dark?', options: ['At night', 'At noon', 'In the morning', 'At lunchtime'], answer: 0 },
-  { type: 'DARK', difficulty: 1, q: 'What shines in the night sky along with the stars?', options: ['The Moon', 'A Rainbow', 'The Sun', 'A Cloud'], answer: 0 },
-  { type: 'DARK', difficulty: 2, q: 'Which bird stays awake at night and says "Hoot"?', options: ['Owl', 'Robin', 'Duck', 'Penguin'], answer: 0 },
-
-  // --- STEEL ---
-  { type: 'STEEL', difficulty: 1, q: 'What material are spoons, forks, and keys usually made of?', options: ['Metal', 'Paper', 'Cloth', 'Bread'], answer: 0 },
-  { type: 'STEEL', difficulty: 1, q: 'What sticks to a refrigerator door?', options: ['A magnet', 'A leaf', 'A деревянный block', 'A feather'], answer: 0 },
-  { type: 'STEEL', difficulty: 2, q: 'What machine made of metal parts can be programmed to help people?', options: ['Robot', 'Pillow', 'Tree', 'Cloud'], answer: 0 },
-
-  // --- FAIRY ---
+  // --- WATER (9. Geography) ---
+  { type: 'WATER', difficulty: 1, q: 'What animal lives and swims in the water?', options: ['Fish', 'Squirrel', 'Chicken', 'Camel'], answer: 0 },
+  // --- ICE (10. Civics & Law) ---
+  // --- DARK (11. Economics & Business) ---
+  // --- FIGHTING (12. Physical & Health Education) ---
+  { type: 'FIGHTING', difficulty: 1, q: 'What part of your body do you use to kick a soccer ball?', options: ['Foot', 'Ear', 'Nose', 'Elbow'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 1, q: 'Why do people exercise and play sports?', options: ['To stay strong and healthy', 'To fall asleep in class', 'To break their shoes', 'To get hungry'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 2, q: 'What padded gear do boxers wear on their hands?', options: ['Boxing gloves', 'Mittens', 'Socks', 'Boots'], answer: 0 },
+  // --- FAIRY (13. Visual Arts) ---
   { type: 'FAIRY', difficulty: 1, q: 'How many colors are in a classic rainbow?', options: ['7', '2', '15', '1'], answer: 0 },
   { type: 'FAIRY', difficulty: 1, q: 'What magical stick does a fairy godmother wave in stories?', options: ['Magic wand', 'Broomstick', 'Umbrella', 'Spoon'], answer: 0 },
-  { type: 'FAIRY', difficulty: 2, q: 'How do many fairy tale storybooks end?', options: ['Happily ever after', 'To be continued tomorrow', 'Time for lunch', 'The alarm rang'], answer: 0 }
+  { type: 'FAIRY', difficulty: 2, q: 'How do many fairy tale storybooks end?', options: ['Happily ever after', 'To be continued tomorrow', 'Time for lunch', 'The alarm rang'], answer: 0 },
+  // --- BUG (14. Music) ---
+  { type: 'BUG', difficulty: 1, q: 'Which buzzing insect makes sweet honey?', options: ['Bee', 'Mosquito', 'Fly', 'Cricket'], answer: 0 },
+  { type: 'BUG', difficulty: 2, q: 'Which small red bug has black spots on its back?', options: ['Ladybug', 'Dragonfly', 'Moth', 'Wasp'], answer: 0 },
+  // --- DRAGON (15. Drama & Dance) ---
+  { type: 'DRAGON', difficulty: 1, q: 'What giant reptiles lived on Earth millions of years ago?', options: ['Dinosaurs', 'Puppies', 'Kittens', 'Hamsters'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'Does a mythical flying dragon have wings?', options: ['Yes', 'No, it has wheels', 'No, it has fins only', 'No'], answer: 0 },
+  // --- STEEL (16. Computer Science & Coding) ---
+  { type: 'STEEL', difficulty: 1, q: 'What do you put inside a flashlight or TV remote to power it?', options: ['Batteries', 'Coins', 'Marbles', 'Cookies'], answer: 0 },
+  { type: 'STEEL', difficulty: 2, q: 'What do you flip on the wall to turn on a room light?', options: ['Light switch', 'Door handle', 'Window lock', 'Faucet'], answer: 0 },
+  { type: 'STEEL', difficulty: 1, q: 'What material are spoons, forks, and keys usually made of?', options: ['Metal', 'Paper', 'Cloth', 'Bread'], answer: 0 },
+  { type: 'STEEL', difficulty: 1, q: 'What sticks to a refrigerator door?', options: ['A magnet', 'A leaf', 'A деревянный block', 'A feather'], answer: 0 },
+  // --- FLYING (17. Applied Design & Trades) ---
+  { type: 'FLYING', difficulty: 1, q: 'What body parts do birds use to fly in the sky?', options: ['Wings', 'Fins', 'Horns', 'Shells'], answer: 0 },
+  { type: 'FLYING', difficulty: 1, q: 'Which machine flies passengers high above the clouds?', options: ['Airplane', 'Submarine', 'Train', 'Bicycle'], answer: 0 },
+  { type: 'FLYING', difficulty: 2, q: 'What covers a bird\'s body to help it fly and stay warm?', options: ['Feathers', 'Scales', 'Fur', 'Shell'], answer: 0 },
+  // --- PSYCHIC (18. Career & Life Education) ---
+  { type: 'PSYCHIC', difficulty: 1, q: 'Which organ inside your head do you use to think and learn?', options: ['Brain', 'Stomach', 'Knee', 'Toe'], answer: 0 },
 ];
 
 const EAST_ASIA_QUESTIONS = [
-  // --- NORMAL ---
+  // --- NORMAL (1. Common Sense) ---
   { type: 'NORMAL', difficulty: 1, q: 'What is the Chinese character for "person / human"?', options: ['人 (rén)', '木 (mù)', '水 (shuǐ)', '火 (huǒ)'], answer: 0 },
   { type: 'NORMAL', difficulty: 1, q: 'What is the Chinese character for "big / large"?', options: ['大 (dà)', '小 (xiǎo)', '山 (shān)', '田 (tián)'], answer: 0 },
   { type: 'NORMAL', difficulty: 2, q: 'What is the Chinese character for "mouth"?', options: ['口 (kǒu)', '日 (rì)', '月 (yuè)', '手 (shǒu)'], answer: 0 },
-
-  // --- FIRE ---
+  // --- FIRE (2. Languages) ---
   { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "fire"?', options: ['火 (huǒ)', '水 (shuǐ)', '木 (mù)', '金 (jīn)'], answer: 0 },
   { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "hot"?', options: ['熱 / 热 (rè)', '冷 (lěng)', '水 (shuǐ)', '冰 (bīng)'], answer: 0 },
-
-  // --- WATER ---
-  { type: 'WATER', difficulty: 1, q: 'What is the Chinese character for "water"?', options: ['水 (shuǐ)', '火 (huǒ)', '山 (shān)', '土 (tǔ)'], answer: 0 },
-  { type: 'WATER', difficulty: 2, q: 'What is the Chinese character for "sea / ocean"?', options: ['海 (hǎi)', '山 (shān)', '林 (lín)', '日 (rì)'], answer: 0 },
-
-  // --- GRASS ---
-  { type: 'GRASS', difficulty: 1, q: 'What is the Chinese character for "tree / wood"?', options: ['木 (mù)', '火 (huǒ)', '水 (shuǐ)', '金 (jīn)'], answer: 0 },
-  { type: 'GRASS', difficulty: 1, q: 'What is the Chinese character for "grass"?', options: ['草 (cǎo)', '石 (shí)', '鳥 (niǎo)', '魚 (yú)'], answer: 0 },
-  { type: 'GRASS', difficulty: 2, q: 'What is the Chinese character for "flower"?', options: ['花 (huā)', '月 (yuè)', '風 (fēng)', '雪 (xuě)'], answer: 0 },
-
-  // --- ELECTRIC ---
-  { type: 'ELECTRIC', difficulty: 1, q: 'What is the Chinese character for "electricity / lightning"?', options: ['電 / 电 (diàn)', '水 (shuǐ)', '木 (mù)', '土 (tǔ)'], answer: 0 },
-  { type: 'ELECTRIC', difficulty: 2, q: 'What is the Chinese character for "thunder"?', options: ['雷 (léi)', '雲 (yún)', '雪 (xuě)', '山 (shān)'], answer: 0 },
-
-  // --- ICE ---
-  { type: 'ICE', difficulty: 1, q: 'What is the Chinese character for "ice"?', options: ['冰 (bīng)', '火 (huǒ)', '日 (rì)', '木 (mù)'], answer: 0 },
-  { type: 'ICE', difficulty: 2, q: 'What is the Chinese character for "snow"?', options: ['雪 (xuě)', '雨 (yǔ)', '風 (fēng)', '花 (huā)'], answer: 0 },
-
-  // --- FIGHTING ---
-  { type: 'FIGHTING', difficulty: 1, q: 'What is the Chinese character for "hand"?', options: ['手 (shǒu)', '口 (kǒu)', '目 (mù)', '耳 (ěr)'], answer: 0 },
-  { type: 'FIGHTING', difficulty: 2, q: 'What is the Chinese character for "strength / power"?', options: ['力 (lì)', '刀 (dāo)', '人 (rén)', '心 (xīn)'], answer: 0 },
-
-  // --- POISON ---
-  { type: 'POISON', difficulty: 1, q: 'What is the Chinese character for "poison / toxin"?', options: ['毒 (dú)', '藥 (yào)', '茶 (chá)', '水 (shuǐ)'], answer: 0 },
-  { type: 'POISON', difficulty: 2, q: 'What is the Chinese character for "snake"?', options: ['蛇 (shé)', '馬 (mǎ)', '羊 (yáng)', '牛 (niú)'], answer: 0 },
-
-  // --- GROUND ---
-  { type: 'GROUND', difficulty: 1, q: 'What is the Chinese character for "earth / soil"?', options: ['土 (tǔ)', '水 (shuǐ)', '火 (huǒ)', '風 (fēng)'], answer: 0 },
-  { type: 'GROUND', difficulty: 2, q: 'What is the Chinese character for "field / farmland"?', options: ['田 (tián)', '日 (rì)', '月 (yuè)', '目 (mù)'], answer: 0 },
-
-  // --- FLYING ---
-  { type: 'FLYING', difficulty: 1, q: 'What is the Chinese character for "sky / heaven"?', options: ['天 (tiān)', '地 (dì)', '山 (shān)', '水 (shuǐ)'], answer: 0 },
-  { type: 'FLYING', difficulty: 1, q: 'What is the Chinese character for "wind"?', options: ['風 / 风 (fēng)', '雨 (yǔ)', '石 (shí)', '火 (huǒ)'], answer: 0 },
-  { type: 'FLYING', difficulty: 2, q: 'What is the Chinese character for "bird"?', options: ['鳥 / 鸟 (niǎo)', '魚 (yú)', '馬 (mǎ)', '犬 (quǎn)'], answer: 0 },
-
-  // --- PSYCHIC ---
-  { type: 'PSYCHIC', difficulty: 1, q: 'What is the Chinese character for "heart / mind"?', options: ['心 (xīn)', '手 (shǒu)', '足 (zú)', '口 (kǒu)'], answer: 0 },
-  { type: 'PSYCHIC', difficulty: 2, q: 'What is the Chinese character for "eye"?', options: ['目 (mù)', '耳 (ěr)', '口 (kǒu)', '日 (rì)'], answer: 0 },
-
-  // --- BUG ---
-  { type: 'BUG', difficulty: 1, q: 'What is the Chinese character for "insect / bug / worm"?', options: ['蟲 / 虫 (chóng)', '魚 (yú)', '鳥 (niǎo)', '木 (mù)'], answer: 0 },
-  { type: 'BUG', difficulty: 2, q: 'What is the Chinese character for "silkworm"?', options: ['蠶 / 蚕 (cán)', '馬 (mǎ)', '牛 (niú)', '羊 (yáng)'], answer: 0 },
-
-  // --- ROCK ---
-  { type: 'ROCK', difficulty: 1, q: 'What is the Chinese character for "mountain"?', options: ['山 (shān)', '水 (shuǐ)', '川 (chuān)', '火 (huǒ)'], answer: 0 },
-  { type: 'ROCK', difficulty: 2, q: 'What is the Chinese character for "stone / rock"?', options: ['石 (shí)', '木 (mù)', '田 (tián)', '金 (jīn)'], answer: 0 },
-
-  // --- GHOST ---
-  { type: 'GHOST', difficulty: 1, q: 'What is the Chinese character for "ghost / spirit"?', options: ['鬼 (guǐ)', '人 (rén)', '王 (wáng)', '天 (tiān)'], answer: 0 },
-  { type: 'GHOST', difficulty: 2, q: 'What is the Chinese character for "shadow"?', options: ['影 (yǐng)', '光 (guāng)', '日 (rì)', '火 (huǒ)'], answer: 0 },
-
-  // --- DRAGON ---
-  { type: 'DRAGON', difficulty: 1, q: 'What is the Chinese character for "dragon"?', options: ['龍 / 龙 (lóng)', '虎 (hǔ)', '馬 (mǎ)', '鳥 (niǎo)'], answer: 0 },
-  { type: 'DRAGON', difficulty: 2, q: 'What is the Chinese character for "king / monarch"?', options: ['王 (wáng)', '玉 (yù)', '土 (tǔ)', '工 (gōng)'], answer: 0 },
-
-  // --- DARK ---
-  { type: 'DARK', difficulty: 1, q: 'What is the Chinese character for "moon"?', options: ['月 (yuè)', '日 (rì)', '火 (huǒ)', '山 (shān)'], answer: 0 },
-  { type: 'DARK', difficulty: 1, q: 'What is the Chinese character for "black"?', options: ['黑 (hēi)', '白 (bái)', '紅 (hóng)', '青 (qīng)'], answer: 0 },
-  { type: 'DARK', difficulty: 2, q: 'What is the Chinese character for "night"?', options: ['夜 (yè)', '早 (zǎo)', '日 (rì)', '春 (chūn)'], answer: 0 },
-
-  // --- STEEL ---
-  { type: 'STEEL', difficulty: 1, q: 'What is the Chinese character for "metal / gold"?', options: ['金 (jīn)', '木 (mù)', '水 (shuǐ)', '火 (huǒ)'], answer: 0 },
-  { type: 'STEEL', difficulty: 2, q: 'What is the Chinese character for "iron"?', options: ['鐵 / 铁 (tiě)', '木 (mù)', '石 (shí)', '草 (cǎo)'], answer: 0 },
-
-  // --- FAIRY ---
-  { type: 'FAIRY', difficulty: 1, q: 'What is the Chinese character for "immortal / fairy" (person + mountain)?', options: ['仙 (xiān)', '休 (xiū)', '林 (lín)', '明 (míng)'], answer: 0 },
-  { type: 'FAIRY', difficulty: 2, q: 'What is the Chinese character for "star"?', options: ['星 (xīng)', '雨 (yǔ)', '雲 (yún)', '土 (tǔ)'], answer: 0 }
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "water"?', options: ['水 (shuǐ)', '火 (huǒ)', '山 (shān)', '土 (tǔ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "sea / ocean"?', options: ['海 (hǎi)', '山 (shān)', '林 (lín)', '日 (rì)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "tree / wood"?', options: ['木 (mù)', '火 (huǒ)', '水 (shuǐ)', '金 (jīn)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "grass"?', options: ['草 (cǎo)', '石 (shí)', '鳥 (niǎo)', '魚 (yú)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "flower"?', options: ['花 (huā)', '月 (yuè)', '風 (fēng)', '雪 (xuě)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "electricity / lightning"?', options: ['電 / 电 (diàn)', '水 (shuǐ)', '木 (mù)', '土 (tǔ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "thunder"?', options: ['雷 (léi)', '雲 (yún)', '雪 (xuě)', '山 (shān)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "ice"?', options: ['冰 (bīng)', '火 (huǒ)', '日 (rì)', '木 (mù)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "snow"?', options: ['雪 (xuě)', '雨 (yǔ)', '風 (fēng)', '花 (huā)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "hand"?', options: ['手 (shǒu)', '口 (kǒu)', '目 (mù)', '耳 (ěr)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "strength / power"?', options: ['力 (lì)', '刀 (dāo)', '人 (rén)', '心 (xīn)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "poison / toxin"?', options: ['毒 (dú)', '藥 (yào)', '茶 (chá)', '水 (shuǐ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "snake"?', options: ['蛇 (shé)', '馬 (mǎ)', '羊 (yáng)', '牛 (niú)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "earth / soil"?', options: ['土 (tǔ)', '水 (shuǐ)', '火 (huǒ)', '風 (fēng)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "field / farmland"?', options: ['田 (tián)', '日 (rì)', '月 (yuè)', '目 (mù)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "sky / heaven"?', options: ['天 (tiān)', '地 (dì)', '山 (shān)', '水 (shuǐ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "wind"?', options: ['風 / 风 (fēng)', '雨 (yǔ)', '石 (shí)', '火 (huǒ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "bird"?', options: ['鳥 / 鸟 (niǎo)', '魚 (yú)', '馬 (mǎ)', '犬 (quǎn)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "heart / mind"?', options: ['心 (xīn)', '手 (shǒu)', '足 (zú)', '口 (kǒu)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "eye"?', options: ['目 (mù)', '耳 (ěr)', '口 (kǒu)', '日 (rì)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "insect / bug / worm"?', options: ['蟲 / 虫 (chóng)', '魚 (yú)', '鳥 (niǎo)', '木 (mù)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "silkworm"?', options: ['蠶 / 蚕 (cán)', '馬 (mǎ)', '牛 (niú)', '羊 (yáng)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "mountain"?', options: ['山 (shān)', '水 (shuǐ)', '川 (chuān)', '火 (huǒ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "stone / rock"?', options: ['石 (shí)', '木 (mù)', '田 (tián)', '金 (jīn)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "ghost / spirit"?', options: ['鬼 (guǐ)', '人 (rén)', '王 (wáng)', '天 (tiān)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "shadow"?', options: ['影 (yǐng)', '光 (guāng)', '日 (rì)', '火 (huǒ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "dragon"?', options: ['龍 / 龙 (lóng)', '虎 (hǔ)', '馬 (mǎ)', '鳥 (niǎo)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "king / monarch"?', options: ['王 (wáng)', '玉 (yù)', '土 (tǔ)', '工 (gōng)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "moon"?', options: ['月 (yuè)', '日 (rì)', '火 (huǒ)', '山 (shān)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "black"?', options: ['黑 (hēi)', '白 (bái)', '紅 (hóng)', '青 (qīng)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "night"?', options: ['夜 (yè)', '早 (zǎo)', '日 (rì)', '春 (chūn)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "metal / gold"?', options: ['金 (jīn)', '木 (mù)', '水 (shuǐ)', '火 (huǒ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "iron"?', options: ['鐵 / 铁 (tiě)', '木 (mù)', '石 (shí)', '草 (cǎo)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What is the Chinese character for "immortal / fairy" (person + mountain)?', options: ['仙 (xiān)', '休 (xiū)', '林 (lín)', '明 (míng)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What is the Chinese character for "star"?', options: ['星 (xīng)', '雨 (yǔ)', '雲 (yún)', '土 (tǔ)'], answer: 0 },
+  // --- ELECTRIC (3. Mathematics) ---
+  // --- GRASS (4. Biology) ---
+  // --- POISON (5. Chemistry) ---
+  // --- ROCK (6. Physics) ---
+  // --- GROUND (7. Earth & Space Science) ---
+  // --- GHOST (8. History) ---
+  // --- WATER (9. Geography) ---
+  // --- ICE (10. Civics & Law) ---
+  // --- DARK (11. Economics & Business) ---
+  // --- FIGHTING (12. Physical & Health Education) ---
+  // --- FAIRY (13. Visual Arts) ---
+  // --- BUG (14. Music) ---
+  // --- DRAGON (15. Drama & Dance) ---
+  // --- STEEL (16. Computer Science & Coding) ---
+  // --- FLYING (17. Applied Design & Trades) ---
+  // --- PSYCHIC (18. Career & Life Education) ---
 ];
 
 const WEST_EUROPE_QUESTIONS = [
-  // --- NORMAL ---
+  // --- NORMAL (1. Common Sense) ---
   { type: 'NORMAL', difficulty: 1, q: 'What is the capital city of France?', options: ['Paris', 'Lyon', 'Marseille', 'Nice'], answer: 0 },
   { type: 'NORMAL', difficulty: 1, q: 'What is the capital city of the United Kingdom?', options: ['London', 'Manchester', 'Edinburgh', 'Dublin'], answer: 0 },
   { type: 'NORMAL', difficulty: 2, q: 'Which shared currency is used by most countries in the European Union?', options: ['Euro', 'Pound', 'Franc', 'Mark'], answer: 0 },
-
-  // --- FIRE ---
-  { type: 'FIRE', difficulty: 1, q: 'Which famous Italian volcano buried the ancient city of Pompeii?', options: ['Mount Vesuvius', 'Mount Etna', 'Mount Olympus', 'Mont Blanc'], answer: 0 },
-  { type: 'FIRE', difficulty: 2, q: 'Which European country is famous for spicy chorizo and paella?', options: ['Spain', 'Ireland', 'Netherlands', 'Belgium'], answer: 0 },
-
-  // --- WATER ---
-  { type: 'WATER', difficulty: 1, q: 'Which narrow body of water separates England from France?', options: ['English Channel', 'Mediterranean Sea', 'Baltic Sea', 'North Sea'], answer: 0 },
-  { type: 'WATER', difficulty: 1, q: 'Which Italian city is famous for its canals and gondolas?', options: ['Venice', 'Rome', 'Milan', 'Naples'], answer: 0 },
-  { type: 'WATER', difficulty: 2, q: 'Which European river flows directly through London?', options: ['River Thames', 'River Seine', 'Rhine River', 'Danube River'], answer: 0 },
-
-  // --- GRASS ---
-  { type: 'GRASS', difficulty: 1, q: 'Which European country is known as the "Emerald Isle" for its green landscapes?', options: ['Ireland', 'Spain', 'Portugal', 'Belgium'], answer: 0 },
-  { type: 'GRASS', difficulty: 1, q: 'Which country is world-famous for its colorful tulip fields and windmills?', options: ['Netherlands', 'Germany', 'Switzerland', 'Austria'], answer: 0 },
+  // --- FIRE (2. Languages) ---
+  { type: 'FIRE', difficulty: 1, q: 'In French, what does "Bonjour" mean in English?', options: ['Hello / Good day', 'Goodnight', 'Goodbye', 'Thank you'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In Spanish, what does "Gracias" mean in English?', options: ['Thank you', 'Please', 'Sorry', 'Welcome'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In French, which word means "water"?', options: ['Eau', 'Feu', 'Terre', 'Air'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In Spanish, which word means "book"?', options: ['Libro', 'Mesa', 'Silla', 'Puerta'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'In French, what does "Je m\'appelle..." mean?', options: ['My name is...', 'I am hungry', 'Where is the station?', 'I don\'t understand'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'In Spanish, what does "¿Dónde está la estación?" ask?', options: ['Where is the station?', 'How much does it cost?', 'What time is it?', 'Do you speak English?'], answer: 0 },
+  // --- ELECTRIC (3. Mathematics) ---
+  // --- GRASS (4. Biology) ---
   { type: 'GRASS', difficulty: 2, q: 'What three-leafed plant is a national symbol of Ireland?', options: ['Shamrock', 'Rose', 'Thistle', 'Lavender'], answer: 0 },
-
-  // --- ELECTRIC ---
-  { type: 'ELECTRIC', difficulty: 1, q: 'Which famous clock tower stands at the Palace of Westminster in London?', options: ['Big Ben', 'Eiffel Tower', 'Leaning Tower', 'Brandenburg Gate'], answer: 0 },
-  { type: 'ELECTRIC', difficulty: 2, q: 'Which Italian scientist invented the first electric battery (voltaic pile)?', options: ['Alessandro Volta', 'Galileo Galilei', 'Leonardo da Vinci', 'Marco Polo'], answer: 0 },
-
-  // --- ICE ---
-  { type: 'ICE', difficulty: 1, q: 'Which tall, snowy mountain range stretches across France, Switzerland, Italy, and Austria?', options: ['The Alps', 'The Andes', 'The Rockies', 'The Himalayas'], answer: 0 },
-  { type: 'ICE', difficulty: 2, q: 'What is the highest mountain peak in the Alps?', options: ['Mont Blanc', 'Matterhorn', 'Mount Etna', 'Ben Nevis'], answer: 0 },
-
-  // --- FIGHTING ---
-  { type: 'FIGHTING', difficulty: 1, q: 'In which ancient European city did the Olympic Games begin?', options: ['Olympia (Greece)', 'Rome (Italy)', 'Paris (France)', 'Madrid (Spain)'], answer: 0 },
-  { type: 'FIGHTING', difficulty: 2, q: 'What famous ancient arena in Rome hosted gladiator contests?', options: ['The Colosseum', 'The Parthenon', 'Stonehenge', 'The Louvre'], answer: 0 },
-
-  // --- POISON ---
-  { type: 'POISON', difficulty: 1, q: 'Which medieval pandemic spread across Europe in the 14th century?', options: ['The Black Death', 'Scurvy', 'Smallpox', 'Polio'], answer: 0 },
-  { type: 'POISON', difficulty: 2, q: 'Which Scottish scientist discovered penicillin, the world\'s first antibiotic?', options: ['Alexander Fleming', 'Isaac Newton', 'Charles Darwin', 'James Watt'], answer: 0 },
-
-  // --- GROUND ---
-  { type: 'GROUND', difficulty: 1, q: 'Which famous Spanish-speaking country shares the Iberian Peninsula with Portugal?', options: ['Spain', 'Italy', 'France', 'Greece'], answer: 0 },
+  { type: 'GRASS', difficulty: 1, q: 'Which famous holiday has its ancient roots in the Celtic festival of Samhain in Ireland?', options: ['Halloween', 'Easter', 'May Day', 'Bastille Day'], answer: 0 },
+  // --- POISON (5. Chemistry) ---
+  { type: 'POISON', difficulty: 1, q: 'Which famous Italian volcano buried the ancient city of Pompeii?', options: ['Mount Vesuvius', 'Mount Etna', 'Mount Olympus', 'Mont Blanc'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'Which French brothers built and flew the first successful hot air balloon in 1783?', options: ['Montgolfier brothers', 'Wright brothers', 'Grimm brothers', 'Lumière brothers'], answer: 0 },
+  // --- ROCK (6. Physics) ---
+  // --- GROUND (7. Earth & Space Science) ---
+  { type: 'GROUND', difficulty: 1, q: 'Which Italian city is famous for its canals and gondolas?', options: ['Venice', 'Rome', 'Milan', 'Naples'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'Which Italian scientist invented the first electric battery (voltaic pile)?', options: ['Alessandro Volta', 'Galileo Galilei', 'Leonardo da Vinci', 'Marco Polo'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'Which tall, snowy mountain range stretches across France, Switzerland, Italy, and Austria?', options: ['The Alps', 'The Andes', 'The Rockies', 'The Himalayas'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'What is the highest mountain peak in the Alps?', options: ['Mont Blanc', 'Matterhorn', 'Mount Etna', 'Ben Nevis'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'What famous ancient arena in Rome hosted gladiator contests?', options: ['The Colosseum', 'The Parthenon', 'Stonehenge', 'The Louvre'], answer: 0 },
   { type: 'GROUND', difficulty: 2, q: 'Which famous prehistoric stone circle stands on Salisbury Plain in England?', options: ['Stonehenge', 'Acropolis', 'Pompeii', 'Alhambra'], answer: 0 },
-
-  // --- FLYING ---
-  { type: 'FLYING', difficulty: 1, q: 'Which river flows through the heart of Paris past the Eiffel Tower?', options: ['River Seine', 'River Thames', 'Rhine River', 'Tagus River'], answer: 0 },
-  { type: 'FLYING', difficulty: 2, q: 'Which French brothers built and flew the first successful hot air balloon in 1783?', options: ['Montgolfier brothers', 'Wright brothers', 'Grimm brothers', 'Lumière brothers'], answer: 0 },
-
-  // --- PSYCHIC ---
-  { type: 'PSYCHIC', difficulty: 1, q: 'Which world-famous museum in Paris is home to the Mona Lisa?', options: ['The Louvre', 'British Museum', 'Prado Museum', 'Rijksmuseum'], answer: 0 },
-  { type: 'PSYCHIC', difficulty: 2, q: 'Who painted the Mona Lisa during the Italian Renaissance?', options: ['Leonardo da Vinci', 'Pablo Picasso', 'Vincent van Gogh', 'Claude Monet'], answer: 0 },
-
-  // --- BUG ---
-  { type: 'BUG', difficulty: 1, q: 'Which European country is famous for producing Swiss cheese and chocolate?', options: ['Switzerland', 'Spain', 'Ireland', 'Portugal'], answer: 0 },
-  { type: 'BUG', difficulty: 2, q: 'Which European city is the capital of Belgium and headquarters of the EU?', options: ['Brussels', 'Amsterdam', 'Berlin', 'Lisbon'], answer: 0 },
-
-  // --- ROCK ---
-  { type: 'ROCK', difficulty: 1, q: 'Which famous white cliffs overlook the English Channel in southern England?', options: ['White Cliffs of Dover', 'Cliffs of Moher', 'Rock of Gibraltar', 'Matterhorn'], answer: 0 },
-  { type: 'ROCK', difficulty: 2, q: 'Which famous ancient marble temple overlooks Athens, Greece?', options: ['The Parthenon', 'The Colosseum', 'Notre-Dame', 'Sagrada Família'], answer: 0 },
-
-  // --- GHOST ---
-  { type: 'GHOST', difficulty: 1, q: 'Which famous holiday has its ancient roots in the Celtic festival of Samhain in Ireland?', options: ['Halloween', 'Easter', 'May Day', 'Bastille Day'], answer: 0 },
-  { type: 'GHOST', difficulty: 2, q: 'Which historic cathedral in Paris is famous for its gothic gargoyles and bell towers?', options: ['Notre-Dame', 'Westminster Abbey', 'St. Peter\'s Basilica', 'Cologne Cathedral'], answer: 0 },
-
-  // --- DRAGON ---
-  { type: 'DRAGON', difficulty: 1, q: 'Which country in the United Kingdom has a red dragon on its flag?', options: ['Wales', 'Scotland', 'England', 'Northern Ireland'], answer: 0 },
-  { type: 'DRAGON', difficulty: 2, q: 'What is the capital city of Germany?', options: ['Berlin', 'Munich', 'Frankfurt', 'Hamburg'], answer: 0 },
-
-  // --- DARK ---
-  { type: 'DARK', difficulty: 1, q: 'Which European country is famous for the historic city of Lisbon and pastel de nata?', options: ['Portugal', 'Germany', 'Belgium', 'Austria'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'Which famous white cliffs overlook the English Channel in southern England?', options: ['White Cliffs of Dover', 'Cliffs of Moher', 'Rock of Gibraltar', 'Matterhorn'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'Which famous ancient marble temple overlooks Athens, Greece?', options: ['The Parthenon', 'The Colosseum', 'Notre-Dame', 'Sagrada Família'], answer: 0 },
+  // --- GHOST (8. History) ---
+  { type: 'GHOST', difficulty: 1, q: 'Which medieval pandemic spread across Europe in the 14th century?', options: ['The Black Death', 'Scurvy', 'Smallpox', 'Polio'], answer: 0 },
+  { type: 'GHOST', difficulty: 2, q: 'Which Scottish scientist discovered penicillin, the world\'s first antibiotic?', options: ['Alexander Fleming', 'Isaac Newton', 'Charles Darwin', 'James Watt'], answer: 0 },
+  // --- WATER (9. Geography) ---
+  { type: 'WATER', difficulty: 2, q: 'Which European country is famous for spicy chorizo and paella?', options: ['Spain', 'Ireland', 'Netherlands', 'Belgium'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which narrow body of water separates England from France?', options: ['English Channel', 'Mediterranean Sea', 'Baltic Sea', 'North Sea'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which European river flows directly through London?', options: ['River Thames', 'River Seine', 'Rhine River', 'Danube River'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which European country is known as the "Emerald Isle" for its green landscapes?', options: ['Ireland', 'Spain', 'Portugal', 'Belgium'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which country is world-famous for its colorful tulip fields and windmills?', options: ['Netherlands', 'Germany', 'Switzerland', 'Austria'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'In which ancient European city did the Olympic Games begin?', options: ['Olympia (Greece)', 'Rome (Italy)', 'Paris (France)', 'Madrid (Spain)'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which famous Spanish-speaking country shares the Iberian Peninsula with Portugal?', options: ['Spain', 'Italy', 'France', 'Greece'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which river flows through the heart of Paris past the Eiffel Tower?', options: ['River Seine', 'River Thames', 'Rhine River', 'Tagus River'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which European country is famous for producing Swiss cheese and chocolate?', options: ['Switzerland', 'Spain', 'Ireland', 'Portugal'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which European city is the capital of Belgium and headquarters of the EU?', options: ['Brussels', 'Amsterdam', 'Berlin', 'Lisbon'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which country in the United Kingdom has a red dragon on its flag?', options: ['Wales', 'Scotland', 'England', 'Northern Ireland'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which European country is famous for the historic city of Lisbon and pastel de nata?', options: ['Portugal', 'Germany', 'Belgium', 'Austria'], answer: 0 },
+  // --- ICE (10. Civics & Law) ---
+  // --- DARK (11. Economics & Business) ---
   { type: 'DARK', difficulty: 2, q: 'Which famous English playwright wrote "Hamlet", "Macbeth", and "Romeo and Juliet"?', options: ['William Shakespeare', 'Charles Dickens', 'Jane Austen', 'J.R.R. Tolkien'], answer: 0 },
-
-  // --- STEEL ---
-  { type: 'STEEL', difficulty: 1, q: 'Which towering iron landmark in Paris was built for the 1889 World\'s Fair?', options: ['Eiffel Tower', 'Big Ben', 'Atomium', 'Brandenburg Gate'], answer: 0 },
-  { type: 'STEEL', difficulty: 2, q: 'Which German city is home to the historic Brandenburg Gate?', options: ['Berlin', 'Hamburg', 'Cologne', 'Stuttgart'], answer: 0 },
-
-  // --- FAIRY ---
+  // --- FIGHTING (12. Physical & Health Education) ---
+  // --- FAIRY (13. Visual Arts) ---
+  { type: 'FAIRY', difficulty: 1, q: 'Which world-famous museum in Paris is home to the Mona Lisa?', options: ['The Louvre', 'British Museum', 'Prado Museum', 'Rijksmuseum'], answer: 0 },
+  { type: 'FAIRY', difficulty: 2, q: 'Who painted the Mona Lisa during the Italian Renaissance?', options: ['Leonardo da Vinci', 'Pablo Picasso', 'Vincent van Gogh', 'Claude Monet'], answer: 0 },
   { type: 'FAIRY', difficulty: 1, q: 'Which German brothers collected classic fairy tales like Cinderella and Hansel and Gretel?', options: ['Brothers Grimm', 'Montgolfier Brothers', 'Wright Brothers', 'Lumière Brothers'], answer: 0 },
-  { type: 'FAIRY', difficulty: 2, q: 'Which fairy-tale castle in Bavaria, Germany inspired Disney\'s Sleeping Beauty Castle?', options: ['Neuschwanstein Castle', 'Windsor Castle', 'Edinburgh Castle', 'Versailles'], answer: 0 }
+  { type: 'FAIRY', difficulty: 2, q: 'Which fairy-tale castle in Bavaria, Germany inspired Disney\'s Sleeping Beauty Castle?', options: ['Neuschwanstein Castle', 'Windsor Castle', 'Edinburgh Castle', 'Versailles'], answer: 0 },
+  // --- BUG (14. Music) ---
+  // --- DRAGON (15. Drama & Dance) ---
+  { type: 'DRAGON', difficulty: 1, q: 'Which famous clock tower stands at the Palace of Westminster in London?', options: ['Big Ben', 'Eiffel Tower', 'Leaning Tower', 'Brandenburg Gate'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'Which historic cathedral in Paris is famous for its gothic gargoyles and bell towers?', options: ['Notre-Dame', 'Westminster Abbey', 'St. Peter\'s Basilica', 'Cologne Cathedral'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'What is the capital city of Germany?', options: ['Berlin', 'Munich', 'Frankfurt', 'Hamburg'], answer: 0 },
+  { type: 'DRAGON', difficulty: 1, q: 'Which towering iron landmark in Paris was built for the 1889 World\'s Fair?', options: ['Eiffel Tower', 'Big Ben', 'Atomium', 'Brandenburg Gate'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'Which German city is home to the historic Brandenburg Gate?', options: ['Berlin', 'Hamburg', 'Cologne', 'Stuttgart'], answer: 0 },
+  // --- STEEL (16. Computer Science & Coding) ---
+  // --- FLYING (17. Applied Design & Trades) ---
+  // --- PSYCHIC (18. Career & Life Education) ---
 ];
 
-/********************************************************************
- * NORTH AMERICA & CARIBBEAN REGIONAL QUESTIONS (36 Questions - 18 Types)
- * Covers Canada, USA, Mexico, Bahamas, Cuba, Jamaica, Haiti & Dominican Rep.
- ********************************************************************/
 const NORTH_AMERICA_QUESTIONS = [
-  // NORMAL (Languages & Literature)
+  // --- NORMAL (1. Common Sense) ---
   { type: 'NORMAL', difficulty: 1, q: 'Which two languages are the official federal languages of Canada?', options: ['English and French', 'English and Spanish', 'French and Inuktitut', 'English and German'], answer: 0 },
   { type: 'NORMAL', difficulty: 2, q: 'Which country shares the island of Hispaniola with the Dominican Republic and speaks Haitian Creole?', options: ['Haiti', 'Jamaica', 'Cuba', 'Bahamas'], answer: 0 },
-
-  // FIRE (Chemistry & Physics)
-  { type: 'FIRE', difficulty: 1, q: 'Which Mexican atmospheric chemist won the Nobel Prize for showing how CFCs deplete the ozone layer?', options: ['Mario Molina', 'Richard Feynman', 'Frederick Banting', 'Carlos Finlay'], answer: 0 },
-  { type: 'FIRE', difficulty: 2, q: 'What spicy compound gives Scotch bonnet peppers in Jamaican Jerk seasoning their intense heat?', options: ['Capsaicin', 'Caffeine', 'Piperine', 'Menthol'], answer: 0 },
-
-  // WATER (Ocean & Earth)
-  { type: 'WATER', difficulty: 1, q: 'Which chain of five massive freshwater lakes sits along the Canada–United States border?', options: ['The Great Lakes', 'The Finger Lakes', 'The Rift Lakes', 'The Glacial Lakes'], answer: 0 },
-  { type: 'WATER', difficulty: 2, q: 'What are the natural limestone sinkholes filled with clear groundwater on Mexico\'s Yucatán Peninsula called?', options: ['Cenotes', 'Fjords', 'Atolls', 'Estuaries'], answer: 0 },
-
-  // GRASS (Ecology & Nature)
+  // --- FIRE (2. Languages) ---
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Konnichiwa (こんにちは)\' mean in English?', options: ['Hello / Good afternoon', 'Goodnight', 'Goodbye', 'Please'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Arigatō (ありがとう)\' mean in English?', options: ['Thank you', 'Sorry', 'Excuse me', 'Welcome'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Sayōnara (さようなら)\' mean in English?', options: ['Goodbye', 'Good morning', 'Good evening', 'See you later'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Hai (はい)\' mean in English?', options: ['Yes', 'No', 'Maybe', 'Never'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Īe (いいえ)\' mean in English?', options: ['No', 'Yes', 'Always', 'Please'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Ohayō (おはよう)\' mean in English?', options: ['Good morning', 'Good night', 'Good afternoon', 'Thank you'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Konbanwa (こんばんは)\' mean in English?', options: ['Good evening', 'Good morning', 'Goodbye', 'Excuse me'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Oyasumi (おやすみ)\' mean in English?', options: ['Good night', 'Hello', 'Please', 'Welcome'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Sumimasen (すみません)\' commonly mean in English?', options: ['Excuse me / Sorry', 'Thank you very much', 'Good luck', 'You are welcome'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Gomen nasai (ごめんなさい)\' mean in English?', options: ['I am sorry', 'Please help', 'See you soon', 'Good evening'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does \'Onegaishimasu (お願いします)\' mean in English?', options: ['Please (requesting)', 'Goodbye', 'I do not know', 'Good morning'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Japanese word means \'cat\'?', options: ['Neko (ねこ)', 'Inu (いぬ)', 'Tori (とり)', 'Sakana (さかな)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Japanese word means \'dog\'?', options: ['Inu (いぬ)', 'Neko (ねこ)', 'Uma (うま)', 'Usagi (うさぎ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Japanese word means \'water\'?', options: ['Mizu (みず)', 'Hi (ひ)', 'Ki (き)', 'Ishi (いし)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Japanese word means \'book\'?', options: ['Hon (ほん)', 'Kutsu (くつ)', 'Kasa (かさ)', 'Kagi (かぎ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Japanese word means \'mountain\'?', options: ['Yama (やま)', 'Kawa (かわ)', 'Umi (うみ)', 'Sora (そら)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Japanese word means \'river\'?', options: ['Kawa (かわ)', 'Yama (やま)', 'Hana (はな)', 'Tsuki (つき)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Japanese word means \'flower\'?', options: ['Hana (はな)', 'Mizu (みず)', 'Kaze (かぜ)', 'Yuki (ゆき)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Japanese word means \'friend\'?', options: ['Tomodachi (ともだち)', 'Sensei (せんせい)', 'Kazoku (かぞく)', 'Gakusei (がくせい)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What color is \'Aka (あか)\' in English?', options: ['Red', 'Blue', 'Green', 'Yellow'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What color is \'Ao (あお)\' in English?', options: ['Blue', 'Black', 'White', 'Pink'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What color is \'Kuro (くろ)\' in English?', options: ['Black', 'White', 'Red', 'Orange'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What color is \'Shiro (しろ)\' in English?', options: ['White', 'Black', 'Blue', 'Green'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What number is \'Ichi (いち)\' in Japanese?', options: ['One (1)', 'Two (2)', 'Three (3)', 'Four (4)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What number is \'Go (ご)\' in Japanese?', options: ['Five (5)', 'Six (6)', 'Seven (7)', 'Eight (8)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Genki desu ka ? (元気ですか？)\' mean in English?', options: ['How are you / Are you well?', 'Where do you live?', 'What time is it?', 'How much is this?'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Watashi wa ... desu (私は〜です)\' mean in English?', options: ['I am...', 'I want...', 'I see...', 'I have...'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Wakarimasen (わかりません)\' mean in English?', options: ['I do not understand', 'I am hungry', 'I am leaving', 'I agree'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Shiranai (知らない)\' mean in English?', options: ['I do not know', 'I remember', 'I forgot', 'I like it'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Ikura desu ka ? (いくらですか？)\' ask in English?', options: ['How much does it cost?', 'Where is the exit?', 'Who is that?', 'When does it start?'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Doko desu ka ? (どこですか？)\' ask in English?', options: ['Where is it?', 'Why is it here?', 'How many are there?', 'What is your name?'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Mata ashita (また明日)\' mean in English?', options: ['See you tomorrow', 'See you last week', 'Good morning', 'Thank you very much'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Itadakimasu (いただきます)\' mean before eating a meal?', options: ['A phrase of gratitude before eating', 'Goodbye for the night', 'Where is the bill?', 'Please wake me up'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Gochisōsama deshita (ごちそうさまでした)\' mean after eating?', options: ['Thank you for the meal', 'I am very thirsty', 'Excuse me, please pass', 'What a sunny day'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Dō itashimashite (どういたしまして)\' mean in English?', options: ['You are welcome', 'I am sorry', 'Good afternoon', 'Let us go'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'today\'?', options: ['Kyō (きょう)', 'Ashita (あした)', 'Kinō (きのう)', 'Ima (いま)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'tomorrow\'?', options: ['Ashita (あした)', 'Kyō (きょう)', 'Kinō (きのう)', 'Mainichi (まいにち)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'yesterday\'?', options: ['Kinō (きのう)', 'Ashita (あした)', 'Kyō (きょう)', 'Raishū (らいしゅう)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which day of the week is \'Getsuyōbi (月曜日)\'?', options: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which day of the week is \'Suiyōbi (水曜日)\'?', options: ['Wednesday', 'Thursday', 'Friday', 'Saturday'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which day of the week is \'Kinyōbi (金曜日)\'?', options: ['Friday', 'Saturday', 'Sunday', 'Monday'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which day of the week is \'Nichiyōbi (日曜日)\'?', options: ['Sunday', 'Monday', 'Tuesday', 'Wednesday'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'train station\'?', options: ['Eki (えき)', 'Kūkō (くうこう)', 'Ginkō (ぎんこう)', 'Byōin (びょういん)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'airport\'?', options: ['Kūkō (くうこう)', 'Eki (えき)', 'Gakkō (がっこう)', 'Kōen (こうえん)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'left\' (direction)?', options: ['Hidari (ひだり)', 'Migi (みぎ)', 'Mae (まえ)', 'Ushiro (うしろ)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'right\' (direction)?', options: ['Migi (みぎ)', 'Hidari (ひだり)', 'Ue (うえ)', 'Shita (した)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'delicious\'?', options: ['Oishii (おいしい)', 'Samui (さむい)', 'Atsui (あつい)', 'Takai (たかい)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Japanese word means \'cold\' (weather/temperature)?', options: ['Samui (さむい)', 'Oishii (おいしい)', 'Yasashii (やさしい)', 'Omoshiroi (おもしろい)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Eigo ga hanasemasu ka ? (英語が話せますか？)\' ask?', options: ['Can you speak English?', 'Where is the bus stop?', 'Do you have a map?', 'What is your favorite food?'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does \'Yoroshiku onegaishimasu (よろしくお願いします)\' express when meeting someone?', options: ['Pleased to meet you / Please treat me kindly', 'Good morning, I am awake', 'How much does this cost?', 'Where is the train?'], answer: 0 },
+  // --- ELECTRIC (3. Mathematics) ---
+  // --- GRASS (4. Biology) ---
   { type: 'GRASS', difficulty: 1, q: 'Which tree leaf is featured at the center of the national flag of Canada?', options: ['Maple leaf', 'Oak leaf', 'Birch leaf', 'Pine needle'], answer: 0 },
   { type: 'GRASS', difficulty: 2, q: 'Which succulent plant native to Mexico is harvested to produce agave nectar and tequila?', options: ['Blue Agave', 'Saguaro Cactus', 'Aloe Vera', 'Yucca Palm'], answer: 0 },
-
-  // ELECTRIC (Tech, Logic & Math)
-  { type: 'ELECTRIC', difficulty: 1, q: 'Which American physicist created visual diagrams to represent subatomic particle interactions?', options: ['Richard Feynman', 'Isaac Newton', 'Max Planck', 'Niels Bohr'], answer: 0 },
-  { type: 'ELECTRIC', difficulty: 2, q: 'In Jamaican dub music, which audio device removes high frequencies to isolate deep sub-bass waves?', options: ['Low-pass filter', 'High-pass filter', 'Capacitor bank', 'Oscilloscope'], answer: 0 },
-
-  // ICE (Astronomy & Climatology)
-  { type: 'ICE', difficulty: 1, q: 'What is the northernmost region of Canada where ground remains frozen year-round?', options: ['Arctic Tundra', 'Sonoran Desert', 'Great Plains', 'Boreal Swamp'], answer: 0 },
-  { type: 'ICE', difficulty: 2, q: 'Which icy polar vortex phenomenon frequently brings sub-zero air masses south across Canada and the US?', options: ['Jet Stream dip', 'Trade Wind reversal', 'El Niño plume', 'Monsoon trough'], answer: 0 },
-
-  // FIGHTING (Kinesiology & Athletics)
-  { type: 'FIGHTING', difficulty: 1, q: 'Which Caribbean nation is famous for producing record-breaking Olympic sprinters like Usain Bolt?', options: ['Jamaica', 'Bahamas', 'Cuba', 'Haiti'], answer: 0 },
-  { type: 'FIGHTING', difficulty: 2, q: 'Which masked Mexican professional wrestling tradition is known for high-flying acrobatics?', options: ['Lucha Libre', 'Capoeira', 'Sumo', 'Savate'], answer: 0 },
-
-  // POISON (Pharmacology & Toxicology)
-  { type: 'POISON', difficulty: 1, q: 'Which Cuban doctor proved that Yellow Fever is transmitted by Aedes aegypti mosquitoes?', options: ['Carlos Finlay', 'Louis Pasteur', 'Alexander Fleming', 'Edward Jenner'], answer: 0 },
-  { type: 'POISON', difficulty: 2, q: 'Which hormone discovered by Frederick Banting in Toronto regulates blood glucose levels?', options: ['Insulin', 'Adrenaline', 'Melatonin', 'Cortisol'], answer: 0 },
-
-  // GROUND (Geology & Paleontology)
+  { type: 'GRASS', difficulty: 2, q: 'Which tiny insect migrates thousands of kilometers from Canada to overwinter in Mexican oyamel fir forests?', options: ['Monarch Butterfly', 'Atlas Moth', 'Cicada', 'Dragonfly'], answer: 0 },
+  { type: 'GRASS', difficulty: 2, q: 'Which Caribbean nation\'s national fruit, Ackee, must be fully sun-ripened before eating to avoid toxins?', options: ['Jamaica', 'Cuba', 'Bahamas', 'Dominican Republic'], answer: 0 },
+  { type: 'GRASS', difficulty: 2, q: 'What is the name of the famous street festival and museum tradition in Nassau, Bahamas?', options: ['Junkanoo', 'Mardi Gras', 'Crop Over', 'Caribana'], answer: 0 },
+  // --- POISON (5. Chemistry) ---
+  { type: 'POISON', difficulty: 1, q: 'Which Mexican atmospheric chemist won the Nobel Prize for showing how CFCs deplete the ozone layer?', options: ['Mario Molina', 'Richard Feynman', 'Frederick Banting', 'Carlos Finlay'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'What spicy compound gives Scotch bonnet peppers in Jamaican Jerk seasoning their intense heat?', options: ['Capsaicin', 'Caffeine', 'Piperine', 'Menthol'], answer: 0 },
+  // --- ROCK (6. Physics) ---
+  // --- GROUND (7. Earth & Space Science) ---
+  { type: 'GROUND', difficulty: 2, q: 'What are the natural limestone sinkholes filled with clear groundwater on Mexico\'s Yucatán Peninsula called?', options: ['Cenotes', 'Fjords', 'Atolls', 'Estuaries'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'Which American physicist created visual diagrams to represent subatomic particle interactions?', options: ['Richard Feynman', 'Isaac Newton', 'Max Planck', 'Niels Bohr'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'In Jamaican dub music, which audio device removes high frequencies to isolate deep sub-bass waves?', options: ['Low-pass filter', 'High-pass filter', 'Capacitor bank', 'Oscilloscope'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'What is the northernmost region of Canada where ground remains frozen year-round?', options: ['Arctic Tundra', 'Sonoran Desert', 'Great Plains', 'Boreal Swamp'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'Which icy polar vortex phenomenon frequently brings sub-zero air masses south across Canada and the US?', options: ['Jet Stream dip', 'Trade Wind reversal', 'El Niño plume', 'Monsoon trough'], answer: 0 },
   { type: 'GROUND', difficulty: 1, q: 'Which massive steep-sided canyon in Arizona was carved by the Colorado River?', options: ['Grand Canyon', 'Bryce Canyon', 'Copper Canyon', 'Colca Canyon'], answer: 0 },
   { type: 'GROUND', difficulty: 2, q: 'Where in Mexico did the Chicxulub asteroid strike 66 million years ago, ending the age of non-avian dinosaurs?', options: ['Yucatán Peninsula', 'Baja California', 'Sierra Madre', 'Chihuahuan Desert'], answer: 0 },
-
-  // FLYING (Aviation & Meteorology)
-  { type: 'FLYING', difficulty: 1, q: 'Which large bird of prey is the national bird and symbol of the United States?', options: ['Bald Eagle', 'Andean Condor', 'Peregrine Falcon', 'Snowy Owl'], answer: 0 },
-  { type: 'FLYING', difficulty: 2, q: 'Which tiny insect migrates thousands of kilometers from Canada to overwinter in Mexican oyamel fir forests?', options: ['Monarch Butterfly', 'Atlas Moth', 'Cicada', 'Dragonfly'], answer: 0 },
-
-  // BUG (Entomology & Micro-Life)
-  { type: 'BUG', difficulty: 1, q: 'Dominican Amber is famous for preserving 20-million-year-old specimens of which organisms in 3D?', options: ['Ancient insects', 'Whale skeletons', 'Coral polyps', 'Trilobites'], answer: 0 },
-  { type: 'BUG', difficulty: 2, q: 'Which Caribbean nation\'s national fruit, Ackee, must be fully sun-ripened before eating to avoid toxins?', options: ['Jamaica', 'Cuba', 'Bahamas', 'Dominican Republic'], answer: 0 },
-
-  // ROCK (Mineralogy & Archaeology)
-  { type: 'ROCK', difficulty: 1, q: 'Which famous stepped stone pyramid stands at the ancient Maya city of Chichén Itzá in Mexico?', options: ['El Castillo', 'Great Pyramid of Giza', 'Machu Picchu', 'Ziggurat of Ur'], answer: 0 },
-  { type: 'ROCK', difficulty: 2, q: 'Which rare blue volcanic gemstone is found exclusively in the Dominican Republic?', options: ['Larimar', 'Lapis Lazuli', 'Turquoise', 'Tanzanite'], answer: 0 },
-
-  // GHOST (History & Folklore)
+  { type: 'GROUND', difficulty: 1, q: 'Which large bird of prey is the national bird and symbol of the United States?', options: ['Bald Eagle', 'Andean Condor', 'Peregrine Falcon', 'Snowy Owl'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'Which famous stepped stone pyramid stands at the ancient Maya city of Chichén Itzá in Mexico?', options: ['El Castillo', 'Great Pyramid of Giza', 'Machu Picchu', 'Ziggurat of Ur'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'Which rare blue volcanic gemstone is found exclusively in the Dominican Republic?', options: ['Larimar', 'Lapis Lazuli', 'Turquoise', 'Tanzanite'], answer: 0 },
+  // --- GHOST (8. History) ---
+  { type: 'GHOST', difficulty: 1, q: 'Which Cuban doctor proved that Yellow Fever is transmitted by Aedes aegypti mosquitoes?', options: ['Carlos Finlay', 'Louis Pasteur', 'Alexander Fleming', 'Edward Jenner'], answer: 0 },
+  { type: 'GHOST', difficulty: 2, q: 'Which hormone discovered by Frederick Banting in Toronto regulates blood glucose levels?', options: ['Insulin', 'Adrenaline', 'Melatonin', 'Cortisol'], answer: 0 },
   { type: 'GHOST', difficulty: 1, q: 'Which vibrant Mexican holiday honors departed loved ones with marigolds and altars?', options: ['Día de los Muertos', 'Carnival', 'Junkanoo', 'Inti Raymi'], answer: 0 },
-  { type: 'GHOST', difficulty: 2, q: 'Which massive mountaintop stone fortress in northern Haiti was built to defend independence in the early 1800s?', options: ['Citadelle Laferrière', 'El Morro', 'Fortress of Louisbourg', 'Castillo de San Marcos'], answer: 0 },
-
-  // DRAGON (Mythology & Architecture)
+  // --- WATER (9. Geography) ---
+  { type: 'WATER', difficulty: 1, q: 'Which chain of five massive freshwater lakes sits along the Canada–United States border?', options: ['The Great Lakes', 'The Finger Lakes', 'The Rift Lakes', 'The Glacial Lakes'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which Caribbean nation is famous for producing record-breaking Olympic sprinters like Usain Bolt?', options: ['Jamaica', 'Bahamas', 'Cuba', 'Haiti'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which massive mountaintop stone fortress in northern Haiti was built to defend independence in the early 1800s?', options: ['Citadelle Laferrière', 'El Morro', 'Fortress of Louisbourg', 'Castillo de San Marcos'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which famous seawall promenade stretches along the coast of Havana, Cuba?', options: ['El Malecón', 'La Rambla', 'Copacabana', 'The Embarcadero'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which city is the federal capital of Canada?', options: ['Ottawa', 'Toronto', 'Vancouver', 'Montreal'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which Caribbean nation became the first independent Black republic in the world in 1804?', options: ['Haiti', 'Jamaica', 'Cuba', 'Dominican Republic'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which music genre featuring offbeat rhythms originated in Jamaica in the late 1960s?', options: ['Reggae', 'Samba', 'Tango', 'Flamenco'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which citrus-cured seafood dish is a signature specialty of Nassau in the Bahamas?', options: ['Conch Salad', 'Poutine', 'Mole Poblano', 'Ropa Vieja'], answer: 0 },
+  // --- ICE (10. Civics & Law) ---
+  // --- DARK (11. Economics & Business) ---
+  // --- FIGHTING (12. Physical & Health Education) ---
+  { type: 'FIGHTING', difficulty: 2, q: 'Which masked Mexican professional wrestling tradition is known for high-flying acrobatics?', options: ['Lucha Libre', 'Capoeira', 'Sumo', 'Savate'], answer: 0 },
+  // --- FAIRY (13. Visual Arts) ---
+  // --- BUG (14. Music) ---
+  { type: 'BUG', difficulty: 1, q: 'Dominican Amber is famous for preserving 20-million-year-old specimens of which organisms in 3D?', options: ['Ancient insects', 'Whale skeletons', 'Coral polyps', 'Trilobites'], answer: 0 },
+  // --- DRAGON (15. Drama & Dance) ---
   { type: 'DRAGON', difficulty: 1, q: 'Which feathered serpent deity was worshipped across ancient Mesoamerican civilizations in Mexico?', options: ['Quetzalcoatl', 'Jörmungandr', 'Leviathan', 'Ryūjin'], answer: 0 },
-  { type: 'DRAGON', difficulty: 2, q: 'Which famous seawall promenade stretches along the coast of Havana, Cuba?', options: ['El Malecón', 'La Rambla', 'Copacabana', 'The Embarcadero'], answer: 0 },
+  { type: 'DRAGON', difficulty: 1, q: 'Which iconic suspension bridge spans the strait entering San Francisco Bay?', options: ['Golden Gate Bridge', 'Brooklyn Bridge', 'Tower Bridge', 'Sydney Harbour Bridge'], answer: 0 },
+  // --- STEEL (16. Computer Science & Coding) ---
+  // --- FLYING (17. Applied Design & Trades) ---
+  // --- PSYCHIC (18. Career & Life Education) ---
+];
 
-  // STEEL (Engineering & Metallurgy)
-  { type: 'STEEL', difficulty: 1, q: 'Which iconic suspension bridge spans the strait entering San Francisco Bay?', options: ['Golden Gate Bridge', 'Brooklyn Bridge', 'Tower Bridge', 'Sydney Harbour Bridge'], answer: 0 },
-  { type: 'STEEL', difficulty: 2, q: 'What is the name of the famous street festival and museum tradition in Nassau, Bahamas?', options: ['Junkanoo', 'Mardi Gras', 'Crop Over', 'Caribana'], answer: 0 },
+const SOUTH_AMERICA_QUESTIONS = [
+  // --- NORMAL (1. Common Sense) ---
+  { type: 'NORMAL', difficulty: 1, q: 'What is the most widely spoken official language across Brazil?', options: ['Portuguese', 'Spanish', 'French', 'Quechua'], answer: 0 },
+  { type: 'NORMAL', difficulty: 1, q: 'Which South American country is famous for the historic Inca citadel of Machu Picchu?', options: ['Peru', 'Chile', 'Colombia', 'Uruguay'], answer: 0 },
+  { type: 'NORMAL', difficulty: 2, q: 'Which South American country\'s name sits directly on the equator?', options: ['Ecuador', 'Bolivia', 'Paraguay', 'Guyana'], answer: 0 },
+  // --- FIRE (2. Languages) ---
+  { type: 'FIRE', difficulty: 1, q: 'What does "Hola" mean in Spanish?', options: ['Hello', 'Goodbye', 'Please', 'Thanks'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "Adiós" mean in Spanish?', options: ['Goodbye', 'Good morning', 'Yes', 'No'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "Gracias" mean in Spanish?', options: ['Thank you', 'Sorry', 'Excuse me', 'Welcome'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "Por favor" mean in Spanish?', options: ['Please', 'Goodbye', 'I do not know', 'Good night'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "Sí" mean in Spanish?', options: ['Yes', 'No', 'Maybe', 'Never'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "No" mean in Spanish?', options: ['No', 'Yes', 'Always', 'Please'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "Buenos días" mean in Spanish?', options: ['Good morning', 'Good night', 'Goodbye', 'Thank you'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "Buenas tardes" mean in Spanish?', options: ['Good afternoon', 'Good morning', 'Good night', 'See you later'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "Buenas noches" mean in Spanish?', options: ['Good night / Good evening', 'Good morning', 'Hello', 'Please'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What does "Perdón" or "Lo siento" mean in Spanish?', options: ['Sorry', 'Thanks', 'Please', 'Welcome'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "water"?', options: ['Agua', 'Fuego', 'Tierra', 'Viento'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "house"?', options: ['Casa', 'Perro', 'Gato', 'Libro'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "dog"?', options: ['Perro', 'Gato', 'Pájaro', 'Pez'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "cat"?', options: ['Gato', 'Perro', 'Caballo', 'Conejo'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "book"?', options: ['Libro', 'Mesa', 'Silla', 'Puerta'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "sun"?', options: ['Sol', 'Luna', 'Estrella', 'Nube'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "moon"?', options: ['Luna', 'Sol', 'Mar', 'Río'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "mountain"?', options: ['Montaña', 'Río', 'Playa', 'Bosque'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "river"?', options: ['Río', 'Montaña', 'Ciudad', 'Calle'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Which Spanish word means "friend" (masculine)?', options: ['Amigo', 'Familia', 'Hermano', 'Hermana'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What color is "Rojo" in Spanish?', options: ['Red', 'Blue', 'Green', 'Yellow'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What color is "Azul" in Spanish?', options: ['Blue', 'Black', 'White', 'Orange'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What color is "Verde" in Spanish?', options: ['Green', 'Purple', 'Pink', 'Brown'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What number is "Uno" in Spanish?', options: ['One (1)', 'Two (2)', 'Three (3)', 'Four (4)'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'What number is "Cinco" in Spanish?', options: ['Five (5)', 'Six (6)', 'Seven (7)', 'Eight (8)'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "¿Cómo estás?" mean in Spanish?', options: ['How are you?', 'Where do you live?', 'What is your name?', 'How old are you?'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "Me llamo..." mean in Spanish?', options: ['My name is...', 'I am tired...', 'I am going to...', 'I like...'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "No entiendo" mean in Spanish?', options: ['I do not understand', 'I do not know', 'I cannot hear', 'I am not ready'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "No sé" mean in Spanish?', options: ['I do not know', 'I remember', 'I forgot', 'I agree'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "¿Cuánto cuesta?" ask in Spanish?', options: ['How much does it cost?', 'How far is it?', 'When do we leave?', 'Who is that?'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "¿Dónde está el baño?" ask in Spanish?', options: ['Where is the bathroom?', 'What time does it open?', 'Where is the train?', 'How much is this?'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "Hasta mañana" mean in Spanish?', options: ['See you tomorrow', 'See you later', 'Good morning', 'Thank you very much'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "De nada" commonly mean in Spanish?', options: ['You are welcome', 'I am sorry', 'Excuse me', 'Good evening'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish phrase means "I am hungry"?', options: ['Tengo hambre', 'Tengo sed', 'Tengo frío', 'Tengo calor'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish phrase means "I am thirsty"?', options: ['Tengo sed', 'Tengo hambre', 'Tengo miedo', 'Tengo razón'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "today"?', options: ['Hoy', 'Mañana', 'Ayer', 'Ahora'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "tomorrow"?', options: ['Mañana', 'Hoy', 'Ayer', 'Siempre'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "yesterday"?', options: ['Ayer', 'Mañana', 'Hoy', 'Pronto'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which day of the week is "Lunes" in Spanish?', options: ['Monday', 'Tuesday', 'Wednesday', 'Thursday'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which day of the week is "Miércoles" in Spanish?', options: ['Wednesday', 'Thursday', 'Friday', 'Saturday'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which day of the week is "Viernes" in Spanish?', options: ['Friday', 'Saturday', 'Sunday', 'Monday'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which day of the week is "Domingo" in Spanish?', options: ['Sunday', 'Monday', 'Tuesday', 'Wednesday'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "train station"?', options: ['La estación', 'El aeropuerto', 'El banco', 'La farmacia'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "airport"?', options: ['El aeropuerto', 'La estación', 'El mercado', 'La playa'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "left" (direction)?', options: ['Izquierda', 'Derecha', 'Todo recto', 'Atrás'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "right" (direction)?', options: ['Derecha', 'Izquierda', 'Adelante', 'Debajo'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "food"?', options: ['Comida', 'Agua', 'Pan', 'Leche'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Spanish word means "city"?', options: ['Ciudad', 'País', 'Pueblo', 'Campo'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "¿Hablas inglés?" ask in Spanish?', options: ['Do you speak English?', 'Where are you from?', 'Do you have a pen?', 'Is it far?'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'What does "Mucho gusto" mean when meeting someone in Spanish?', options: ['Nice to meet you', 'See you soon', 'Good luck', 'Take care'], answer: 0 },
+  // --- ELECTRIC (3. Mathematics) ---
+  { type: 'ELECTRIC', difficulty: 1, q: 'If a train in Argentina travels 180 km in 3 hours at a constant speed, what is its speed in km/h?', options: ['60 km/h', '50 km/h', '70 km/h', '90 km/h'], answer: 0 },
+  { type: 'ELECTRIC', difficulty: 2, q: 'What is the perimeter of a rectangular plaza in Montevideo that is 25 m long and 15 m wide?', options: ['80 m', '375 m', '40 m', '100 m'], answer: 0 },
+  // --- GRASS (4. Biology) ---
+  { type: 'GRASS', difficulty: 1, q: 'Which vast tropical rainforest basin spans much of northern South America and holds unmatched biodiversity?', options: ['Amazon Rainforest', 'Congo Basin', 'Taiga Forest', 'Sundarbans'], answer: 0 },
+  { type: 'GRASS', difficulty: 1, q: 'Which large flightless bird native to South American grasslands is related to the ostrich?', options: ['Rhea', 'Emu', 'Cassowary', 'Kiwi'], answer: 0 },
+  { type: 'GRASS', difficulty: 2, q: 'Which slow-moving arboreal mammal hangs upside down in South American rainforest canopies?', options: ['Three-toed sloth', 'Koala', 'Lemur', 'Pangolin'], answer: 0 },
+  // --- POISON (5. Chemistry) ---
+  { type: 'POISON', difficulty: 1, q: 'Which South American rainforest tree bark was historically used to extract quinine for treating malaria?', options: ['Cinchona tree', 'Baobab tree', 'Ginkgo tree', 'Redwood tree'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'Which brightly colored South American amphibians secrete alkaloids through their skin as a defense?', options: ['Poison dart frogs', 'Axolotls', 'Fire salamanders', 'Cane toads'], answer: 0 },
+  // --- ROCK (6. Physics) ---
+  { type: 'ROCK', difficulty: 1, q: 'What is the longest continental mountain range in the world, running along western South America?', options: ['The Andes', 'The Rockies', 'The Alps', 'The Pyrenees'], answer: 0 },
+  { type: 'ROCK', difficulty: 2, q: 'In physics, why does water boil at a lower temperature high up in the Andes than at sea level?', options: ['Lower atmospheric pressure', 'Higher gravity', 'Stronger magnetic fields', 'Higher air density'], answer: 0 },
+  // --- GROUND (7. Earth & Space Science) ---
+  { type: 'GROUND', difficulty: 1, q: 'Which arid desert in northern Chile is widely recognized as one of the driest non-polar deserts on Earth?', options: ['Atacama Desert', 'Gobi Desert', 'Sahara Desert', 'Kalahari Desert'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'What is the world\'s largest salt flat, located on the Bolivian Altiplano?', options: ['Salar de Uyuni', 'Bonneville Salt Flats', 'Rann of Kutch', 'Danakil Depression'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'Which high-altitude astronomical sites in Chile\'s Atacama Desert excel at observing the night sky?', options: ['Dry air and minimal light pollution', 'Thick cloud cover', 'High ocean humidity', 'Frequent thunderstorms'], answer: 0 },
+  // --- GHOST (8. History) ---
+  { type: 'GHOST', difficulty: 1, q: 'Which pre-Columbian Andean empire built an extensive road network (Qhapaq Ñan) across western South America?', options: ['Inca Empire', 'Maya Civilization', 'Aztec Empire', 'Olmec Civilization'], answer: 0 },
+  { type: 'GHOST', difficulty: 2, q: 'Which South American independence leader is widely known as \'El Libertador\' across multiple countries?', options: ['Simón Bolívar', 'José de San Martín', 'Bernardo O\'Higgins', 'Dom Pedro I'], answer: 0 },
+  // --- WATER (9. Geography) ---
+  { type: 'WATER', difficulty: 1, q: 'Which South American river carries the largest volume of discharge of any river on Earth?', options: ['Amazon River', 'Nile River', 'Yangtze River', 'Mississippi River'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which famous waterfall system sits on the border between Argentina and Brazil?', options: ['Iguazu Falls', 'Niagara Falls', 'Victoria Falls', 'Angel Falls'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which high-altitude lake straddles the border of Peru and Bolivia?', options: ['Lake Titicaca', 'Lake Maracaibo', 'Lake Poopó', 'Lake Argentino'], answer: 0 },
+  // --- ICE (10. Civics & Law) ---
+  { type: 'ICE', difficulty: 1, q: 'Which South American regional trade bloc includes Argentina, Brazil, Paraguay, and Uruguay as founding members?', options: ['Mercosur', 'ASEAN', 'NAFTA', 'ECOWAS'], answer: 0 },
+  { type: 'ICE', difficulty: 2, q: 'What does a citizen\'s vote in a democratic South American election primarily choose?', options: ['Public representatives and leaders', 'Weather forecasts', 'River tide schedules', 'Tax rates on individual receipts'], answer: 0 },
+  // --- DARK (11. Economics & Business) ---
+  { type: 'DARK', difficulty: 1, q: 'Which agricultural export has Brazil been the world\'s top producer of for over a century?', options: ['Coffee', 'Olives', 'Maple syrup', 'Dates'], answer: 0 },
+  { type: 'DARK', difficulty: 2, q: 'When a South American country exports copper and soy abroad, what does that bring into its economy?', options: ['Foreign export revenue', 'Zero trade balance impact', 'Automatic inflation elimination', 'Free domestic housing'], answer: 0 },
+  // --- FIGHTING (12. Physical & Health Education) ---
+  { type: 'FIGHTING', difficulty: 1, q: 'Which Afro-Brazilian martial art combines dance, acrobatics, music, and self-defense?', options: ['Capoeira', 'Judo', 'Taekwondo', 'Fencing'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 1, q: 'Which sport is overwhelmingly the most popular team sport across South America?', options: ['Football / Soccer', 'Ice hockey', 'Cricket', 'Lacrosse'], answer: 0 },
+  // --- FAIRY (13. Visual Arts) ---
+  { type: 'FAIRY', difficulty: 1, q: 'Which famous Argentine-born street dance and music style originated in Buenos Aires and Montevideo?', options: ['Tango', 'Flamenco', 'Salsa', 'Waltz'], answer: 0 },
+  { type: 'FAIRY', difficulty: 2, q: 'Which Colombian author popularized \'magical realism\' in literature with \'One Hundred Years of Solitude\'?', options: ['Gabriel García Márquez', 'Jorge Luis Borges', 'Pablo Neruda', 'Isabel Allende'], answer: 0 },
+  // --- BUG (14. Music) ---
+  { type: 'BUG', difficulty: 1, q: 'Which upbeat Brazilian musical style and carnival dance is closely tied to Rio de Janeiro?', options: ['Samba', 'Bluegrass', 'Polka', 'Gregorian chant'], answer: 0 },
+  { type: 'BUG', difficulty: 2, q: 'Which traditional Andean wind instrument is a panpipe made of bamboo or reed tubes?', options: ['Zampoña / Siku', 'Bagpipes', 'Accordion', 'Harpsichord'], answer: 0 },
+  // --- DRAGON (15. Drama & Dance) ---
+  { type: 'DRAGON', difficulty: 1, q: 'Which annual celebration in Rio de Janeiro features elaborate parade floats, costumes, and samba schools?', options: ['Rio Carnival', 'Oktoberfest', 'Holi', 'Diwali'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'Which traditional folk dance from the pampas of Argentina and Uruguay uses rhythmic footwork and boleadoras?', options: ['Malambo', 'Bharatanatyam', 'Tarantella', 'Haka'], answer: 0 },
+  // --- STEEL (16. Computer Science & Coding) ---
+  { type: 'STEEL', difficulty: 1, q: 'In coding, what data structure stores items in order and lets you access them by index (0, 1, 2...)?', options: ['Array / List', 'Infinite loop', 'Syntax error', 'Power cable'], answer: 0 },
+  { type: 'STEEL', difficulty: 2, q: 'If a travel app checks \'if (dexCount >= 100) unlockSouthAmerica();\', what programming construct is it using?', options: ['Conditional statement', 'Hardware resistor', 'CSS comment', 'Database deletion'], answer: 0 },
+  // --- FLYING (17. Applied Design & Trades) ---
+  { type: 'FLYING', difficulty: 1, q: 'Which engineering feat allows water to flow over a tall dam wall to generate hydroelectricity?', options: ['Hydroelectric turbine / dam', 'Windmill sail', 'Solar mirror', 'Steam locomotive'], answer: 0 },
+  { type: 'FLYING', difficulty: 2, q: 'Why did Inca stone masons fit dry-stone blocks tightly together without mortar in earthquake zones?', options: ['Allows slight movement without collapsing', 'Makes the wall weigh nothing', 'Prevents all sunlight', 'Turns stone into liquid'], answer: 0 },
+  // --- PSYCHIC (18. Career & Life Education) ---
+  { type: 'PSYCHIC', difficulty: 1, q: 'When planning a multi-country trip across South America on a budget, what is a smart first step?', options: ['Set a clear budget and check entry rules', 'Book flights blindly without dates', 'Ignore currency exchange rates', 'Pack nothing for changing climates'], answer: 0 },
+  { type: 'PSYCHIC', difficulty: 2, q: 'When working on a team project or internship, what habit helps prevent misunderstandings?', options: ['Confirming deadlines and responsibilities clearly', 'Guessing teammates\' tasks silently', 'Ignoring feedback until the end', 'Skipping communication completely'], answer: 0 },
+];
 
-  // DARK (Economics, Law & Governance)
-  { type: 'DARK', difficulty: 1, q: 'Which city is the federal capital of Canada?', options: ['Ottawa', 'Toronto', 'Vancouver', 'Montreal'], answer: 0 },
-  { type: 'DARK', difficulty: 2, q: 'Which Caribbean nation became the first independent Black republic in the world in 1804?', options: ['Haiti', 'Jamaica', 'Cuba', 'Dominican Republic'], answer: 0 },
 
-  // FAIRY (Fine Arts & Mythology)
-  { type: 'FAIRY', difficulty: 1, q: 'Which music genre featuring offbeat rhythms originated in Jamaica in the late 1960s?', options: ['Reggae', 'Samba', 'Tango', 'Flamenco'], answer: 0 },
-  { type: 'FAIRY', difficulty: 2, q: 'Which citrus-cured seafood dish is a signature specialty of Nassau in the Bahamas?', options: ['Conch Salad', 'Poutine', 'Mole Poblano', 'Ropa Vieja'], answer: 0 }
+
+const SOUTHERN_AFRICA_QUESTIONS = [
+  { type: 'NORMAL', difficulty: 1, q: 'Which language is widely spoken as a major lingua franca and official language in South Africa?', options: ['English', 'Mandarin', 'Portuguese', 'Japanese'], answer: 0 },
+  { type: 'NORMAL', difficulty: 1, q: 'Which Southern African country is famous for Victoria Falls, known locally as Mosi-oa-Tunya?', options: ['Zambia / Zimbabwe', 'Namibia', 'Botswana', 'Eswatini'], answer: 0 },
+  { type: 'NORMAL', difficulty: 2, q: 'Which Southern African nation is landlocked and famous for the Okavango Delta?', options: ['Botswana', 'Angola', 'Mozambique', 'Madagascar'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In Zulu, what does \'Sawubona\' mean in English?', options: ['Hello / I see you', 'Goodbye', 'Thank you', 'Goodnight'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In Afrikaans, what does \'Dankie\' mean in English?', options: ['Thank you', 'Please', 'Sorry', 'Water'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which Portuguese-speaking country lies on the southeastern coast of Southern Africa?', options: ['Mozambique', 'Lesotho', 'Eswatini', 'Malawi'], answer: 0 },
+  { type: 'ELECTRIC', difficulty: 1, q: 'A safari vehicle travels 150 km in 2.5 hours. What is its average speed?', options: ['60 km/h', '50 km/h', '65 km/h', '75 km/h'], answer: 0 },
+  { type: 'ELECTRIC', difficulty: 2, q: 'If a reserve fence surrounds a 12 km by 8 km sector, what is its perimeter?', options: ['40 km', '96 km', '20 km', '48 km'], answer: 0 },
+  { type: 'GRASS', difficulty: 1, q: 'Which famous national park in South Africa is renowned for wildlife viewing including the Big Five?', options: ['Kruger National Park', 'Etosha Pan', 'Namib Desert', 'Table Mountain'], answer: 0 },
+  { type: 'GRASS', difficulty: 2, q: 'Which iconic trees on Madagascar and parts of Southern Africa store water in thick trunks?', options: ['Baobab trees', 'Redwood trees', 'Maple trees', 'Bamboo groves'], answer: 0 },
+  { type: 'POISON', difficulty: 1, q: 'Which venomous snake native to parts of Sub-Saharan and Southern Africa is among the longest venomous snakes?', options: ['Black mamba', 'Garter snake', 'Python', 'Boa constrictor'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'Which tropical insect-borne disease has historically been a major public health concern in parts of Southern Africa?', options: ['Malaria', 'Scurvy', 'Rickets', 'Beriberi'], answer: 0 },
+  { type: 'ROCK', difficulty: 1, q: 'Which flat-topped sandstone landmark overlooks Cape Town, South Africa?', options: ['Table Mountain', 'Mount Fuji', 'Matterhorn', 'Grand Canyon'], answer: 0 },
+  { type: 'ROCK', difficulty: 2, q: 'In physics, why does a heavy 4x4 vehicle exert less pressure on soft sand when tire pressure is lowered?', options: ['Larger contact area spreads force', 'Gravity decreases on sand', 'Mass disappears in sand', 'Friction becomes negative'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'Which ancient coastal desert in Namibia features towering red-orange sand dunes meeting the Atlantic?', options: ['Namib Desert', 'Atacama Desert', 'Gobi Desert', 'Mojave Desert'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'Which large semi-arid sandy basin spans much of Botswana, Namibia, and South Africa?', options: ['Kalahari Basin', 'Amazon Basin', 'Great Basin', 'Tarim Basin'], answer: 0 },
+  { type: 'GHOST', difficulty: 1, q: 'Which monumental ancient stone ruins in Southern Africa gave Zimbabwe its name?', options: ['Great Zimbabwe', 'Machu Picchu', 'Chichen Itza', 'Stonehenge'], answer: 0 },
+  { type: 'GHOST', difficulty: 2, q: 'Which historic island off Cape Town held political prisoners including Nelson Mandela during apartheid?', options: ['Robben Island', 'Easter Island', 'St. Helena', 'Zanzibar'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which major river forms part of the border between South Africa and Namibia?', options: ['Orange River', 'Danube River', 'Mekong River', 'Amazon River'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'Which Southern African country is completely surrounded by South Africa?', options: ['Lesotho', 'Namibia', 'Botswana', 'Angola'], answer: 0 },
+  { type: 'ICE', difficulty: 1, q: 'What is the primary purpose of a constitution in a democratic country?', options: ['Define laws, rights, and government powers', 'Set daily weather rules', 'List sports scores', 'Fix restaurant prices'], answer: 0 },
+  { type: 'ICE', difficulty: 2, q: 'What does \'rule of law\' mean in civics?', options: ['Laws apply equally to everyone', 'Leaders are above all laws', 'Rules change by coin flip', 'Courts only serve one group'], answer: 0 },
+  { type: 'DARK', difficulty: 1, q: 'Which precious mineral and gemstone is Southern Africa globally famous for mining and exporting?', options: ['Diamonds and gold', 'Maple syrup', 'Olive oil', 'Silk'], answer: 0 },
+  { type: 'DARK', difficulty: 2, q: 'When a country relies on a single export commodity, what economic risk does it face?', options: ['Price swings in global markets', 'Guaranteed zero inflation', 'Unlimited free imports', 'No need for trade'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 1, q: 'Which traditional stick-fighting martial art is practiced among Nguni communities in Southern Africa?', options: ['Ingwenya / Stick fighting', 'Sumo', 'Kendo', 'Muay Thai'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 2, q: 'Why is warm-up and hydration essential before running or playing outdoor sports?', options: ['Improves readiness and prevents overheating', 'Reduces muscle oxygen', 'Increases dehydration', 'Replaces all training'], answer: 0 },
+  { type: 'FAIRY', difficulty: 1, q: 'Which colorful beadwork and textile traditions are prominent across Southern African cultures?', options: ['Beaded crafts and woven fabrics', 'Oil-on-canvas Renaissance only', ' Porcelain tea sets', 'Ice sculptures'], answer: 0 },
+  { type: 'FAIRY', difficulty: 2, q: 'How does visual contrast help a poster or artwork stand out clearly?', options: ['Pairing light and dark or warm and cool tones', 'Using identical shades everywhere', 'Hiding the main subject', 'Removing all borders'], answer: 0 },
+  { type: 'BUG', difficulty: 1, q: 'Which musical style with infectious rhythms and vocal harmonies is closely associated with South Africa?', options: ['Maskandi / Kwaito / Amapiano', 'Bluegrass', 'Polka', ' Gregorian chant'], answer: 0 },
+  { type: 'BUG', difficulty: 2, q: 'What is \'rhythm\' in music?', options: ['Pattern of beats and silences in time', 'Color of a canvas', 'Number of pages in a book', 'Speed of a car'], answer: 0 },
+  { type: 'DRAGON', difficulty: 1, q: 'What role does storytelling play in traditional Southern African performance and drama?', options: ['Shares history, morals, and community values', 'Replaces spoken words with silence', 'Prevents audience participation', 'Only uses written scripts'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'Why do stage performers project their voices and use clear posture?', options: ['To be heard and understood by the audience', 'To whisper so no one hears', 'To stand behind scenery', 'To skip rehearsals'], answer: 0 },
+  { type: 'STEEL', difficulty: 1, q: 'In programming, what does a \'loop\' do?', options: ['Repeats instructions while a condition holds', 'Deletes the operating system', 'Turns off the monitor', 'Compiles hardware into plastic'], answer: 0 },
+  { type: 'STEEL', difficulty: 2, q: 'Why is testing edge cases (like an empty list) important when writing code?', options: ['Prevents crashes on unusual inputs', 'Makes code slower on purpose', 'Removes all variables', 'Skips error checking'], answer: 0 },
+  { type: 'FLYING', difficulty: 1, q: 'What is the main job of a bridge truss or arch design?', options: ['Transfer loads safely across a span', 'Block all wind permanently', 'Float without supports', 'Melt in sunlight'], answer: 0 },
+  { type: 'FLYING', difficulty: 2, q: 'Why do builders check level and plumb during construction?', options: ['Ensures walls and floors are straight and stable', 'Makes lumber bend randomly', 'Replaces all measurements', 'Hides foundation cracks'], answer: 0 },
+  { type: 'PSYCHIC', difficulty: 1, q: 'When exploring different careers, what is a helpful first step?', options: ['Match your strengths and interests to roles', 'Pick a job with eyes closed', 'Avoid learning new skills', 'Ignore work-life balance'], answer: 0 },
+  { type: 'PSYCHIC', difficulty: 2, q: 'What is a practical habit when setting a medium-term personal or study goal?', options: ['Break it into small milestones with checkpoints', 'Wait until the last hour', 'Change goals every minute', 'Never review progress'], answer: 0 },
+];
+
+const OCEANIA_QUESTIONS = [
+  { type: 'NORMAL', difficulty: 1, q: 'Which continent/region includes Australia, New Zealand, and Pacific island nations?', options: ['Oceania', 'Europe', 'South America', 'Antarctica'], answer: 0 },
+  { type: 'NORMAL', difficulty: 1, q: 'Which unique egg-laying mammal is native to Australia?', options: ['Platypus', 'Kangaroo', 'Koala', 'Wombat'], answer: 0 },
+  { type: 'NORMAL', difficulty: 2, q: 'Which New Zealand bird is flightless and a well-known national symbol?', options: ['Kiwi', 'Albatross', 'Pelican', 'Flamingo'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'In Māori (New Zealand), what does \'Kia ora\' commonly mean?', options: ['Hello / Be well / Kia ora', 'Goodbye forever', 'Thank you for the bill', 'What time is it'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'Which language family includes Māori, Samoan, Tongan, and Hawaiian?', options: ['Austronesian / Polynesian languages', 'Sino-Tibetan', 'Slavic', 'Semitic'], answer: 0 },
+  { type: 'ELECTRIC', difficulty: 1, q: 'If a ferry between two islands travels 90 km at 30 km/h, how long does the trip take?', options: ['3 hours', '2 hours', '4 hours', '6 hours'], answer: 0 },
+  { type: 'ELECTRIC', difficulty: 2, q: 'What is the area of a rectangular garden bed 6 m long and 4 m wide?', options: ['24 m²', '10 m²', '20 m²', '12 m²'], answer: 0 },
+  { type: 'GRASS', difficulty: 1, q: 'Which famous coral reef system stretches along Australia\'s northeastern coast?', options: ['Great Barrier Reef', 'Coral Sea Trench', 'Nullarbor Plain', 'Murray-Darling Basin'], answer: 0 },
+  { type: 'GRASS', difficulty: 2, q: 'Why are island ecosystems like New Zealand and Galápagos/Pacific islands famous in biology?', options: ['High rates of unique (endemic) species', 'Zero plant diversity', 'No ocean currents', 'Identical weather everywhere'], answer: 0 },
+  { type: 'POISON', difficulty: 1, q: 'Why do marine field guides warn swimmers to watch out for box jellyfish or stonefish in tropical waters?', options: ['They can deliver painful or dangerous venom', 'They are made of plastic', 'They only live in deserts', 'They glow in the dark like flashlights'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'In chemistry, what happens when acidic ocean water interacts with carbonate shells and coral skeletons?', options: ['It can slow shell/skeleton calcification', 'It turns water into solid iron', 'It creates pure gold', 'It stops evaporation'], answer: 0 },
+  { type: 'ROCK', difficulty: 1, q: 'In physics, what keeps a surfer or boat floating on water?', options: ['Buoyant force balancing gravity', 'Magnetic levitation', 'Zero mass', 'Supersonic thrust'], answer: 0 },
+  { type: 'ROCK', difficulty: 2, q: 'When a wave travels across open ocean water, what moves forward primarily?', options: ['Wave energy', 'Every single water molecule to shore', 'Solid rock plates', 'Sound waves only'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'What is a ring-shaped coral reef, island, or series of islets surrounding a lagoon called?', options: ['Atoll', 'Glacier', 'Fjord', 'Canyon'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'What is a long, narrow, deep sea inlet between high cliffs, common in parts of New Zealand\'s South Island?', options: ['Fjord', 'Atoll', 'Mesa', 'Savanna'], answer: 0 },
+  { type: 'GHOST', difficulty: 1, q: 'What is the significance of a \'haka\' in Māori culture?', options: ['Ceremonial dance expressing pride, strength, and welcome', 'A type of fishing net', 'A currency coin', 'A winter sport'], answer: 0 },
+  { type: 'GHOST', difficulty: 2, q: 'Why is oral history especially important in Pacific island cultures?', options: ['Passes navigation, genealogy, and traditions across generations', 'Replaces all written maps', 'Stops language from changing', 'Prevents travel'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which ocean surrounds most of the islands of Oceania?', options: ['Pacific Ocean', 'Arctic Ocean', 'Indian Ocean only', 'Southern Ocean only'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'What is a \'lagoon\' in coastal geography?', options: ['Shallow body of water separated from deeper sea by a reef or sandbar', 'Deepest trench on Earth', 'Frozen ice sheet', 'High mountain peak'], answer: 0 },
+  { type: 'ICE', difficulty: 1, q: 'Why do communities hold local town meetings or public consultations on coastal planning?', options: ['Let residents share views on shared spaces', 'Cancel all public services', 'Ban community input', 'Set sports scores'], answer: 0 },
+  { type: 'ICE', difficulty: 2, q: 'What does \'sustainability\' mean in civic and environmental policy?', options: ['Meeting present needs without harming future generations', 'Using up all resources in one year', 'Ignoring future impacts', 'Building without rules'], answer: 0 },
+  { type: 'DARK', difficulty: 1, q: 'Why is maritime shipping vital to island nations in Oceania?', options: ['Connects islands for trade, food, and essential goods', 'Eliminates all travel costs', 'Replaces ocean tides', 'Prevents weather changes'], answer: 0 },
+  { type: 'DARK', difficulty: 2, q: 'When tourism increases in a small island town, what is a balanced economic approach?', options: ['Support local jobs while protecting reefs and culture', 'Overbuild without water limits', 'Ignore local residents', 'Close all markets'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 1, q: 'Which water sport uses a board to ride ocean waves?', options: ['Surfing', 'Curling', 'Ice hockey', 'Ski jumping'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 2, q: 'Why is wearing a life jacket/PFD important on boats and kayaks?', options: ['Keeps a person afloat if they fall into water', 'Makes boats move faster', 'Prevents rain from falling', 'Replaces swimming skills'], answer: 0 },
+  { type: 'FAIRY', difficulty: 1, q: 'Which traditional art form uses carved wood, bone, or stone in Māori and Pacific cultures?', options: ['Wood and bone carving', 'Neon glassblowing only', 'Sand castles only', ' Origami only'], answer: 0 },
+  { type: 'FAIRY', difficulty: 2, q: 'In visual design, what is \'balance\'?', options: ['How visual weight is arranged across a composition', 'Using only one pixel', 'Making text unreadable', 'Removing all colors'], answer: 0 },
+  { type: 'BUG', difficulty: 1, q: 'What is \'pitch\' in music?', options: ['How high or low a musical note sounds', 'How loud a speaker is', 'How long a song lasts', 'The color of an instrument'], answer: 0 },
+  { type: 'BUG', difficulty: 2, q: 'What does \'tempo\' measure in music?', options: ['Speed of the beat', 'Volume of the room', 'Number of singers', 'Instrument material'], answer: 0 },
+  { type: 'DRAGON', difficulty: 1, q: 'In drama, what is \'blocking\'?', options: ['Planning actors\' positions and movements on stage', 'Turning off stage lights', 'Closing the curtain early', 'Writing ticket prices'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'How does facial expression help a performer in drama or dance?', options: ['Communicates emotion and character clearly', 'Hides the performer completely', 'Replaces all movement', 'Stops the music'], answer: 0 },
+  { type: 'STEEL', difficulty: 1, q: 'In coding, what is a \'boolean\' value?', options: ['True or false value', 'A 16-bit color image', 'A sound file', 'A network cable'], answer: 0 },
+  { type: 'STEEL', difficulty: 2, q: 'What does a \'function\' in code let you do?', options: ['Group reusable logic and call it with inputs', 'Erase your hard drive', 'Change screen brightness physically', 'Bypass all logic'], answer: 0 },
+  { type: 'FLYING', difficulty: 1, q: 'Why do traditional Pacific voyaging canoes use an outrigger float?', options: ['Increases stability on ocean swells', 'Makes the canoe sink faster', 'Blocks all sunlight', 'Replaces paddles with sails only'], answer: 0 },
+  { type: 'FLYING', difficulty: 2, q: 'What is the purpose of a blueprint or sketch before building a prototype?', options: ['Plan dimensions, materials, and steps clearly', 'Waste materials', 'Skip testing', 'Guess measurements'], answer: 0 },
+  { type: 'PSYCHIC', difficulty: 1, q: 'When starting a new skill or hobby, what mindset helps you improve steadily?', options: ['Practice consistently and learn from mistakes', 'Quit after one hard try', 'Compare yourself unfairly every minute', 'Avoid asking for tips'], answer: 0 },
+  { type: 'PSYCHIC', difficulty: 2, q: 'Why is active listening valuable in teamwork and life?', options: ['Helps you understand others accurately before responding', 'Lets you interrupt constantly', 'Replaces asking questions', 'Ends conversations early'], answer: 0 },
+];
+
+const ANTARCTICA_QUESTIONS = [
+  { type: 'NORMAL', difficulty: 1, q: 'Which continent is located around the South Pole and is mostly covered by ice?', options: ['Antarctica', 'Australia', 'Europe', 'Africa'], answer: 0 },
+  { type: 'NORMAL', difficulty: 2, q: 'Does Antarctica have a permanent indigenous human population like other continents?', options: ['No, mainly rotating research station personnel', 'Yes, millions of permanent residents', 'Yes, large farming cities', 'Yes, tropical rainforest towns'], answer: 0 },
+  { type: 'FIRE', difficulty: 1, q: 'Why do scientists and expeditions use clear, concise radio/language protocols in Antarctica?', options: ['Safety and clarity in extreme conditions', 'To make messages longer', 'For entertainment only', 'To confuse nearby ships'], answer: 0 },
+  { type: 'FIRE', difficulty: 2, q: 'In international scientific reports, why are precise technical terms preferred over vague slang?', options: ['Reduces ambiguity across global research teams', 'Makes notes harder to read', 'Hides experimental data', 'Replaces numbers'], answer: 0 },
+  { type: 'ELECTRIC', difficulty: 1, q: 'If a research camp\'s temperature rises from -18°C to -6°C, by how many degrees did it warm?', options: ['12°C', '24°C', '6°C', '18°C'], answer: 0 },
+  { type: 'ELECTRIC', difficulty: 2, q: 'A glacier retreats 45 meters in 3 years. What is the average retreat per year?', options: ['15 meters/year', '42 meters/year', '135 meters/year', '5 meters/year'], answer: 0 },
+  { type: 'GRASS', difficulty: 1, q: 'Which hardy organisms—like mosses, lichens, and algae—can survive in ice-free Antarctic coastal spots?', options: ['Lichens and mosses', 'Tall oak forests', 'Banana trees', 'Palm jungles'], answer: 0 },
+  { type: 'GRASS', difficulty: 2, q: 'How do Antarctic penguins and seals stay warm in freezing water and air?', options: ['Thick blubber and dense insulating feathers/fur', 'Sweating heavily', 'Living inside volcanoes', 'Thin glass shells'], answer: 0 },
+  { type: 'POISON', difficulty: 1, q: 'Why is strict waste and fuel containment critical in Antarctica?', options: ['Prevents chemical pollution in fragile polar ecosystems', 'Makes snow melt into soda', 'Increases ice thickness', 'Creates new islands'], answer: 0 },
+  { type: 'POISON', difficulty: 2, q: 'Why do researchers monitor ozone and atmospheric gases above polar regions?', options: ['Track chemical changes and UV radiation in the atmosphere', 'Measure ocean depth directly', 'Count penguin feathers', 'Map underground caves'], answer: 0 },
+  { type: 'ROCK', difficulty: 1, q: 'In physics, what happens to most materials—including metal tools—when exposed to extreme cold?', options: ['Thermal contraction and altered brittleness/lubrication', 'They gain infinite energy', 'They become weightless', 'They turn into magnets'], answer: 0 },
+  { type: 'ROCK', difficulty: 2, q: 'Why can wind chill make sub-zero air feel much colder on exposed skin?', options: ['Moving air carries heat away from the body faster', 'Wind heats up the air', 'Wind stops evaporation', 'Wind lowers gravity'], answer: 0 },
+  { type: 'GROUND', difficulty: 1, q: 'What is a massive, thick layer of glacial ice covering a large land area like Antarctica called?', options: ['Ice sheet', 'Coral atoll', 'Sand dune', 'Volcanic crater'], answer: 0 },
+  { type: 'GROUND', difficulty: 2, q: 'What is an \'ice shelf\'?', options: ['Thick floating platform of ice attached to land/glacier', 'A bookshelf made of snow', 'An underground magma chamber', 'A tropical beach'], answer: 0 },
+  { type: 'GHOST', difficulty: 1, q: 'Why is Antarctica protected by the Antarctic Treaty System for peaceful science?', options: ['Promotes international cooperation, science, and environmental protection', 'Allows military bases everywhere', 'Opens commercial mining freely', 'Divides it into theme parks'], answer: 0 },
+  { type: 'GHOST', difficulty: 2, q: 'What did early polar explorers rely on before modern GPS and satellites?', options: ['Celestial navigation, compasses, and dead reckoning', 'Smartphone map apps', 'Wi-Fi beacons', 'Self-driving drones'], answer: 0 },
+  { type: 'WATER', difficulty: 1, q: 'Which ocean surrounds Antarctica?', options: ['Southern Ocean', 'Arctic Ocean', 'Caribbean Sea', 'Red Sea'], answer: 0 },
+  { type: 'WATER', difficulty: 2, q: 'What is a large piece of freshwater ice that has broken off a glacier or ice shelf and floats in water?', options: ['Iceberg', 'Basalt column', 'Sandbar', 'Geyser'], answer: 0 },
+  { type: 'ICE', difficulty: 1, q: 'Why do nations sign international agreements to protect Antarctica\'s environment?', options: ['Preserve shared global heritage and scientific research', 'Increase pollution', 'Limit all scientific study', 'Replace all laws'], answer: 0 },
+  { type: 'ICE', difficulty: 2, q: 'In civic decision-making, what is \'consensus\'?', options: ['Broad agreement reached through discussion and cooperation', 'Ignoring everyone else', 'Voting without reading', 'A single guess'], answer: 0 },
+  { type: 'DARK', difficulty: 1, q: 'Why is logistics (transport, fuel, supplies) one of the biggest costs in polar science?', options: ['Extreme distance, weather windows, and harsh transport conditions', 'Supplies are free to ship', 'Everything is next door', 'Zero fuel is needed'], answer: 0 },
+  { type: 'DARK', difficulty: 2, q: 'When resources at a remote station are limited, what is smart resource management?', options: ['Prioritize essentials, track inventory, and reduce waste', 'Leave equipment running unused', 'Ignore supply limits', 'Throw away spare parts'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 1, q: 'Why do polar field teams wear layered clothing and eye protection against snow glare?', options: ['Prevent hypothermia, frostbite, and snow blindness', 'Look flashy on TV', 'Make walking harder', 'Trap sweat in freezing air'], answer: 0 },
+  { type: 'FIGHTING', difficulty: 2, q: 'What is a key safety rule when traveling across snow or ice in a team?', options: ['Stay roped/in communication and watch terrain hazards', 'Wander off alone in whiteouts', 'Ignore weather warnings', 'Skip safety checks'], answer: 0 },
+  { type: 'FAIRY', difficulty: 1, q: 'How do photographers and artists capture polar landscapes effectively?', options: ['Using light, framing, and contrast of ice, sky, and shadow', 'Using only one black pixel', 'Covering the lens', 'Ignoring lighting'], answer: 0 },
+  { type: 'FAIRY', difficulty: 2, q: 'Why is color contrast helpful when marking equipment or shelters in snow?', options: ['Makes important gear easy to spot against white snow', 'Camouflages tools invisibly', 'Dims sunlight', 'Freezes paint'], answer: 0 },
+  { type: 'BUG', difficulty: 1, q: 'How can sound or rhythm help keep a steady pace on a long trek?', options: ['A steady cadence helps maintain rhythm and pacing', 'Loud shouting causes avalanches', 'Music replaces compasses', 'Silence stops movement'], answer: 0 },
+  { type: 'BUG', difficulty: 2, q: 'What is \'dynamics\' in music?', options: ['Loudness and softness (volume) in music', 'Key signature only', 'Instrument weight', 'Sheet music paper'], answer: 0 },
+  { type: 'DRAGON', difficulty: 1, q: 'How do expedition journals and skits help share field experiences?', options: ['Turn raw observations into engaging stories for others', 'Replace all data tables', 'Hide what happened', 'Shorten every trip'], answer: 0 },
+  { type: 'DRAGON', difficulty: 2, q: 'What is \'ensemble work\' in drama and dance?', options: ['Performers cooperating closely as a unified group', 'One person ignoring everyone else', 'Performing offstage only', 'Skipping cues'], answer: 0 },
+  { type: 'STEEL', difficulty: 1, q: 'In programming, what is an \'array\' or \'list\'?', options: ['Ordered collection of items indexed by position', 'A type of battery', 'A keyboard shortcut', 'A broken link'], answer: 0 },
+  { type: 'STEEL', difficulty: 2, q: 'Why do weather and climate sensors log timestamps with readings?', options: ['Lets scientists track changes accurately over time', 'Uses extra memory for fun', 'Deletes past readings', 'Stops data collection'], answer: 0 },
+  { type: 'FLYING', difficulty: 1, q: 'Why do polar shelters and wind-exposed structures use aerodynamic or anchored designs?', options: ['Resist strong katabatic winds and snow loads', 'Fly away in light breezes', 'Melt in cold air', 'Block all doors'], answer: 0 },
+  { type: 'FLYING', difficulty: 2, q: 'What does \'insulation\' do in building design?', options: ['Slows heat transfer between inside and outside', 'Generates electricity from ice', 'Turns walls into glass', 'Increases heat loss'], answer: 0 },
+  { type: 'PSYCHIC', difficulty: 1, q: 'What personal habit helps people stay calm when plans change due to bad weather?', options: ['Adaptability and having a backup plan', 'Panicking immediately', 'Refusing to adjust', 'Blaming everyone else'], answer: 0 },
+  { type: 'PSYCHIC', difficulty: 2, q: 'Why is reflecting on what went well and what to improve useful after a project?', options: ['Builds self-awareness and helps you grow next time', 'Wastes time completely', 'Erases past lessons', 'Prevents teamwork'], answer: 0 },
 ];
 
 

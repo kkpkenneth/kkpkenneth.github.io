@@ -303,6 +303,7 @@ function randomizeRespawningBossLocationsForCurrentMap() {
 
 function isTileBlocked(col, row) {
   if (row < 0 || row >= MAP_ROWS || col < 0 || col >= MAP_COLS) return true;
+  if (typeof isFightingDojoBlockedTile === 'function' && isFightingDojoBlockedTile(col, row)) return true;
   if (getFloorItemAt(col, row)) return true;
 
   const tile = getTileAt(col, row);

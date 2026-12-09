@@ -150,7 +150,7 @@ function getNPCHairColor(npc) {
 
 const PLAYER_HAIRCUT_OVERLAYS = {
   cap: {
-    label: 'Classic Cap',
+    label: 'Classic Cap (Red)',
     down: [], up: [], left: []
   },
   misty: {
@@ -215,6 +215,138 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "...sskkkkkkkk...",
       ".........kkkk...",
       "................",
+      "................",
+      "................"
+    ]
+  },
+  jessie: {
+    label: 'Jessie (Sweeping Wave)',
+    down: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkksssskkkk..",
+      "..kk........kkk.",
+      ".kk..........kkk",
+      "kk............kk",
+      "kk............k."
+    ],
+    up: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      ".kkkkkkkkkkkkkk.",
+      ".kkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkk.",
+      "kkk..kkkkkk....."
+    ],
+    left: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkkk.",
+      ".......kkkkkkkkk",
+      "........kkkkkkkk",
+      ".........kkkkkk.",
+      "..........kkkk.."
+    ]
+  },
+  james: {
+    label: 'James (Parted Floppy)',
+    down: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkksskkkkkk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "...k........k...",
+      "................"
+    ],
+    up: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkk...",
+      "................"
+    ],
+    left: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      "......kkkkkkkk..",
+      ".......kkkkkk...",
+      "................",
+      "................"
+    ]
+  },
+  gary: {
+    label: 'Gary / Blue (Swept Spikes)',
+    down: [
+      "...kk..kk..kk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkksskksskkk..",
+      "..kk........kk..",
+      "................",
+      "................",
+      "................"
+    ],
+    up: [
+      "...kk..kk..kk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkk...",
+      "....kkkkkkkk....",
+      "................",
+      "................"
+    ],
+    left: [
+      "..kk..kk..kk....",
+      "..kkkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      ".......kkkkkk...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  may: {
+    label: 'May (Bandana + Flared)',
+    down: [
+      "....rrrrrrrr....",
+      "...rrrrrrrrrr...",
+      "..rrwwwwwwwwrr..",
+      "..kkksssssskkk..",
+      ".kk..........kk.",
+      "kk............kk",
+      "................",
+      "................"
+    ],
+    up: [
+      "....rrrrrrrr....",
+      "...rrrrrrrrrr...",
+      "..rrwwwwwwwwrr..",
+      "..kkkkkkkkkkkk..",
+      ".kkkkkkkkkkkkkk.",
+      "kk.kkkkkkkkkk.kk",
+      "................",
+      "................"
+    ],
+    left: [
+      "....rrrrrrrr....",
+      "...rrrrrrrrrr...",
+      "..wwwwrrrrrkkk..",
+      "...sskkkkkkkkk..",
+      ".......kkkkkkk..",
+      "........kkkkkk..",
       "................",
       "................"
     ]
@@ -285,6 +417,303 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       ".......kkkkkk..."
     ]
   },
+  iris: {
+    label: 'Iris (Voluminous Pigtails)',
+    down: [
+      "..kkkkkkkkkkkk..",
+      ".kkkkkkkkkkkkkk.",
+      "kkkkkkkkkkkkkkkk",
+      "kkkkksssssskkkkk",
+      "kkk..........kkk",
+      "kkk..........kkk",
+      ".kk..........kk.",
+      "..k..........k.."
+    ],
+    up: [
+      "..kkkkkkkkkkkk..",
+      ".kkkkkkkkkkkkkk.",
+      "kkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkk",
+      ".kkkkkkkkkkkkkk.",
+      "..kkkkkkkkkkkk.."
+    ],
+    left: [
+      "..kkkkkkkkkkkk..",
+      ".kkkkkkkkkkkkkk.",
+      ".kkkkkkkkkkkkkkk",
+      "...sskkkkkkkkkkk",
+      "......kkkkkkkkkk",
+      ".......kkkkkkkkk",
+      "........kkkkkkk.",
+      ".........kkkkk.."
+    ]
+  },
+  serena: {
+    label: 'Serena (Bob + Beret)',
+    down: [
+      "...rrrrrrrrrr...",
+      "..rrrrrrrrrrrr..",
+      "..kkkkkkkkkkkk..",
+      "..kkksssssskkk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "................"
+    ],
+    up: [
+      "...rrrrrrrrrr...",
+      "..rrrrrrrrrrrr..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkk...",
+      "................"
+    ],
+    left: [
+      "...rrrrrrrrrr...",
+      "..rrrrrrrrrrrr..",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      ".......kkkkkkk..",
+      ".......kkkkkk...",
+      "................",
+      "................"
+    ]
+  },
+  lillie: {
+    label: 'Lillie (Braids + Sun Hat)',
+    down: [
+      "..wwwwwwwwwwww..",
+      ".wwwwwwwwwwwwww.",
+      "..kkkkkkkkkkkk..",
+      "..kkksssssskkk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..k..........k.."
+    ],
+    up: [
+      "..wwwwwwwwwwww..",
+      ".wwwwwwwwwwwwww.",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kk..kkkk..kk.."
+    ],
+    left: [
+      "..wwwwwwwwwwww..",
+      ".wwwwwwwwwwwwww.",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      ".......kkkkkkk..",
+      ".......kkkkkkk..",
+      ".......kkkkkk...",
+      "................"
+    ]
+  },
+  n_trainer: {
+    label: 'N (Long Ponytail + Cap)',
+    down: [
+      "....wwwwwwww....",
+      "...bbwwwwwwbb...",
+      "..kkkkkkkkkkkk..",
+      "..kkksssssskkk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "...k........k...",
+      "................"
+    ],
+    up: [
+      "....wwwwwwww....",
+      "...bbwwwwwwbb...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkk...",
+      "....kkkkkkkk....",
+      ".....kkkkkk....."
+    ],
+    left: [
+      "....wwwwwwww....",
+      "..bbbbwwwwww....",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      ".......kkkkkkk..",
+      "........kkkkkk..",
+      ".........kkkk...",
+      "................"
+    ]
+  },
+  lance: {
+    label: 'Lance (Dragon Spikes)',
+    down: [
+      ".k..k..kk..k..k.",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkksssssskkk..",
+      "..kk........kk..",
+      "................",
+      "................",
+      "................"
+    ],
+    up: [
+      ".k..k..kk..k..k.",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkk...",
+      "................",
+      "................"
+    ],
+    left: [
+      ".k..k..kk..k....",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      "........kkkkkk..",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  steven: {
+    label: 'Steven (Sleek Side-Sweep)',
+    down: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkksssskkk..",
+      "..kk........kk..",
+      "................",
+      "................",
+      "................"
+    ],
+    up: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkk...",
+      "................",
+      "................",
+      "................"
+    ],
+    left: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      ".......kkkkkk...",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  leon: {
+    label: 'Leon (Wild Mane + Crown Cap)',
+    down: [
+      "....yyyyyyyy....",
+      "...rrrrrrrrrr...",
+      "..kkkkkkkkkkkk..",
+      ".kkkksssssskkkk.",
+      ".kk..........kk.",
+      "kk............kk",
+      "kk............kk",
+      ".k............k."
+    ],
+    up: [
+      "....yyyyyyyy....",
+      "...rrrrrrrrrr...",
+      "..kkkkkkkkkkkk..",
+      ".kkkkkkkkkkkkkk.",
+      "kkkkkkkkkkkkkkkk",
+      "kkkkkkkkkkkkkkkk",
+      ".kkkkkkkkkkkkkk.",
+      "..kkkkkkkkkkkk.."
+    ],
+    left: [
+      "....yyyyyyyy....",
+      "..rrrrrrrrrrr...",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkkk.",
+      ".......kkkkkkkk.",
+      "........kkkkkkk.",
+      "........kkkkkk..",
+      "................"
+    ]
+  },
+  nemona: {
+    label: 'Nemona (High Ponytail)',
+    down: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkksssskkkk..",
+      "..kk........kk..",
+      "..kk........kkk.",
+      ".............kk.",
+      "................"
+    ],
+    up: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkkk..",
+      "....kkkkkkkkkk..",
+      "......kkkkkkk...",
+      ".......kkkk....."
+    ],
+    left: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      "........kkkkkkk.",
+      ".........kkkkkk.",
+      "..........kkkk..",
+      "................"
+    ]
+  },
+  sabrina: {
+    label: 'Sabrina (Long Straight)',
+    down: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkksssssskkk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..kk........kk.."
+    ],
+    up: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk.."
+    ],
+    left: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "...sskkkkkkkkk..",
+      "......kkkkkkkk..",
+      "......kkkkkkkk..",
+      "......kkkkkkkk..",
+      "......kkkkkkkk.."
+    ]
+  },
   twintails: {
     label: 'Twin Tails',
     down: [
@@ -320,15 +749,80 @@ const PLAYER_HAIRCUT_OVERLAYS = {
   }
 };
 
+const DEFAULT_PLAYER_HAIRCUT_OVERLAYS = JSON.parse(JSON.stringify(PLAYER_HAIRCUT_OVERLAYS));
+
 const PLAYER_OUTFIT_PALETTES = {
-  classic:  { label: 'Classic Trainer',   r: '#dc2626', w: '#ffffff', j: '#2563eb', y: '#facc15', p: '#1e3a8a', c: '#06b6d4' },
-  kimono:   { label: 'Japanese Kimono',   r: '#dc2626', w: '#f8fafc', j: '#1e3a8a', y: '#f59e0b', p: '#1e1b4b', c: '#38bdf8' },
-  hanfu:    { label: 'Chinese Hanfu',     r: '#dc2626', w: '#fef08a', j: '#b91c1c', y: '#facc15', p: '#991b1b', c: '#10b981' },
-  hanbok:   { label: 'Korean Hanbok',     r: '#f472b6', w: '#ffffff', j: '#38bdf8', y: '#e11d48', p: '#0284c7', c: '#fbcfe8' },
-  kilt:     { label: 'Scottish Kilt',     r: '#dc2626', w: '#f8fafc', j: '#15803d', y: '#facc15', p: '#1e293b', c: '#166534' },
-  poncho:   { label: 'Mexican Poncho',    r: '#dc2626', w: '#fef3c7', j: '#ea580c', y: '#facc15', p: '#451a03', c: '#14b8a6' },
-  dashiki:  { label: 'African Dashiki',   r: '#dc2626', w: '#fef08a', j: '#d97706', y: '#facc15', p: '#15803d', c: '#78350f' },
-  sherwani: { label: 'Indian Sherwani',   r: '#9333ea', w: '#f8fafc', j: '#6b21a8', y: '#facc15', p: '#581c87', c: '#fde047' }
+  // --- CLASSIC & CORE TRADITIONAL ---
+  classic:              { label: 'Classic Trainer',             body: 'classic',    r: '#dc2626', w: '#ffffff', j: '#2563eb', y: '#facc15', p: '#1e3a8a', c: '#06b6d4' },
+  kimono:               { label: 'Japan (Sakura Kimono)',       body: 'kimono',     r: '#be185d', w: '#ffffff', j: '#f472b6', y: '#facc15', p: '#db2777', c: '#fbcfe8' },
+  hanfu:                { label: 'China (Hanfu)',               body: 'hanfu',      r: '#dc2626', w: '#fef08a', j: '#b91c1c', y: '#facc15', p: '#991b1b', c: '#10b981' },
+  hanbok:               { label: 'South Korea (Hanbok)',        body: 'hanbok',     r: '#f472b6', w: '#ffffff', j: '#38bdf8', y: '#e11d48', p: '#0284c7', c: '#fbcfe8' },
+  kilt:                 { label: 'Scotland / UK (Kilt)',        body: 'kilt',       r: '#dc2626', w: '#f8fafc', j: '#15803d', y: '#facc15', p: '#1e293b', c: '#166534' },
+  poncho:               { label: 'Mexico (Serape Poncho)',      body: 'poncho',     r: '#dc2626', w: '#fef3c7', j: '#ea580c', y: '#facc15', p: '#451a03', c: '#14b8a6' },
+  dashiki:              { label: 'Ghana / Nigeria (Dashiki)',   body: 'dashiki',    r: '#dc2626', w: '#fef08a', j: '#d97706', y: '#facc15', p: '#15803d', c: '#78350f' },
+  sherwani:             { label: 'India (Sherwani / Sari)',     body: 'sherwani',   r: '#9333ea', w: '#f8fafc', j: '#6b21a8', y: '#facc15', p: '#581c87', c: '#fde047' },
+
+  // --- ASIA (13 NEW) ---
+  vietnam_aodai:        { label: 'Vietnam (Ao Dai)',            body: 'ao_dai',     r: '#e11d48', w: '#ffffff', j: '#f43f5e', y: '#fde047', p: '#f8fafc', c: '#fb7185' },
+  thailand_chut:        { label: 'Thailand (Chut Thai)',        body: 'toga',       r: '#b45309', w: '#fef08a', j: '#d97706', y: '#facc15', p: '#7e22ce', c: '#fde047' },
+  philippines_barong:   { label: 'Philippines (Barong)',        body: 'ao_dai',     r: '#d6d3d1', w: '#fefce8', j: '#fef3c7', y: '#eab308', p: '#1e293b', c: '#fde68a' },
+  indonesia_batik:      { label: 'Indonesia (Batik Kebaya)',    body: 'dashiki',    r: '#78350f', w: '#fef3c7', j: '#b45309', y: '#f59e0b', p: '#451a03', c: '#0d9488' },
+  malaysia_baju:        { label: 'Malaysia (Baju Melayu)',      body: 'ao_dai',     r: '#047857', w: '#fef08a', j: '#10b981', y: '#facc15', p: '#065f46', c: '#34d399' },
+  mongolia_deel:        { label: 'Mongolia (Deel Robe)',        body: 'parka',      r: '#1d4ed8', w: '#f8fafc', j: '#2563eb', y: '#facc15', p: '#78350f', c: '#dc2626' },
+  bhutan_gho:           { label: 'Bhutan (Gho)',                body: 'kimono',     r: '#dc2626', w: '#ffffff', j: '#ea580c', y: '#facc15', p: '#9a3412', c: '#fde047' },
+  nepal_daura:          { label: 'Nepal (Daura Suruwal)',       body: 'sherwani',   r: '#dc2626', w: '#f8fafc', j: '#334155', y: '#ef4444', p: '#e2e8f0', c: '#facc15' },
+  srilanka_sarong:      { label: 'Sri Lanka (Kandyan)',         body: 'toga',       r: '#dc2626', w: '#ffffff', j: '#f8fafc', y: '#facc15', p: '#b91c1c', c: '#f59e0b' },
+  cambodia_sampot:      { label: 'Cambodia (Sampot)',           body: 'toga',       r: '#9333ea', w: '#fef08a', j: '#a855f7', y: '#facc15', p: '#1d4ed8', c: '#e9d5ff' },
+  kazakhstan_chapan:    { label: 'Kazakhstan (Shapan)',         body: 'sherwani',   r: '#0284c7', w: '#f8fafc', j: '#0ea5e9', y: '#facc15', p: '#0369a1', c: '#bae6fd' },
+  azerbaijan_arkhalig:  { label: 'Azerbaijan (Arkhalig)',       body: 'sherwani',   r: '#b91c1c', w: '#fef3c7', j: '#dc2626', y: '#facc15', p: '#1e293b', c: '#10b981' },
+  georgia_chokha:       { label: 'Georgia (Chokha)',            body: 'sherwani',   r: '#7f1d1d', w: '#f8fafc', j: '#1e293b', y: '#cbd5e1', p: '#0f172a', c: '#dc2626' },
+
+  // --- MIDDLE EAST (4 NEW) ---
+  turkey_kaftan:        { label: 'Turkey (Ottoman Kaftan)',     body: 'thobe',      r: '#dc2626', w: '#ffffff', j: '#b91c1c', y: '#facc15', p: '#7f1d1d', c: '#38bdf8' },
+  saudi_thobe:          { label: 'Saudi Arabia (Thobe)',        body: 'thobe',      r: '#dc2626', w: '#ffffff', j: '#f8fafc', y: '#facc15', p: '#1e293b', c: '#e2e8f0' },
+  uae_kandura:          { label: 'UAE (Kandura)',               body: 'thobe',      r: '#1e293b', w: '#ffffff', j: '#f1f5f9', y: '#cbd5e1', p: '#e2e8f0', c: '#94a3b8' },
+  iran_termeh:          { label: 'Iran (Termeh Robe)',          body: 'thobe',      r: '#0284c7', w: '#fef08a', j: '#1d4ed8', y: '#facc15', p: '#0f766e', c: '#f43f5e' },
+
+  // --- EUROPE (14 NEW) ---
+  germany_dirndl:       { label: 'Germany (Dirndl)',            body: 'dirndl',     r: '#dc2626', w: '#ffffff', j: '#15803d', y: '#facc15', p: '#166534', c: '#ef4444' },
+  austria_lederhosen:   { label: 'Austria (Lederhosen)',        body: 'lederhosen', r: '#15803d', w: '#ffffff', j: '#78350f', y: '#facc15', p: '#451a03', c: '#16a34a' },
+  spain_flamenco:       { label: 'Spain (Flamenco)',            body: 'flamenco',   r: '#dc2626', w: '#ffffff', j: '#ef4444', y: '#facc15', p: '#1e293b', c: '#b91c1c' },
+  portugal_minho:       { label: 'Portugal (Minho Viana)',      body: 'dirndl',     r: '#dc2626', w: '#ffffff', j: '#b91c1c', y: '#facc15', p: '#1e293b', c: '#2563eb' },
+  france_breton:        { label: 'France (Breton Striped)',     body: 'poncho',     r: '#dc2626', w: '#ffffff', j: '#1e3a8a', y: '#ffffff', p: '#1e293b', c: '#1d4ed8' },
+  italy_venetian:       { label: 'Italy (Venetian)',            body: 'sherwani',   r: '#15803d', w: '#ffffff', j: '#b91c1c', y: '#facc15', p: '#1e293b', c: '#fef08a' },
+  greece_fustanella:    { label: 'Greece (Chiton / Toga)',      body: 'toga',       r: '#1d4ed8', w: '#ffffff', j: '#f8fafc', y: '#38bdf8', p: '#e2e8f0', c: '#2563eb' },
+  ireland_aran:         { label: 'Ireland (Emerald Cloak)',     body: 'dirndl',     r: '#15803d', w: '#fef3c7', j: '#16a34a', y: '#facc15', p: '#14532d', c: '#f97316' },
+  netherlands_volendam: { label: 'Netherlands (Volendam)',      body: 'dirndl',     r: '#f97316', w: '#ffffff', j: '#1e293b', y: '#ea580c', p: '#1d4ed8', c: '#ef4444' },
+  switzerland_tracht:   { label: 'Switzerland (Alpine Tracht)', body: 'dirndl',     r: '#dc2626', w: '#ffffff', j: '#1e293b', y: '#facc15', p: '#b91c1c', c: '#f8fafc' },
+  norway_bunad:         { label: 'Norway (Bunad)',              body: 'dirndl',     r: '#dc2626', w: '#ffffff', j: '#1e3a8a', y: '#facc15', p: '#0f172a', c: '#ef4444' },
+  sweden_folkdrakt:     { label: 'Sweden (Folkdrakt)',          body: 'dirndl',     r: '#1d4ed8', w: '#ffffff', j: '#2563eb', y: '#facc15', p: '#1e3a8a', c: '#fde047' },
+  poland_krakowiak:     { label: 'Poland (Krakowiak)',          body: 'dirndl',     r: '#dc2626', w: '#ffffff', j: '#ef4444', y: '#facc15', p: '#1e3a8a', c: '#f43f5e' },
+  ukraine_vyshyvanka:   { label: 'Ukraine (Vyshyvanka)',        body: 'dashiki',    r: '#dc2626', w: '#ffffff', j: '#f8fafc', y: '#ef4444', p: '#1d4ed8', c: '#facc15' },
+
+  // --- AMERICAS (10 NEW) ---
+  canada_parka:         { label: 'Canada (Inuit Parka)',        body: 'parka',      r: '#dc2626', w: '#f8fafc', j: '#0284c7', y: '#fef3c7', p: '#1e3a8a', c: '#38bdf8' },
+  usa_western:          { label: 'USA (Western Frontier)',      body: 'gaucho',     r: '#dc2626', w: '#fef3c7', j: '#92400e', y: '#facc15', p: '#1d4ed8', c: '#78350f' },
+  peru_poncho:          { label: 'Peru (Andean Poncho)',        body: 'poncho',     r: '#dc2626', w: '#fef3c7', j: '#b91c1c', y: '#facc15', p: '#451a03', c: '#06b6d4' },
+  bolivia_pollera:      { label: 'Bolivia (Cholita Pollera)',   body: 'flamenco',   r: '#0284c7', w: '#ffffff', j: '#ec4899', y: '#facc15', p: '#db2777', c: '#14b8a6' },
+  brazil_baiana:        { label: 'Brazil (Baiana Dress)',       body: 'flamenco',   r: '#16a34a', w: '#ffffff', j: '#f8fafc', y: '#facc15', p: '#22c55e', c: '#38bdf8' },
+  argentina_gaucho:     { label: 'Argentina (Gaucho)',          body: 'gaucho',     r: '#38bdf8', w: '#ffffff', j: '#1e293b', y: '#facc15', p: '#475569', c: '#0284c7' },
+  chile_huaso:          { label: 'Chile (Huaso Chamanto)',      body: 'gaucho',     r: '#dc2626', w: '#ffffff', j: '#1e3a8a', y: '#ef4444', p: '#0f172a', c: '#f8fafc' },
+  colombia_cumbia:      { label: 'Colombia (Cumbia Pollera)',   body: 'flamenco',   r: '#facc15', w: '#ffffff', j: '#ef4444', y: '#facc15', p: '#1d4ed8', c: '#f8fafc' },
+  cuba_guayabera:       { label: 'Cuba (Guayabera)',            body: 'ao_dai',     r: '#dc2626', w: '#ffffff', j: '#f8fafc', y: '#cbd5e1', p: '#1e3a8a', c: '#38bdf8' },
+  jamaica_bandana:      { label: 'Jamaica (Bandana Dress)',     body: 'kilt',       r: '#dc2626', w: '#ffffff', j: '#16a34a', y: '#facc15', p: '#1e293b', c: '#facc15' },
+
+  // --- AFRICA (6 NEW) ---
+  egypt_galabeya:       { label: 'Egypt (Galabeya)',            body: 'thobe',      r: '#ca8a04', w: '#fef3c7', j: '#fef08a', y: '#0284c7', p: '#d97706', c: '#facc15' },
+  morocco_djellaba:     { label: 'Morocco (Djellaba)',          body: 'thobe',      r: '#0284c7', w: '#fef3c7', j: '#0369a1', y: '#facc15', p: '#075985', c: '#38bdf8' },
+  kenya_shuka:          { label: 'Kenya (Maasai Shuka)',        body: 'toga',       r: '#dc2626', w: '#ffffff', j: '#ef4444', y: '#2563eb', p: '#991b1b', c: '#facc15' },
+  ethiopia_habesha:     { label: 'Ethiopia (Habesha Kemis)',    body: 'thobe',      r: '#16a34a', w: '#ffffff', j: '#f8fafc', y: '#facc15', p: '#15803d', c: '#dc2626' },
+  southafrica_ndebele:  { label: 'South Africa (Ndebele)',      body: 'poncho',     r: '#ef4444', w: '#ffffff', j: '#facc15', y: '#2563eb', p: '#1e293b', c: '#16a34a' },
+  madagascar_lamba:     { label: 'Madagascar (Lamba Wrap)',     body: 'toga',       r: '#dc2626', w: '#ffffff', j: '#f8fafc', y: '#16a34a', p: '#ef4444', c: '#fde68a' },
+
+  // --- OCEANIA (3 NEW) ---
+  newzealand_korowai:   { label: 'New Zealand (Korowai Cloak)', body: 'parka',      r: '#dc2626', w: '#fef3c7', j: '#78350f', y: '#f8fafc', p: '#1e293b', c: '#16a34a' },
+  samoa_lavalava:       { label: 'Samoa (Puletasi & Lei)',      body: 'island_lei', r: '#dc2626', w: '#ffffff', j: '#0d9488', y: '#facc15', p: '#0f766e', c: '#f43f5e' },
+  fiji_sulu:            { label: 'Fiji (Bula Sulu & Lei)',      body: 'island_lei', r: '#0284c7', w: '#ffffff', j: '#38bdf8', y: '#facc15', p: '#0369a1', c: '#f472b6' }
 };
 
 // 7-row lower body designs (rows 8..14 on down/left, rows 7..13 on up)
@@ -451,29 +945,29 @@ const PLAYER_OUTFIT_BODIES = {
   },
   poncho: {
     down: [
-      "..jjjjjjjjjjjj..",
-      ".jyyyyyyyyyyyyj.",
-      ".jccccccccccccj.",
-      ".jrrrrrrrrrrrrj.",
-      "..wwwwwwwwwwww..",
+      "...jjjjjjjjjj...",
+      "...jyyyyyyyyj...",
+      "..jjccccccccjj..",
+      "..jrrrrrrrrrrj..",
+      "...wwwwwwwwww...",
       "....ppp..ppp....",
       "....bbb..bbb...."
     ],
     up: [
-      "..jjjjjjjjjjjj..",
-      ".jyyyyyyyyyyyyj.",
-      ".jccccccccccccj.",
-      ".jrrrrrrrrrrrrj.",
-      "..wwwwwwwwwwww..",
+      "...jjjjjjjjjj...",
+      "...jyyyyyyyyj...",
+      "..jjccccccccjj..",
+      "..jrrrrrrrrrrj..",
+      "...wwwwwwwwww...",
       "....ppp..ppp....",
       "....bbb..bbb...."
     ],
     left: [
-      "...jjjjjjjjjj...",
-      "..jyyyyyyyyyyj..",
-      "..jccccccccccj..",
-      "..jrrrrrrrrrrj..",
-      "...wwwwwwwwww...",
+      "....jjjjjjjj....",
+      "....jyyyyyyj....",
+      "....jccccccjj...",
+      "....jrrrrrrjjj..",
+      "....wwwwwwwww...",
       "....ppp..ppp....",
       "....bbb..bbb...."
     ]
@@ -535,8 +1029,346 @@ const PLAYER_OUTFIT_BODIES = {
       "....www..www....",
       "....yyy..yyy...."
     ]
+  },
+  ao_dai: {
+    down: [
+      "...jjjyyyyjjj...",
+      "..jjjjjyyjjjjj..",
+      "..jjjjjyyjjjjj..",
+      "...jjjjppjjjj...",
+      "...jjjppppjjj...",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "...jjjyyyyjjj...",
+      "..jjjjjjjjjjjj..",
+      "..jjjjjjjjjjjj..",
+      "...jjjjjjjjjj...",
+      "...jjjppppjjj...",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "....jjyyyyjj....",
+      "...jjjjyyjjjj...",
+      "...jjjjyyjjjj...",
+      "....jjjppjjj....",
+      "....jjppppjj....",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ]
+  },
+  dirndl: {
+    down: [
+      "..wwjjyyyyjjww..",
+      ".wwwjjjwwjjjwww.",
+      "...jjjwwwwjjj...",
+      "..pppwwwwwwppp..",
+      ".ppppwwwwwwpppp.",
+      "....www..www....",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "..wwjjjjjjjjww..",
+      ".wwwjjjjjjjjwww.",
+      "...jjjwwwwjjj...",
+      "..pppppppppppp..",
+      ".pppppppppppppp.",
+      "....www..www....",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "...wjjyyyyjjw...",
+      "..wwjjjwwjjjww..",
+      "....jjwwwwjj....",
+      "...ppwwwwwwpp...",
+      "..pppwwwwwwppp..",
+      "....www..www....",
+      "....bbb..bbb...."
+    ]
+  },
+  lederhosen: {
+    down: [
+      "..wwjwwwwwwjww..",
+      ".wwwjyyyyyyjwww.",
+      "...jjjjjjjjjj...",
+      "...jjjyyyyjjj...",
+      "...ppp....ppp...",
+      "....www..www....",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "..wwjwwwwwwjww..",
+      ".wwwjwwwwwwjwww.",
+      "...jjjjjjjjjj...",
+      "...jjjjjjjjjj...",
+      "...ppp....ppp...",
+      "....www..www....",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "...wjwwwwwwjw...",
+      "..wwjyyyyyyjww..",
+      "....jjjjjjjj....",
+      "....jjyyyyjj....",
+      "....pp....pp....",
+      "....www..www....",
+      "....bbb..bbb...."
+    ]
+  },
+  flamenco: {
+    down: [
+      "...jjjyyyyjjj...",
+      "..jjjjjwwjjjjj..",
+      "...jjjjjjjjjj...",
+      "..rrrjjjjjjrrr..",
+      ".ppprrrrrrrrppp.",
+      "ppppyyyyyyyypppp",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "...jjjjjjjjjj...",
+      "..jjjjjjjjjjjj..",
+      "...jjjjjjjjjj...",
+      "..rrrjjjjjjrrr..",
+      ".ppprrrrrrrrppp.",
+      "ppppyyyyyyyypppp",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "....jjyyyyjj....",
+      "...jjjjwwjjjj...",
+      "....jjjjjjjj....",
+      "...rrjjjjjjrr...",
+      "..pprrrrrrrrpp..",
+      ".pppyyyyyyyyppp.",
+      "....bbb..bbb...."
+    ]
+  },
+  thobe: {
+    down: [
+      "...jjjyyyyjjj...",
+      "..jjjjjyyjjjjj..",
+      "..jjjjjyyjjjjj..",
+      "...jjjjyyjjjj...",
+      "...jjjjjjjjjj...",
+      "...yyyyyyyyyy...",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "...jjjyyyyjjj...",
+      "..jjjjjjjjjjjj..",
+      "..jjjjjjjjjjjj..",
+      "...jjjjjjjjjj...",
+      "...jjjjjjjjjj...",
+      "...yyyyyyyyyy...",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "....jjyyyyjj....",
+      "...jjjjyyjjjj...",
+      "...jjjjyyjjjj...",
+      "....jjjyyjjj....",
+      "....jjjjjjjj....",
+      "....yyyyyyyy....",
+      "....bbb..bbb...."
+    ]
+  },
+  toga: {
+    down: [
+      "...rrjjjjjjjj...",
+      "..jjrrjjjjjjjj..",
+      "..jjjjrrjjjjjj..",
+      "...jjjjjrrjjj...",
+      "...yyyyyyyyyy...",
+      "...pppppppppp...",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "...jjjjjjjjrr...",
+      "..jjjjjjjjrrjj..",
+      "..jjjjjjrrjjjj..",
+      "...jjjrrjjjjj...",
+      "...yyyyyyyyyy...",
+      "...pppppppppp...",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "....rrjjjjjj....",
+      "...jjrrjjjjjj...",
+      "...jjjjrrjjjj...",
+      "....jjjjrrjj....",
+      "....yyyyyyyy....",
+      "....pppppppp....",
+      "....bbb..bbb...."
+    ]
+  },
+  parka: {
+    down: [
+      "...wwwwwwwwww...",
+      "..jjjjjyyjjjjj..",
+      "..jjjjjyyjjjjj..",
+      "..jccccccccccj..",
+      "...wwwwwwwwww...",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "...wwwwwwwwww...",
+      "..jjjjjjjjjjjj..",
+      "..jjjjjjjjjjjj..",
+      "..jccccccccccj..",
+      "...wwwwwwwwww...",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "....wwwwwwww....",
+      "....jjjjyyjj....",
+      "....jjjjyyjjj...",
+      "....jccccccjjj..",
+      "....wwwwwwwww...",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ]
+  },
+  gaucho: {
+    down: [
+      "...wwwrrrrwww...",
+      "..jjwwjrrjwwjj..",
+      "..jjjjyyyyjjjj..",
+      "...pppppppppp...",
+      "...pppp..pppp...",
+      "....bbb..bbb....",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "...wwwrrrrwww...",
+      "..jjjjjjjjjjjj..",
+      "..jjjjyyyyjjjj..",
+      "...pppppppppp...",
+      "...pppp..pppp...",
+      "....bbb..bbb....",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "....wwrrrrww....",
+      "...jwwjrrjwwj...",
+      "...jjjyyyyjjj...",
+      "....pppppppp....",
+      "....ppp..ppp....",
+      "....bbb..bbb....",
+      "....bbb..bbb...."
+    ]
+  },
+  island_lei: {
+    down: [
+      "...rycyrycyry...",
+      "..jjjrycyryjjj..",
+      "..jjjjjjjjjjjj..",
+      "...pppppppppp...",
+      "...pypypypypy...",
+      "....ppp..ppp....",
+      "....sss..sss...."
+    ],
+    up: [
+      "...rycyrycyry...",
+      "..jjjjjjjjjjjj..",
+      "..jjjjjjjjjjjj..",
+      "...pppppppppp...",
+      "...pypypypypy...",
+      "....ppp..ppp....",
+      "....sss..sss...."
+    ],
+    left: [
+      "....ycyrycyr....",
+      "...jjrycyryjj...",
+      "...jjjjjjjjjj...",
+      "....pppppppp....",
+      "....pypypypy....",
+      "....ppp..ppp....",
+      "....sss..sss...."
+    ]
   }
 };
+
+/********************************************************************
+ * POKEMON-FORMAT OUTFIT PIXELS ({ grid: 16x16, palette: {p,d,l,b,s,t} })
+ * Matches MONSTER_PIXELS so outfits can be edited in Sprite Studio
+ ********************************************************************/
+const PLAYER_OUTFIT_PIXELS = {};
+const DEFAULT_PLAYER_OUTFIT_PIXELS = {};
+
+(function buildPokemonFormatOutfitPixels() {
+  const EMPTY_ROW = "................";
+  const remapRowToMonSlots = (row) => {
+    // Map legacy outfit chars (j, p, w, b, y, c, r) -> Pokemon 6-slot palette (p, d, l, b, s, t)
+    const map = { j: 'p', p: 'd', w: 'l', b: 'b', y: 's', c: 't', r: 't', s: 'l' };
+    let out = '';
+    for (let i = 0; i < 16; i++) {
+      const ch = row.charAt(i) || '.';
+      out += (ch === '.') ? '.' : (map[ch] || 'p');
+    }
+    return out;
+  };
+
+  const padBodyTo16 = (bodyRows, startRow) => {
+    const grid = new Array(16).fill(EMPTY_ROW);
+    for (let i = 0; i < bodyRows.length && (startRow + i) < 16; i++) {
+      grid[startRow + i] = remapRowToMonSlots(bodyRows[i]);
+    }
+    return grid;
+  };
+
+  Object.entries(PLAYER_OUTFIT_PALETTES).forEach(([id, cfg]) => {
+    const bodyKey = cfg.body || id;
+    const bodyDef = PLAYER_OUTFIT_BODIES[bodyKey];
+    const palette = {
+      p: cfg.j || '#2563eb', // Primary
+      d: cfg.p || '#1e3a8a', // Dark / Lower
+      l: cfg.w || '#ffffff', // Light / Trim
+      b: '#0f172a',          // Black / Boots
+      s: cfg.y || '#facc15', // Secondary / Gold / Sash
+      t: cfg.c || cfg.r || '#dc2626' // Tertiary / Accent
+    };
+
+    const downGrid = bodyDef
+      ? padBodyTo16(bodyDef.down, 8)
+      : CHAR_BITMAPS.TRAINER_DOWN.map((row, idx) => (idx >= 8 ? remapRowToMonSlots(row) : EMPTY_ROW));
+    const upGrid = bodyDef
+      ? padBodyTo16(bodyDef.up, 7)
+      : CHAR_BITMAPS.TRAINER_UP.map((row, idx) => (idx >= 7 ? remapRowToMonSlots(row) : EMPTY_ROW));
+    const leftGrid = bodyDef
+      ? padBodyTo16(bodyDef.left, 8)
+      : CHAR_BITMAPS.TRAINER_LEFT.map((row, idx) => (idx >= 8 ? remapRowToMonSlots(row) : EMPTY_ROW));
+
+    const entry = {
+      label: cfg.label || id,
+      palette,
+      grid: downGrid,
+      grids: { down: downGrid, up: upGrid, left: leftGrid }
+    };
+
+    PLAYER_OUTFIT_PIXELS[id] = entry;
+    DEFAULT_PLAYER_OUTFIT_PIXELS[id] = JSON.parse(JSON.stringify(entry));
+  });
+})();
+
+function drawOutfitOverlay16(ctx, outfitId, dirKey, dx, dy, size = TILE_SIZE, flipX = false, isSurfing = false) {
+  const art = PLAYER_OUTFIT_PIXELS[outfitId] || PLAYER_OUTFIT_PIXELS.classic;
+  if (!art || !art.palette) return;
+  const grid = (art.grids && art.grids[dirKey]) ? art.grids[dirKey] : art.grid;
+  if (!grid) return;
+
+  if (!isSurfing) {
+    drawBitmap16(ctx, grid, art.palette, dx, dy, size, flipX);
+    return;
+  }
+  // When surfing, only draw the torso rows (rows 7-10) so the surfboard remains visible
+  const surfGrid = grid.map((row, r) => (r >= 7 && r <= 10 ? row : "................"));
+  drawBitmap16(ctx, surfGrid, art.palette, dx, dy, size, flipX);
+}
 
 function getPlayerAppearance() {
   if (typeof state !== 'undefined' && state && state.playerAppearance) {
@@ -559,7 +1391,7 @@ function buildTrainerPixelGrid(baseGrid, haircut, dirKey, outfit = 'classic', is
   } else {
     const hairRows = hc[dirKey] || [];
     // Merge hair pixels directly into the 16x16 bitmap and strip underlying cap pixels
-    for (let r = 0; r < 8; r++) {
+    for (let r = 0; r < 16; r++) {
       const baseRow = rows[r] || '................';
       const hairRow = hairRows[r] || '................';
       let merged = '';
@@ -585,7 +1417,9 @@ function buildTrainerPixelGrid(baseGrid, haircut, dirKey, outfit = 'classic', is
   }
 
   // Apply custom traditional outfit body geometry
-  const bodyDef = PLAYER_OUTFIT_BODIES[outfit];
+  const outfitEntry = PLAYER_OUTFIT_PALETTES[outfit];
+  const bodyKey = (outfitEntry && outfitEntry.body) ? outfitEntry.body : outfit;
+  const bodyDef = PLAYER_OUTFIT_BODIES[bodyKey];
   if (bodyDef && bodyDef[dirKey]) {
     const bodyRows = bodyDef[dirKey];
     if (isSurfing) {
@@ -617,8 +1451,10 @@ function renderPlayerPreviewOnCanvas(canvasEl) {
   const sz = Math.min(canvasEl.width, canvasEl.height);
   const ox = Math.floor((canvasEl.width - sz) / 2);
   const oy = Math.floor((canvasEl.height - sz) / 2);
-  const mergedGrid = buildTrainerPixelGrid(CHAR_BITMAPS.TRAINER_DOWN, app.haircut, 'down', app.outfit, false);
-  drawBitmap16(ctx, mergedGrid, pal, ox, oy, sz, false);
+  const mergedGrid = buildTrainerPixelGrid(CHAR_BITMAPS.TRAINER_DOWN, app.haircut, 'down', 'classic', false);
+  const headOnly = mergedGrid.map((row, r) => (r < 8 ? row : "................"));
+  drawBitmap16(ctx, headOnly, pal, ox, oy, sz, false);
+  drawOutfitOverlay16(ctx, app.outfit, 'down', ox, oy, sz, false, false);
 }
 
 function drawBitmap16(ctx, grid, palette, dx, dy, size = TILE_SIZE, flipX = false) {
@@ -791,8 +1627,12 @@ function drawPlayerTrainerSprite(ctx, p, theme, standingTile) {
     flipX = true;
   }
 
-  const mergedGrid = buildTrainerPixelGrid(grid, app.haircut, hairDirKey, app.outfit, isSurfing);
-  drawBitmap16(ctx, mergedGrid, palette, px, py, TILE_SIZE, flipX);
+  const mergedGrid = buildTrainerPixelGrid(grid, app.haircut, hairDirKey, 'classic', isSurfing);
+  const baseLayer = isSurfing
+    ? mergedGrid
+    : mergedGrid.map((row, r) => (r < (hairDirKey === 'up' ? 7 : 8) ? row : "................"));
+  drawBitmap16(ctx, baseLayer, palette, px, py, TILE_SIZE, flipX);
+  drawOutfitOverlay16(ctx, app.outfit, hairDirKey, px, py, TILE_SIZE, flipX, isSurfing);
 
   if (standingTile === 'G') {
     ctx.fillStyle = theme.grassTip;
@@ -876,6 +1716,10 @@ function drawOverworldCanvas() {
       if (tx + TILE_SIZE < camX || tx > camX + viewW || ty + TILE_SIZE < camY || ty > camY + viewH) continue;
       drawOverworldTile(ctx, getTileAt(c, r), tx, ty, c, r, theme, animTick);
     }
+  }
+
+  if (typeof drawFightingDojoOnCanvas === 'function') {
+    drawFightingDojoOnCanvas(ctx, animTick);
   }
 
   if (typeof drawFloorItemsOnCanvas === 'function') {

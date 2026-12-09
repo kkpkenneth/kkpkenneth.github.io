@@ -89,7 +89,7 @@ registerWorldMaps({
     subtitle: 'N: Haven • E: Wetlands • S: Basin • LITHIUM BRINE MIRROR',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#e0f2fe', groundB: '#bae6fd', path: '#f8fafc', grass: '#0284c7', grassTip: '#7dd3fc', tree: '#0f172a', treeTop: '#38bdf8', rock: '#94a3b8', rockLight: '#ffffff', rockDark: '#475569' },
-    encounters: ['nacli', 'solrock', 'lunatone', 'beldum', 'sableye', 'dunsparce', 'sudowoodo', 'togetic', 'ralts', 'munna', 'solosis', 'electrike'],
+    encounters: ['nacli', 'solrock', 'lunatone', 'beldum', 'sableye', 'dunsparce', 'sudowoodo', 'ralts', 'munna', 'solosis', 'electrike'],
     rows: [
       "IIIIIIIIIIIIIEEIIIIIIIIIIIII",
       "I..]]..GGGG..PP..GGGG..]]..I",

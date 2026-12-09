@@ -147,6 +147,19 @@ function interactWithFacingNPC() {
   if (state.screen !== 'OVERWORLD' || state.busy || state.playerWorld.isStepping) return;
 
   const { tx, ty } = getFacingTileCoords();
+  const pCur = state.playerWorld;
+
+  if (
+    typeof openFightingDojoModal === 'function' &&
+    (
+      (typeof isFacingFightingDojo === 'function' && isFacingFightingDojo(tx, ty)) ||
+      (typeof isFightingDojoEntranceTile === 'function' && isFightingDojoEntranceTile(pCur.gridX, pCur.gridY))
+    )
+  ) {
+    state.pendingLegendaryChallengeId = null;
+    openFightingDojoModal();
+    return;
+  }
 
   const facingItem = getFloorItemAt(tx, ty);
   if (facingItem) {
@@ -323,7 +336,13 @@ function updateOverworldHUD() {
     : null;
 
   if (promptEl) {
-    if (isPortalTileOnCurrentMap(tx, ty)) {
+    if (
+      (typeof isFacingFightingDojo === 'function' && isFacingFightingDojo(tx, ty)) ||
+      (typeof isFightingDojoEntranceTile === 'function' && isFightingDojoEntranceTile(gridX, gridY))
+    ) {
+      promptEl.textContent = 'PRESS [SPACE] OR [A] TO ENTER FIGHTING DOJO';
+      promptEl.classList.remove('hidden');
+    } else if (isPortalTileOnCurrentMap(tx, ty)) {
       promptEl.textContent = 'STEP ONTO 2x2 PORTAL TO WARP TO NEXT UNLOCKED REGION';
       promptEl.classList.remove('hidden');
     } else if (facingItem) {
@@ -424,6 +443,13 @@ function onSingleBlockStepLanded() {
   const p = state.playerWorld;
   const tile = getTileAt(p.gridX, p.gridY);
   updateOverworldHUD();
+
+  if (typeof isFightingDojoEntranceTile === 'function' && isFightingDojoEntranceTile(p.gridX, p.gridY)) {
+    if (typeof openFightingDojoModal === 'function') {
+      openFightingDojoModal();
+      return;
+    }
+  }
 
   if (isPortalTileOnCurrentMap(p.gridX, p.gridY)) {
     const destMapKey = getNextUnlockedPortalHub(state.currentMapId);

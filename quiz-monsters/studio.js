@@ -1,686 +1,1354 @@
 /********************************************************************
- * studio.js
- * SVG Renderer, 3-Mode Pixel Sprite Studio (Monsters, Overworld
- * Obstacles & 16x16 Visual Quiz Pics), Walkable Checkbox, Unified
- * Palette (p, d, l, b, s, t) & Single-Line Retrofit Code Export
+ * CORE MONSTER PIXEL INITIALIZATION & UNIVERSAL ART RESOLVER
+ * Guarantees MONSTER_PIXELS, DEFAULT_MONSTER_PIXELS, and
+ * renderMonsterSVG work seamlessly across Title, Battle, Dex & Studio.
  ********************************************************************/
+function ensureMonsterPixelBankReady() {
+  if (typeof DEFAULT_MONSTER_PIXELS === 'undefined') return;
+  if (typeof window.MONSTER_PIXELS === 'undefined' || !window.MONSTER_PIXELS) {
+    window.MONSTER_PIXELS = JSON.parse(JSON.stringify(DEFAULT_MONSTER_PIXELS));
+  } else if (Object.keys(window.MONSTER_PIXELS).length === 0) {
+    Object.assign(window.MONSTER_PIXELS, JSON.parse(JSON.stringify(DEFAULT_MONSTER_PIXELS)));
+  }
+}
+ensureMonsterPixelBankReady();
 
-if (typeof MONSTER_PIXELS === 'undefined') {
-  var MONSTER_PIXELS = {};
+function normalizeGridN(rows, size = 16) {
+  const blank = '.'.repeat(size);
+  const out = [];
+  let src = rows;
+  if (typeof src === 'string') {
+    src = src.trim().split('\n');
+  }
+  for (let r = 0; r < size; r++) {
+    let raw = '';
+    if (Array.isArray(src) && src[r] !== undefined) {
+      raw = Array.isArray(src[r]) ? src[r].join('') : String(src[r]);
+    }
+    raw = raw.replace(/ /g, '.');
+    out.push((raw + blank).slice(0, size));
+  }
+  return out;
 }
 
-function renderMonsterSVG(speciesOrInstance) {
-  const monId = typeof speciesOrInstance === 'string'
-    ? speciesOrInstance
-    : (speciesOrInstance?.transformedSpeciesId || speciesOrInstance?.id || 'bulbasaur');
+function normalizeGrid16(rows) {
+  return normalizeGridN(rows, 16);
+}
 
-  const art = (typeof MONSTER_PIXELS !== 'undefined' && MONSTER_PIXELS[monId])
-    ? MONSTER_PIXELS[monId]
-    : (typeof DEFAULT_MONSTER_PIXELS !== 'undefined' ? DEFAULT_MONSTER_PIXELS[monId] : null);
+function lookupPaletteColor(palette, ch) {
+  if (!palette || !ch || ch === '.' || ch === ' ') return null;
+  return palette[ch] || palette[ch.toLowerCase()] || palette[ch.toUpperCase()] || null;
+}
 
-  if (!art || !Array.isArray(art.grid) || !art.palette) {
-    return '<svg viewBox="0 0 16 16"></svg>';
+function findKeyCaseInsensitive(dict, rawKey) {
+  if (!dict || typeof dict !== 'object' || !rawKey) return null;
+  if (dict[rawKey]) return rawKey;
+  const lower = String(rawKey).toLowerCase();
+  if (dict[lower]) return lower;
+  const clean = lower.replace(/^overworld_/, '');
+  if (dict[clean]) return clean;
+  const keys = Object.keys(dict);
+  for (let i = 0; i < keys.length; i++) {
+    if (keys[i].toLowerCase() === clean) return keys[i];
+  }
+  return null;
+}
+
+function resolveMonsterPixelArt(speciesOrId) {
+  ensureMonsterPixelBankReady();
+  if (!speciesOrId) return null;
+  if (typeof speciesOrId === 'object' && Array.isArray(speciesOrId.grid) && speciesOrId.palette) {
+    return speciesOrId;
   }
 
-  let rects = '';
-  for (let y = 0; y < art.grid.length; y++) {
-    const rowStr = art.grid[y];
-    if (typeof rowStr !== 'string') continue;
+  const rawId = (typeof speciesOrId === 'string')
+    ? speciesOrId
+    : (speciesOrId.id || speciesOrId.speciesId || speciesOrId.monsterId || speciesOrId.name || '');
+  if (!rawId) return null;
 
-    for (let x = 0; x < rowStr.length; x++) {
-      const ch = rowStr.charAt(x);
-      if (ch !== '.' && art.palette[ch]) {
-        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${art.palette[ch]}"/>`;
-      }
+  if (typeof MONSTER_PIXELS !== 'undefined' && MONSTER_PIXELS) {
+    const k = findKeyCaseInsensitive(MONSTER_PIXELS, rawId);
+    if (k && MONSTER_PIXELS[k] && Array.isArray(MONSTER_PIXELS[k].grid)) {
+      return MONSTER_PIXELS[k];
     }
   }
-  return `<svg viewBox="0 0 16 16" class="w-full h-full" style="image-rendering: pixelated;">${rects}</svg>`;
-}
-
-function renderObstacleSVG(obsKey) {
-  const art = (typeof OBSTACLE_DEFS !== 'undefined' && OBSTACLE_DEFS[obsKey])
-    ? OBSTACLE_DEFS[obsKey]
-    : (typeof DEFAULT_OBSTACLE_DEFS !== 'undefined' ? DEFAULT_OBSTACLE_DEFS[obsKey] : null);
-  if (!art || !art.grid) return '<svg viewBox="0 0 16 16"></svg>';
-
-  let rects = '';
-  for (let y = 0; y < 16; y++) {
-    const rowStr = art.grid[y] || '';
-    for (let x = 0; x < 16; x++) {
-      const ch = rowStr.charAt(x);
-      if (ch !== '.' && art.palette[ch]) {
-        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${art.palette[ch]}"/>`;
-      }
+  if (typeof DEFAULT_MONSTER_PIXELS !== 'undefined' && DEFAULT_MONSTER_PIXELS) {
+    const k = findKeyCaseInsensitive(DEFAULT_MONSTER_PIXELS, rawId);
+    if (k && DEFAULT_MONSTER_PIXELS[k] && Array.isArray(DEFAULT_MONSTER_PIXELS[k].grid)) {
+      return DEFAULT_MONSTER_PIXELS[k];
     }
   }
-  return `<svg viewBox="0 0 16 16" class="w-full h-full" style="image-rendering: pixelated;">${rects}</svg>`;
+  return null;
 }
 
-function renderQuizPicSVG(questionIndex) {
-  if (typeof VISUAL_QUESTIONS === 'undefined' || !VISUAL_QUESTIONS[questionIndex]) {
-    return '<svg viewBox="0 0 16 16"></svg>';
-  }
-  const art = VISUAL_QUESTIONS[questionIndex].pixelArt;
-  if (!art || !Array.isArray(art.grid) || !art.palette) return '<svg viewBox="0 0 16 16"></svg>';
-
+function renderGridToSVG(grid, palette, flipX = false, size = 16) {
+  const norm = normalizeGridN(grid, size);
   let rects = '';
-  for (let y = 0; y < 16; y++) {
-    const rowStr = art.grid[y] || '';
-    for (let x = 0; x < 16; x++) {
-      const ch = rowStr.charAt(x);
-      if (ch !== '.' && art.palette[ch]) {
-        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${art.palette[ch]}"/>`;
-      }
+  for (let r = 0; r < size; r++) {
+    const row = norm[r] || '';
+    for (let c = 0; c < size; c++) {
+      const ch = row.charAt(c);
+      const color = lookupPaletteColor(palette, ch);
+      if (!color) continue;
+      const x = (flipX === true) ? (size - 1 - c) : c;
+      rects += `<rect x="${x}" y="${r}" width="1" height="1" fill="${color}"/>`;
     }
   }
-  return `<svg viewBox="0 0 16 16" class="w-full h-full" style="image-rendering: pixelated;">${rects}</svg>`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${size} ${size}" shape-rendering="crispEdges" class="w-full h-full">${rects}</svg>`;
 }
 
-function renderCaptureBallSVG(isCaught = false) {
-  const topColor = isCaught ? '#912626' : '#ef4444';
-  const ballArt = {
-    palette: { r: topColor, w: '#f8fafc', b: '#0f172a', c: '#fde047' },
-    grid: [
-      "................","................","................",".....rrrrrr.....",
-      "....rrrrrrrr....","....rrrrrrrr....","...bbbbccbbbb...","...bbbbccbbbb...",
-      "....wwwwwwww....","....wwwwwwww....",".....wwwwww.....","................",
-      "................","................","................","................"
-    ]
+function renderMonsterSVG(speciesOrId, flipX = false) {
+  const art = resolveMonsterPixelArt(speciesOrId);
+  if (!art || !art.grid || !art.palette) {
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" class="w-full h-full"><rect x="5" y="5" width="6" height="6" fill="#64748b"/></svg>`;
+  }
+  return renderGridToSVG(art.grid, art.palette, flipX === true, 16);
+}
+
+if (typeof window.createMonsterInstance !== 'function') {
+  window.createMonsterInstance = function(speciesOrId) {
+    let sp = speciesOrId;
+    if (typeof speciesOrId === 'string' && typeof MONSTER_SPECIES !== 'undefined') {
+      const clean = speciesOrId.toLowerCase().replace(/^overworld_/, '');
+      sp = MONSTER_SPECIES.find(m => m.id.toLowerCase() === clean || (m.name && m.name.toLowerCase() === clean)) || MONSTER_SPECIES[0];
+    }
+    if (!sp) {
+      return { id: 'pikachu', name: 'PIKACHU', type: 'ELECTRIC', level: 5, hp: 75, maxHp: 75, atkStage: 0, evoWins: 0 };
+    }
+    const lvl = Number(sp.level) || 5;
+    const maxHp = Number(sp.maxHp || sp.hp) || (45 + lvl * 6);
+    return {
+      ...sp,
+      level: lvl,
+      maxHp,
+      hp: maxHp,
+      atkStage: 0,
+      evoWins: 0
+    };
   };
+}
 
-  let rects = '';
-  for (let y = 0; y < 16; y++) {
-    const rowStr = ballArt.grid[y];
-    for (let x = 0; x < 16; x++) {
-      const ch = rowStr.charAt(x);
-      if (ch !== '.' && ballArt.palette[ch]) {
-        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${ballArt.palette[ch]}"/>`;
+if (typeof window.syncAllUI !== 'function') {
+  window.syncAllUI = function() {
+    if (!window.state) return;
+    const totalSpecies = (typeof MONSTER_SPECIES !== 'undefined' && Array.isArray(MONSTER_SPECIES)) ? MONSTER_SPECIES.length : 1025;
+    const dexLen = Array.isArray(window.state.dex) ? window.state.dex.length : 0;
+
+    const dexCountEl = document.getElementById('dexCountText');
+    if (dexCountEl) dexCountEl.textContent = `${dexLen}/${totalSpecies}`;
+
+    const streak = Number(window.state.streak) || 0;
+    const mult = (1 + streak * 0.1).toFixed(1);
+    const streakEl = document.getElementById('streakCountText');
+    if (streakEl) streakEl.textContent = `${streak} (${mult}x)`;
+
+    const switchSub = document.getElementById('btnSwitchSub');
+    if (switchSub) switchSub.textContent = `DEX (${dexLen})`;
+
+    const activePlayer = (typeof getActivePlayer === 'function')
+      ? getActivePlayer()
+      : (window.state.dex && window.state.dex[window.state.activeDexIndex || 0]);
+
+    if (activePlayer) {
+      const pName = document.getElementById('playerName');
+      const pLvl = document.getElementById('playerLevel');
+      const pBadge = document.getElementById('playerTypeBadge');
+      const pAtk = document.getElementById('playerAtkStage');
+      const pBar = document.getElementById('playerHpBar');
+      const pNums = document.getElementById('playerHpNumbers');
+      const pWrap = document.getElementById('playerSpriteWrapper');
+
+      if (pName) pName.textContent = activePlayer.name || activePlayer.id.toUpperCase();
+      if (pLvl) pLvl.textContent = `Lv${activePlayer.level || 5}`;
+      if (pBadge) pBadge.textContent = activePlayer.type || 'NORMAL';
+      if (pAtk) {
+        const stg = activePlayer.atkStage || 0;
+        pAtk.textContent = `ATK: ${stg >= 0 ? '+' + stg : stg}`;
+      }
+      const curHp = Math.max(0, activePlayer.hp ?? activePlayer.maxHp ?? 100);
+      const maxHp = Math.max(1, activePlayer.maxHp ?? 100);
+      if (pBar) pBar.style.width = `${Math.min(100, Math.round((curHp / maxHp) * 100))}%`;
+      if (pNums) pNums.textContent = `${curHp}/${maxHp}`;
+      if (pWrap) pWrap.innerHTML = renderMonsterSVG(activePlayer, false);
+    }
+
+    const enemy = window.state.enemy;
+    if (enemy) {
+      const eName = document.getElementById('enemyName');
+      const eLvl = document.getElementById('enemyLevel');
+      const eBadge = document.getElementById('enemyTypeBadge');
+      const eBar = document.getElementById('enemyHpBar');
+      const eNums = document.getElementById('enemyHpNumbers');
+      const eWrap = document.getElementById('enemySpriteWrapper');
+      const eCaught = document.getElementById('enemyCaughtIcon');
+
+      if (eName) eName.textContent = enemy.name || enemy.id.toUpperCase();
+      if (eLvl) eLvl.textContent = `Lv${enemy.level || 5}`;
+      if (eBadge) eBadge.textContent = enemy.type || 'NORMAL';
+      const eCur = Math.max(0, enemy.hp ?? enemy.maxHp ?? 100);
+      const eMax = Math.max(1, enemy.maxHp ?? 100);
+      if (eBar) eBar.style.width = `${Math.min(100, Math.round((eCur / eMax) * 100))}%`;
+      if (eNums) eNums.textContent = `${eCur}/${eMax}`;
+      if (eWrap) eWrap.innerHTML = renderMonsterSVG(enemy, false);
+      if (eCaught && Array.isArray(window.state.dex)) {
+        const already = window.state.dex.some(m => (m.id || '').toLowerCase() === (enemy.id || '').toLowerCase());
+        eCaught.classList.toggle('hidden', !already);
       }
     }
-  }
-  return `<svg viewBox="0 0 16 16" class="w-full h-full" style="image-rendering: pixelated;">${rects}</svg>`;
+  };
+}
+
+if (typeof window.runShutterTransition !== 'function') {
+  window.runShutterTransition = function(bannerText, onMidCallback) {
+    const overlay = document.getElementById('screenTransitionOverlay');
+    const topEl = document.getElementById('shutterTop');
+    const botEl = document.getElementById('shutterBottom');
+    const bannerEl = document.getElementById('transitionCenterBanner');
+
+    if (!overlay || !topEl || !botEl) {
+      if (typeof onMidCallback === 'function') onMidCallback();
+      return;
+    }
+
+    if (bannerEl) {
+      const inner = bannerEl.querySelector('div');
+      if (inner && bannerText) inner.textContent = bannerText;
+    }
+
+    overlay.classList.remove('hidden');
+    void overlay.offsetWidth;
+    topEl.classList.remove('-translate-y-full');
+    botEl.classList.remove('translate-y-full');
+    if (bannerEl) bannerEl.classList.remove('opacity-0');
+
+    setTimeout(() => {
+      if (typeof onMidCallback === 'function') onMidCallback();
+      setTimeout(() => {
+        topEl.classList.add('-translate-y-full');
+        botEl.classList.add('translate-y-full');
+        if (bannerEl) bannerEl.classList.add('opacity-0');
+        setTimeout(() => {
+          overlay.classList.add('hidden');
+        }, 300);
+      }, 220);
+    }, 320);
+  };
 }
 
 /********************************************************************
- * STUDIO MODE HELPERS (MONSTERS, OBSTACLES & 16x16 QUIZ PICS)
+ * studio.js
+ * Pixel Sprite, Obstacle, Quiz Clue, Hairstyle, Outfit & Monument Studio
+ * - Uses crisp HTML5 <canvas> for both Editor and Preview
+ * - Supports 16x16 sprites AND 48x48 (3x3 tile) Monuments
+ * - Brush sizes (1x, 2x, 3x), Flood Fill, Mirror X, 3x3 tile guides
  ********************************************************************/
-function ensureStudioObstacleControlsInDOM() {
-  const closeBtn = document.getElementById('closeSpriteStudioBtn');
-  if (closeBtn && !document.getElementById('studioModeQuizBtn')) {
-    const headerBar = closeBtn.parentElement;
-    if (!document.getElementById('studioModeMonsterBtn')) {
-      const monBtn = document.createElement('button');
-      monBtn.id = 'studioModeMonsterBtn';
-      monBtn.type = 'button';
-      monBtn.className = 'pixel-btn bg-pink-600 text-white text-[8px] px-2.5 py-1 font-bold';
-      monBtn.textContent = 'MONSTERS';
-      headerBar.insertBefore(monBtn, closeBtn);
-    }
-    if (!document.getElementById('studioModeObstacleBtn')) {
-      const obsBtn = document.createElement('button');
-      obsBtn.id = 'studioModeObstacleBtn';
-      obsBtn.type = 'button';
-      obsBtn.className = 'pixel-btn bg-slate-700 text-slate-200 text-[8px] px-2.5 py-1';
-      obsBtn.textContent = 'OBSTACLES';
-      headerBar.insertBefore(obsBtn, closeBtn);
-    }
-    const quizBtn = document.createElement('button');
-    quizBtn.id = 'studioModeQuizBtn';
-    quizBtn.type = 'button';
-    quizBtn.className = 'pixel-btn bg-slate-700 text-slate-200 text-[8px] px-2.5 py-1';
-    quizBtn.textContent = 'QUIZ';
-    headerBar.insertBefore(quizBtn, closeBtn);
+
+const STUDIO_QUICK_PRESETS = [
+  '#0f172a', '#ffffff', '#ef4444', '#f97316', '#facc15', '#22c55e',
+  '#14b8a6', '#38bdf8', '#2563eb', '#9333ea', '#ec4899', '#78350f',
+  '#fed7aa', '#94a3b8', '#475569', '#1e293b'
+];
+
+const POKEMON_SLOT_NAMES = {
+  p: 'Primary',
+  d: 'Dark / Shade',
+  l: 'Light / Trim',
+  b: 'Outline / Black',
+  s: 'Secondary',
+  t: 'Tertiary / Accent'
+};
+
+const HAIRCUT_SLOT_NAMES = {
+  k: 'Hair Color',
+  s: 'Skin / Bangs',
+  r: 'Cap / Red',
+  w: 'Hat / White',
+  y: 'Crown / Gold',
+  b: 'Dark / Outline'
+};
+
+const MONUMENT_SLOT_NAMES = {
+  p: 'Roof / Pillars',
+  d: 'Deep Shade',
+  l: 'Wall / Light',
+  b: 'Outline / Door',
+  s: 'Gold Trim',
+  t: 'Stone Base'
+};
+
+let _defaultQuizSnapshots = null;
+
+function getQuizQuestionDisplayName(item, idx) {
+  if (!item || typeof item !== 'object') return `Clue #${idx + 1}`;
+  if (Array.isArray(item.options)) {
+    const ansIdx = (typeof item.answer === 'number') ? item.answer : ((typeof item.a === 'number') ? item.a : 0);
+    if (item.options[ansIdx]) return String(item.options[ansIdx]);
   }
+  return String(item.word || item.name || item.q || `Clue #${idx + 1}`);
+}
 
-  const typeSelect = document.getElementById('studioMonsterTypeSelect');
-  if (typeSelect && !document.getElementById('studioObstacleWalkableWrapper')) {
-    const typeContainer = typeSelect.parentElement;
-    typeContainer.id = 'studioTypeSelectWrapper';
+function ensureStudioState() {
+  if (!window.state) window.state = {};
+  if (!window.state.studio) {
+    window.state.studio = {
+      selectedMonsterId: 'pikachu',
+      activeBrush: 'p',
+      toolMode: 'BRUSH',
+      brushSize: 1,
+      mirrorX: false,
+      isPainting: false,
+      editTarget: 'MONSTER',
+      selectedObstacleId: 'T',
+      selectedQuizPicIndex: 0,
+      selectedHaircutId: 'misty',
+      selectedOutfitId: 'kimono',
+      selectedMonumentId: 'fighting_dojo',
+      activeDir: 'down'
+    };
+  }
+  const st = window.state.studio;
+  if (!st.selectedHaircutId) st.selectedHaircutId = 'misty';
+  if (!st.selectedOutfitId) st.selectedOutfitId = 'kimono';
+  if (!st.selectedMonumentId) st.selectedMonumentId = 'fighting_dojo';
+  if (!st.activeDir) st.activeDir = 'down';
+  if (!st.brushSize) st.brushSize = 1;
+  return st;
+}
 
-    const walkDiv = document.createElement('div');
-    walkDiv.id = 'studioObstacleWalkableWrapper';
-    walkDiv.className = 'hidden flex items-center gap-1.5 pt-3';
-    walkDiv.innerHTML = `
-      <input id="studioObstacleWalkableCheckbox" type="checkbox" class="w-4 h-4 accent-emerald-600 cursor-pointer" />
-      <label for="studioObstacleWalkableCheckbox" class="text-[8px] font-bold text-slate-900 cursor-pointer leading-tight">CAN WALK PASS (WALKABLE)</label>
-    `;
-    typeContainer.parentElement.appendChild(walkDiv);
+function syncOutfitPaletteLegacy(outfitId, art) {
+  if (typeof PLAYER_OUTFIT_PALETTES === 'undefined' || !PLAYER_OUTFIT_PALETTES[outfitId] || !art || !art.palette) return;
+  const target = PLAYER_OUTFIT_PALETTES[outfitId];
+  if (art.label) target.label = art.label;
+  if (art.palette.p) target.j = art.palette.p;
+  if (art.palette.d) target.p = art.palette.d;
+  if (art.palette.l) target.w = art.palette.l;
+  if (art.palette.s) target.y = art.palette.s;
+  if (art.palette.t) {
+    target.c = art.palette.t;
+    target.r = art.palette.t;
   }
 }
 
-function getActiveStudioTargetArt() {
-  if (state.studio.editTarget === 'OBSTACLE') {
-    const obsKey = state.studio.selectedObstacleId || 'T';
-    if (!OBSTACLE_DEFS[obsKey] && typeof DEFAULT_OBSTACLE_DEFS !== 'undefined' && DEFAULT_OBSTACLE_DEFS[obsKey]) {
-      OBSTACLE_DEFS[obsKey] = structuredClone(DEFAULT_OBSTACLE_DEFS[obsKey]);
+function getActiveStudioContext() {
+  ensureMonsterPixelBankReady();
+  const st = ensureStudioState();
+  const mode = st.editTarget || 'MONSTER';
+
+  // 1. MONSTER MODE (16x16)
+  if (mode === 'MONSTER') {
+    const id = st.selectedMonsterId || 'pikachu';
+    const sp = (typeof MONSTER_SPECIES !== 'undefined' && Array.isArray(MONSTER_SPECIES))
+      ? (MONSTER_SPECIES.find(m => m.id === id || m.id.toLowerCase() === String(id).toLowerCase()) || MONSTER_SPECIES[0])
+      : null;
+    const actualId = sp ? sp.id : id;
+
+    let artKey = findKeyCaseInsensitive(window.MONSTER_PIXELS, actualId);
+    if (!artKey && typeof DEFAULT_MONSTER_PIXELS !== 'undefined') {
+      const defK = findKeyCaseInsensitive(DEFAULT_MONSTER_PIXELS, actualId);
+      if (defK && DEFAULT_MONSTER_PIXELS[defK]) {
+        window.MONSTER_PIXELS[actualId] = JSON.parse(JSON.stringify(DEFAULT_MONSTER_PIXELS[defK]));
+        artKey = actualId;
+      }
     }
-    return OBSTACLE_DEFS[obsKey];
-  } else if (state.studio.editTarget === 'QUIZ_PIC') {
-    const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-    if (typeof VISUAL_QUESTIONS !== 'undefined' && VISUAL_QUESTIONS[qIdx]) {
-      return VISUAL_QUESTIONS[qIdx].pixelArt;
+
+    let art = artKey ? window.MONSTER_PIXELS[artKey] : null;
+    if (!art || !Array.isArray(art.grid)) {
+      art = {
+        palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#0f172a', s: '#ef4444', t: '#38bdf8' },
+        grid: normalizeGrid16([])
+      };
+      window.MONSTER_PIXELS[actualId] = art;
+      artKey = actualId;
     }
-    return null;
-  } else {
-    const monId = state.studio.selectedMonsterId || (MONSTER_SPECIES[0] && MONSTER_SPECIES[0].id);
-    if (!MONSTER_PIXELS[monId] && typeof DEFAULT_MONSTER_PIXELS !== 'undefined' && DEFAULT_MONSTER_PIXELS[monId]) {
-      MONSTER_PIXELS[monId] = structuredClone(DEFAULT_MONSTER_PIXELS[monId]);
+    art.grid = normalizeGrid16(art.grid);
+
+    return {
+      mode,
+      size: 16,
+      id: artKey,
+      name: sp ? sp.name : String(artKey).toUpperCase(),
+      type: sp ? sp.type : 'ELECTRIC',
+      grid: art.grid,
+      palette: art.palette,
+      slotNames: POKEMON_SLOT_NAMES,
+      setGrid: (newGrid) => {
+        art.grid = normalizeGrid16(newGrid);
+        if (typeof _monsterOffscreenCanvasCache !== 'undefined') delete _monsterOffscreenCanvasCache[artKey];
+        if (typeof fdState !== 'undefined' && fdState.spriteCache) delete fdState.spriteCache[artKey];
+      },
+      setName: (val) => { if (sp && val) sp.name = val; },
+      setType: (val) => { if (sp && val) sp.type = val; }
+    };
+  }
+
+  // 2. OBSTACLE MODE (16x16)
+  if (mode === 'OBSTACLE') {
+    const keys = (typeof OBSTACLE_DEFS !== 'undefined') ? Object.keys(OBSTACLE_DEFS) : ['T'];
+    const key = keys.includes(st.selectedObstacleId) ? st.selectedObstacleId : keys[0];
+    st.selectedObstacleId = key;
+    const def = (typeof OBSTACLE_DEFS !== 'undefined' && OBSTACLE_DEFS[key])
+      ? OBSTACLE_DEFS[key]
+      : { name: key, walkable: false, palette: { p: '#22c55e', l: '#86efac', d: '#15803d', t: '#78350f' }, grid: normalizeGrid16([]) };
+    def.grid = normalizeGrid16(def.grid);
+    return {
+      mode,
+      size: 16,
+      id: key,
+      name: def.name || key,
+      walkable: Boolean(def.walkable),
+      grid: def.grid,
+      palette: def.palette || {},
+      slotNames: {},
+      setGrid: (newGrid) => { def.grid = normalizeGrid16(newGrid); },
+      setName: (val) => { if (val) def.name = val; },
+      setWalkable: (val) => { def.walkable = Boolean(val); }
+    };
+  }
+
+  // 3. QUIZ CLUE MODE (16x16 from visuals.js -> VISUAL_QUESTIONS[i].pixelArt)
+  if (mode === 'QUIZ') {
+    const list = (typeof VISUAL_QUESTIONS !== 'undefined' && Array.isArray(VISUAL_QUESTIONS)) ? VISUAL_QUESTIONS : [];
+    if (!_defaultQuizSnapshots && list.length > 0) {
+      _defaultQuizSnapshots = JSON.parse(JSON.stringify(list));
     }
-    return MONSTER_PIXELS[monId];
+    const idx = Math.max(0, Math.min(Math.max(0, list.length - 1), st.selectedQuizPicIndex || 0));
+    st.selectedQuizPicIndex = idx;
+    const item = list[idx] || {
+      q: 'What is this?',
+      options: ['Visual Clue'],
+      answer: 0,
+      pixelArt: { palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', b: '#0f172a', s: '#facc15', t: '#38bdf8' }, grid: normalizeGrid16([]) }
+    };
+
+    // visuals.js stores art on item.pixelArt
+    if (!item.pixelArt || typeof item.pixelArt !== 'object') {
+      item.pixelArt = {
+        palette: item.palette || { p: '#ef4444', d: '#991b1b', l: '#fca5a5', b: '#0f172a', s: '#facc15', t: '#38bdf8' },
+        grid: normalizeGrid16(item.grid || [])
+      };
+    }
+    item.pixelArt.grid = normalizeGrid16(item.pixelArt.grid);
+    const labelText = getQuizQuestionDisplayName(item, idx);
+
+    return {
+      mode,
+      size: 16,
+      id: idx,
+      name: labelText,
+      grid: item.pixelArt.grid,
+      palette: item.pixelArt.palette,
+      slotNames: POKEMON_SLOT_NAMES,
+      setGrid: (newGrid) => {
+        item.pixelArt.grid = normalizeGrid16(newGrid);
+      },
+      setName: (val) => {
+        if (!val) return;
+        if (Array.isArray(item.options)) {
+          const ansIdx = typeof item.answer === 'number' ? item.answer : 0;
+          item.options[ansIdx] = val;
+        } else {
+          item.q = val;
+        }
+      }
+    };
+  }
+
+  // 4. HAIRSTYLES MODE (16x16)
+  if (mode === 'HAIRCUT') {
+    const keys = (typeof PLAYER_HAIRCUT_OVERLAYS !== 'undefined') ? Object.keys(PLAYER_HAIRCUT_OVERLAYS) : ['cap'];
+    const id = keys.includes(st.selectedHaircutId) ? st.selectedHaircutId : keys[0];
+    st.selectedHaircutId = id;
+    const dir = ['down', 'up', 'left'].includes(st.activeDir) ? st.activeDir : 'down';
+    st.activeDir = dir;
+
+    const hc = (typeof PLAYER_HAIRCUT_OVERLAYS !== 'undefined' && PLAYER_HAIRCUT_OVERLAYS[id])
+      ? PLAYER_HAIRCUT_OVERLAYS[id]
+      : { label: id, down: [], up: [], left: [] };
+    hc[dir] = normalizeGrid16(hc[dir]);
+
+    const app = (typeof getPlayerAppearance === 'function')
+      ? getPlayerAppearance()
+      : { hairColor: '#0f172a', skinColor: '#fed7aa' };
+
+    const palette = {
+      k: app.hairColor || '#0f172a',
+      s: app.skinColor || '#fed7aa',
+      r: '#dc2626',
+      w: '#ffffff',
+      y: '#facc15',
+      b: '#0f172a'
+    };
+
+    return {
+      mode,
+      size: 16,
+      id,
+      dir,
+      name: hc.label || id,
+      grid: hc[dir],
+      palette,
+      slotNames: HAIRCUT_SLOT_NAMES,
+      setGrid: (newGrid) => { hc[dir] = normalizeGrid16(newGrid); },
+      setName: (val) => { if (val) hc.label = val; },
+      onSwatchColorChange: (slotKey, hex) => {
+        if (typeof getPlayerAppearance === 'function') {
+          const cur = getPlayerAppearance();
+          if (slotKey === 'k') cur.hairColor = hex;
+          if (slotKey === 's') cur.skinColor = hex;
+        }
+      }
+    };
+  }
+
+  // 5. OUTFITS MODE (16x16)
+  if (mode === 'OUTFIT') {
+    const keys = (typeof PLAYER_OUTFIT_PIXELS !== 'undefined') ? Object.keys(PLAYER_OUTFIT_PIXELS) : ['classic'];
+    const id = keys.includes(st.selectedOutfitId) ? st.selectedOutfitId : keys[0];
+    st.selectedOutfitId = id;
+    const dir = ['down', 'up', 'left'].includes(st.activeDir) ? st.activeDir : 'down';
+    st.activeDir = dir;
+
+    const art = (typeof PLAYER_OUTFIT_PIXELS !== 'undefined' && PLAYER_OUTFIT_PIXELS[id])
+      ? PLAYER_OUTFIT_PIXELS[id]
+      : {
+          label: id,
+          palette: { p: '#2563eb', d: '#1e3a8a', l: '#ffffff', b: '#0f172a', s: '#facc15', t: '#dc2626' },
+          grid: normalizeGrid16([]),
+          grids: { down: normalizeGrid16([]), up: normalizeGrid16([]), left: normalizeGrid16([]) }
+        };
+
+    if (!art.grids) {
+      art.grids = {
+        down: normalizeGrid16(art.grid),
+        up: normalizeGrid16(art.grid),
+        left: normalizeGrid16(art.grid)
+      };
+    }
+    art.grids[dir] = normalizeGrid16(art.grids[dir]);
+    if (dir === 'down') art.grid = art.grids.down;
+
+    return {
+      mode: 'OUTFIT',
+      size: 16,
+      id,
+      dir,
+      name: art.label || id,
+      grid: art.grids[dir],
+      palette: art.palette,
+      slotNames: POKEMON_SLOT_NAMES,
+      setGrid: (newGrid) => {
+        const norm = normalizeGrid16(newGrid);
+        art.grids[dir] = norm;
+        if (dir === 'down') art.grid = norm;
+      },
+      setName: (val) => {
+        if (val) {
+          art.label = val;
+          syncOutfitPaletteLegacy(id, art);
+        }
+      },
+      onSwatchColorChange: () => {
+        syncOutfitPaletteLegacy(id, art);
+      }
+    };
+  }
+
+  // 6. MONUMENTS MODE (3x3 tiles = 48x48 pixels)
+  const monDefs = (typeof MONUMENT_DEFS !== 'undefined' && MONUMENT_DEFS) ? MONUMENT_DEFS : {};
+  const keys = Object.keys(monDefs);
+  const id = keys.includes(st.selectedMonumentId) ? st.selectedMonumentId : (keys[0] || 'fighting_dojo');
+  st.selectedMonumentId = id;
+  const mon = monDefs[id] || {
+    id,
+    name: 'China Fighting Dojo',
+    tilesW: 3,
+    tilesH: 3,
+    size: 48,
+    palette: { p: '#dc2626', d: '#7f1d1d', l: '#fef3c7', b: '#0f172a', s: '#facc15', t: '#94a3b8' },
+    grid: normalizeGridN([], 48)
+  };
+  const sz = mon.size || 48;
+  mon.grid = normalizeGridN(mon.grid, sz);
+
+  return {
+    mode: 'MONUMENT',
+    size: sz,
+    tilesW: mon.tilesW || 3,
+    tilesH: mon.tilesH || 3,
+    id,
+    name: mon.name || id,
+    grid: mon.grid,
+    palette: mon.palette,
+    slotNames: MONUMENT_SLOT_NAMES,
+    setGrid: (newGrid) => {
+      mon.grid = normalizeGridN(newGrid, sz);
+    },
+    setName: (val) => {
+      if (val) mon.name = val;
+    }
+  };
+}
+
+function drawGridOnCanvas2D(ctx, grid, palette, size, canvasPx) {
+  const cell = canvasPx / size;
+  for (let r = 0; r < size; r++) {
+    const row = grid[r] || '';
+    for (let c = 0; c < size; c++) {
+      const ch = row.charAt(c);
+      const color = lookupPaletteColor(palette, ch);
+      if (!color) continue;
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+    }
   }
 }
 
-function populateStudioSelectorDropdown() {
+function renderStudioLivePreview(ctxObj) {
+  const previewEl = document.getElementById('studioLivePreview');
+  if (!previewEl) return;
+
+  previewEl.innerHTML = '';
+  const cvs = document.createElement('canvas');
+  cvs.width = 48;
+  cvs.height = 48;
+  cvs.className = 'w-full h-full block';
+  cvs.style.imageRendering = 'pixelated';
+  previewEl.appendChild(cvs);
+
+  const c2d = cvs.getContext('2d');
+  c2d.imageSmoothingEnabled = false;
+
+  if (ctxObj.mode === 'HAIRCUT' || ctxObj.mode === 'OUTFIT') {
+    c2d.fillStyle = '#94a3b8';
+    c2d.fillRect(0, 0, 48, 48);
+
+    const app = (typeof getPlayerAppearance === 'function')
+      ? getPlayerAppearance()
+      : { haircut: 'cap', hairColor: '#0f172a', skinColor: '#fed7aa', outfit: 'classic' };
+
+    const activeHaircut = ctxObj.mode === 'HAIRCUT' ? ctxObj.id : (app.haircut || 'cap');
+    const activeOutfit = ctxObj.mode === 'OUTFIT' ? ctxObj.id : (app.outfit || 'classic');
+    const dirKey = ctxObj.dir || 'down';
+
+    if (typeof CHAR_BITMAPS !== 'undefined' && typeof buildTrainerPixelGrid === 'function' && typeof drawBitmap16 === 'function') {
+      const baseGrid = dirKey === 'up'
+        ? CHAR_BITMAPS.TRAINER_UP
+        : (dirKey === 'left' ? CHAR_BITMAPS.TRAINER_LEFT : CHAR_BITMAPS.TRAINER_DOWN);
+
+      const outPal = (typeof PLAYER_OUTFIT_PALETTES !== 'undefined' && PLAYER_OUTFIT_PALETTES[activeOutfit])
+        ? PLAYER_OUTFIT_PALETTES[activeOutfit]
+        : { r: '#dc2626', w: '#ffffff', j: '#2563eb', y: '#facc15', p: '#1e3a8a', c: '#06b6d4' };
+
+      const pal = {
+        r: outPal.r, w: outPal.w, s: app.skinColor || '#fed7aa', b: '#0f172a',
+        j: outPal.j, y: outPal.y, p: outPal.p, c: outPal.c || '#06b6d4', k: app.hairColor || '#0f172a'
+      };
+
+      const mergedHead = buildTrainerPixelGrid(baseGrid, activeHaircut, dirKey, 'classic', false);
+      const headOnly = mergedHead.map((row, r) => (r < (dirKey === 'up' ? 7 : 8) ? row : '................'));
+      drawBitmap16(c2d, headOnly, pal, 0, 0, 48, false);
+      if (typeof drawOutfitOverlay16 === 'function') {
+        drawOutfitOverlay16(c2d, activeOutfit, dirKey, 0, 0, 48, false, false);
+      }
+    }
+    return;
+  }
+
+  // Monsters, Obstacles, Quiz Clues, and 48x48 Monuments all render directly to crisp 48x48 canvas!
+  c2d.fillStyle = '#1e293b';
+  c2d.fillRect(0, 0, 48, 48);
+  drawGridOnCanvas2D(c2d, ctxObj.grid, ctxObj.palette, ctxObj.size || 16, 48);
+}
+
+function updateStudioCodeExport(ctxObj) {
+  const ta = document.getElementById('studioCodeTextarea');
+  if (!ta) return;
+
+  const gridLines = ctxObj.grid.map(r => `    "${r}"`).join(',\n');
+  const palStr = JSON.stringify(ctxObj.palette);
+
+  if (ctxObj.mode === 'MONSTER') {
+    ta.value = `MONSTER_PIXELS['${ctxObj.id}'] = {\n  palette: ${palStr},\n  grid: [\n${gridLines}\n  ]\n};`;
+  } else if (ctxObj.mode === 'OBSTACLE') {
+    ta.value = `OBSTACLE_DEFS['${ctxObj.id}'] = {\n  name: ${JSON.stringify(ctxObj.name)},\n  walkable: ${Boolean(ctxObj.walkable)},\n  palette: ${palStr},\n  grid: [\n${gridLines}\n  ]\n};`;
+  } else if (ctxObj.mode === 'QUIZ') {
+    ta.value = `// Visual Clue #${ctxObj.id + 1}: ${ctxObj.name}\nVISUAL_QUESTIONS[${ctxObj.id}].pixelArt = {\n  palette: ${palStr},\n  grid: [\n${gridLines}\n  ]\n};`;
+  } else if (ctxObj.mode === 'HAIRCUT') {
+    const hc = PLAYER_HAIRCUT_OVERLAYS[ctxObj.id] || {};
+    const dRows = normalizeGrid16(hc.down).map(r => `    "${r}"`).join(',\n');
+    const uRows = normalizeGrid16(hc.up).map(r => `    "${r}"`).join(',\n');
+    const lRows = normalizeGrid16(hc.left).map(r => `    "${r}"`).join(',\n');
+    ta.value = `PLAYER_HAIRCUT_OVERLAYS['${ctxObj.id}'] = {\n  label: ${JSON.stringify(ctxObj.name)},\n  down: [\n${dRows}\n  ],\n  up: [\n${uRows}\n  ],\n  left: [\n${lRows}\n  ]\n};`;
+  } else if (ctxObj.mode === 'OUTFIT') {
+    const art = PLAYER_OUTFIT_PIXELS[ctxObj.id] || {};
+    const dRows = normalizeGrid16(art.grids?.down || art.grid).map(r => `      "${r}"`).join(',\n');
+    const uRows = normalizeGrid16(art.grids?.up || art.grid).map(r => `      "${r}"`).join(',\n');
+    const lRows = normalizeGrid16(art.grids?.left || art.grid).map(r => `      "${r}"`).join(',\n');
+    ta.value = `PLAYER_OUTFIT_PIXELS['${ctxObj.id}'] = {\n  label: ${JSON.stringify(ctxObj.name)},\n  palette: ${palStr},\n  grid: [\n${dRows}\n  ],\n  grids: {\n    down: [\n${dRows}\n    ],\n    up: [\n${uRows}\n    ],\n    left: [\n${lRows}\n    ]\n  }\n};`;
+  } else if (ctxObj.mode === 'MONUMENT') {
+    ta.value = `MONUMENT_DEFS['${ctxObj.id}'] = {\n  name: ${JSON.stringify(ctxObj.name)},\n  tilesW: ${ctxObj.tilesW || 3},\n  tilesH: ${ctxObj.tilesH || 3},\n  size: ${ctxObj.size || 48},\n  palette: ${palStr},\n  grid: [\n${gridLines}\n  ]\n};`;
+  }
+}
+
+function populateStudioDropdown() {
   const sel = document.getElementById('studioMonsterSelect');
+  const lbl = document.getElementById('studioItemSelectLabel');
   if (!sel) return;
-  const labelEl = sel.previousElementSibling;
 
+  const st = ensureStudioState();
+  const mode = st.editTarget || 'MONSTER';
   sel.innerHTML = '';
-  if (state.studio.editTarget === 'OBSTACLE') {
-    if (labelEl) labelEl.textContent = '1. SELECT OVERWORLD OBSTACLE:';
-    if (typeof OBSTACLE_DEFS !== 'undefined') {
-      Object.values(OBSTACLE_DEFS).forEach(obs => {
-        const opt = document.createElement('option');
-        opt.value = obs.id;
-        opt.textContent = `[${obs.id}] ${obs.name} (${obs.walkable ? 'WALK PASS: YES' : 'WALK PASS: NO'})`;
-        sel.appendChild(opt);
-      });
-      if (!state.studio.selectedObstacleId || !OBSTACLE_DEFS[state.studio.selectedObstacleId]) {
-        state.studio.selectedObstacleId = 'T';
+
+  if (mode === 'MONSTER') {
+    if (lbl) lbl.textContent = '1. SELECT MONSTER:';
+    const list = (typeof MONSTER_SPECIES !== 'undefined') ? MONSTER_SPECIES : [];
+    list.forEach((m, idx) => {
+      const opt = document.createElement('option');
+      opt.value = m.id;
+      const num = String(m.pokedexNo || m.dexNo || (idx + 1)).padStart(3, '0');
+      opt.textContent = `#${num} ${m.name}`;
+      sel.appendChild(opt);
+    });
+    sel.value = st.selectedMonsterId || (list[0] ? list[0].id : '');
+  } else if (mode === 'OBSTACLE') {
+    if (lbl) lbl.textContent = '1. SELECT OBSTACLE:';
+    const defs = (typeof OBSTACLE_DEFS !== 'undefined') ? OBSTACLE_DEFS : {};
+    Object.entries(defs).forEach(([key, def]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = `[${key}] ${def.name || key}`;
+      sel.appendChild(opt);
+    });
+    sel.value = st.selectedObstacleId || Object.keys(defs)[0] || '';
+  } else if (mode === 'QUIZ') {
+    if (lbl) lbl.textContent = '1. SELECT QUIZ CLUE:';
+    const list = (typeof VISUAL_QUESTIONS !== 'undefined' && Array.isArray(VISUAL_QUESTIONS)) ? VISUAL_QUESTIONS : [];
+    list.forEach((item, idx) => {
+      const opt = document.createElement('option');
+      opt.value = String(idx);
+      const title = getQuizQuestionDisplayName(item, idx);
+      opt.textContent = `#${idx + 1} ${title.slice(0, 28)}`;
+      sel.appendChild(opt);
+    });
+    sel.value = String(st.selectedQuizPicIndex || 0);
+  } else if (mode === 'HAIRCUT') {
+    if (lbl) lbl.textContent = '1. SELECT HAIRSTYLE:';
+    const hcs = (typeof PLAYER_HAIRCUT_OVERLAYS !== 'undefined') ? PLAYER_HAIRCUT_OVERLAYS : {};
+    Object.entries(hcs).forEach(([key, val]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = val.label || key;
+      sel.appendChild(opt);
+    });
+    sel.value = st.selectedHaircutId || Object.keys(hcs)[0] || 'cap';
+  } else if (mode === 'OUTFIT') {
+    if (lbl) lbl.textContent = '1. SELECT OUTFIT:';
+    const outs = (typeof PLAYER_OUTFIT_PIXELS !== 'undefined') ? PLAYER_OUTFIT_PIXELS : {};
+    Object.entries(outs).forEach(([key, val]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = val.label || key;
+      sel.appendChild(opt);
+    });
+    sel.value = st.selectedOutfitId || Object.keys(outs)[0] || 'classic';
+  } else if (mode === 'MONUMENT') {
+    if (lbl) lbl.textContent = '1. SELECT MONUMENT (3x3 TILES):';
+    const mons = (typeof MONUMENT_DEFS !== 'undefined' && MONUMENT_DEFS) ? MONUMENT_DEFS : {};
+    Object.entries(mons).forEach(([key, val]) => {
+      const opt = document.createElement('option');
+      opt.value = key;
+      opt.textContent = `${val.name || key} (${val.tilesW || 3}x${val.tilesH || 3})`;
+      sel.appendChild(opt);
+    });
+    sel.value = st.selectedMonumentId || Object.keys(mons)[0] || 'fighting_dojo';
+  }
+}
+
+function renderStudioPaletteSwatches(ctxObj) {
+  const listEl = document.getElementById('studioBrushList');
+  const slotLbl = document.getElementById('studioSlotCountLabel');
+  if (!listEl) return;
+
+  const st = ensureStudioState();
+  const keys = Object.keys(ctxObj.palette || {});
+  if (slotLbl) slotLbl.textContent = `${ctxObj.size}x${ctxObj.size} • ${keys.join(',')}`;
+
+  if (!keys.includes(st.activeBrush) && keys.length > 0) {
+    st.activeBrush = keys[0];
+  }
+
+  listEl.innerHTML = '';
+  keys.forEach(slotKey => {
+    const hex = ctxObj.palette[slotKey] || '#ffffff';
+    const isSelected = st.toolMode !== 'ERASER' && st.activeBrush === slotKey;
+    const slotLabel = (ctxObj.slotNames && ctxObj.slotNames[slotKey]) ? ctxObj.slotNames[slotKey] : `Slot ${slotKey.toUpperCase()}`;
+
+    const row = document.createElement('div');
+    row.className = `flex items-center justify-between gap-1.5 px-2 py-1 rounded border-2 cursor-pointer ${
+      isSelected ? 'border-amber-500 bg-amber-100' : 'border-slate-400 bg-white hover:border-indigo-400'
+    }`;
+
+    const leftBtn = document.createElement('button');
+    leftBtn.type = 'button';
+    leftBtn.className = 'flex items-center gap-1.5 text-left min-w-0 flex-1';
+    leftBtn.innerHTML = `
+      <span class="inline-block w-3.5 h-3.5 rounded border border-slate-950 shrink-0" style="background:${hex};"></span>
+      <span class="text-[7px] font-bold text-slate-900 truncate">${slotKey}: ${slotLabel}</span>
+    `;
+    leftBtn.addEventListener('click', () => {
+      if (typeof sfx !== 'undefined') sfx.blip();
+      st.activeBrush = slotKey;
+      if (st.toolMode === 'ERASER') st.toolMode = 'BRUSH';
+      refreshStudioUI();
+    });
+
+    const picker = document.createElement('input');
+    picker.type = 'color';
+    picker.value = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#ffffff';
+    picker.className = 'w-5 h-5 border border-slate-700 rounded cursor-pointer bg-transparent shrink-0';
+    picker.addEventListener('input', () => {
+      ctxObj.palette[slotKey] = picker.value;
+      if (typeof ctxObj.onSwatchColorChange === 'function') {
+        ctxObj.onSwatchColorChange(slotKey, picker.value);
       }
-      sel.value = state.studio.selectedObstacleId;
-    }
-  } else if (state.studio.editTarget === 'QUIZ_PIC') {
-    if (labelEl) labelEl.textContent = '1. SELECT 16x16 QUIZ IMAGE:';
-    if (typeof VISUAL_QUESTIONS !== 'undefined') {
-      VISUAL_QUESTIONS.forEach((qObj, idx) => {
-        const ansLabel = qObj.options && qObj.options[qObj.answer || 0] ? qObj.options[qObj.answer || 0] : `Item #${idx + 1}`;
-        const opt = document.createElement('option');
-        opt.value = String(idx);
-        opt.textContent = `#${idx + 1} ${ansLabel.toUpperCase()} (${qObj.type})`;
-        sel.appendChild(opt);
-      });
-      if (state.studio.selectedQuizPicIndex === undefined || !VISUAL_QUESTIONS[state.studio.selectedQuizPicIndex]) {
-        state.studio.selectedQuizPicIndex = 0;
-      }
-      sel.value = String(state.studio.selectedQuizPicIndex);
+      st.activeBrush = slotKey;
+      if (st.toolMode === 'ERASER') st.toolMode = 'BRUSH';
+      renderStudioPixelCanvas(ctxObj);
+      renderStudioLivePreview(ctxObj);
+      updateStudioCodeExport(ctxObj);
+      const swatchSpan = leftBtn.querySelector('span');
+      if (swatchSpan) swatchSpan.style.background = picker.value;
+    });
+
+    row.appendChild(leftBtn);
+    row.appendChild(picker);
+    listEl.appendChild(row);
+  });
+}
+
+function applyStudioPaintAt(r, c, isRightClick) {
+  const st = ensureStudioState();
+  const ctxObj = getActiveStudioContext();
+  const sz = ctxObj.size || 16;
+  if (r < 0 || r >= sz || c < 0 || c >= sz) return;
+
+  const grid = ctxObj.grid.slice();
+  const effectiveTool = isRightClick ? 'ERASER' : st.toolMode;
+  const targetCh = effectiveTool === 'ERASER' ? '.' : (st.activeBrush || Object.keys(ctxObj.palette)[0] || 'p');
+
+  const setCell = (rr, cc, ch) => {
+    if (rr < 0 || rr >= sz || cc < 0 || cc >= sz) return;
+    const row = grid[rr];
+    grid[rr] = row.slice(0, cc) + ch + row.slice(cc + 1);
+  };
+
+  if (effectiveTool === 'FILL') {
+    const origCh = grid[r].charAt(c);
+    if (origCh === targetCh) return;
+    const stack = [[r, c]];
+    const visited = new Uint8Array(sz * sz);
+    while (stack.length > 0) {
+      const [cr, cc] = stack.pop();
+      if (cr < 0 || cr >= sz || cc < 0 || cc >= sz) continue;
+      const idx = cr * sz + cc;
+      if (visited[idx]) continue;
+      if (grid[cr].charAt(cc) !== origCh) continue;
+      visited[idx] = 1;
+      setCell(cr, cc, targetCh);
+      if (st.mirrorX) setCell(cr, sz - 1 - cc, targetCh);
+      stack.push([cr - 1, cc], [cr + 1, cc], [cr, cc - 1], [cr, cc + 1]);
     }
   } else {
-    if (labelEl) labelEl.textContent = '1. SELECT MONSTER:';
-    if (typeof MONSTER_SPECIES !== 'undefined') {
-      MONSTER_SPECIES.forEach(m => {
-        const opt = document.createElement('option');
-        opt.value = m.id;
-        opt.textContent = `#${m.pokedexNo} ${m.name} (${m.type})`;
-        sel.appendChild(opt);
-      });
-      if (MONSTER_SPECIES.length > 0 && (!state.studio.selectedMonsterId || !MONSTER_SPECIES.some(m => m.id === state.studio.selectedMonsterId))) {
-        state.studio.selectedMonsterId = MONSTER_SPECIES[0].id;
+    const bSz = Math.max(1, Math.min(3, Number(st.brushSize) || 1));
+    const half = Math.floor(bSz / 2);
+    for (let dy = -half; dy < bSz - half; dy++) {
+      for (let dx = -half; dx < bSz - half; dx++) {
+        const rr = r + dy;
+        const cc = c + dx;
+        setCell(rr, cc, targetCh);
+        if (st.mirrorX) setCell(rr, sz - 1 - cc, targetCh);
       }
-      sel.value = state.studio.selectedMonsterId;
     }
   }
+
+  ctxObj.setGrid(grid);
+  renderStudioPixelCanvas(ctxObj);
+  renderStudioLivePreview(ctxObj);
+  updateStudioCodeExport(ctxObj);
+}
+
+function renderStudioPixelCanvas(ctxObj) {
+  const cvs = document.getElementById('studioPixelCanvas');
+  if (!cvs) return;
+
+  const sz = ctxObj.size || 16;
+  const displayPx = sz > 16 ? 288 : 240; // 48x48 -> 6px/cell (288px); 16x16 -> 15px/cell (240px)
+  if (cvs.width !== displayPx || cvs.height !== displayPx) {
+    cvs.width = displayPx;
+    cvs.height = displayPx;
+    cvs.style.width = `${displayPx}px`;
+    cvs.style.height = `${displayPx}px`;
+  }
+
+  const ctx = cvs.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  const cell = displayPx / sz;
+
+  // Checkerboard background + pixels
+  for (let r = 0; r < sz; r++) {
+    const row = ctxObj.grid[r] || '';
+    for (let c = 0; c < sz; c++) {
+      const ch = row.charAt(c);
+      const color = lookupPaletteColor(ctxObj.palette, ch);
+      ctx.fillStyle = color || (((r + c) % 2 === 0) ? '#1e293b' : '#334155');
+      ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+    }
+  }
+
+  // Subtle pixel gridlines
+  ctx.strokeStyle = sz > 16 ? 'rgba(15, 23, 42, 0.28)' : 'rgba(15, 23, 42, 0.45)';
+  ctx.lineWidth = 1;
+  ctx.beginPath();
+  for (let i = 1; i < sz; i++) {
+    const pos = Math.round(i * cell) + 0.5;
+    ctx.moveTo(pos, 0);
+    ctx.lineTo(pos, displayPx);
+    ctx.moveTo(0, pos);
+    ctx.lineTo(displayPx, pos);
+  }
+  ctx.stroke();
+
+  // Prominent 3x3 tile boundary guides for 48x48 Monuments
+  if (sz > 16) {
+    ctx.save();
+    ctx.strokeStyle = 'rgba(250, 204, 21, 0.85)';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([4, 3]);
+    for (let t = 16; t < sz; t += 16) {
+      const pos = Math.round(t * cell) + 0.5;
+      ctx.beginPath();
+      ctx.moveTo(pos, 0);
+      ctx.lineTo(pos, displayPx);
+      ctx.moveTo(0, pos);
+      ctx.lineTo(displayPx, pos);
+      ctx.stroke();
+    }
+    ctx.restore();
+  }
+
+  const dimBadge = document.getElementById('studioCanvasDimBadge');
+  if (dimBadge) {
+    dimBadge.textContent = sz > 16
+      ? `${sz}x${sz} (${ctxObj.tilesW || 3}x${ctxObj.tilesH || 3} TILES) • L-CLICK PAINT • R-CLICK ERASE`
+      : '16x16 • L-CLICK: PAINT • R-CLICK: ERASE';
+  }
+}
+
+function getStudioCanvasCellFromEvent(cvs, e, sz) {
+  const rect = cvs.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const c = Math.floor((x / rect.width) * sz);
+  const r = Math.floor((y / rect.height) * sz);
+  return { r, c };
+}
+
+function refreshStudioUI() {
+  const st = ensureStudioState();
+  const mode = st.editTarget || 'MONSTER';
+  const ctxObj = getActiveStudioContext();
+
+  const modeBtns = [
+    ['studioModeMonsterBtn', 'MONSTER', 'bg-pink-600'],
+    ['studioModeObstacleBtn', 'OBSTACLE', 'bg-emerald-600'],
+    ['studioModeQuizBtn', 'QUIZ', 'bg-indigo-600'],
+    ['studioModeHaircutBtn', 'HAIRCUT', 'bg-amber-600'],
+    ['studioModeOutfitBtn', 'OUTFIT', 'bg-sky-600'],
+    ['studioModeMonumentBtn', 'MONUMENT', 'bg-red-700']
+  ];
+  modeBtns.forEach(([btnId, mKey, activeColor]) => {
+    const btn = document.getElementById(btnId);
+    if (!btn) return;
+    const isAct = mode === mKey;
+    btn.className = `pixel-btn text-[7px] sm:text-[8px] px-2 py-1 ${isAct ? `${activeColor} text-white font-bold` : 'bg-slate-700 text-slate-200'}`;
+  });
+
+  const nameInp = document.getElementById('studioMonsterNameInput');
+  const typeWrap = document.getElementById('studioTypeSelectWrapper');
+  const typeSel = document.getElementById('studioMonsterTypeSelect');
+  const walkWrap = document.getElementById('studioObstacleWalkableWrapper');
+  const walkChk = document.getElementById('studioObstacleWalkableCheckbox');
+  const dirWrap = document.getElementById('studioDirSwitchWrapper');
+  const monInfoWrap = document.getElementById('studioMonumentInfoWrapper');
+
+  if (nameInp) nameInp.value = ctxObj.name || '';
+  if (typeWrap) typeWrap.classList.toggle('hidden', mode !== 'MONSTER');
+  if (typeSel && mode === 'MONSTER') typeSel.value = ctxObj.type || 'NORMAL';
+  if (walkWrap) walkWrap.classList.toggle('hidden', mode !== 'OBSTACLE');
+  if (walkChk && mode === 'OBSTACLE') walkChk.checked = Boolean(ctxObj.walkable);
+  if (dirWrap) dirWrap.classList.toggle('hidden', mode !== 'HAIRCUT' && mode !== 'OUTFIT');
+  if (monInfoWrap) monInfoWrap.classList.toggle('hidden', mode !== 'MONUMENT');
+
+  ['down', 'up', 'left'].forEach(d => {
+    const dBtn = document.getElementById(`studioDir${d.charAt(0).toUpperCase() + d.slice(1)}Btn`);
+    if (!dBtn) return;
+    const isAct = (st.activeDir || 'down') === d;
+    dBtn.className = `pixel-btn text-[7px] px-1.5 py-1 ${isAct ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-700 text-slate-200'}`;
+  });
+
+  const toolMap = [
+    ['toolBrushBtn', 'BRUSH'],
+    ['toolFillBtn', 'FILL'],
+    ['toolEraserBtn', 'ERASER']
+  ];
+  toolMap.forEach(([bId, tKey]) => {
+    const b = document.getElementById(bId);
+    if (!b) return;
+    const isAct = st.toolMode === tKey;
+    b.className = `pixel-btn text-[8px] px-2 py-1 ${isAct ? 'bg-indigo-600 text-white font-bold' : 'bg-slate-700 text-slate-200'}`;
+  });
+
+  [1, 2, 3].forEach(szVal => {
+    const b = document.getElementById(`toolSize${szVal}Btn`);
+    if (!b) return;
+    const isAct = (st.brushSize || 1) === szVal;
+    b.className = `pixel-btn text-[7px] px-1.5 py-1 ${isAct ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-700 text-slate-200'}`;
+  });
+
+  const mirrorBtn = document.getElementById('toolMirrorBtn');
+  if (mirrorBtn) {
+    mirrorBtn.textContent = `MIRROR X: ${st.mirrorX ? 'ON' : 'OFF'}`;
+    mirrorBtn.className = `pixel-btn text-[8px] px-2 py-1 ${st.mirrorX ? 'bg-emerald-600 text-white font-bold' : 'bg-slate-700 text-slate-200'}`;
+  }
+
+  renderStudioPaletteSwatches(ctxObj);
+  renderStudioPixelCanvas(ctxObj);
+  renderStudioLivePreview(ctxObj);
+  updateStudioCodeExport(ctxObj);
 }
 
 function initSpriteStudio() {
-  ensureStudioObstacleControlsInDOM();
+  ensureMonsterPixelBankReady();
+  const st = ensureStudioState();
+  const modal = document.getElementById('spriteStudioModal');
+  const cvs = document.getElementById('studioPixelCanvas');
 
-  if (!state.studio.editTarget) state.studio.editTarget = 'MONSTER';
-  if (!state.studio.selectedObstacleId) state.studio.selectedObstacleId = 'T';
-  if (state.studio.selectedQuizPicIndex === undefined) state.studio.selectedQuizPicIndex = 0;
-
-  populateStudioSelectorDropdown();
-
-  const sel = document.getElementById('studioMonsterSelect');
-  if (sel) {
-    sel.addEventListener('change', (e) => {
-      if (state.studio.editTarget === 'OBSTACLE') {
-        state.studio.selectedObstacleId = e.target.value;
-      } else if (state.studio.editTarget === 'QUIZ_PIC') {
-        state.studio.selectedQuizPicIndex = parseInt(e.target.value, 10) || 0;
-      } else {
-        state.studio.selectedMonsterId = e.target.value;
-      }
-      const art = getActiveStudioTargetArt();
-      if (art && art.palette) {
-        const palKeys = Object.keys(art.palette);
-        if (state.studio.activeBrush !== '.' && !palKeys.includes(state.studio.activeBrush)) {
-          state.studio.activeBrush = palKeys[0] || 'p';
-        }
-      }
-      renderStudioEditor();
+  if (cvs) {
+    cvs.addEventListener('contextmenu', (e) => e.preventDefault());
+    cvs.addEventListener('mousedown', (e) => {
+      e.preventDefault();
+      st.isPainting = true;
+      const ctxObj = getActiveStudioContext();
+      const { r, c } = getStudioCanvasCellFromEvent(cvs, e, ctxObj.size || 16);
+      applyStudioPaintAt(r, c, e.button === 2);
+    });
+    cvs.addEventListener('mousemove', (e) => {
+      if (!st.isPainting) return;
+      const ctxObj = getActiveStudioContext();
+      const { r, c } = getStudioCanvasCellFromEvent(cvs, e, ctxObj.size || 16);
+      applyStudioPaintAt(r, c, (e.buttons & 2) === 2);
     });
   }
 
-  document.getElementById('studioModeMonsterBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    state.studio.editTarget = 'MONSTER';
-    populateStudioSelectorDropdown();
-    renderStudioEditor();
+  window.addEventListener('mouseup', () => {
+    if (st.isPainting) {
+      st.isPainting = false;
+      if (typeof saveGameProgress === 'function') saveGameProgress(false);
+    }
   });
 
-  document.getElementById('studioModeObstacleBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    state.studio.editTarget = 'OBSTACLE';
-    populateStudioSelectorDropdown();
-    renderStudioEditor();
+  const openBtn = document.getElementById('openSpriteStudioBtn');
+  if (openBtn) {
+    openBtn.addEventListener('click', () => {
+      if (typeof sfx !== 'undefined') sfx.blip();
+      populateStudioDropdown();
+      refreshStudioUI();
+      if (modal) {
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+      }
+    });
+  }
+
+  const closeBtn = document.getElementById('closeSpriteStudioBtn');
+  if (closeBtn) {
+    closeBtn.addEventListener('click', () => {
+      if (typeof sfx !== 'undefined') sfx.blip();
+      if (typeof saveGameProgress === 'function') saveGameProgress(false);
+      if (typeof syncAllUI === 'function') syncAllUI();
+      if (modal) {
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+      }
+    });
+  }
+
+  const switchMode = (newMode) => {
+    if (typeof sfx !== 'undefined') sfx.blip();
+    st.editTarget = newMode;
+    st.toolMode = 'BRUSH';
+    if (newMode !== 'MONUMENT' && st.brushSize > 1) st.brushSize = 1;
+    populateStudioDropdown();
+    refreshStudioUI();
+  };
+
+  document.getElementById('studioModeMonsterBtn')?.addEventListener('click', () => switchMode('MONSTER'));
+  document.getElementById('studioModeObstacleBtn')?.addEventListener('click', () => switchMode('OBSTACLE'));
+  document.getElementById('studioModeQuizBtn')?.addEventListener('click', () => switchMode('QUIZ'));
+  document.getElementById('studioModeHaircutBtn')?.addEventListener('click', () => switchMode('HAIRCUT'));
+  document.getElementById('studioModeOutfitBtn')?.addEventListener('click', () => switchMode('OUTFIT'));
+  document.getElementById('studioModeMonumentBtn')?.addEventListener('click', () => switchMode('MONUMENT'));
+
+  ['down', 'up', 'left'].forEach(d => {
+    const btn = document.getElementById(`studioDir${d.charAt(0).toUpperCase() + d.slice(1)}Btn`);
+    btn?.addEventListener('click', () => {
+      if (typeof sfx !== 'undefined') sfx.blip();
+      st.activeDir = d;
+      refreshStudioUI();
+    });
   });
 
-  document.getElementById('studioModeQuizBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    state.studio.editTarget = 'QUIZ_PIC';
-    populateStudioSelectorDropdown();
-    renderStudioEditor();
+  [1, 2, 3].forEach(szVal => {
+    document.getElementById(`toolSize${szVal}Btn`)?.addEventListener('click', () => {
+      if (typeof sfx !== 'undefined') sfx.blip();
+      st.brushSize = szVal;
+      refreshStudioUI();
+    });
   });
 
-  const walkCheckbox = document.getElementById('studioObstacleWalkableCheckbox');
-  if (walkCheckbox) {
-    walkCheckbox.addEventListener('change', (e) => {
-      if (state.studio.editTarget !== 'OBSTACLE') return;
-      const obsKey = state.studio.selectedObstacleId;
-      if (OBSTACLE_DEFS[obsKey]) {
-        OBSTACLE_DEFS[obsKey].walkable = e.target.checked;
-        sfx.blip();
-        populateStudioSelectorDropdown();
-        refreshStudioVisualsOnly();
-        if (typeof saveGameProgress === 'function') saveGameProgress();
-      }
-    });
-  }
-
-  const nameInput = document.getElementById('studioMonsterNameInput');
-  if (nameInput) {
-    nameInput.addEventListener('input', (e) => {
-      if (state.studio.editTarget === 'OBSTACLE') {
-        const obsKey = state.studio.selectedObstacleId;
-        const obs = OBSTACLE_DEFS[obsKey];
-        if (obs) {
-          obs.name = e.target.value.toUpperCase().trim() || 'OBSTACLE';
-          const opt = sel?.querySelector(`option[value="${obsKey}"]`);
-          if (opt) opt.textContent = `[${obs.id}] ${obs.name} (${obs.walkable ? 'WALK PASS: YES' : 'WALK PASS: NO'})`;
-          refreshStudioVisualsOnly();
-        }
-      } else if (state.studio.editTarget === 'QUIZ_PIC') {
-        const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-        const qObj = (typeof VISUAL_QUESTIONS !== 'undefined') ? VISUAL_QUESTIONS[qIdx] : null;
-        if (qObj && Array.isArray(qObj.options)) {
-          const ansIdx = qObj.answer || 0;
-          qObj.options[ansIdx] = e.target.value.trim() || 'Answer';
-          const opt = sel?.querySelector(`option[value="${qIdx}"]`);
-          if (opt) opt.textContent = `#${qIdx + 1} ${qObj.options[ansIdx].toUpperCase()} (${qObj.type})`;
-          refreshStudioVisualsOnly();
-        }
-      } else {
-        const monId = state.studio.selectedMonsterId;
-        const species = MONSTER_SPECIES.find(m => m.id === monId);
-        if (species) {
-          species.name = e.target.value.toUpperCase().trim() || 'MONSTER';
-          if (sel) {
-            const opt = sel.querySelector(`option[value="${monId}"]`);
-            if (opt) opt.textContent = `#${species.pokedexNo} ${species.name} (${species.type})`;
-          }
-          refreshStudioVisualsOnly();
-        }
-      }
-    });
-  }
-
-  const typeSelect = document.getElementById('studioMonsterTypeSelect');
-  if (typeSelect) {
-    typeSelect.addEventListener('change', (e) => {
-      if (state.studio.editTarget === 'OBSTACLE') return;
-      if (state.studio.editTarget === 'QUIZ_PIC') {
-        const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-        const qObj = (typeof VISUAL_QUESTIONS !== 'undefined') ? VISUAL_QUESTIONS[qIdx] : null;
-        if (qObj) {
-          qObj.type = e.target.value;
-          const ansLabel = qObj.options[qObj.answer || 0] || `Item #${qIdx + 1}`;
-          const opt = sel?.querySelector(`option[value="${qIdx}"]`);
-          if (opt) opt.textContent = `#${qIdx + 1} ${ansLabel.toUpperCase()} (${qObj.type})`;
-          refreshStudioVisualsOnly();
-        }
-        return;
-      }
-      const monId = state.studio.selectedMonsterId;
-      const species = MONSTER_SPECIES.find(m => m.id === monId);
-      if (species) {
-        species.type = e.target.value;
-        if (sel) {
-          const opt = sel.querySelector(`option[value="${monId}"]`);
-          if (opt) opt.textContent = `#${species.pokedexNo} ${species.name} (${species.type})`;
-        }
-        refreshStudioVisualsOnly();
-      }
-    });
-  }
-
-  const presetBar = document.getElementById('studioPresetBar');
-  if (presetBar && typeof PIXEL_COLOR_PRESETS !== 'undefined') {
-    presetBar.innerHTML = '';
-    PIXEL_COLOR_PRESETS.forEach(hex => {
-      const swatchBtn = document.createElement('button');
-      swatchBtn.type = 'button';
-      swatchBtn.className = 'w-5 h-5 rounded border border-slate-900 hover:scale-110 transition-transform';
-      swatchBtn.style.backgroundColor = hex;
-      swatchBtn.addEventListener('click', () => {
-        const activeKey = state.studio.activeBrush;
-        if (activeKey === '.') return;
-        const art = getActiveStudioTargetArt();
-        if (art && art.palette) {
-          art.palette[activeKey] = hex;
-          sfx.blip();
-          renderStudioEditor();
-          if (typeof saveGameProgress === 'function') saveGameProgress();
-        }
-      });
-      presetBar.appendChild(swatchBtn);
-    });
-  }
-
-  document.getElementById('toolBrushBtn')?.addEventListener('click', () => { sfx.blip(); state.studio.toolMode = 'BRUSH'; if (state.studio.activeBrush === '.') state.studio.activeBrush = 'p'; renderStudioEditor(); });
-  document.getElementById('toolFillBtn')?.addEventListener('click', () => { sfx.blip(); state.studio.toolMode = 'FILL'; if (state.studio.activeBrush === '.') state.studio.activeBrush = 'p'; renderStudioEditor(); });
-  document.getElementById('toolEraserBtn')?.addEventListener('click', () => { sfx.blip(); state.studio.toolMode = 'ERASER'; state.studio.activeBrush = '.'; renderStudioEditor(); });
-  document.getElementById('toolMirrorBtn')?.addEventListener('click', () => { sfx.blip(); state.studio.mirrorX = !state.studio.mirrorX; renderStudioEditor(); });
-
-  document.getElementById('openSpriteStudioBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    populateStudioSelectorDropdown();
-    renderStudioEditor();
-    document.getElementById('spriteStudioModal')?.classList.remove('hidden');
-    document.getElementById('spriteStudioModal')?.classList.add('flex');
+  document.getElementById('studioMonsterSelect')?.addEventListener('change', (e) => {
+    if (typeof sfx !== 'undefined') sfx.blip();
+    const val = e.target.value;
+    if (st.editTarget === 'MONSTER') st.selectedMonsterId = val;
+    else if (st.editTarget === 'OBSTACLE') st.selectedObstacleId = val;
+    else if (st.editTarget === 'QUIZ') st.selectedQuizPicIndex = Number(val) || 0;
+    else if (st.editTarget === 'HAIRCUT') st.selectedHaircutId = val;
+    else if (st.editTarget === 'OUTFIT') st.selectedOutfitId = val;
+    else if (st.editTarget === 'MONUMENT') st.selectedMonumentId = val;
+    refreshStudioUI();
   });
 
-  document.getElementById('closeSpriteStudioBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    document.getElementById('spriteStudioModal')?.classList.add('hidden');
-    document.getElementById('spriteStudioModal')?.classList.remove('flex');
-    if (typeof saveGameProgress === 'function') saveGameProgress();
+  document.getElementById('studioMonsterNameInput')?.addEventListener('input', (e) => {
+    const ctxObj = getActiveStudioContext();
+    ctxObj.setName(e.target.value.trim());
+    populateStudioDropdown();
+    updateStudioCodeExport(ctxObj);
+  });
+
+  document.getElementById('studioMonsterTypeSelect')?.addEventListener('change', (e) => {
+    const ctxObj = getActiveStudioContext();
+    if (typeof ctxObj.setType === 'function') ctxObj.setType(e.target.value);
+    updateStudioCodeExport(ctxObj);
+  });
+
+  document.getElementById('studioObstacleWalkableCheckbox')?.addEventListener('change', (e) => {
+    const ctxObj = getActiveStudioContext();
+    if (typeof ctxObj.setWalkable === 'function') ctxObj.setWalkable(e.target.checked);
+    updateStudioCodeExport(ctxObj);
+  });
+
+  document.getElementById('toolBrushBtn')?.addEventListener('click', () => {
+    if (typeof sfx !== 'undefined') sfx.blip();
+    st.toolMode = 'BRUSH';
+    refreshStudioUI();
+  });
+  document.getElementById('toolFillBtn')?.addEventListener('click', () => {
+    if (typeof sfx !== 'undefined') sfx.blip();
+    st.toolMode = 'FILL';
+    refreshStudioUI();
+  });
+  document.getElementById('toolEraserBtn')?.addEventListener('click', () => {
+    if (typeof sfx !== 'undefined') sfx.blip();
+    st.toolMode = 'ERASER';
+    refreshStudioUI();
+  });
+  document.getElementById('toolMirrorBtn')?.addEventListener('click', () => {
+    if (typeof sfx !== 'undefined') sfx.blip();
+    st.mirrorX = !st.mirrorX;
+    refreshStudioUI();
   });
 
   document.getElementById('studioClearGridBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    const art = getActiveStudioTargetArt();
-    if (art) {
-      art.grid = Array(16).fill('................');
-      renderStudioEditor();
-      if (typeof saveGameProgress === 'function') saveGameProgress();
-    }
+    if (typeof sfx !== 'undefined') sfx.blip();
+    const ctxObj = getActiveStudioContext();
+    ctxObj.setGrid(normalizeGridN([], ctxObj.size || 16));
+    refreshStudioUI();
   });
 
   document.getElementById('studioResetMonsterBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    if (state.studio.editTarget === 'OBSTACLE') {
-      const obsKey = state.studio.selectedObstacleId;
-      if (typeof DEFAULT_OBSTACLE_DEFS !== 'undefined' && DEFAULT_OBSTACLE_DEFS[obsKey]) {
-        OBSTACLE_DEFS[obsKey] = structuredClone(DEFAULT_OBSTACLE_DEFS[obsKey]);
+    if (typeof sfx !== 'undefined') sfx.blip();
+    const ctxObj = getActiveStudioContext();
+    if (ctxObj.mode === 'MONSTER' && typeof DEFAULT_MONSTER_PIXELS !== 'undefined') {
+      const defK = findKeyCaseInsensitive(DEFAULT_MONSTER_PIXELS, ctxObj.id);
+      if (defK) {
+        window.MONSTER_PIXELS[ctxObj.id] = JSON.parse(JSON.stringify(DEFAULT_MONSTER_PIXELS[defK]));
+        if (typeof _monsterOffscreenCanvasCache !== 'undefined') delete _monsterOffscreenCanvasCache[ctxObj.id];
       }
-      populateStudioSelectorDropdown();
-    } else if (state.studio.editTarget === 'MONSTER') {
-      const monId = state.studio.selectedMonsterId;
-      if (typeof DEFAULT_MONSTER_PIXELS !== 'undefined' && DEFAULT_MONSTER_PIXELS[monId]) {
-        MONSTER_PIXELS[monId] = structuredClone(DEFAULT_MONSTER_PIXELS[monId]);
-      }
+    } else if (ctxObj.mode === 'OBSTACLE' && typeof DEFAULT_OBSTACLE_DEFS !== 'undefined' && DEFAULT_OBSTACLE_DEFS[ctxObj.id]) {
+      OBSTACLE_DEFS[ctxObj.id] = JSON.parse(JSON.stringify(DEFAULT_OBSTACLE_DEFS[ctxObj.id]));
+    } else if (ctxObj.mode === 'QUIZ' && _defaultQuizSnapshots && _defaultQuizSnapshots[ctxObj.id] && typeof VISUAL_QUESTIONS !== 'undefined') {
+      VISUAL_QUESTIONS[ctxObj.id] = JSON.parse(JSON.stringify(_defaultQuizSnapshots[ctxObj.id]));
+    } else if (ctxObj.mode === 'HAIRCUT' && typeof DEFAULT_PLAYER_HAIRCUT_OVERLAYS !== 'undefined' && DEFAULT_PLAYER_HAIRCUT_OVERLAYS[ctxObj.id]) {
+      PLAYER_HAIRCUT_OVERLAYS[ctxObj.id] = JSON.parse(JSON.stringify(DEFAULT_PLAYER_HAIRCUT_OVERLAYS[ctxObj.id]));
+    } else if (ctxObj.mode === 'OUTFIT' && typeof DEFAULT_PLAYER_OUTFIT_PIXELS !== 'undefined' && DEFAULT_PLAYER_OUTFIT_PIXELS[ctxObj.id]) {
+      PLAYER_OUTFIT_PIXELS[ctxObj.id] = JSON.parse(JSON.stringify(DEFAULT_PLAYER_OUTFIT_PIXELS[ctxObj.id]));
+      syncOutfitPaletteLegacy(ctxObj.id, PLAYER_OUTFIT_PIXELS[ctxObj.id]);
+    } else if (ctxObj.mode === 'MONUMENT' && typeof DEFAULT_MONUMENT_DEFS !== 'undefined' && DEFAULT_MONUMENT_DEFS[ctxObj.id]) {
+      MONUMENT_DEFS[ctxObj.id] = JSON.parse(JSON.stringify(DEFAULT_MONUMENT_DEFS[ctxObj.id]));
     }
-    renderStudioEditor();
-    if (typeof saveGameProgress === 'function') saveGameProgress();
+    populateStudioDropdown();
+    refreshStudioUI();
+    if (typeof saveGameProgress === 'function') saveGameProgress(false);
   });
 
   document.getElementById('studioCopyCodeBtn')?.addEventListener('click', () => {
-    navigator.clipboard.writeText(document.getElementById('studioCodeTextarea').value);
-    sfx.captureFanfare();
+    const ta = document.getElementById('studioCodeTextarea');
+    const btn = document.getElementById('studioCopyCodeBtn');
+    if (ta) {
+      navigator.clipboard?.writeText(ta.value);
+      if (typeof sfx !== 'undefined') sfx.captureFanfare();
+      if (btn) {
+        const orig = btn.textContent;
+        btn.textContent = 'COPIED!';
+        setTimeout(() => { btn.textContent = orig; }, 1800);
+      }
+    }
   });
 
-  window.addEventListener('mouseup', () => { state.studio.isPainting = false; });
-
-  if (typeof MONSTER_SPECIES !== 'undefined' && MONSTER_SPECIES.length > 0) {
-    if (!state.studio.selectedMonsterId) state.studio.selectedMonsterId = MONSTER_SPECIES[0].id;
-    renderStudioEditor();
-  }
-}
-
-function floodFillGrid(gridArr, startX, startY, targetChar, replacementChar) {
-  if (targetChar === replacementChar) return;
-  const queue = [[startX, startY]];
-  const visited = new Set();
-  while (queue.length > 0) {
-    const [cx, cy] = queue.shift();
-    const key = `${cx},${cy}`;
-    if (visited.has(key) || cx < 0 || cx >= 16 || cy < 0 || cy >= 16) continue;
-    visited.add(key);
-    if (gridArr[cy].charAt(cx) !== targetChar) continue;
-    gridArr[cy] = gridArr[cy].substring(0, cx) + replacementChar + gridArr[cy].substring(cx + 1);
-    queue.push([cx + 1, cy], [cx - 1, cy], [cx, cy + 1], [cx, cy - 1]);
-  }
-}
-
-function setPixelAt(gridArr, x, y, charKey) {
-  if (x < 0 || x >= 16 || y < 0 || y >= 16) return;
-  gridArr[y] = gridArr[y].substring(0, x) + charKey + gridArr[y].substring(x + 1);
-}
-
-function renderStudioEditor() {
-  ensureStudioObstacleControlsInDOM();
-
-  const mode = state.studio.editTarget || 'MONSTER';
-  const btnMon  = document.getElementById('studioModeMonsterBtn');
-  const btnObs  = document.getElementById('studioModeObstacleBtn');
-  const btnQuiz = document.getElementById('studioModeQuizBtn');
-
-  if (btnMon)  btnMon.className  = `pixel-btn text-[8px] px-2.5 py-1 ${mode === 'MONSTER'  ? 'bg-pink-600 text-white font-bold' : 'bg-slate-700 text-slate-200'}`;
-  if (btnObs)  btnObs.className  = `pixel-btn text-[8px] px-2.5 py-1 ${mode === 'OBSTACLE' ? 'bg-amber-500 text-slate-950 font-bold' : 'bg-slate-700 text-slate-200'}`;
-  if (btnQuiz) btnQuiz.className = `pixel-btn text-[8px] px-2.5 py-1 ${mode === 'QUIZ_PIC' ? 'bg-emerald-600 text-white font-bold' : 'bg-slate-700 text-slate-200'}`;
-
-  const art = getActiveStudioTargetArt();
-  if (!art || !art.palette) return;
-
-  const unifiedSlots = ['p', 'd', 'l', 'b', 's', 't'];
-  unifiedSlots.forEach(slot => {
-    if (!art.palette[slot]) art.palette[slot] = '#0f172a';
-  });
-  const palKeys = Object.keys(art.palette);
-
-  const nameInput = document.getElementById('studioMonsterNameInput');
-  const typeSelectWrap = document.getElementById('studioTypeSelectWrapper');
-  const walkableWrap = document.getElementById('studioObstacleWalkableWrapper');
-  const walkCheckbox = document.getElementById('studioObstacleWalkableCheckbox');
-
-  if (mode === 'OBSTACLE') {
-    if (nameInput) nameInput.value = art.name || state.studio.selectedObstacleId;
-    if (typeSelectWrap) typeSelectWrap.classList.add('hidden');
-    if (walkableWrap) walkableWrap.classList.remove('hidden');
-    if (walkCheckbox) walkCheckbox.checked = Boolean(art.walkable);
-  } else if (mode === 'QUIZ_PIC') {
-    const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-    const qObj = (typeof VISUAL_QUESTIONS !== 'undefined') ? VISUAL_QUESTIONS[qIdx] : null;
-    if (qObj) {
-      if (nameInput) nameInput.value = qObj.options[qObj.answer || 0] || '';
-      const typeSelect = document.getElementById('studioMonsterTypeSelect');
-      if (typeSelect) typeSelect.value = qObj.type || 'NORMAL';
-    }
-    if (typeSelectWrap) typeSelectWrap.classList.remove('hidden');
-    if (walkableWrap) walkableWrap.classList.add('hidden');
-  } else {
-    const species = MONSTER_SPECIES.find(m => m.id === state.studio.selectedMonsterId);
-    if (species) {
-      if (nameInput) nameInput.value = species.name;
-      const typeSelect = document.getElementById('studioMonsterTypeSelect');
-      if (typeSelect) typeSelect.value = species.type;
-    }
-    if (typeSelectWrap) typeSelectWrap.classList.remove('hidden');
-    if (walkableWrap) walkableWrap.classList.add('hidden');
-  }
-
-  const tMirr = document.getElementById('toolMirrorBtn');
-  if (tMirr) {
-    tMirr.className = `pixel-btn text-[8px] px-2 py-1 ${state.studio.mirrorX ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'}`;
-    tMirr.textContent = `MIRROR X: ${state.studio.mirrorX ? 'ON' : 'OFF'}`;
-  }
-
-  const brushContainer = document.getElementById('studioBrushList');
-  if (brushContainer) {
-    brushContainer.innerHTML = '';
-    palKeys.forEach(k => {
-      const isSelected = state.studio.activeBrush === k && state.studio.toolMode !== 'ERASER';
-      const card = document.createElement('div');
-      card.className = `flex items-center justify-between p-1.5 rounded border-2 cursor-pointer ${isSelected ? 'border-indigo-600 bg-indigo-50' : 'border-slate-300 bg-white'}`;
-      card.innerHTML = `
-        <div class="flex items-center gap-1.5">
-          <input type="color" value="${art.palette[k]}" class="w-4 h-4 rounded border border-slate-900 cursor-pointer p-0 bg-transparent" data-slot="${k}" />
-          <span class="text-[8px] font-bold text-slate-900">${PALETTE_SLOT_NAMES[k] || k} (${k})</span>
-        </div>
-      `;
-      card.addEventListener('click', (e) => {
-        if (e.target.tagName === 'INPUT') return;
-        state.studio.activeBrush = k;
-        state.studio.toolMode = 'BRUSH';
-        renderStudioEditor();
+  const presetBar = document.getElementById('studioPresetBar');
+  if (presetBar) {
+    presetBar.innerHTML = '';
+    STUDIO_QUICK_PRESETS.forEach(hex => {
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'w-4 h-4 rounded border border-slate-900 cursor-pointer hover:scale-110 transition';
+      btn.style.backgroundColor = hex;
+      btn.title = hex;
+      btn.addEventListener('click', () => {
+        if (typeof sfx !== 'undefined') sfx.blip();
+        const ctxObj = getActiveStudioContext();
+        const slotKey = st.activeBrush || Object.keys(ctxObj.palette)[0];
+        if (slotKey && ctxObj.palette) {
+          ctxObj.palette[slotKey] = hex;
+          if (typeof ctxObj.onSwatchColorChange === 'function') {
+            ctxObj.onSwatchColorChange(slotKey, hex);
+          }
+          if (st.toolMode === 'ERASER') st.toolMode = 'BRUSH';
+          refreshStudioUI();
+        }
       });
-      const colorPicker = card.querySelector('input[type="color"]');
-      colorPicker?.addEventListener('input', (e) => {
-        art.palette[k] = e.target.value;
-        state.studio.activeBrush = k;
-        state.studio.toolMode = 'BRUSH';
-        refreshStudioGridColorsOnly();
-        refreshStudioVisualsOnly();
-        if (typeof saveGameProgress === 'function') saveGameProgress();
-      });
-      brushContainer.appendChild(card);
+      presetBar.appendChild(btn);
     });
   }
 
-  const gridEl = document.getElementById('studioPixelGrid');
-  if (!gridEl) return;
-  gridEl.innerHTML = '';
-  gridEl.oncontextmenu = (e) => e.preventDefault();
-
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      const cell = document.createElement('div');
-      const ch = art.grid[y].charAt(x);
-      cell.className = ch === '.' || !art.palette[ch] ? 'w-full h-full cursor-crosshair pixel-checker' : 'w-full h-full cursor-crosshair';
-      if (ch !== '.' && art.palette[ch]) cell.style.backgroundColor = art.palette[ch];
-
-      const applyStroke = (cx, cy, erase = false) => {
-        const char = erase || state.studio.toolMode === 'ERASER' ? '.' : state.studio.activeBrush;
-        if (state.studio.toolMode === 'FILL' && !erase) {
-          floodFillGrid(art.grid, cx, cy, art.grid[cy].charAt(cx), char);
-        } else {
-          setPixelAt(art.grid, cx, cy, char);
-          if (state.studio.mirrorX) setPixelAt(art.grid, 15 - cx, cy, char);
-        }
-        refreshStudioGridColorsOnly();
-        refreshStudioVisualsOnly();
-        if (typeof saveGameProgress === 'function') saveGameProgress();
-      };
-
-      cell.addEventListener('mousedown', (e) => { e.preventDefault(); state.studio.isPainting = e.button === 2 ? 'ERASER' : 'PAINT'; applyStroke(x, y, e.button === 2); });
-      cell.addEventListener('mouseenter', () => { if (state.studio.isPainting) applyStroke(x, y, state.studio.isPainting === 'ERASER'); });
-      gridEl.appendChild(cell);
-    }
-  }
-  refreshStudioVisualsOnly();
+  populateStudioDropdown();
+  refreshStudioUI();
 }
 
-function refreshStudioGridColorsOnly() {
-  const art = getActiveStudioTargetArt();
-  if (!art) return;
-  const children = document.getElementById('studioPixelGrid').children;
-  let idx = 0;
-  for (let y = 0; y < 16; y++) {
-    for (let x = 0; x < 16; x++) {
-      const cell = children[idx++];
-      const ch = art.grid[y].charAt(x);
-      cell.className = ch === '.' || !art.palette[ch] ? 'w-full h-full cursor-crosshair pixel-checker' : 'w-full h-full cursor-crosshair';
-      cell.style.backgroundColor = ch === '.' || !art.palette[ch] ? '' : art.palette[ch];
-    }
+/********************************************************************
+ * CUSTOM TRIVIA DECK EDITOR (`initQuestionEditor`)
+ ********************************************************************/
+function syncQuestionEditorUI() {
+  const countEl = document.getElementById('totalQuestionsCount');
+  const ta = document.getElementById('jsonBankTextarea');
+  const list = (window.state && Array.isArray(window.state.questions)) ? window.state.questions : [];
+  if (countEl) {
+    countEl.textContent = `${list.length} Questions`;
   }
-}
-
-function refreshStudioVisualsOnly() {
-  const mode = state.studio.editTarget || 'MONSTER';
-  const livePrev = document.getElementById('studioLivePreview');
-  const codeArea = document.getElementById('studioCodeTextarea');
-
-  if (mode === 'OBSTACLE') {
-    if (livePrev) livePrev.innerHTML = renderObstacleSVG(state.studio.selectedObstacleId);
-    if (state.screen === 'OVERWORLD' && typeof drawOverworldCanvas === 'function') {
-      drawOverworldCanvas();
-    }
-    const obsKey = state.studio.selectedObstacleId;
-    const obs = OBSTACLE_DEFS[obsKey];
-    if (codeArea && obs) {
-      codeArea.value = `${obsKey}: { id: '${obs.id}', name: '${obs.name}', walkable: ${Boolean(obs.walkable)}, palette: ${JSON.stringify(obs.palette)}, grid: ${JSON.stringify(obs.grid)} },`;
-    }
-  } else if (mode === 'QUIZ_PIC') {
-    const qIdx = Number(state.studio.selectedQuizPicIndex) || 0;
-    if (livePrev) livePrev.innerHTML = renderQuizPicSVG(qIdx);
-    const qObj = (typeof VISUAL_QUESTIONS !== 'undefined') ? VISUAL_QUESTIONS[qIdx] : null;
-    if (codeArea && qObj && qObj.pixelArt) {
-      codeArea.value = `{ type: '${qObj.type}', difficulty: ${qObj.difficulty || 1}, q: ${JSON.stringify(qObj.q)}, options: ${JSON.stringify(qObj.options)}, answer: ${qObj.answer || 0},\n  pixelArt: { palette: ${JSON.stringify(qObj.pixelArt.palette)}, grid: ${JSON.stringify(qObj.pixelArt.grid)} } },`;
-    }
-  } else {
-    if (typeof _monsterOffscreenCanvasCache !== 'undefined') {
-      delete _monsterOffscreenCanvasCache[state.studio.selectedMonsterId];
-    }
-    if (livePrev) livePrev.innerHTML = renderMonsterSVG(state.studio.selectedMonsterId);
-    if (typeof refreshTitleScreenSprites === 'function') refreshTitleScreenSprites();
-    if (state.enemy) document.getElementById('enemySpriteWrapper').innerHTML = renderMonsterSVG(state.enemy);
-    if (state.dex?.length > 0) document.getElementById('playerSpriteWrapper').innerHTML = renderMonsterSVG(getActivePlayer());
-
-    if (codeArea && typeof MONSTER_SPECIES !== 'undefined') {
-      const monId = state.studio.selectedMonsterId;
-      const art = getActiveStudioTargetArt();
-      if (monId && art) {
-        const paletteStr = Object.entries(art.palette || {})
-          .map(([k, v]) => `${k}: '${v}'`)
-          .join(', ');
-        const gridStr = (art.grid || [])
-          .map(row => `"${row}"`)
-          .join(',');
-        codeArea.value = `${monId}: { palette: { ${paletteStr} }, grid: [${gridStr}] },`;
-      }
-    }
+  if (ta) {
+    ta.value = JSON.stringify(list, null, 2);
   }
 }
 
 function initQuestionEditor() {
-  document.getElementById('openEditorBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    syncJsonTextarea();
-    document.getElementById('editorModal')?.classList.remove('hidden');
-    document.getElementById('editorModal')?.classList.add('flex');
-  });
-  document.getElementById('closeEditorBtn')?.addEventListener('click', () => {
-    sfx.blip();
-    document.getElementById('editorModal')?.classList.add('hidden');
-    document.getElementById('editorModal')?.classList.remove('flex');
-    if (typeof saveGameProgress === 'function') saveGameProgress();
-  });
+  const modal = document.getElementById('editorModal');
+  const openBtn = document.getElementById('openEditorBtn');
+  const closeBtn = document.getElementById('closeEditorBtn');
+  const form = document.getElementById('addQuestionForm');
+  const statusMsg = document.getElementById('editorStatusMsg');
+  const jsonTa = document.getElementById('jsonBankTextarea');
 
-  document.getElementById('addQuestionForm')?.addEventListener('submit', (e) => {
-    e.preventDefault();
-    state.questions.unshift({
-      type: document.getElementById('qTypeSelect').value,
-      difficulty: parseInt(document.getElementById('qDiffSelect').value, 10) || 2,
-      q: document.getElementById('qPromptInput').value.trim(),
-      options: [
-        document.getElementById('qOpt0').value.trim(),
-        document.getElementById('qOpt1').value.trim(),
-        document.getElementById('qOpt2').value.trim(),
-        document.getElementById('qOpt3').value.trim()
-      ],
-      answer: 0
+  if (openBtn && modal) {
+    openBtn.addEventListener('click', () => {
+      if (typeof sfx !== 'undefined') sfx.blip();
+      if (statusMsg) statusMsg.textContent = '';
+      syncQuestionEditorUI();
+      modal.classList.remove('hidden');
+      modal.classList.add('flex');
     });
-    sfx.attackHit(true);
-    e.target.reset();
-    syncJsonTextarea();
-    if (typeof saveGameProgress === 'function') saveGameProgress();
-  });
-}
+  }
 
-function syncJsonTextarea() {
-  const jsonArea = document.getElementById('jsonBankTextarea');
-  if (jsonArea) jsonArea.value = JSON.stringify(state.questions, null, 2);
-  const countEl = document.getElementById('totalQuestionsCount');
-  if (countEl) countEl.textContent = `${state.questions.length} Questions`;
+  if (closeBtn && modal) {
+    closeBtn.addEventListener('click', () => {
+      if (typeof sfx !== 'undefined') sfx.blip();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+    });
+  }
+
+  if (form) {
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const qType = document.getElementById('qTypeSelect')?.value || 'NORMAL';
+      const qDiff = Number(document.getElementById('qDiffSelect')?.value) || 2;
+      const prompt = (document.getElementById('qPromptInput')?.value || '').trim();
+      const opt0 = (document.getElementById('qOpt0')?.value || '').trim();
+      const opt1 = (document.getElementById('qOpt1')?.value || '').trim();
+      const opt2 = (document.getElementById('qOpt2')?.value || '').trim();
+      const opt3 = (document.getElementById('qOpt3')?.value || '').trim();
+
+      if (!prompt || !opt0 || !opt1 || !opt2 || !opt3) return;
+
+      if (!window.state) window.state = {};
+      if (!Array.isArray(window.state.questions)) window.state.questions = [];
+
+      const newEntry = {
+        type: qType,
+        diff: qDiff,
+        q: prompt,
+        options: [opt0, opt1, opt2, opt3],
+        answer: 0,
+        a: 0
+      };
+
+      window.state.questions.unshift(newEntry);
+      syncQuestionEditorUI();
+      if (typeof saveGameProgress === 'function') saveGameProgress(false);
+      if (typeof sfx !== 'undefined') sfx.captureFanfare();
+
+      form.reset();
+      const diffSel = document.getElementById('qDiffSelect');
+      if (diffSel) diffSel.value = '2';
+
+      if (statusMsg) {
+        statusMsg.textContent = `ADDED ${qType} (Lv${qDiff}) QUESTION!`;
+        setTimeout(() => { statusMsg.textContent = ''; }, 2500);
+      }
+    });
+  }
+
+  if (jsonTa) {
+    jsonTa.addEventListener('change', () => {
+      try {
+        const parsed = JSON.parse(jsonTa.value);
+        if (Array.isArray(parsed) && parsed.length > 0 && parsed.every(item => item && typeof item.q === 'string' && Array.isArray(item.options))) {
+          window.state.questions = parsed;
+          syncQuestionEditorUI();
+          if (typeof saveGameProgress === 'function') saveGameProgress(false);
+          if (typeof sfx !== 'undefined') sfx.blip();
+          if (statusMsg) {
+            statusMsg.textContent = 'UPDATED QUESTION BANK FROM JSON!';
+            setTimeout(() => { statusMsg.textContent = ''; }, 2500);
+          }
+        }
+      } catch (err) {
+        if (statusMsg) {
+          statusMsg.textContent = 'INVALID JSON FORMAT!';
+          setTimeout(() => { statusMsg.textContent = ''; }, 2500);
+        }
+      }
+    });
+  }
+
+  syncQuestionEditorUI();
 }

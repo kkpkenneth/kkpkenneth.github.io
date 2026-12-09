@@ -159,9 +159,9 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "....kkkkkkkk....",
       "...kkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
-      "..kkk......kkk..",
-      ".kkk........kk..",
-      ".kk.............",
+      ".kkkkksssskkkk..",
+      "kkk..........kk.",
+      "kk............k.",
       "................",
       "................"
     ],
@@ -170,8 +170,8 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "...kkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
       ".kkkkkkkkkkkkk..",
-      ".kkkkkkkkkkkk...",
-      "..kkkkkkkkkk....",
+      "kkkkkkkkkkkkkk..",
+      "kk.kkkkkkkkkk...",
       "................",
       "................"
     ],
@@ -179,9 +179,9 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "....kkkkkkkk....",
       "...kkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
-      "...kkkk..kkkkk..",
-      "..........kkkk..",
-      "...........kkk..",
+      "...sssskkkkkkk..",
+      "..........kkkkk.",
+      "...........kkkk.",
       "................",
       "................"
     ]
@@ -190,21 +190,21 @@ const PLAYER_HAIRCUT_OVERLAYS = {
     label: 'Brock (Spiky)',
     down: [
       "..k..k..k..k....",
-      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
-      "..kkkkkkkkkkkk..",
-      "...kk......kk...",
+      "..kkksskksskkk..",
+      "...k........k...",
       "................",
       "................",
       "................"
     ],
     up: [
       "..k..k..k..k....",
-      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
       "..kkkkkkkkkkkk..",
       "...kkkkkkkkkk...",
-      "................",
+      "...kkkkkkkkkk...",
       "................",
       "................"
     ],
@@ -212,8 +212,8 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "...k..k..k..k...",
       "..kkkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
-      "...kkkk..kkkk...",
-      "................",
+      "...sskkkkkkkk...",
+      ".........kkkk...",
       "................",
       "................",
       "................"
@@ -225,7 +225,7 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "....wwwwwwww....",
       "...wwwwwwwwww...",
       "..kkkkkkkkkkkk..",
-      "..kk........kk..",
+      "..kkksssssskkk..",
       "..kk........kk..",
       "..kk........kk..",
       "..kk........kk..",
@@ -245,7 +245,7 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "....wwwwwwww....",
       "...wwwwwwwwww...",
       "..kkkkkkkkkkkk..",
-      "......kkkkkkkk..",
+      "...sskkkkkkkkk..",
       ".......kkkkkkk..",
       ".......kkkkkkk..",
       ".......kkkkkk...",
@@ -258,8 +258,8 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "....kkkkkkkk....",
       "...kkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
-      "..kkk......kkk..",
-      "..kk........kk..",
+      "..kkkkssssskkk..",
+      "..kkk.......kk..",
       "..kk........kk..",
       "..kk........kk..",
       ".kkk........kkk."
@@ -278,7 +278,7 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "....kkkkkkkk....",
       "...kkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
-      ".....kkkkkkkkk..",
+      "...sskkkkkkkkk..",
       "......kkkkkkkk..",
       "......kkkkkkkk..",
       ".......kkkkkkk..",
@@ -291,11 +291,11 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       "....kkkkkkkk....",
       "...kkkkkkkkkk...",
       ".kkkkkkkkkkkkkk.",
-      ".kk..........kk.",
+      ".kkksssssssskkk.",
       "kk............kk",
       "kk............kk",
-      ".k............k.",
-      "................"
+      "kk............kk",
+      ".k............k."
     ],
     up: [
       "....kkkkkkkk....",
@@ -303,32 +303,239 @@ const PLAYER_HAIRCUT_OVERLAYS = {
       ".kkkkkkkkkkkkkk.",
       "kkkkkkkkkkkkkkkk",
       "kk.kkkkkkkkkk.kk",
-      "kk..kkkkkkkk..kk",
-      ".k............k.",
-      "................"
+      "kk.kkkkkkkkkk.kk",
+      "kk............kk",
+      ".k............k."
     ],
     left: [
       "....kkkkkkkk....",
       "...kkkkkkkkkk...",
       "..kkkkkkkkkkkk..",
-      "......kkkkkkkk..",
+      "...sskkkkkkkkk..",
+      ".......kkkkkkk..",
       "........kkkkkk..",
       ".........kkkk...",
-      "................",
       "................"
     ]
   }
 };
 
 const PLAYER_OUTFIT_PALETTES = {
-  classic:  { label: 'Classic Trainer',   r: '#dc2626', w: '#ffffff', j: '#2563eb', y: '#facc15', p: '#1e3a8a' },
-  kimono:   { label: 'Japanese Kimono',   r: '#1e3a8a', w: '#f8fafc', j: '#312e81', y: '#f59e0b', p: '#1e1b4b' },
-  hanfu:    { label: 'Chinese Hanfu',     r: '#b91c1c', w: '#fef08a', j: '#dc2626', y: '#10b981', p: '#991b1b' },
-  hanbok:   { label: 'Korean Hanbok',     r: '#ec4899', w: '#ffffff', j: '#38bdf8', y: '#f43f5e', p: '#0284c7' },
-  kilt:     { label: 'Scottish Kilt',     r: '#15803d', w: '#f8fafc', j: '#1e293b', y: '#dc2626', p: '#166534' },
-  poncho:   { label: 'Mexican Poncho',    r: '#ea580c', w: '#fef08a', j: '#c2410c', y: '#14b8a6', p: '#78350f' },
-  dashiki:  { label: 'African Dashiki',   r: '#ca8a04', w: '#fef08a', j: '#15803d', y: '#ef4444', p: '#78350f' },
-  sherwani: { label: 'Indian Sherwani',   r: '#6b21a8', w: '#fde047', j: '#7e22ce', y: '#facc15', p: '#581c87' }
+  classic:  { label: 'Classic Trainer',   r: '#dc2626', w: '#ffffff', j: '#2563eb', y: '#facc15', p: '#1e3a8a', c: '#06b6d4' },
+  kimono:   { label: 'Japanese Kimono',   r: '#dc2626', w: '#f8fafc', j: '#1e3a8a', y: '#f59e0b', p: '#1e1b4b', c: '#38bdf8' },
+  hanfu:    { label: 'Chinese Hanfu',     r: '#dc2626', w: '#fef08a', j: '#b91c1c', y: '#facc15', p: '#991b1b', c: '#10b981' },
+  hanbok:   { label: 'Korean Hanbok',     r: '#f472b6', w: '#ffffff', j: '#38bdf8', y: '#e11d48', p: '#0284c7', c: '#fbcfe8' },
+  kilt:     { label: 'Scottish Kilt',     r: '#dc2626', w: '#f8fafc', j: '#15803d', y: '#facc15', p: '#1e293b', c: '#166534' },
+  poncho:   { label: 'Mexican Poncho',    r: '#dc2626', w: '#fef3c7', j: '#ea580c', y: '#facc15', p: '#451a03', c: '#14b8a6' },
+  dashiki:  { label: 'African Dashiki',   r: '#dc2626', w: '#fef08a', j: '#d97706', y: '#facc15', p: '#15803d', c: '#78350f' },
+  sherwani: { label: 'Indian Sherwani',   r: '#9333ea', w: '#f8fafc', j: '#6b21a8', y: '#facc15', p: '#581c87', c: '#fde047' }
+};
+
+// 7-row lower body designs (rows 8..14 on down/left, rows 7..13 on up)
+const PLAYER_OUTFIT_BODIES = {
+  kimono: {
+    down: [
+      "..jjjjwwjjjjjj..",
+      ".jjjjjwwjjjjjjj.",
+      ".jjjyyyyyyyyjjj.",
+      "..jjrrryyrrrjj..",
+      "...pppppppppp...",
+      "...pppppppppp...",
+      "....www..www...."
+    ],
+    up: [
+      "..jjjjjjjjjjjj..",
+      ".jjjjjjjjjjjjjj.",
+      ".jjjyyrrrryyjjj.",
+      "..jjyyyyyyyyjj..",
+      "...pppppppppp...",
+      "...pppppppppp...",
+      "....www..www...."
+    ],
+    left: [
+      "...jjwwjjjjj....",
+      "..jjjjwwjjjjj...",
+      "..jjyyyyyyyyj...",
+      "...jryyyyyyrj...",
+      "....pppppppp....",
+      "....pppppppp....",
+      "....www..www...."
+    ]
+  },
+  hanfu: {
+    down: [
+      "..rrrrwwrrrrrr..",
+      ".rrrrrccrrrrrrr.",
+      ".rrryyccyyrrrrr.",
+      "..rrwwccwwrrrr..",
+      "..rrrrccrrrrrr..",
+      "..wwwwccwwwwww..",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "..rrrrrrrrrrrr..",
+      ".rrrrrrrrrrrrrr.",
+      ".rrrccccccccrrr.",
+      "..rryyccccyyrr..",
+      "..rrrrccrrrrrr..",
+      "..wwwwwwwwwwww..",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "...rrwwrrrrr....",
+      "..rrrrccrrrrr...",
+      "..rryyccyyrrr...",
+      "...rwwccwwrr....",
+      "...rrrccrrrr....",
+      "...wwwwwwwww....",
+      "....bbb..bbb...."
+    ]
+  },
+  hanbok: {
+    down: [
+      "...rrrwwrrrrr...",
+      "..rrrrrryyrrrr..",
+      "..jjjjjjjjjjjj..",
+      ".jjjjppjjppjjjj.",
+      ".jjjpppjjpppjjj.",
+      ".pppppppppppppp.",
+      "....www..www...."
+    ],
+    up: [
+      "...rrrrrrrrrr...",
+      "..rrrrrrrrrrrr..",
+      "..jjjjjjjjjjjj..",
+      ".jjjjppjjppjjjj.",
+      ".jjjpppjjpppjjj.",
+      ".pppppppppppppp.",
+      "....www..www...."
+    ],
+    left: [
+      "....rrwwrrrr....",
+      "...rrrrryyrrr...",
+      "...jjjjjjjjjj...",
+      "..jjjppjjppjjj..",
+      "..jjpppjjpppjj..",
+      "..pppppppppppp..",
+      "....www..www...."
+    ]
+  },
+  kilt: {
+    down: [
+      "...pppwwppppp...",
+      "..ppppwwpppppp..",
+      "...pppwwppppp...",
+      "...rjrwwrjrjr...",
+      "...jrjwwjrjrj...",
+      "....www..www....",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "...pppppppppp...",
+      "..pppppppppppp..",
+      "...pppppppppp...",
+      "...rjrjrjrjrj...",
+      "...jrjrjrjrjr...",
+      "....www..www....",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "....ppwwpppp....",
+      "...pppwwppppp...",
+      "....ppwwpppp....",
+      "....rjrjrjrj....",
+      "....jrjrjrjr....",
+      "....www..www....",
+      "....bbb..bbb...."
+    ]
+  },
+  poncho: {
+    down: [
+      "..jjjjjjjjjjjj..",
+      ".jyyyyyyyyyyyyj.",
+      ".jccccccccccccj.",
+      ".jrrrrrrrrrrrrj.",
+      "..wwwwwwwwwwww..",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "..jjjjjjjjjjjj..",
+      ".jyyyyyyyyyyyyj.",
+      ".jccccccccccccj.",
+      ".jrrrrrrrrrrrrj.",
+      "..wwwwwwwwwwww..",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "...jjjjjjjjjj...",
+      "..jyyyyyyyyyyj..",
+      "..jccccccccccj..",
+      "..jrrrrrrrrrrj..",
+      "...wwwwwwwwww...",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ]
+  },
+  dashiki: {
+    down: [
+      "...jryyyyyyrj...",
+      "..jjjrywwyrjjj..",
+      "..jjjjryyrjjjj..",
+      "...jjjjrrjjjj...",
+      "...pypypypypy...",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ],
+    up: [
+      "...jjjjjjjjjj...",
+      "..jjjyyyyyyjjj..",
+      "..jjjryyyyrjjj..",
+      "...jjjjjjjjjj...",
+      "...pypypypypy...",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ],
+    left: [
+      "....ryyyyyyj....",
+      "...jjrywwyrjj...",
+      "...jjjryyrjjj...",
+      "....jjjrrjjj....",
+      "....pypypypy....",
+      "....ppp..ppp....",
+      "....bbb..bbb...."
+    ]
+  },
+  sherwani: {
+    down: [
+      "...jjjyyyyjjj...",
+      "..jjjjjyyjjjjj..",
+      "..jjjjjyyjjjjj..",
+      "...jjjjyyjjjj...",
+      "...yyyjyyjyyy...",
+      "....www..www....",
+      "....yyy..yyy...."
+    ],
+    up: [
+      "...jjjyyyyjjj...",
+      "..jjjjjjjjjjjj..",
+      "..jjjjjjjjjjjj..",
+      "...jjjjjjjjjj...",
+      "...yyyyyyyyyy...",
+      "....www..www....",
+      "....yyy..yyy...."
+    ],
+    left: [
+      "....jjyyyyjj....",
+      "...jjjjyyjjjj...",
+      "...jjjjyyjjjj...",
+      "....jjjyyjjj....",
+      "....yyyjjyyy....",
+      "....www..www....",
+      "....yyy..yyy...."
+    ]
+  }
 };
 
 function getPlayerAppearance() {
@@ -338,37 +545,62 @@ function getPlayerAppearance() {
   return { haircut: 'cap', hairColor: '#0f172a', skinColor: '#fed7aa', outfit: 'classic' };
 }
 
-function buildTrainerPixelGrid(baseGrid, haircut, dirKey) {
+function buildTrainerPixelGrid(baseGrid, haircut, dirKey, outfit = 'classic', isSurfing = false) {
   const rows = baseGrid.slice();
   const hc = PLAYER_HAIRCUT_OVERLAYS[haircut];
   if (!hc || haircut === 'cap') {
     // Classic cap: bake pixel hair sideburns/back directly into rows 3-4
     if (dirKey === 'up') {
       rows[3] = rows[3].replace(/b/g, 'k');
-      rows[4] = rows[4].replace(/b/g, 'k');
+      if (rows[4] && rows[4].includes('b')) rows[4] = rows[4].replace(/b/g, 'k');
     } else {
       rows[3] = rows[3].replace(/b/g, 'k');
     }
-    return rows;
+  } else {
+    const hairRows = hc[dirKey] || [];
+    // Merge hair pixels directly into the 16x16 bitmap and strip underlying cap pixels
+    for (let r = 0; r < 8; r++) {
+      const baseRow = rows[r] || '................';
+      const hairRow = hairRows[r] || '................';
+      let merged = '';
+      for (let c = 0; c < 16; c++) {
+        const hCh = hairRow.charAt(c);
+        let bCh = baseRow.charAt(c);
+        // Clear cap pixels on head rows (0-3) when using a non-cap haircut
+        if (r <= 3 && (bCh === 'r' || bCh === 'w' || bCh === 'b')) {
+          bCh = '.';
+        }
+        if (dirKey === 'up' && r === 4 && bCh === 'b') {
+          bCh = 'k';
+        }
+        let outCh = (hCh && hCh !== '.') ? hCh : bCh;
+        // Safety fill on row 3 (cols 3..12) so there is never a gap between hair and head
+        if (r === 3 && outCh === '.' && c >= 3 && c <= 12) {
+          outCh = (dirKey === 'up') ? 'k' : 's';
+        }
+        merged += outCh;
+      }
+      rows[r] = merged;
+    }
   }
 
-  const hairRows = hc[dirKey] || [];
-  // Merge hair pixels directly into the 16x16 bitmap and strip underlying cap pixels
-  for (let r = 0; r < 16; r++) {
-    const baseRow = rows[r] || '................';
-    const hairRow = hairRows[r] || '................';
-    let merged = '';
-    for (let c = 0; c < 16; c++) {
-      const hCh = hairRow.charAt(c);
-      let bCh = baseRow.charAt(c);
-      // Clear cap pixels on head rows (0-3) when using a non-cap haircut
-      if (r <= 3 && (bCh === 'r' || bCh === 'w' || bCh === 'b')) {
-        bCh = '.';
+  // Apply custom traditional outfit body geometry
+  const bodyDef = PLAYER_OUTFIT_BODIES[outfit];
+  if (bodyDef && bodyDef[dirKey]) {
+    const bodyRows = bodyDef[dirKey];
+    if (isSurfing) {
+      const startRow = (dirKey === 'down') ? 7 : 6;
+      for (let i = 0; i < 4; i++) {
+        if (bodyRows[i]) rows[startRow + i] = bodyRows[i];
       }
-      merged += (hCh && hCh !== '.') ? hCh : bCh;
+    } else {
+      const startRow = (dirKey === 'up') ? 7 : 8;
+      for (let i = 0; i < bodyRows.length && (startRow + i) < 16; i++) {
+        rows[startRow + i] = bodyRows[i];
+      }
     }
-    rows[r] = merged;
   }
+
   return rows;
 }
 
@@ -380,12 +612,12 @@ function renderPlayerPreviewOnCanvas(canvasEl) {
   const out = PLAYER_OUTFIT_PALETTES[app.outfit] || PLAYER_OUTFIT_PALETTES.classic;
   const pal = {
     r: out.r, w: out.w, s: app.skinColor || '#fed7aa', b: '#0f172a',
-    j: out.j, y: out.y, p: out.p, c: '#06b6d4', k: app.hairColor || '#0f172a'
+    j: out.j, y: out.y, p: out.p, c: out.c || '#06b6d4', k: app.hairColor || '#0f172a'
   };
   const sz = Math.min(canvasEl.width, canvasEl.height);
   const ox = Math.floor((canvasEl.width - sz) / 2);
   const oy = Math.floor((canvasEl.height - sz) / 2);
-  const mergedGrid = buildTrainerPixelGrid(CHAR_BITMAPS.TRAINER_DOWN, app.haircut, 'down');
+  const mergedGrid = buildTrainerPixelGrid(CHAR_BITMAPS.TRAINER_DOWN, app.haircut, 'down', app.outfit, false);
   drawBitmap16(ctx, mergedGrid, pal, ox, oy, sz, false);
 }
 
@@ -540,7 +772,7 @@ function drawPlayerTrainerSprite(ctx, p, theme, standingTile) {
     j: outfitPal.j,
     y: outfitPal.y,
     p: outfitPal.p,
-    c: '#06b6d4',
+    c: isSurfing ? '#06b6d4' : (outfitPal.c || '#06b6d4'),
     k: app.hairColor || '#0f172a'
   };
 
@@ -559,7 +791,7 @@ function drawPlayerTrainerSprite(ctx, p, theme, standingTile) {
     flipX = true;
   }
 
-  const mergedGrid = buildTrainerPixelGrid(grid, app.haircut, hairDirKey);
+  const mergedGrid = buildTrainerPixelGrid(grid, app.haircut, hairDirKey, app.outfit, isSurfing);
   drawBitmap16(ctx, mergedGrid, palette, px, py, TILE_SIZE, flipX);
 
   if (standingTile === 'G') {

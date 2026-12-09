@@ -250,7 +250,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   CHINA: [
     { monsterId: 'kubfu',        name: 'WUSHU KUBFU',           x: 10, y: 8,  fact: "(Kubfu trains rigorously in martial arts high in the misty mountain temples!)" },
     { monsterId: 'urshifu',      name: 'WUSHU URSHIFU',         x: 16, y: 8,  fact: "(Urshifu masters both the single-strike and rapid-strike kung fu styles!)" },
-    { monsterId: 'ting_lu',      name: 'RUIN TING-LU',          x: 13, y: 14, fact: "(Ting-Lu's ancient bronze vessel can cleave 150-foot fissures into the earth!)" }
+    { monsterId: 'ting_lu',      name: 'RUIN TING-LU',          x: 15, y: 14, fact: "(Ting-Lu's ancient bronze vessel can cleave 150-foot fissures into the earth!)" }
   ],
   TAIWAN: [
     { monsterId: 'ogerpon',      name: 'MASK OGERPON',          x: 10, y: 8,  fact: "(Ogerpon dances among the mountain blossoms wearing its sparkling Teal Mask!)" }

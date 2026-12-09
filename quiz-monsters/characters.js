@@ -62,11 +62,11 @@ const CHAR_BITMAPS = {
   NPC: [
     "....hhhhhhhh....",
     "...hhhhhhhhhh...",
-    "...hhhhhhhhhh...",
-    "...bbbbbbbbbb...",
-    "...ssssssssss...",
-    "...ssbbssbbss...",
-    "...ssssssssss...",
+    "...kkhhhhhhkk...",
+    "..kkbbbbbbbbkk..",
+    "..kksssssssskk..",
+    "..kkssbbssbbkk..",
+    "...kssssssssk...",
     "....ssssssss....",
     "...cccccccccc...",
     "..cccccccccccc..",
@@ -133,6 +133,261 @@ const CHAR_BITMAPS = {
     "................"
   ]
 };
+
+
+const NPC_HAIR_PALETTE = [
+  '#1e293b', '#451a03', '#78350f', '#b45309', '#f59e0b', '#dc2626', '#334155', '#0f172a'
+];
+
+function getNPCHairColor(npc) {
+  if (!npc) return '#451a03';
+  if (npc.hairColor) return npc.hairColor;
+  const lowerId = (npc.id || '').toLowerCase();
+  let hash = 0;
+  for (let i = 0; i < lowerId.length; i++) hash = (hash * 37 + lowerId.charCodeAt(i)) % 991;
+  return NPC_HAIR_PALETTE[hash % NPC_HAIR_PALETTE.length];
+}
+
+const PLAYER_HAIRCUT_OVERLAYS = {
+  cap: {
+    label: 'Classic Cap',
+    down: [], up: [], left: []
+  },
+  misty: {
+    label: 'Misty (Side Ponytail)',
+    down: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkk......kkk..",
+      ".kkk........kk..",
+      ".kk.............",
+      "................",
+      "................"
+    ],
+    up: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      ".kkkkkkkkkkkkk..",
+      ".kkkkkkkkkkkk...",
+      "..kkkkkkkkkk....",
+      "................",
+      "................"
+    ],
+    left: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "...kkkk..kkkkk..",
+      "..........kkkk..",
+      "...........kkk..",
+      "................",
+      "................"
+    ]
+  },
+  brock: {
+    label: 'Brock (Spiky)',
+    down: [
+      "..k..k..k..k....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kk......kk...",
+      "................",
+      "................",
+      "................"
+    ],
+    up: [
+      "..k..k..k..k....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkk...",
+      "................",
+      "................",
+      "................"
+    ],
+    left: [
+      "...k..k..k..k...",
+      "..kkkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "...kkkk..kkkk...",
+      "................",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  dawn: {
+    label: 'Dawn (Long + Beanie)',
+    down: [
+      "....wwwwwwww....",
+      "...wwwwwwwwww...",
+      "..kkkkkkkkkkkk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..kk........kk.."
+    ],
+    up: [
+      "....wwwwwwww....",
+      "...wwwwwwwwww...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "...kkkkkkkkkk..."
+    ],
+    left: [
+      "....wwwwwwww....",
+      "...wwwwwwwwww...",
+      "..kkkkkkkkkkkk..",
+      "......kkkkkkkk..",
+      ".......kkkkkkk..",
+      ".......kkkkkkk..",
+      ".......kkkkkk...",
+      "................"
+    ]
+  },
+  cynthia: {
+    label: 'Cynthia (Long Flowing)',
+    down: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkk......kkk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      "..kk........kk..",
+      ".kkk........kkk."
+    ],
+    up: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      "..kkkkkkkkkkkk..",
+      ".kkkkkkkkkkkkkk.",
+      ".kkkkkkkkkkkkkk."
+    ],
+    left: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      ".....kkkkkkkkk..",
+      "......kkkkkkkk..",
+      "......kkkkkkkk..",
+      ".......kkkkkkk..",
+      ".......kkkkkk..."
+    ]
+  },
+  twintails: {
+    label: 'Twin Tails',
+    down: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      ".kkkkkkkkkkkkkk.",
+      ".kk..........kk.",
+      "kk............kk",
+      "kk............kk",
+      ".k............k.",
+      "................"
+    ],
+    up: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      ".kkkkkkkkkkkkkk.",
+      "kkkkkkkkkkkkkkkk",
+      "kk.kkkkkkkkkk.kk",
+      "kk..kkkkkkkk..kk",
+      ".k............k.",
+      "................"
+    ],
+    left: [
+      "....kkkkkkkk....",
+      "...kkkkkkkkkk...",
+      "..kkkkkkkkkkkk..",
+      "......kkkkkkkk..",
+      "........kkkkkk..",
+      ".........kkkk...",
+      "................",
+      "................"
+    ]
+  }
+};
+
+const PLAYER_OUTFIT_PALETTES = {
+  classic:  { label: 'Classic Trainer',   r: '#dc2626', w: '#ffffff', j: '#2563eb', y: '#facc15', p: '#1e3a8a' },
+  kimono:   { label: 'Japanese Kimono',   r: '#1e3a8a', w: '#f8fafc', j: '#312e81', y: '#f59e0b', p: '#1e1b4b' },
+  hanfu:    { label: 'Chinese Hanfu',     r: '#b91c1c', w: '#fef08a', j: '#dc2626', y: '#10b981', p: '#991b1b' },
+  hanbok:   { label: 'Korean Hanbok',     r: '#ec4899', w: '#ffffff', j: '#38bdf8', y: '#f43f5e', p: '#0284c7' },
+  kilt:     { label: 'Scottish Kilt',     r: '#15803d', w: '#f8fafc', j: '#1e293b', y: '#dc2626', p: '#166534' },
+  poncho:   { label: 'Mexican Poncho',    r: '#ea580c', w: '#fef08a', j: '#c2410c', y: '#14b8a6', p: '#78350f' },
+  dashiki:  { label: 'African Dashiki',   r: '#ca8a04', w: '#fef08a', j: '#15803d', y: '#ef4444', p: '#78350f' },
+  sherwani: { label: 'Indian Sherwani',   r: '#6b21a8', w: '#fde047', j: '#7e22ce', y: '#facc15', p: '#581c87' }
+};
+
+function getPlayerAppearance() {
+  if (typeof state !== 'undefined' && state && state.playerAppearance) {
+    return state.playerAppearance;
+  }
+  return { haircut: 'cap', hairColor: '#0f172a', skinColor: '#fed7aa', outfit: 'classic' };
+}
+
+function buildTrainerPixelGrid(baseGrid, haircut, dirKey) {
+  const rows = baseGrid.slice();
+  const hc = PLAYER_HAIRCUT_OVERLAYS[haircut];
+  if (!hc || haircut === 'cap') {
+    // Classic cap: bake pixel hair sideburns/back directly into rows 3-4
+    if (dirKey === 'up') {
+      rows[3] = rows[3].replace(/b/g, 'k');
+      rows[4] = rows[4].replace(/b/g, 'k');
+    } else {
+      rows[3] = rows[3].replace(/b/g, 'k');
+    }
+    return rows;
+  }
+
+  const hairRows = hc[dirKey] || [];
+  // Merge hair pixels directly into the 16x16 bitmap and strip underlying cap pixels
+  for (let r = 0; r < 16; r++) {
+    const baseRow = rows[r] || '................';
+    const hairRow = hairRows[r] || '................';
+    let merged = '';
+    for (let c = 0; c < 16; c++) {
+      const hCh = hairRow.charAt(c);
+      let bCh = baseRow.charAt(c);
+      // Clear cap pixels on head rows (0-3) when using a non-cap haircut
+      if (r <= 3 && (bCh === 'r' || bCh === 'w' || bCh === 'b')) {
+        bCh = '.';
+      }
+      merged += (hCh && hCh !== '.') ? hCh : bCh;
+    }
+    rows[r] = merged;
+  }
+  return rows;
+}
+
+function renderPlayerPreviewOnCanvas(canvasEl) {
+  if (!canvasEl) return;
+  const ctx = canvasEl.getContext('2d');
+  ctx.clearRect(0, 0, canvasEl.width, canvasEl.height);
+  const app = getPlayerAppearance();
+  const out = PLAYER_OUTFIT_PALETTES[app.outfit] || PLAYER_OUTFIT_PALETTES.classic;
+  const pal = {
+    r: out.r, w: out.w, s: app.skinColor || '#fed7aa', b: '#0f172a',
+    j: out.j, y: out.y, p: out.p, c: '#06b6d4', k: app.hairColor || '#0f172a'
+  };
+  const sz = Math.min(canvasEl.width, canvasEl.height);
+  const ox = Math.floor((canvasEl.width - sz) / 2);
+  const oy = Math.floor((canvasEl.height - sz) / 2);
+  const mergedGrid = buildTrainerPixelGrid(CHAR_BITMAPS.TRAINER_DOWN, app.haircut, 'down');
+  drawBitmap16(ctx, mergedGrid, pal, ox, oy, sz, false);
+}
 
 function drawBitmap16(ctx, grid, palette, dx, dy, size = TILE_SIZE, flipX = false) {
   const scale = size / 16;
@@ -234,6 +489,7 @@ function drawNPCSprite(ctx, npc, playerWorld, isFacingThisNpc, animTick) {
     h: npc.hatColor || '#1e3a8a',
     c: npc.shirtColor || '#60a5fa',
     s: skinHex,
+    k: getNPCHairColor(npc),
     b: '#0f172a'
   };
   drawBitmap16(ctx, CHAR_BITMAPS.NPC, palette, nx, ny, TILE_SIZE, false);
@@ -249,17 +505,19 @@ function drawOverworldPokemonNPC(ctx, pNpc, playerWorld, isFacingThisPoke, animT
     : (typeof DEFAULT_MONSTER_PIXELS !== 'undefined' ? DEFAULT_MONSTER_PIXELS[monKey] : null);
   if (!art || !art.grid) return;
 
-  const nx = pNpc.x * TILE_SIZE;
+  const basePx = (typeof pNpc.pixelX === 'number') ? pNpc.pixelX : (pNpc.x * TILE_SIZE);
+  const basePy = (typeof pNpc.pixelY === 'number') ? pNpc.pixelY : (pNpc.y * TILE_SIZE);
+  const nx = Math.round(basePx);
   const bobY = (animTick + pNpc.x) % 2 === 0 ? 0 : -2;
-  const ny = pNpc.y * TILE_SIZE + bobY;
+  const ny = Math.round(basePy) + bobY;
 
   ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-  ctx.fillRect(nx + 6, pNpc.y * TILE_SIZE + 26, 20, 4);
+  ctx.fillRect(nx + 6, Math.round(basePy) + 26, 20, 4);
 
-  drawBitmap16(ctx, art.grid, art.palette, nx, ny, TILE_SIZE, false);
+  drawBitmap16(ctx, art.grid, art.palette, nx, ny, TILE_SIZE, pNpc.roamDir === 'right');
 
   const dist = Math.abs(pNpc.x - playerWorld.gridX) + Math.abs(pNpc.y - playerWorld.gridY);
-  drawInteractionBubble(ctx, nx, pNpc.y * TILE_SIZE, isFacingThisPoke, dist, animTick, 'NOTE');
+  drawInteractionBubble(ctx, nx, Math.round(basePy), isFacingThisPoke, dist, animTick, 'NOTE');
 }
 
 function drawPlayerTrainerSprite(ctx, p, theme, standingTile) {
@@ -272,29 +530,37 @@ function drawPlayerTrainerSprite(ctx, p, theme, standingTile) {
   ctx.fillStyle = isSurfing ? 'rgba(56, 189, 248, 0.45)' : 'rgba(0,0,0,0.38)';
   ctx.fillRect(px + 4, shadowY + 26, 24, 4);
 
+  const app = getPlayerAppearance();
+  const outfitPal = PLAYER_OUTFIT_PALETTES[app.outfit] || PLAYER_OUTFIT_PALETTES.classic;
   const palette = {
-    r: '#dc2626',
-    w: '#ffffff',
-    s: '#fed7aa',
+    r: outfitPal.r,
+    w: outfitPal.w,
+    s: app.skinColor || '#fed7aa',
     b: '#0f172a',
-    j: '#2563eb',
-    y: '#facc15',
-    p: '#1e3a8a',
-    c: '#06b6d4'
+    j: outfitPal.j,
+    y: outfitPal.y,
+    p: outfitPal.p,
+    c: '#06b6d4',
+    k: app.hairColor || '#0f172a'
   };
 
   let grid = isSurfing ? CHAR_BITMAPS.TRAINER_SURF_DOWN : CHAR_BITMAPS.TRAINER_DOWN;
+  let hairDirKey = 'down';
   let flipX = false;
   if (p.dir === 'up') {
     grid = isSurfing ? CHAR_BITMAPS.TRAINER_SURF_UP : CHAR_BITMAPS.TRAINER_UP;
+    hairDirKey = 'up';
   } else if (p.dir === 'left') {
     grid = isSurfing ? CHAR_BITMAPS.TRAINER_SURF_LEFT : CHAR_BITMAPS.TRAINER_LEFT;
+    hairDirKey = 'left';
   } else if (p.dir === 'right') {
     grid = isSurfing ? CHAR_BITMAPS.TRAINER_SURF_LEFT : CHAR_BITMAPS.TRAINER_LEFT;
+    hairDirKey = 'left';
     flipX = true;
   }
 
-  drawBitmap16(ctx, grid, palette, px, py, TILE_SIZE, flipX);
+  const mergedGrid = buildTrainerPixelGrid(grid, app.haircut, hairDirKey);
+  drawBitmap16(ctx, mergedGrid, palette, px, py, TILE_SIZE, flipX);
 
   if (standingTile === 'G') {
     ctx.fillStyle = theme.grassTip;

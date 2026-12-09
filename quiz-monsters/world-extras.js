@@ -291,7 +291,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   ],
   SPAIN: [
     { monsterId: 'koraidon',     name: 'WINGED KING KORAIDON',  x: 13, y: 11, fact: "(Koraidon's ancient pulse powers its feathered crest with prehistoric strength!)" },
-    { monsterId: 'iron_jugulis', name: 'PARADOX IRON JUGULIS',  x: 20, y: 8,  fact: "(Iron Jugulis is a futuristic three-headed cyber-dragon that rules the skies!)" }
+    { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',        x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
   ],
   PORTUGAL: [
     { monsterId: 'roaring_moon', name: 'PARADOX ROARING MOON',  x: 13, y: 11, fact: "(Roaring Moon soars on crescent wings reminiscent of a primordial mega-dragon!)" }
@@ -371,7 +371,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
 
   // --- SOUTH AMERICA & ANTARCTICA ---
   ECUADOR: [
-    { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',        x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
+    { monsterId: 'iron_jugulis', name: 'PARADOX IRON JUGULIS',  x: 20, y: 8,  fact: "(Iron Jugulis is a futuristic three-headed cyber-dragon that rules the skies!)" }
   ],
   VOSTOK_DOME: [
     { monsterId: 'iron_bundle',  name: 'PARADOX IRON BUNDLE',   x: 10, y: 8,  fact: "(Iron Bundle skis across subglacial ice domes on cryogenic hydro-jets!)" },
@@ -515,5 +515,52 @@ const WATER_ENCOUNTERS_BY_MAP = {
     if (WORLD_MAPS[mapKey]) {
       WORLD_MAPS[mapKey].waterEncounters = WATER_ENCOUNTERS_BY_MAP[mapKey];
     }
+  });
+})();
+
+/********************************************************************
+ * NON-CATCHABLE INTERACTABLE FUN-FACT OVERWORLD POKEMON
+ * (Friendly roaming Pokemon that share regional/science facts)
+ ********************************************************************/
+const FUN_FACT_OVERWORLD_POKEMON_BY_MAP = {
+  VILLAGE:      [{ monsterId: 'eevee',      name: 'CURIOUS EEVEE',      x: 11, y: 11, fact: "EEVEE: (Eevee's unstable genetic code lets it adapt to eight different environments—just like evolutionary adaptive radiation!)" }],
+  FOREST:       [{ monsterId: 'butterfree', name: 'POLLINATOR BUTTERFREE', x: 11, y: 8, fact: "BUTTERFREE: (Butterflies taste nectar using chemoreceptors on their feet and help flowering plants reproduce through pollination!)" }],
+  HONG_KONG:    [{ monsterId: 'meowth',     name: 'LUCKY MEOWTH',       x: 10, y: 11, fact: "MEOWTH: (Did you know Hong Kong's Victoria Harbour is one of the deepest natural container ports in the world?)" }],
+  JAPAN:        [{ monsterId: 'pikachu',    name: 'FESTIVAL PIKACHU',   x: 16, y: 12, fact: "PIKACHU: (Electric eels and electric rays generate bioelectricity using specialized cells called electrocytes!)" }],
+  FRANCE:       [{ monsterId: 'smeargle',   name: 'ARTIST SMEARGLE',    x: 10, y: 11, fact: "SMEARGLE: (Impressionist painters in France studied how natural sunlight changes color perception throughout the day!)" }],
+  SPAIN:        [{ monsterId: 'lechonk',    name: 'TRUFFLE LECHONK',    x: 10, y: 12, fact: "LECHONK: (Iberian pigs forage on oak acorns in Spain's dehesa woodlands, which are rich in heart-healthy oleic acid!)" }],
+  CANADA:       [{ monsterId: 'bidoof',     name: 'BUILDER BIDOOF',     x: 16, y: 11, fact: "BIDOOF: (Beavers are keystone species—their wooden dams create wetland ponds that boost biodiversity and filter water!)" }],
+  MEXICO:       [{ monsterId: 'hawlucha',   name: 'LUCHADOR HAWLUCHA',  x: 16, y: 11, fact: "HAWLUCHA: (Mexico's Monarch Butterfly Biosphere Reserve hosts millions of butterflies migrating 4,000 km from Canada!)" }],
+  SOUTH_AFRICA: [{ monsterId: 'girafarig',  name: 'SAVANNA GIRAFARIG',  x: 10, y: 11, fact: "GIRAFARIG: (Giraffes have the exact same number of neck vertebrae as humans—just seven—only each bone is over 25 cm long!)" }],
+  BOTSWANA:     [{ monsterId: 'phanpy',     name: 'DELTA PHANPY',       x: 10, y: 11, fact: "PHANPY: (An elephant's trunk contains over 40,000 individual muscles and can pick up a single blade of grass!)" }],
+  AUSTRALIA:    [{ monsterId: 'komala',     name: 'SLEEPY KOMALA',      x: 11, y: 12, fact: "KOMALA: (Koalas sleep up to 18-20 hours a day because eucalyptus leaves are low in calories and take huge energy to digest!)" }],
+  NEW_ZEALAND:  [{ monsterId: 'wooloo',     name: 'FJORD WOOLOO',       x: 11, y: 12, fact: "WOOLOO: (New Zealand has roughly five sheep for every human resident, and wool fibers trap air pockets for natural insulation!)" }],
+  ECUADOR:      [{ monsterId: 'chatot',     name: 'MIMIC CHATOT',       x: 10, y: 11, fact: "CHATOT: (Parrots mimic human speech using a specialized vocal organ called the syrinx instead of human vocal cords!)" }],
+  PERU:         [{ monsterId: 'natu',       name: 'ANDEAN NATU',        x: 10, y: 11, fact: "NATU: (High in the Peruvian Andes, thinner air has lower oxygen pressure, so Andean birds evolved extra-efficient hemoglobin!)" }],
+  PARADISE_BAY: [{ monsterId: 'piplup',     name: 'EXPLORER PIPLUP',    x: 10, y: 11, fact: "PIPLUP: (Antarctic penguins huddle in rotating rings to cut heat loss in half during -50C blizzards!)" }]
+};
+
+(function registerFunFactOverworldPokemon() {
+  if (typeof WORLD_MAPS === 'undefined') return;
+  Object.keys(FUN_FACT_OVERWORLD_POKEMON_BY_MAP).forEach(mapKey => {
+    const mapObj = WORLD_MAPS[mapKey];
+    if (!mapObj) return;
+    if (!Array.isArray(mapObj.npcs)) mapObj.npcs = [];
+    FUN_FACT_OVERWORLD_POKEMON_BY_MAP[mapKey].forEach(item => {
+      const npcId = 'funfact_' + mapKey.toLowerCase() + '_' + item.monsterId;
+      if (mapObj.npcs.some(n => n.id === npcId)) return;
+      mapObj.npcs.push({
+        id: npcId,
+        name: item.name,
+        topic: 'FUN FACT POKEMON • FRIENDLY',
+        x: item.x,
+        y: item.y,
+        isMonster: true,
+        monsterId: item.monsterId,
+        isLegendary: false,
+        canRoam: true,
+        fact: item.fact
+      });
+    });
   });
 })();

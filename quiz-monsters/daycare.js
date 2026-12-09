@@ -309,7 +309,22 @@ function handleDaycareDittoInteraction(npc) {
   const baby = res.species;
   if (typeof sfx.transformEffect === 'function') sfx.transformEffect();
   else sfx.heal();
-  setTimeout(() => sfx.pokemonCry('ditto'), 260);
+  setTimeout(() => sfx.pokemonCry(partner.name || 'ditto'), 260);
+
+  // Momentarily transform Daycare Ditto's overworld sprite into your active partner
+  if (npc && partner && partner.id) {
+    const origMonsterId = npc.monsterId || 'ditto';
+    const origName = npc.name;
+    npc.monsterId = partner.id.toLowerCase();
+    npc.name = `DITTO (${partner.name})`;
+    if (npc._transformRevertTimer) clearTimeout(npc._transformRevertTimer);
+    npc._transformRevertTimer = setTimeout(() => {
+      npc.monsterId = origMonsterId;
+      npc.name = origName;
+      npc._transformRevertTimer = null;
+      if (typeof sfx !== 'undefined' && typeof sfx.pokemonCry === 'function') sfx.pokemonCry('ditto');
+    }, 1800);
+  }
 
   state.eggWorld = {
     active: true,
@@ -367,7 +382,6 @@ function finishEggHatchRegistration(anim) {
     if (typeof deduplicateDexKeepNewest === 'function') deduplicateDexKeepNewest(freshBaby);
   }
 
-  sfx.captureFanfare();
   setTimeout(() => sfx.pokemonCry(babySpecies.name), 480);
 
   const babyCall = getPokemonCallText(babySpecies.name);
@@ -523,8 +537,8 @@ function drawFollowingEggOnCanvas(ctx, animTick) {
         ctx.restore();
       };
 
-      const landY = cy - 5;
-      const startDropY = cy - 15;
+      const landY = cy + 6;
+      const startDropY = cy - 68;
 
       if (localMs < 450) {
         if (!anim.flags.ballDrop) {

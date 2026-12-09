@@ -640,6 +640,11 @@
       </div>
 
       <div class="flex flex-col gap-2.5 pt-1">
+        <button id="openCharCustomBtn" type="button" class="pixel-btn bg-amber-500 hover:bg-amber-400 text-slate-950 text-[9px] sm:text-[10px] p-2.5 font-bold flex items-center justify-between">
+          <span>CHARACTER CUSTOMIZER (HAIR &amp; OUTFITS)</span>
+          <span>&gt;</span>
+        </button>
+
         <button id="openSpriteStudioBtn" type="button" class="pixel-btn bg-pink-600 hover:bg-pink-500 text-white text-[9px] sm:text-[10px] p-2.5 font-bold flex items-center justify-between">
           <span>SPRITE &amp; OBSTACLE STUDIO</span>
           <span>&gt;</span>
@@ -668,6 +673,69 @@
           RESET ALL PROGRESS
         </button>
       </div>
+    </div>
+  </div>
+
+
+  <!-- MODAL 5B: CHARACTER CUSTOMIZER (HAIRCUTS & TRADITIONAL CLOTHING) -->
+  <div id="charCustomModal" class="fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-3">
+    <div class="w-full max-w-md retro-box p-4 sm:p-5 flex flex-col gap-3">
+      <div class="flex items-center justify-between border-b-2 border-slate-300 pb-2">
+        <h2 class="text-xs sm:text-sm font-bold text-slate-900">CHARACTER CUSTOMIZER</h2>
+        <button id="closeCharCustomBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
+      </div>
+
+      <div class="flex items-center justify-center bg-slate-900 border-2 border-slate-950 rounded p-3">
+        <canvas id="charCustomPreviewCanvas" width="64" height="64" class="w-16 h-16" style="image-rendering: pixelated;"></canvas>
+      </div>
+
+      <div class="flex flex-col gap-2 text-[9px] text-slate-900 font-bold">
+        <label>HAIRCUT:
+          <select id="charHaircutSelect" class="w-full mt-1 border-2 border-slate-800 rounded px-2 py-1.5 bg-white text-[9px]">
+            <option value="cap">Classic Cap (Red)</option>
+            <option value="misty">Misty (Side Ponytail)</option>
+            <option value="brock">Brock (Spiky)</option>
+            <option value="dawn">Dawn (Long + Beanie)</option>
+            <option value="cynthia">Cynthia (Long Flowing)</option>
+            <option value="twintails">Twin Tails</option>
+          </select>
+        </label>
+
+        <label>TRADITIONAL CLOTHING / OUTFIT:
+          <select id="charOutfitSelect" class="w-full mt-1 border-2 border-slate-800 rounded px-2 py-1.5 bg-white text-[9px]">
+            <option value="classic">Classic Trainer Jacket</option>
+            <option value="kimono">Japanese Kimono</option>
+            <option value="hanfu">Chinese Hanfu</option>
+            <option value="hanbok">Korean Hanbok</option>
+            <option value="kilt">Scottish Tartan Kilt</option>
+            <option value="poncho">Mexican Poncho</option>
+            <option value="dashiki">African Dashiki</option>
+            <option value="sherwani">Indian Sherwani / Saree</option>
+          </select>
+        </label>
+
+        <div class="grid grid-cols-2 gap-2">
+          <label>HAIR COLOR:
+            <input id="charHairColorInput" type="color" value="#f97316" class="w-full h-8 mt-1 border-2 border-slate-800 rounded cursor-pointer bg-white" />
+          </label>
+          <label>SKIN TONE:
+            <select id="charSkinSelect" class="w-full mt-1 border-2 border-slate-800 rounded px-2 py-1.5 bg-white text-[9px]">
+              <option value="#fde68a">Light Warm</option>
+              <option value="#fed7aa" selected>Peach</option>
+              <option value="#f5cba7">Light Tan</option>
+              <option value="#e59866">Medium Tan</option>
+              <option value="#ca8a5b">Olive / Bronze</option>
+              <option value="#a16236">Warm Brown</option>
+              <option value="#784212">Deep Brown</option>
+              <option value="#5c3317">Dark Espresso</option>
+            </select>
+          </label>
+        </div>
+      </div>
+
+      <button id="saveCharCustomBtn" type="button" class="pixel-btn bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] sm:text-[10px] p-2.5 font-bold">
+        APPLY &amp; SAVE LOOK
+      </button>
     </div>
   </div>
 
@@ -754,8 +822,8 @@
   </div>
 
   <!-- MODULAR SCRIPT LOAD ORDER -->
-  <script src="questions.js"></script>
-  <script src="visuals.js"></script>
+  <script src="questions.js?v=14"></script>
+  <script src="visuals.js?v=12"></script>
   <script src="monsters.js"></script>
   <script src="obstacles.js"></script>
   <script src="regions.js"></script>
@@ -776,8 +844,8 @@
   <script src="map-ui.js"></script>
   <script src="movement.js"></script>
   <script src="encounters.js"></script>
-  <script src="battle.js"></script>
-  <script src="studio.js"></script>
+  <script src="battle.js?v=11"></script>
+  <script src="studio.js?v=11"></script>
   <script src="audio.js"></script>
   <script src="characters.js"></script>
 
@@ -1119,7 +1187,7 @@
           mapObj.npcs.forEach(npc => {
             if (npc.isMonster || npc.monsterId) {
               const key = (npc.monsterId || npc.id || '').toLowerCase().replace(/^overworld_/, '');
-              if (key) areaEntries.set(key, npc.isLegendary ? 'LEGENDARY' : 'NPC');
+              if (key) areaEntries.set(key, npc.isLegendary ? 'OVERWORLD' : 'NPC');
             }
           });
         }
@@ -1170,7 +1238,7 @@
       const frag = document.createDocumentFragment();
       filtered.forEach(({ sp, sourceTag }) => {
         const isCaught = caughtSet.has(sp.id.toLowerCase());
-        const badgeClass = (sourceTag === 'LEGENDARY' || sourceTag === 'BOSS')
+        const badgeClass = (sourceTag === 'OVERWORLD' || sourceTag === 'LEGENDARY' || sourceTag === 'BOSS')
           ? 'bg-amber-400 text-slate-950'
           : (sourceTag === 'SURF' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-white');
 
@@ -1270,6 +1338,16 @@
         ])
       };
 
+      if (window.state.eggWorld && window.state.eggWorld.active) {
+        compactObj.e = [
+          window.state.eggWorld.speciesId,
+          window.state.eggWorld.speciesName,
+          window.state.eggWorld.steps || 0,
+          window.state.eggWorld.maxSteps || 100
+        ];
+      }
+
+      if (window.state.playerAppearance) compactObj.c = window.state.playerAppearance;
       if (customQ.length > 0) compactObj.q = customQ;
       if (Object.keys(modifiedPixels).length > 0) compactObj.p = modifiedPixels;
       if (Object.keys(modifiedObs).length > 0) compactObj.o = modifiedObs;
@@ -1353,6 +1431,32 @@
       const customOb = data.o || data.customObstacles;
       if (customOb && typeof OBSTACLE_DEFS !== 'undefined') {
         Object.assign(OBSTACLE_DEFS, customOb);
+      }
+
+      if (Array.isArray(data.e) && data.e.length >= 3) {
+        const [eId, eName, eSteps, eMax] = data.e;
+        window.state.eggWorld = {
+          active: true,
+          speciesId: eId,
+          speciesName: eName || String(eId || 'POKEMON').toUpperCase(),
+          steps: Number(eSteps) || 0,
+          maxSteps: Number(eMax) || 100,
+          gridX: window.state.partnerWorld ? window.state.partnerWorld.gridX : window.state.playerWorld.gridX,
+          gridY: window.state.partnerWorld ? window.state.partnerWorld.gridY : window.state.playerWorld.gridY,
+          startX: 0, startY: 0, targetX: 0, targetY: 0, pixelX: 0, pixelY: 0, hopOffsetY: 0
+        };
+        if (typeof syncEggBehindPartner === 'function') syncEggBehindPartner();
+      } else {
+        window.state.eggWorld = { active: false };
+      }
+
+      if (data.c && typeof data.c === 'object') {
+        window.state.playerAppearance = {
+          haircut: data.c.haircut || 'cap',
+          hairColor: data.c.hairColor || '#0f172a',
+          skinColor: data.c.skinColor || '#fed7aa',
+          outfit: data.c.outfit || 'classic'
+        };
       }
 
       return true;
@@ -1567,6 +1671,59 @@
         sfx.blip();
         settingsModal.classList.add('hidden');
         settingsModal.classList.remove('flex');
+      });
+
+      const charCustomModal = document.getElementById('charCustomModal');
+      const syncCharCustomUI = () => {
+        if (!window.state.playerAppearance) {
+          window.state.playerAppearance = { haircut: 'cap', hairColor: '#0f172a', skinColor: '#fed7aa', outfit: 'classic' };
+        }
+        const app = window.state.playerAppearance;
+        const hcSel = document.getElementById('charHaircutSelect');
+        const outSel = document.getElementById('charOutfitSelect');
+        const hcCol = document.getElementById('charHairColorInput');
+        const skSel = document.getElementById('charSkinSelect');
+        if (hcSel) hcSel.value = app.haircut || 'cap';
+        if (outSel) outSel.value = app.outfit || 'classic';
+        if (hcCol) hcCol.value = app.hairColor || '#0f172a';
+        if (skSel) skSel.value = app.skinColor || '#fed7aa';
+        if (typeof renderPlayerPreviewOnCanvas === 'function') {
+          renderPlayerPreviewOnCanvas(document.getElementById('charCustomPreviewCanvas'));
+        }
+      };
+      const updateCharFromInputs = () => {
+        if (!window.state.playerAppearance) window.state.playerAppearance = {};
+        window.state.playerAppearance.haircut = document.getElementById('charHaircutSelect')?.value || 'cap';
+        window.state.playerAppearance.outfit = document.getElementById('charOutfitSelect')?.value || 'classic';
+        window.state.playerAppearance.hairColor = document.getElementById('charHairColorInput')?.value || '#0f172a';
+        window.state.playerAppearance.skinColor = document.getElementById('charSkinSelect')?.value || '#fed7aa';
+        if (typeof renderPlayerPreviewOnCanvas === 'function') {
+          renderPlayerPreviewOnCanvas(document.getElementById('charCustomPreviewCanvas'));
+        }
+      };
+      ['charHaircutSelect', 'charOutfitSelect', 'charHairColorInput', 'charSkinSelect'].forEach(id => {
+        document.getElementById(id)?.addEventListener('change', updateCharFromInputs);
+        document.getElementById(id)?.addEventListener('input', updateCharFromInputs);
+      });
+      bindClick('openCharCustomBtn', () => {
+        sfx.blip();
+        settingsModal.classList.add('hidden');
+        settingsModal.classList.remove('flex');
+        syncCharCustomUI();
+        charCustomModal?.classList.remove('hidden');
+        charCustomModal?.classList.add('flex');
+      });
+      bindClick('closeCharCustomBtn', () => {
+        sfx.blip();
+        charCustomModal?.classList.add('hidden');
+        charCustomModal?.classList.remove('flex');
+      });
+      bindClick('saveCharCustomBtn', () => {
+        updateCharFromInputs();
+        saveGameProgress(false);
+        sfx.captureFanfare();
+        charCustomModal?.classList.add('hidden');
+        charCustomModal?.classList.remove('flex');
       });
 
       bindClick('openSpriteStudioBtn', () => {

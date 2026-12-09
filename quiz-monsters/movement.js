@@ -557,6 +557,7 @@ function overworldRenderLoop(now) {
       else if (state.keysHeld['ArrowRight'] || state.keysHeld['KeyD'] || state.keysHeld['right']) initiateOneBlockStep('right');
     }
 
+    updateRoamingOverworldPokemon(now);
     drawOverworldCanvas();
   }
   requestAnimationFrame(overworldRenderLoop);
@@ -582,5 +583,104 @@ function enterOverworldFromTitle() {
     if (typeof syncCanvasAspect === 'function') syncCanvasAspect();
     sfx.startBGM(state.currentMapId);
     updateOverworldHUD();
+  });
+}
+
+function updateRoamingOverworldPokemon(now) {
+  if (typeof getCurrentMap !== 'function' || state.screen !== 'OVERWORLD' || state.busy) return;
+  const mapObj = getCurrentMap();
+  if (!mapObj) return;
+
+  const list = [
+    ...(Array.isArray(mapObj.npcs) ? mapObj.npcs : []),
+    ...(Array.isArray(mapObj.pokeNpcs) ? mapObj.pokeNpcs : [])
+  ];
+
+  const p = state.playerWorld;
+  const pw = state.partnerWorld;
+  const ew = state.eggWorld;
+
+  list.forEach(npc => {
+    if (!npc || (!npc.isMonster && !npc.monsterId)) return;
+    if (npc.isDaycareDitto || npc.id === 'overworld_ditto_daycare') return;
+    const rawMonId = (typeof getCanonicalLegendaryId === 'function')
+      ? getCanonicalLegendaryId(npc)
+      : String(npc.monsterId || npc.speciesId || npc.id || '').toLowerCase().replace(/^overworld_/, '');
+    const isCatchableBoss = Boolean(
+      npc.isLegendary ||
+      npc.isUltraBeast ||
+      npc.isParadox ||
+      (typeof isLegendarySpeciesId === 'function' && isLegendarySpeciesId(rawMonId))
+    );
+    if (isCatchableBoss) return;
+    if (npc.canRoam === false) return;
+    if (typeof isNPCActiveOnMap === 'function' && !isNPCActiveOnMap(npc)) return;
+
+    if (npc.homeX === undefined) npc.homeX = npc.x;
+    if (npc.homeY === undefined) npc.homeY = npc.y;
+    if (npc.pixelX === undefined) npc.pixelX = npc.x * TILE_SIZE;
+    if (npc.pixelY === undefined) npc.pixelY = npc.y * TILE_SIZE;
+
+    if (npc._roamStepping) {
+      const elapsed = now - npc._roamStart;
+      const rawT = Math.min(1, Math.max(0, elapsed / 320));
+      const easedT = typeof easeInOutCubic === 'function' ? easeInOutCubic(rawT) : rawT;
+      npc.pixelX = npc._roamFromX + (npc._roamToX - npc._roamFromX) * easedT;
+      npc.pixelY = npc._roamFromY + (npc._roamToY - npc._roamFromY) * easedT;
+      if (rawT >= 1) {
+        npc.pixelX = npc._roamToX;
+        npc.pixelY = npc._roamToY;
+        npc._roamStepping = false;
+        npc._nextRoamAt = now + 2200 + Math.random() * 2400;
+      }
+      return;
+    }
+
+    if (!npc._nextRoamAt) {
+      npc._nextRoamAt = now + 1500 + Math.random() * 2500;
+      return;
+    }
+    if (now < npc._nextRoamAt) return;
+
+    const dirs = [
+      { dx: 0, dy: -1, d: 'up' },
+      { dx: 0, dy: 1,  d: 'down' },
+      { dx: -1, dy: 0, d: 'left' },
+      { dx: 1, dy: 0,  d: 'right' }
+    ];
+    for (let i = dirs.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [dirs[i], dirs[j]] = [dirs[j], dirs[i]];
+    }
+
+    let moved = false;
+    for (const step of dirs) {
+      const nx = npc.x + step.dx;
+      const ny = npc.y + step.dy;
+      if (Math.abs(nx - npc.homeX) > 2 || Math.abs(ny - npc.homeY) > 2) continue;
+      if (nx <= 1 || nx >= MAP_COLS - 2 || ny <= 1 || ny >= MAP_ROWS - 2) continue;
+      if (p && p.gridX === nx && p.gridY === ny) continue;
+      if (pw && pw.gridX === nx && pw.gridY === ny) continue;
+      if (ew && ew.active && ew.gridX === nx && ew.gridY === ny) continue;
+      const tile = getTileAt(nx, ny);
+      if (tile !== '.' && tile !== 'P' && tile !== 'G' && tile !== '~') continue;
+      if (isPortalTileOnCurrentMap(nx, ny)) continue;
+      if (isTileBlocked(nx, ny)) continue;
+
+      npc._roamFromX = npc.x * TILE_SIZE;
+      npc._roamFromY = npc.y * TILE_SIZE;
+      npc.x = nx;
+      npc.y = ny;
+      npc._roamToX = nx * TILE_SIZE;
+      npc._roamToY = ny * TILE_SIZE;
+      npc.roamDir = step.d;
+      npc._roamStart = now;
+      npc._roamStepping = true;
+      moved = true;
+      break;
+    }
+    if (!moved) {
+      npc._nextRoamAt = now + 1800 + Math.random() * 1800;
+    }
   });
 }

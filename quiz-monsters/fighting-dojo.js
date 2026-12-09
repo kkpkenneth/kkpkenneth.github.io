@@ -1,10 +1,11 @@
 /********************************************************************
  * fighting-dojo.js
- * Overworld Monuments Registry (3x3 / 48x48) + China Fighting Dojo
+ * Overworld Monuments Registry (4x4 / 64x64) + Fighting Dojo
  * + 2D Fighting Game Engine
  * Features:
  *  - MONUMENT_DEFS / DEFAULT_MONUMENT_DEFS editable in Sprite Studio
- *  - 3x3 (48x48 pixel) China Fighting Dojo placed in Vermilion Wall
+ *  - 4x4 (64x64 pixel) China Fighting Dojo placed in Vermilion Wall
+ *  - Twin-tile golden entrance portal right in front of grand doorway
  *  - 1P vs CPU & 2P PVP local multiplayer modes
  *  - Character Select restricted strictly to caught Fighting-type Pokemon
  *  - Full 2D combat: Left, Right, Jump, Duck, Short-Range & Long-Range
@@ -13,14 +14,15 @@
 const MONUMENT_DEFS = {
   fighting_dojo: {
     id: 'fighting_dojo',
-    name: 'China Fighting Dojo',
+    name: 'Fighting Dojo',
     mapId: 'CHINA',
-    tilesW: 3,
-    tilesH: 3,
-    size: 48,
-    x: 3,
-    y: 7,
-    doorX: 4,
+    tilesW: 4,
+    tilesH: 4,
+    size: 64,
+    x: 12,
+    y: 6,
+    doorX: 13,
+    doorW: 2,
     doorY: 10,
     palette: {
       p: '#dc2626',
@@ -31,54 +33,70 @@ const MONUMENT_DEFS = {
       t: '#94a3b8'
     },
     grid: [
-      "................................................",
-      ".......................ss.......................",
-      ".......................ss.......................",
-      "......................ssss......................",
-      "......................ssss......................",
-      "..................ssssssssssss..................",
-      "..................pppppppppppp..................",
-      "...............pdppdppdppdppdppdp...............",
-      "...............pdppdppdppdppdppdp...............",
-      "........ss.ppdppdppdppdppdppdppdppdpp.ss........",
-      "........sssspdppdppdppdppdppdppdppdpssss........",
-      ".........ssspdppdppdppdppdppdppdppdpsss.........",
-      "..........dddddddddddddddddddddddddddd..........",
-      ".............ppplllddllllllddlllppp.............",
-      ".............ppplllddssssssddlllppp.............",
-      ".............pppbbbddsbssbsddbbbppp.............",
-      ".............pppbsbddsbssbsddbsbppp.............",
-      ".............pppbbbddsbssbsddbbbppp.............",
-      ".............ppplllddssssssddlllppp.............",
-      ".............ppplllddllllllddlllppp.............",
-      "........ssssssssssssssssssssssssssssssss........",
-      "........pdppdppdppdppdppdppdppdppdppdppp........",
-      ".....pdppdppdppdppdppdppdppdppdppdppdppdppp.....",
-      "sss..pdppdppdppdppdppdppdppdppdppdppdppdppp..sss",
-      "sss..pdppdppdppdppdppdppdppdppdppdppdppdppp..sss",
-      "ssssspdppdppdppdppdppdppdppdppdppdppdppdpppsssss",
-      ".sssspdppdppdppdppdppdppdppdppdppdppdppdpppssss.",
-      ".ssssssssssssssssssssssssssssssssssssssssssssss.",
-      "...dddddddddddddddddddddddddddddddddddddddddd...",
-      ".....ppppdddddddpppddddddddddpppdddddddpppp.....",
-      ".....ppppdddsdddpppddddddddddpppdddsdddpppp.....",
-      ".....pdppllpppllpdpsssssssssspdpllpppllppdp.....",
-      ".....pdppllpspllpdpsbssppssbspdpllpspllppdp.....",
-      ".....pdppldpspdlpdpsssssssssspdpldpspdlppdp.....",
-      ".....pdppldpppdlpdpdbssssssbdpdpldpppdlppdp.....",
-      ".....pdppldsssdlpdpdbbbbbbbbdpdpldsssdlppdp.....",
-      ".....pdppldbsbdlpdpdbbbbbbbbdpdpldbsbdlppdp.....",
-      ".....pdppldbsbdlpdpdbbbbbbbbdpdpldbsbdlppdp.....",
-      ".....pdppldddddlpdpdbbbbbbbbdpdpldddddlppdp.....",
-      ".....pdpplllllllpdpdbbbbbbbbdpdplllllllppdp.....",
-      ".....pdpplllllllpdpdbbbbbbbbdpdplllllllppdp.....",
-      ".....pdpplllllllpdpdbbbbbbbbdpdplllllllppdp.....",
-      ".....pdpplllllllpdpdbbbbbbbbdpdplllllllppdp.....",
-      ".....ttttlllllllpppdbbbbbbbbdpppllllllltttt.....",
-      "...llttttllllllllltsssssssssstlllllllllttttll...",
-      "...ttttttttttttttttlllllllllltttttttttttttttt...",
-      "...tttttttttttttttttttttttttttttttttttttttttt...",
-      "...bbbbbbbbbbbbbbbtlllllllllltbbbbbbbbbbbbbbb..."
+      "................................................................",
+      "...............................ss...............................",
+      "...............................ss...............................",
+      "..............................ssss..............................",
+      "..............................ssss..............................",
+      ".............................ssssss.............................",
+      ".......................ssssssssssssssssss.......................",
+      ".......................pppppppppppppppppp.......................",
+      ".................d.pdppdppdppdppppdppdppdppdp.d.................",
+      ".................d.pdppdppdppdppppdppdppdppdp.d.................",
+      "..........sss....d.pdppdppdppdppppdppdppdppdp.d....sss..........",
+      "..........sss.pppdppdppdppdppdppppdppdppdppdppdppp.sss..........",
+      "..........sssssppdppdppdppdppdppppdppdppdppdppdppsssss..........",
+      "...........ssssppdppdppdppdppdppppdppdppdppdppdppssss...........",
+      "...........ssssssssssssssssssssssssssssssssssssssssss...........",
+      ".............dddddddddddddddddddddddddddddddddddddd.............",
+      "................ppppddddddddddddddddddddddddpppp................",
+      "................pdpplllllddlsssssssslddlllllppdp................",
+      "................pdppdddddddlsbbbbbbsldddddddppdp................",
+      "................pdppdbsbdddlsbssssbsldddbsbdppdp................",
+      "................pdppdsssdddlsbsppsbsldddsssdppdp................",
+      "................pdppdbsbdddlsbssssbsldddbsbdppdp................",
+      "................pdppdddddddlsbbbbbbsldddddddppdp................",
+      "................pdsplsllsddssssssssssddsllslpsdp................",
+      "...............dddsddsddsddsddsddsddsddsddsddsddd...............",
+      "...........ssssssssssssssssssssssssssssssssssssssssss...........",
+      "...........pppdppdppdppdppdppdppppdppdppdppdppdppdppp...........",
+      "...........pppdppdppdppdppdppdppppdppdppdppdppdppdppp...........",
+      "sss....pdppdppdppdppdppdppdppdppppdppdppdppdppdppdppdppdp....sss",
+      "sss....pdppdppdppdppdppdppdppdppppdppdppdppdppdppdppdppdp....sss",
+      "sss....pdppdppdppdppdppdppdppdppppdppdppdppdppdppdppdppdp....sss",
+      "ssssssppdppdppdppdppdppdppdppdppppdppdppdppdppdppdppdppdppssssss",
+      ".sssssppdppdppdppdppdppdppdppdppppdppdppdppdppdppdppdppdppsssss.",
+      ".sssssppdppdppdppdppdppdppdppdppppdppdppdppdppdppdppdppdppsssss.",
+      ".ssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss.",
+      "....dddddddddddddddddddddddddddddddddddddddddddddddddddddddd....",
+      "....dddddddddddddddddddddddddddddddddddddddddddddddddddddddd....",
+      "......pppppdddddddddppppddddddddddddddddppppdddddddddppppp......",
+      "......pppppddddsddddppppddddddddddddddddppppddddsddddppppp......",
+      "......pdppplllssslllpdpplsssssssssssssslppdplllssslllpppdp......",
+      "......pdppplllpsplllpdpplsbbsbbbbbbsbbslppdplllpsplllpppdp......",
+      "......pdppplllpsplllpdpplsbsssbppbsssbslppdplllpsplllpppdp......",
+      "......pdppplllssslllpdpplsbbsbbbbbbsbbslppdplllssslllpppdp......",
+      "......pdpppldddpdddlpdpplsssssssssssssslppdpldddpdddlpppdp......",
+      "......pdpppldbbsbbdlpdppldssssssssssssdlppdpldbbsbbdlpppdp......",
+      "......pdpppldbbsbbdlpdppldssbbbbbbbbssdlppdpldbbsbbdlpppdp......",
+      "......pdpppldsssssdlpdppldssbbbbbbbbssdlppdpldsssssdlpppdp......",
+      "......pdpppldbbsbbdlpdppldbbbbbbbbbbbbdlppdpldbbsbbdlpppdp......",
+      "......pdpppldsssssdlpdppldbbbbbbbbbbbbdlppdpldsssssdlpppdp......",
+      "......pdpppldbbsbbdlpdppldbbbbbbbbbbbbdlppdpldbbsbbdlpppdp......",
+      "......pdpppldbbsbbdlpdppldbbbbbbbbbbbbdlppdpldbbsbbdlpppdp......",
+      "......pdpppldddddddlpdppldbbbbbbbbbbbbdlppdpldddddddlpppdp......",
+      "......pdppplllllllllpdppldbbbbbbbbbbbbdlppdplllllllllpppdp......",
+      "......pdppplllllllllpdppldbbbbbbbbbbbbdlppdplllllllllpppdp......",
+      "......pdppplllllllllpdppldbbbbbbbbbbbbdlppdplllllllllpppdp......",
+      "......pdpppllllllllllllpldbbddddddddbbdlpllllllllllllpppdp......",
+      "......tttttllllllllltsttldbbdppppppdbbdlttstlllllllllttttt......",
+      "......tttttllllllllltsttldbbdppppppdbbdlttstlllllllllttttt......",
+      "....lllllllllllllllltttlssssssssssssssssltttllllllllllllllll....",
+      "....ttttbtttbtttbtttttttlllllllllllllllltttttttbtttbtttbtttt....",
+      "....ttttbtttbtttbttttttttttttttttttttttttttttttbtttbtttbtttt....",
+      "....ttttbtttbtttbtttttttlllllllllllllllltttttttbtttbtttbtttt....",
+      "....ttttbtttbtttbtttbbbttttttttttttttttttbbbtttbtttbtttbtttt....",
+      "....bbbbbbbbbbbbbbbbbbbbllllllllllllllllbbbbbbbbbbbbbbbbbbbb...."
     ]
   }
 };
@@ -104,7 +122,7 @@ const FIGHTING_POKEMON_IDS = new Set([
 ]);
 
 /********************************************************************
- * 1. OVERWORLD CHINA FIGHTING DOJO PLACEMENT & 3x3 MONUMENT RENDERER
+ * 1. OVERWORLD FIGHTING DOJO PLACEMENT & 4x4 MONUMENT RENDERER
  ********************************************************************/
 function isChinaOverworldMap(mapId, mapObj) {
   const idStr = String(mapId || '').toUpperCase();
@@ -121,11 +139,12 @@ function getFightingDojoOnMap(mapId) {
   return {
     id: 'fighting_dojo',
     x: mon ? mon.x : 12,
-    y: mon ? mon.y : 12,
-    w: mon ? mon.tilesW : 3,
-    h: mon ? mon.tilesH : 3,
+    y: mon ? mon.y : 6,
+    w: mon ? mon.tilesW : 4,
+    h: mon ? mon.tilesH : 4,
     doorX: mon ? mon.doorX : 13,
-    doorY: mon ? mon.doorY : 15
+    doorW: (mon && mon.doorW) ? mon.doorW : 2,
+    doorY: mon ? mon.doorY : 10
   };
 }
 
@@ -143,7 +162,8 @@ function isFightingDojoBlockedTile(col, row) {
 function isFightingDojoEntranceTile(col, row) {
   const dojo = getFightingDojoOnCurrentMap();
   if (!dojo) return false;
-  return col === dojo.doorX && row === dojo.doorY;
+  const dw = dojo.doorW || 1;
+  return row === dojo.doorY && col >= dojo.doorX && col < (dojo.doorX + dw);
 }
 
 function isFacingFightingDojo(tx, ty) {
@@ -153,7 +173,7 @@ function isFacingFightingDojo(tx, ty) {
 function drawMonumentPixelGrid(ctx, monument, dx, dy, widthPx, heightPx) {
   if (!monument || !Array.isArray(monument.grid) || !monument.palette) return;
   const rows = monument.grid.length;
-  const cols = rows > 0 ? monument.grid[0].length : 48;
+  const cols = rows > 0 ? monument.grid[0].length : 64;
   const scaleX = widthPx / cols;
   const scaleY = heightPx / rows;
 
@@ -183,37 +203,38 @@ function drawFightingDojoOnCanvas(ctx, animTick) {
   const ts = (typeof TILE_SIZE !== 'undefined') ? TILE_SIZE : 32;
   const x = dojo.x * ts;
   const y = dojo.y * ts;
-  const w = dojo.w * ts; // 96px (3 tiles)
-  const h = dojo.h * ts; // 96px (3 tiles)
+  const w = dojo.w * ts; // 128px (4 tiles)
+  const h = dojo.h * ts; // 128px (4 tiles)
   const dx = dojo.doorX * ts;
   const dy = dojo.doorY * ts;
+  const dw = (dojo.doorW || 2) * ts;
 
   ctx.save();
 
-  // Pulsing golden dojo entrance mat on the main path right in front of doorway
+  // Pulsing golden dojo entrance mat spanning the grand doorway
   const pulse = Math.sin(performance.now() / 240) * 0.25 + 0.75;
   ctx.fillStyle = '#78350f';
-  ctx.fillRect(dx + 2, dy + 2, ts - 4, ts - 4);
+  ctx.fillRect(dx + 2, dy + 2, dw - 4, ts - 4);
   ctx.fillStyle = `rgba(250, 204, 21, ${pulse.toFixed(2)})`;
-  ctx.fillRect(dx + 5, dy + 5, ts - 10, ts - 10);
+  ctx.fillRect(dx + 5, dy + 5, dw - 10, ts - 10);
   ctx.fillStyle = '#b91c1c';
-  ctx.fillRect(dx + 9, dy + 9, ts - 18, ts - 18);
+  ctx.fillRect(dx + 9, dy + 9, dw - 18, ts - 18);
   ctx.fillStyle = '#fef08a';
-  ctx.fillRect(dx + 13, dy + 13, 6, 6);
+  ctx.fillRect(dx + Math.floor(dw / 2) - 5, dy + 13, 10, 6);
 
   // Subtle drop shadow behind monument base
-  ctx.fillStyle = 'rgba(15, 23, 42, 0.32)';
-  ctx.fillRect(x + 4, y + h - 4, w - 8, 7);
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+  ctx.fillRect(x + 6, y + h - 4, w - 12, 8);
 
-  // Draw the 48x48 (3x3 tile) pixel-art Fighting Dojo monument (live-editable in Studio!)
+  // Draw the 64x64 (4x4 tile) pixel-art Fighting Dojo monument (live-editable in Studio!)
   drawMonumentPixelGrid(ctx, mon, x, y, w, h);
 
-  // Animated warm lantern aura shimmer
-  const lanternAlpha = (animTick % 2 === 0) ? 0.26 : 0.14;
+  // Animated warm lantern aura shimmer aligned to the 64x64 lanterns
+  const lanternAlpha = (animTick % 2 === 0) ? 0.28 : 0.14;
   ctx.fillStyle = `rgba(251, 191, 36, ${lanternAlpha})`;
   ctx.beginPath();
-  ctx.arc(x + 25, y + 66, 9, 0, Math.PI * 2);
-  ctx.arc(x + 71, y + 66, 9, 0, Math.PI * 2);
+  ctx.arc(x + Math.round(w * (15.5 / 64)), y + Math.round(h * (40.5 / 64)), 10, 0, Math.PI * 2);
+  ctx.arc(x + Math.round(w * (48.5 / 64)), y + Math.round(h * (40.5 / 64)), 10, 0, Math.PI * 2);
   ctx.fill();
 
   ctx.restore();

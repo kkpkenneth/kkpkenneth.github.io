@@ -7,18 +7,18 @@ registerWorldMaps({
   HONG_KONG: {
     id: 'HONG_KONG',
     name: 'Ivory Metro',
-    subtitle: 'N: Wall • E(SWIM): Isle • W: Casino • PORTAL: Beige Village',
+    subtitle: 'N: Wall • E(SWIM): Isle • W: Casino • CENTER: Ivory Institute',
     region: 'EAST_ASIA',
     theme: { groundA: '#1e293b', groundB: '#334155', path: '#f43f5e', grass: '#0d9488', grassTip: '#2dd4bf', tree: '#0f172a', treeTop: '#fb7185', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#0f172a' },
     encounters: ['mienfoo', 'stufful', 'greavard', 'patrat', 'pidove', 'trubbish'],
     rows: [
       "HHHHHHHHHHHHHEEHHHHHHHHHHHHH",
       "H..!YYY..PPPPPPPPPP..YYY!..H",
-      "H.GGGGGG.P..HHHH..P.GGGGGG.H",
-      "H.GGGGGG.P..HDDH..P.GGGGGG.H",
+      "H.GGGGGG.P........P.GGGGGG.H",
+      "H.GGGGGG.P........P.GGGGGG.H",
       "H........P........P........H",
-      "H..YYYY..PPPPPPPPPP..YYYY..H",
-      "H........P........P........H",
+      "H..YYYY..PPP....PPP..YYYY..H",
+      "H........P...PP...P........H",
       "H.GGGGGG.P.PPPPPP.P.GGGGGG.H",
       "H........P.P....P.P........H",
       "EPPPPPPPPP.P....P.PPPPPPWWWE",
@@ -63,11 +63,6 @@ registerWorldMaps({
         id: 'hk_ding_ding_driver', name: 'DRIVER UNCLE HO (DING DING)', topic: 'TRAM DRIVER • OVERHEAD CIRCUITS', x: 18, y: 11,
         skinColor: '#ca8a5b', hatColor: '#166534', shirtColor: '#4ade80',
         fact: "UNCLE HO: Ding-Ding! Hong Kong's double-decker trams draw direct current (DC) electricity from overhead pantograph wires and complete the circuit through the steel rails!"
-      },
-      {
-        id: 'hk_nurse_joy', name: 'NURSE JOY (HK)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4,
-        skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true,
-        fact: "NURSE JOY: Welcome to Ivory Metro! I've fully healed your Pokémon party! Step into the glowing 2×2 Portal in the center whenever you want to warp back to Beige Village!"
       },
       {
         id: 'overworld_lugia', name: 'GUARDIAN LUGIA', topic: 'LEGENDARY POKéMON • OCEAN STORMS', x: 25, y: 13,

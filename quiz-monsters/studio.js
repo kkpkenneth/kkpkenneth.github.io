@@ -329,6 +329,25 @@ function syncOutfitPaletteLegacy(outfitId, art) {
   }
 }
 
+function ensureAllMonumentsInStudioBank() {
+  if (typeof NON_INTERACTIVE_MONUMENT_DEFS !== 'undefined' && NON_INTERACTIVE_MONUMENT_DEFS) {
+    if (typeof MONUMENT_DEFS !== 'undefined' && MONUMENT_DEFS) {
+      Object.keys(NON_INTERACTIVE_MONUMENT_DEFS).forEach(k => {
+        if (!MONUMENT_DEFS[k]) {
+          MONUMENT_DEFS[k] = JSON.parse(JSON.stringify(NON_INTERACTIVE_MONUMENT_DEFS[k]));
+        }
+      });
+    }
+    if (typeof DEFAULT_MONUMENT_DEFS !== 'undefined' && DEFAULT_MONUMENT_DEFS) {
+      Object.keys(NON_INTERACTIVE_MONUMENT_DEFS).forEach(k => {
+        if (!DEFAULT_MONUMENT_DEFS[k]) {
+          DEFAULT_MONUMENT_DEFS[k] = JSON.parse(JSON.stringify(NON_INTERACTIVE_MONUMENT_DEFS[k]));
+        }
+      });
+    }
+  }
+}
+
 function getActiveStudioContext() {
   ensureMonsterPixelBankReady();
   const st = ensureStudioState();
@@ -553,7 +572,8 @@ function getActiveStudioContext() {
     };
   }
 
-  // 6. MONUMENTS MODE (3x3 tiles = 48x48 pixels)
+  // 6. MONUMENTS MODE (4x4 tiles = 64x64 pixels)
+  ensureAllMonumentsInStudioBank();
   const monDefs = (typeof MONUMENT_DEFS !== 'undefined' && MONUMENT_DEFS) ? MONUMENT_DEFS : {};
   const keys = Object.keys(monDefs);
   const id = keys.includes(st.selectedMonumentId) ? st.selectedMonumentId : (keys[0] || 'fighting_dojo');
@@ -561,13 +581,13 @@ function getActiveStudioContext() {
   const mon = monDefs[id] || {
     id,
     name: 'China Fighting Dojo',
-    tilesW: 3,
-    tilesH: 3,
-    size: 48,
+    tilesW: 4,
+    tilesH: 4,
+    size: 64,
     palette: { p: '#dc2626', d: '#7f1d1d', l: '#fef3c7', b: '#0f172a', s: '#facc15', t: '#94a3b8' },
-    grid: normalizeGridN([], 48)
+    grid: normalizeGridN([], 64)
   };
-  const sz = mon.size || 48;
+  const sz = mon.size || (Array.isArray(mon.grid) && mon.grid.length > 0 ? mon.grid.length : 64);
   mon.grid = normalizeGridN(mon.grid, sz);
 
   return {
@@ -579,9 +599,10 @@ function getActiveStudioContext() {
     name: mon.name || id,
     grid: mon.grid,
     palette: mon.palette,
-    slotNames: MONUMENT_SLOT_NAMES,
+    slotNames: (mon.slotNames && typeof mon.slotNames === 'object') ? mon.slotNames : MONUMENT_SLOT_NAMES,
     setGrid: (newGrid) => {
       mon.grid = normalizeGridN(newGrid, sz);
+        if (typeof invalidateMonumentCache === 'function') invalidateMonumentCache(id);
     },
     setName: (val) => {
       if (val) mon.name = val;
@@ -608,9 +629,10 @@ function renderStudioLivePreview(ctxObj) {
   if (!previewEl) return;
 
   previewEl.innerHTML = '';
+  const prevPx = Math.max(48, ctxObj.size || 16);
   const cvs = document.createElement('canvas');
-  cvs.width = 48;
-  cvs.height = 48;
+  cvs.width = prevPx;
+  cvs.height = prevPx;
   cvs.className = 'w-full h-full block';
   cvs.style.imageRendering = 'pixelated';
   previewEl.appendChild(cvs);
@@ -654,10 +676,10 @@ function renderStudioLivePreview(ctxObj) {
     return;
   }
 
-  // Monsters, Obstacles, Quiz Clues, and 48x48 Monuments all render directly to crisp 48x48 canvas!
+  // Monsters, Obstacles, Quiz Clues, and 48x48 / 64x64 Monuments render natively at crisp resolution!
   c2d.fillStyle = '#1e293b';
-  c2d.fillRect(0, 0, 48, 48);
-  drawGridOnCanvas2D(c2d, ctxObj.grid, ctxObj.palette, ctxObj.size || 16, 48);
+  c2d.fillRect(0, 0, prevPx, prevPx);
+  drawGridOnCanvas2D(c2d, ctxObj.grid, ctxObj.palette, ctxObj.size || 16, prevPx);
 }
 
 function updateStudioCodeExport(ctxObj) {
@@ -668,11 +690,17 @@ function updateStudioCodeExport(ctxObj) {
   const palStr = JSON.stringify(ctxObj.palette);
 
   if (ctxObj.mode === 'MONSTER') {
-    ta.value = `MONSTER_PIXELS['${ctxObj.id}'] = {\n  palette: ${palStr},\n  grid: [\n${gridLines}\n  ]\n};`;
+    const palEntries = Object.entries(ctxObj.palette || {}).map(([k, v]) => `${k}: '${v}'`).join(', ');
+    const compactGrid = (ctxObj.grid || []).map(r => `"${r}"`).join(',');
+    ta.value = `${ctxObj.id}: { palette: { ${palEntries} }, grid: [${compactGrid}] },`;
   } else if (ctxObj.mode === 'OBSTACLE') {
-    ta.value = `OBSTACLE_DEFS['${ctxObj.id}'] = {\n  name: ${JSON.stringify(ctxObj.name)},\n  walkable: ${Boolean(ctxObj.walkable)},\n  palette: ${palStr},\n  grid: [\n${gridLines}\n  ]\n};`;
+    const palEntries = Object.entries(ctxObj.palette || {}).map(([k, v]) => `${k}: '${v}'`).join(', ');
+    const compactGrid = (ctxObj.grid || []).map(r => `"${r}"`).join(',');
+    ta.value = `'${ctxObj.id}': { id: '${ctxObj.id}', name: ${JSON.stringify(ctxObj.name)}, walkable: ${Boolean(ctxObj.walkable)}, palette: { ${palEntries} }, grid: [${compactGrid}] },`;
   } else if (ctxObj.mode === 'QUIZ') {
-    ta.value = `// Visual Clue #${ctxObj.id + 1}: ${ctxObj.name}\nVISUAL_QUESTIONS[${ctxObj.id}].pixelArt = {\n  palette: ${palStr},\n  grid: [\n${gridLines}\n  ]\n};`;
+    const palEntries = Object.entries(ctxObj.palette || {}).map(([k, v]) => `${k}: '${v}'`).join(', ');
+    const compactGrid = (ctxObj.grid || []).map(r => `"${r}"`).join(',');
+    ta.value = `VISUAL_QUESTIONS[${ctxObj.id}].pixelArt = { palette: { ${palEntries} }, grid: [${compactGrid}] };`;
   } else if (ctxObj.mode === 'HAIRCUT') {
     const hc = PLAYER_HAIRCUT_OVERLAYS[ctxObj.id] || {};
     const dRows = normalizeGrid16(hc.down).map(r => `    "${r}"`).join(',\n');
@@ -752,7 +780,8 @@ function populateStudioDropdown() {
     });
     sel.value = st.selectedOutfitId || Object.keys(outs)[0] || 'classic';
   } else if (mode === 'MONUMENT') {
-    if (lbl) lbl.textContent = '1. SELECT MONUMENT (3x3 TILES):';
+    ensureAllMonumentsInStudioBank();
+    if (lbl) lbl.textContent = '1. SELECT MONUMENT:'
     const mons = (typeof MONUMENT_DEFS !== 'undefined' && MONUMENT_DEFS) ? MONUMENT_DEFS : {};
     Object.entries(mons).forEach(([key, val]) => {
       const opt = document.createElement('option');
@@ -882,7 +911,7 @@ function renderStudioPixelCanvas(ctxObj) {
   if (!cvs) return;
 
   const sz = ctxObj.size || 16;
-  const displayPx = sz > 16 ? 288 : 240; // 48x48 -> 6px/cell (288px); 16x16 -> 15px/cell (240px)
+  const displayPx = sz >= 64 ? 320 : (sz > 16 ? 288 : 240); // 64x64->5px, 48x48->6px, 16x16->15px
   if (cvs.width !== displayPx || cvs.height !== displayPx) {
     cvs.width = displayPx;
     cvs.height = displayPx;
@@ -987,7 +1016,13 @@ function refreshStudioUI() {
   if (walkWrap) walkWrap.classList.toggle('hidden', mode !== 'OBSTACLE');
   if (walkChk && mode === 'OBSTACLE') walkChk.checked = Boolean(ctxObj.walkable);
   if (dirWrap) dirWrap.classList.toggle('hidden', mode !== 'HAIRCUT' && mode !== 'OUTFIT');
-  if (monInfoWrap) monInfoWrap.classList.toggle('hidden', mode !== 'MONUMENT');
+  if (monInfoWrap) {
+    monInfoWrap.classList.toggle('hidden', mode !== 'MONUMENT');
+    const infoBadge = monInfoWrap.querySelector('div');
+    if (infoBadge && mode === 'MONUMENT') {
+      infoBadge.textContent = `${ctxObj.tilesW || 4}x${ctxObj.tilesH || 4} TILES (${ctxObj.size || 64}x${ctxObj.size || 64} PX)`;
+    }
+  }
 
   ['down', 'up', 'left'].forEach(d => {
     const dBtn = document.getElementById(`studioDir${d.charAt(0).toUpperCase() + d.slice(1)}Btn`);
@@ -1029,6 +1064,7 @@ function refreshStudioUI() {
 
 function initSpriteStudio() {
   ensureMonsterPixelBankReady();
+  ensureAllMonumentsInStudioBank();
   const st = ensureStudioState();
   const modal = document.getElementById('spriteStudioModal');
   const cvs = document.getElementById('studioPixelCanvas');
@@ -1195,6 +1231,7 @@ function initSpriteStudio() {
       syncOutfitPaletteLegacy(ctxObj.id, PLAYER_OUTFIT_PIXELS[ctxObj.id]);
     } else if (ctxObj.mode === 'MONUMENT' && typeof DEFAULT_MONUMENT_DEFS !== 'undefined' && DEFAULT_MONUMENT_DEFS[ctxObj.id]) {
       MONUMENT_DEFS[ctxObj.id] = JSON.parse(JSON.stringify(DEFAULT_MONUMENT_DEFS[ctxObj.id]));
+      if (typeof invalidateMonumentCache === 'function') invalidateMonumentCache(ctxObj.id);
     }
     populateStudioDropdown();
     refreshStudioUI();

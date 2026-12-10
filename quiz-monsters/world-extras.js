@@ -207,7 +207,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
     { monsterId: 'volcanion',    name: 'STEAM VOLCANION',       x: 13, y: 8,  fact: "(Volcanion flash-vaporizes water into superheated high-pressure steam jets!)" }
   ],
   JUNGLE: [
-    { monsterId: 'xerneas',      name: 'LIFE XERNEAS',          x: 13, y: 11, fact: "(When Xerneas's horns shine in seven colors, it shares eternal life energy!)" }
+    { monsterId: 'xerneas',      name: 'LIFE XERNEAS',          x: 13, y: 11, spawnOnGreenGrass: true, fact: "(When Xerneas's horns shine in seven colors, it shares eternal life energy!)" }
   ],
   SWAMP: [
     { monsterId: 'wo_chien',     name: 'RUIN WO-CHIEN',         x: 13, y: 8,  fact: "(Wo-Chien's ancient wooden tablets drain surrounding vegetation to sprout dark moss!)" }
@@ -291,7 +291,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   ],
   SPAIN: [
     { monsterId: 'koraidon',     name: 'WINGED KING KORAIDON',  x: 13, y: 11, fact: "(Koraidon's ancient pulse powers its feathered crest with prehistoric strength!)" },
-    { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',        x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
+    { monsterId: 'iron_jugulis', name: 'PARADOX IRON JUGULIS',  x: 20, y: 8,  fact: "(Iron Jugulis is a futuristic three-headed cyber-dragon that rules the skies!)" }
   ],
   PORTUGAL: [
     { monsterId: 'roaring_moon', name: 'PARADOX ROARING MOON',  x: 13, y: 11, fact: "(Roaring Moon soars on crescent wings reminiscent of a primordial mega-dragon!)" }
@@ -371,7 +371,7 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
 
   // --- SOUTH AMERICA & ANTARCTICA ---
   ECUADOR: [
-    { monsterId: 'iron_jugulis', name: 'PARADOX IRON JUGULIS',  x: 20, y: 8,  fact: "(Iron Jugulis is a futuristic three-headed cyber-dragon that rules the skies!)" }
+    { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',        x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
   ],
   VOSTOK_DOME: [
     { monsterId: 'iron_bundle',  name: 'PARADOX IRON BUNDLE',   x: 10, y: 8,  fact: "(Iron Bundle skis across subglacial ice domes on cryogenic hydro-jets!)" },
@@ -563,4 +563,40 @@ const FUN_FACT_OVERWORLD_POKEMON_BY_MAP = {
       });
     });
   });
+})();
+(function placeXerneasOnGreenGrass() {
+  if (typeof WORLD_MAPS === 'undefined' || !WORLD_MAPS.JUNGLE) return;
+  const jungle = WORLD_MAPS.JUNGLE;
+  const xEntry = REMAINING_OVERWORLD_LEGENDARIES_BY_MAP.JUNGLE &&
+    REMAINING_OVERWORLD_LEGENDARIES_BY_MAP.JUNGLE.find(item => item.monsterId === 'xerneas');
+  if (!xEntry || !Array.isArray(jungle.rows)) return;
+
+  let foundX = null, foundY = null;
+  for (let r = 2; r < jungle.rows.length - 2 && foundX === null; r++) {
+    const row = jungle.rows[r] || '';
+    for (let c = 2; c < row.length - 2; c++) {
+      if (row.charAt(c) === 'G' && !(jungle.npcs || []).some(n => n.x === c && n.y === r)) {
+        foundX = c;
+        foundY = r;
+        break;
+      }
+    }
+  }
+
+  if (foundX !== null && foundY !== null) {
+    xEntry.x = foundX;
+    xEntry.y = foundY;
+    if (Array.isArray(jungle.npcs)) {
+      const npc = jungle.npcs.find(n => n.id === 'overworld_xerneas' || n.monsterId === 'xerneas');
+      if (npc) { npc.x = foundX; npc.y = foundY; }
+    }
+  } else {
+    const rIdx = xEntry.y;
+    const cIdx = xEntry.x;
+    if (jungle.rows[rIdx] && cIdx >= 0 && cIdx < jungle.rows[rIdx].length) {
+      const chars = jungle.rows[rIdx].split('');
+      chars[cIdx] = 'G';
+      jungle.rows[rIdx] = chars.join('');
+    }
+  }
 })();

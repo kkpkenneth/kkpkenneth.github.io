@@ -172,22 +172,7 @@ const DEFAULT_OBSTACLE_DEFS = {
     id: 'T', name: 'TREE', walkable: false,
     palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#451a03', s: '#14532d', t: '#166534' },
     grid: [
-      "................",
-      "................",
-      ".....llttttt....",
-      "...ddlllttttt...",
-      "...dllllttttt...",
-      "..dllllttttttt..",
-      "..dlllbltttttt..",
-      "..llllbbttbttt..",
-      "..llbllbtbtttt..",
-      "..llbbbbtbtttt..",
-      "...lllbbbbtttt..",
-      "....llbbbbtt....",
-      "......bbbb......",
-      ".....bbbbbb.....",
-      ".....bbbbbb.....",
-      "................"
+    "................","................",".....lllddds....","...llldddddss...","...ldddddddss...","..lldddddsssst..","..ldddbdssssst..","..ddddbbssbsst..","..ddbddbsbssst..","..ddbbbbsbsbst..","...dddbbbbbbtt..","....ddbbbbtt....","......bbbb......",".....bbbbbb.....","....bbbbbbbb....","................"
     ]
   },
   R: {
@@ -1115,3 +1100,304 @@ function getObstacleFact(tile) {
   }
   return OBSTACLE_FACTS_MAP[tile] || null;
 }
+
+/********************************************************************
+ * 27 FLORA / PLANT / RURAL OBSTACLES & 8 CORAL OBSTACLES
+ * Registered directly into OBSTACLE_DEFS + OBSTACLE_FACTS_MAP
+ ********************************************************************/
+registerObstacles({
+  // --- 20 ORIGINAL FLOWERS & PLANTS ---
+  'α': {
+    id: 'α', name: 'ROSE', walkable: true,
+    palette: { p: '#e11d48', d: '#881337', l: '#fda4af', b: '#14532d', s: '#22c55e', t: '#15803d' },
+    grid: ["................","......lpl.......",".....lpppd......","....lpdpppd.....","....ppdpppd.....",".....dpddd......","......ddd.......",".......t........",".....ssb........","....sssbs.......",".......bs.......",".......b........","......sbt.......",".......b........","......bbb.......","................"]
+  },
+  'β': {
+    id: 'β', name: 'CHRYSANTHEMUM', walkable: true,
+    palette: { p: '#facc15', d: '#ca8a04', l: '#fef9c3', b: '#14532d', s: '#22c55e', t: '#f59e0b' },
+    grid: ["................",".....l.l.l......","...l.plplp.l....","..lplptttplpl...","...ppptttppp....","..lppdtttpppl...","...ppdddddpp....",".....p.d.p......",".......s........",".....ssb........","......sbss......",".......b........",".......b........","......sbs.......","................","................"]
+  },
+  'γ': {
+    id: 'γ', name: 'DANDELION', walkable: true,
+    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', b: '#15803d', s: '#4ade80', t: '#facc15' },
+    grid: ["................","......l.l.......","....l.lpl.l.....","...lplplplpl....","...lppplpppl....","....plpdplp.....",".....ddddd......",".......b........",".......b........",".....s.b.s......","....ss.b.ss.....","...ss..b..ss....","....s..b..s.....","......bbb.......","................","................"]
+  },
+  'δ': {
+    id: 'δ', name: 'DAISY', walkable: true,
+    palette: { p: '#ffffff', d: '#cbd5e1', l: '#f8fafc', b: '#15803d', s: '#22c55e', t: '#facc15' },
+    grid: ["................","......pp........","....p.pp.p......","...pppttppl.....","..pppttttppp....","...pppttppl.....","....d.dd.d......","......dd........",".......b........","......sbs.......",".....ssb........",".......bs.......",".......b........","......sbs.......","................","................"]
+  },
+  'ε': {
+    id: 'ε', name: 'DAFFODIL', walkable: true,
+    palette: { p: '#fde047', d: '#ca8a04', l: '#fef9c3', b: '#15803d', s: '#22c55e', t: '#f97316' },
+    grid: ["................","......ll........","....l.pp.l......","...pppttppl.....","..pppttttppl....","...ppdttdpp.....","....d.dd.d......",".......s........",".....s.b........",".....s.b.s......","......sb.s......","......sb........",".......b........","......bbb.......","................","................"]
+  },
+  'ζ': {
+    id: 'ζ', name: 'NARCISSUS', walkable: true,
+    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', b: '#14532d', s: '#22c55e', t: '#facc15' },
+    grid: ["................","......ll........","....l.pp.l......","...pppttppl.....","..ppptdttppp....","...pppttppl.....","....d.dd.d......",".......s........","....s..b..s.....","....s..b..s.....",".....s.b.s......","......sbs.......",".......b........","......bbb.......","................","................"]
+  },
+  'η': {
+    id: 'η', name: 'LOTUS', walkable: true,
+    palette: { p: '#f472b6', d: '#be185d', l: '#fbcfe8', b: '#14532d', s: '#16a34a', t: '#fde047' },
+    grid: ["................","................",".......l........",".....l.p.l......","....lppppp......","...lppptppd.....","..lpppptpppd....","...dppppppd.....","....dddddd......","..ssssssssss....",".ssssbsssssss...",".ssssssssssss...","..bbbbbbbbbb....","................","................","................"]
+  },
+  'θ': {
+    id: 'θ', name: 'WATER LILY', walkable: true,
+    palette: { p: '#ffffff', d: '#f472b6', l: '#fce7f3', b: '#065f46', s: '#10b981', t: '#facc15' },
+    grid: ["................","................","................","......lpl.......",".....lptpl......","....lppdppd.....",".....ddddd......","...sssssssss....","..sssssssssss...",".ssssssbssssss..",".ssssss.ssssss..","..sssssssssss...","...bbbbbbbbb....","................","................","................"]
+  },
+  'ι': {
+    id: 'ι', name: 'ALOE VERA', walkable: false,
+    palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#14532d', s: '#4ade80', t: '#bbf7d0' },
+    grid: ["................",".......l........","......lpl.......","...l..lpd..l....","...lp.lpd.pl....","..lpp.lpd.ppl...","..lpd.lpd.dpd...",".l.pd.ppd.dp.l..",".lppd.ppd.dppd..","..ppd.ppd.dpp...","...pd.ppd.dp....","...ppppppppp....","....ddddddd.....",".....bbbbb......","................","................"]
+  },
+  'κ': {
+    id: 'κ', name: 'LAVENDER', walkable: true,
+    palette: { p: '#a855f7', d: '#6b21a8', l: '#e9d5ff', b: '#14532d', s: '#22c55e', t: '#c084fc' },
+    grid: ["................","....l.....l.....","...lpd...lpd....","...lpd.l.lpd....","...tpd.lp.pd....","....pd.tpd......","....p..tpd......","....s..pd.......","....s..s...s....","....b..s..s.....","....bs.b.s......",".....b.b.b......",".....bsbsb......","......bbb.......","................","................"]
+  },
+  'λ': {
+    id: 'λ', name: 'SPRUCE TREE', walkable: false,
+    palette: { p: '#15803d', d: '#052e16', l: '#4ade80', b: '#451a03', s: '#166534', t: '#78350f' },
+    grid: [".......l........","......lpd.......",".....lppdd......","......lpd.......","....llppddd.....","...llpppdddd....",".....lppdd......","...llppppddd....","..llpppppdddd...","....llppddd.....","..llppppppddd...",".llpppppppdddd..","......ttb.......","......ttb.......",".....bbbbb......","................"]
+  },
+  'μ': {
+    id: 'μ', name: 'FIR TREE', walkable: false,
+    palette: { p: '#0f766e', d: '#042f2e', l: '#2dd4bf', b: '#451a03', s: '#115e59', t: '#78350f' },
+    grid: [".......l........","......lpd.......",".....lppdd......","....lpppddd.....",".....lppdd......","...llppppddd....","..llpppppdddd...","....lpppddd.....","..llppppppddd...",".llpppppppdddd..","..dddddddddddd..","......ttb.......","......ttb.......","......ttb.......",".....bbbbb......","................"]
+  },
+  'ν': {
+    id: 'ν', name: 'TULIP', walkable: true,
+    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', b: '#14532d', s: '#22c55e', t: '#facc15' },
+    grid: ["................",".....l...l......","....lpl.lpd.....","....lppppp......","....lppppd......","....lppppd......",".....dppd.......","......dd........",".......s........",".....s.b.s......",".....s.b.s......","......sbs.......","......sbs.......",".......b........","......bbb.......","................"]
+  },
+  'ξ': {
+    id: 'ξ', name: 'SUNFLOWER', walkable: true,
+    palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#451a03', s: '#22c55e', t: '#78350f' },
+    grid: [".....lplpl......","...llpppppll....","..lppbbbbbppd...","..lpbbtttbbpd...","..lpbbtttbbpd...","..lppbbbbbppd...","...ddpppppdd....",".....ddddd......",".......s........",".....sss........","......ss.s......",".......ss.......",".......s........","......sss.......","................","................"]
+  },
+  'ο': {
+    id: 'ο', name: 'HIBISCUS', walkable: true,
+    palette: { p: '#f43f5e', d: '#9f1239', l: '#fda4af', b: '#14532d', s: '#16a34a', t: '#fde047' },
+    grid: ["................","....ll...ll.....","...lpp...ppd....","..lpppl.lpppd...","..lppptttpppd...","...ppptttppd....","....ddtttdd.....","...lpp...ppd....","....dd.s.dd.....","......sbs.......",".....ssb........",".......bs.......",".......b........","......bbb.......","................","................"]
+  },
+  'π': {
+    id: 'π', name: 'ORCHID', walkable: true,
+    palette: { p: '#d946ef', d: '#86198f', l: '#f5d0fe', b: '#14532d', s: '#22c55e', t: '#facc15' },
+    grid: ["................","......lpl.......","...ll.lpd.ll....","..lppplpdpppd...","...ppptttppd....","....ddtttdd.....",".....lpppd......","......ddd.......",".......s........",".....s.b........","......sb.s......",".......bs.......",".......b........","......bbb.......","................","................"]
+  },
+  'ρ': {
+    id: 'ρ', name: 'BAMBOO', walkable: false,
+    palette: { p: '#22c55e', d: '#15803d', l: '#86efac', b: '#052e16', s: '#4ade80', t: '#166534' },
+    grid: ["....lpd..lpd....","....lpd..lpd....","..sslpd..lpdss..","....bbb..bbb....","....lpd..lpd....","....lpd..lpd....","....lpdsslpds...","....bbb..bbb....","....lpd..lpd....","..sslpd..lpd....","....lpd..lpd....","....bbb..bbb....","....lpd..lpd....","....lpd..lpd....","...bbbbb.bbbb...","................"]
+  },
+  'σ': {
+    id: 'σ', name: 'FERN', walkable: true,
+    palette: { p: '#16a34a', d: '#14532d', l: '#4ade80', b: '#052e16', s: '#22c55e', t: '#86efac' },
+    grid: ["................",".......l........",".....l.p.l......","....lp.p.pd.....","...lpp.p.ppd....","..l.pp.p.pp.d...","..lp.p.p.p.pd...",".l.p.p.p.p.p.d..","..lp.p.p.p.pd...","...p.p.p.p.p....","....pp.p.pp.....",".....ddpdd......","......bbb.......","................","................","................"]
+  },
+  'υ': {
+    id: 'υ', name: 'SAKURA TREE', walkable: false,
+    palette: { p: '#f472b6', d: '#be185d', l: '#fbcfe8', b: '#451a03', s: '#f9a8d4', t: '#78350f' },
+    grid: [".....lllll......","...llsssssll....","..lsspppppssd...",".lsspppppppssd..",".lpppppppppppd..",".dppppppppppdd..","..ddpppppppdd...","...ddddttddd....","......ttb.......","......ttb.......","......ttb.......",".....tttb.......","....bbbbbb......","..l........s....","................","................"]
+  },
+
+  // --- 7 NEW TREES, FLOWERS & RURAL OBSTACLES ---
+  'φ': {
+    id: 'φ', name: 'GINKGO TREE', walkable: false,
+    palette: { p: '#facc15', d: '#ca8a04', l: '#fef9c3', b: '#451a03', s: '#eab308', t: '#78350f' },
+    grid: [".....lllll......","...llpppppll....","..lpppssspppd...",".lpppssppppspd..",".lpppppppppppd..",".sppppppppppdd..","..ddpppspppdd...","...ddddttddd....","......ttb.......","......ttb.......","......ttb.......",".....tttb.......","....bbbbbb......","..l..p....s..l..","................","................"]
+  },
+  'χ': {
+    id: 'χ', name: 'OAK TREE', walkable: false,
+    palette: { p: '#15803d', d: '#14532d', l: '#4ade80', b: '#451a03', s: '#22c55e', t: '#78350f' },
+    grid: ["....lllllll.....","..llsssssssll...",".lsspppppppssd..",".lsppppppppppd..",".ppppppppppppd..",".dppppppppppdd..","..ddpppppppdd...","....ddtttbdd....",".....ttttb......",".....ttttb......",".....ttttb......","....ttttttb.....","...bbbbbbbbb....","................","................","................"]
+  },
+  'ψ': {
+    id: 'ψ', name: 'ELM TREE', walkable: false,
+    palette: { p: '#16a34a', d: '#065f46', l: '#86efac', b: '#451a03', s: '#22c55e', t: '#78350f' },
+    grid: ["...lllllllll....",".llsssssssssll..","lsspppppppppssd.","lpppppppppppppd.",".dpppppppppppdd.","..ddppppppppdd..","...dddtttbddd...",".....tt.tb......","......ttb.......","......ttb.......","......ttb.......",".....tttb.......","....bbbbbb......","................","................","................"]
+  },
+  'ω': {
+    id: 'ω', name: 'BIRCH TREE', walkable: false,
+    palette: { p: '#84cc16', d: '#4d7c0f', l: '#fef08a', b: '#0f172a', s: '#f8fafc', t: '#cbd5e1' },
+    grid: [".....lllll......","...llpppppll....","..lpppppppppd...",".lpppppppppppd..",".ppppppppppppd..","..dpppppppppdd..","...dddsssddd....","......sbs.......","......sts.......","......bss.......","......stb.......","......sbs.......",".....stbst......","....bbbbbbb.....","................","................"]
+  },
+  'Φ': {
+    id: 'Φ', name: 'DESERT ROSE', walkable: false,
+    palette: { p: '#f43f5e', d: '#9f1239', l: '#fbcfe8', b: '#451a03', s: '#22c55e', t: '#a16207' },
+    grid: ["................","....lpl..lpl....","...lppd..lppd...","..s.dd....dd.s..","..ss..lpl...ss..","...s.lpppd..s...",".....tdddt......",".....ttttb......","....ttttttb.....","...ttttttttb....","...ttttttttb....","....tbbbbbt.....",".....bbbbb......","................","................","................"]
+  },
+  'Ψ': {
+    id: 'Ψ', name: 'THISTLE', walkable: true,
+    palette: { p: '#a855f7', d: '#6b21a8', l: '#e9d5ff', b: '#14532d', s: '#22c55e', t: '#15803d' },
+    grid: ["................",".....l.l.l......","....lplplpd.....","....ppppppd.....",".....tpppt......","....sttttts.....",".....ttbtt......","...s..tbt..s....","..ss..tbt..ss...","...st.tbt.ts....","....s.tbt.s.....","......tbt.......",".....stbts......","......bbb.......","................","................"]
+  },
+  'Ω': {
+    id: 'Ω', name: 'HAYSTACK', walkable: false,
+    palette: { p: '#eab308', d: '#a16207', l: '#fef08a', b: '#451a03', s: '#facc15', t: '#ca8a04' },
+    grid: ["................","................",".....lllll......","...llsssssll....","..lsspppppppd...",".lssppptpppppd..",".lsppptppppppd..",".ppptppppptppd..",".pppppdtpppppd..",".dtppppppptppd..",".ddppppppppddd..","..ddddddddddd...","...bbbbbbbbb....","................","................","................"]
+  },
+
+  // --- 8 CORAL TYPES ---
+  'Α': {
+    id: 'Α', name: 'BRANCHING CORAL', walkable: false,
+    palette: { p: '#fb7185', d: '#be123c', l: '#fecdd3', b: '#4c0519', s: '#f43f5e', t: '#fda4af' },
+    grid: ["..l.....l....l..","..lp...lpd..lpd.","..lpd..lpd..lp..","...lpd.lpd.lpd..","....lpd.pd.pd...","..l..lpdpppd....","..lp..ppppp..l..","...lpdppppp.lpd.","....ppppppplpd..",".....pppppddd...",".....ppppp......","......ppd.......",".....ddddd......","....bbbbbbb.....","................","................"]
+  },
+  'Β': {
+    id: 'Β', name: 'MASSIVE BRAIN CORAL', walkable: false,
+    palette: { p: '#eab308', d: '#854d0e', l: '#fef08a', b: '#422006', s: '#ca8a04', t: '#fde047' },
+    grid: ["................","................",".....lllll......","...llpppppdd....","..lpdppdpdppd...",".lpddppdppddpd..",".lpppdpppdpppd..",".lpdppddppdppd..",".lppdpppppddpd..",".dpddppdppddpd..","..ddpppppppdd...","...ddddddddd....","....bbbbbbb.....","................","................","................"]
+  },
+  'Γ': {
+    id: 'Γ', name: 'PILLAR CORAL', walkable: false,
+    palette: { p: '#d97706', d: '#78350f', l: '#fde68a', b: '#451a03', s: '#f59e0b', t: '#b45309' },
+    grid: ["......ll........",".....lppd.......","..ll.lppd..ll...",".lppdlppd.lppd..",".lppdlppd.lppd..",".lppdlppd.lppd..",".lppdlppd.lppd..",".lppdlppd.lppd..",".lppdlppd.lppd..",".lppdlppd.lppd..",".lppdlppd.lppd..",".dppddppdddppd..","..ddddddddddd...","...bbbbbbbbb....","................","................"]
+  },
+  'Δ': {
+    id: 'Δ', name: 'TABLE PLATING CORAL', walkable: false,
+    palette: { p: '#2dd4bf', d: '#0f766e', l: '#99f6e4', b: '#134e4a', s: '#14b8a6', t: '#5eead4' },
+    grid: ["................","................","................","..llllllllllll..",".llppppppppppdd.",".dppppppppppppd.","..dddddddddddd..",".....dddddd.....","......lppd......","......lppd......","......lppd......",".....ddppdd.....","....bbbbbbbb....","................","................","................"]
+  },
+  'Ε': {
+    id: 'Ε', name: 'ENCRUSTING CORAL', walkable: true,
+    palette: { p: '#a855f7', d: '#581c87', l: '#e9d5ff', b: '#334155', s: '#c084fc', t: '#64748b' },
+    grid: ["................","................","................","................",".....lllll......","...llpppppdd....","..lpppssspppd...",".ltpppppppppdt..",".ttdpppppppddt..",".ttttddddddttt..",".ttttttttttttt..","..bbbbbbbbbbb...","................","................","................","................"]
+  },
+  'Ζ': {
+    id: 'Ζ', name: 'FOLIOSE LEAFY CORAL', walkable: false,
+    palette: { p: '#f97316', d: '#9a3412', l: '#fed7aa', b: '#431407', s: '#fb923c', t: '#ea580c' },
+    grid: ["................","...lll....lll...","..lpppd..lpppd..",".lppddd..ddpppd.","..dd.llllll.dd..",".lllppppppllld..","lppddppppddpppd.",".ddd.dddd.dddd..","..lpppppppppd...","...ddpppppdd....",".....ddddd......","......bbb.......","................","................","................","................"]
+  },
+  'Η': {
+    id: 'Η', name: 'SOLITARY MUSHROOM CORAL', walkable: true,
+    palette: { p: '#ec4899', d: '#831843', l: '#fbcfe8', b: '#500724', s: '#f472b6', t: '#facc15' },
+    grid: ["................","................","................","................","....lllllll.....","..llpdpdpdpdd...",".lpdppptpppdpp..",".lpdpptttppdpd..",".lpdppptpppdpp..","..ddpdpdpdpdd...","....ddddddd.....",".....bbbbb......","................","................","................","................"]
+  },
+  'Θ': {
+    id: 'Θ', name: 'SEA FAN & SEA WHIP', walkable: false,
+    palette: { p: '#e11d48', d: '#881337', l: '#fda4af', b: '#4c0519', s: '#facc15', t: '#fb7185' },
+    grid: ["...l..l..l..l...","..l.pl.pl.pl.d..",".l.p.p.p.p.p.d..",".lpp.p.p.p.ppd..","..l.ppppppp.d...","..lp.p.p.p.pd...","...lpppppppd....","....d.ppp.d.....",".....dp.pd......","......ppd.......","......ppd.......",".....ddddd......","....bbbbbbb.....","................","................","................"]
+  }
+});
+
+Object.assign(OBSTACLE_FACTS_MAP, {
+  'α': ["Roses have sharp prickles (outgrowths of the epidermis) that deter herbivores while their fragrant petals attract pollinators!", "ROSE", "BOTANY"],
+  'β': ["Chrysanthemums are composite flowers made of hundreds of tiny individual florets packed onto a single flower head!", "CHRYSANTHEMUM", "BOTANY"],
+  'γ': ["Dandelion seeds use a feathery parachute called a pappus to ride wind currents via separated vortex rings!", "DANDELION", "AERODYNAMICS & BOTANY"],
+  'δ': ["Daisies exhibit heliotropism—their flower heads open in morning sunlight and close at night to protect their pollen!", "DAISY", "BOTANY"],
+  'ε': ["Daffodils grow from underground bulbs that store starch all winter so they can bloom early in spring!", "DAFFODIL", "BOTANY"],
+  'ζ': ["Narcissus flowers contain natural alkaloids like galantamine that protect their bulbs from grazing animals!", "NARCISSUS", "BOTANY"],
+  'η': ["Sacred Lotus leaves have microscopic waxy bumps that make water droplets roll off, carrying dirt away—the Lotus Effect!", "LOTUS", "BIOMIMICRY"],
+  'θ': ["Water Lilies float thanks to spongy aerenchyma tissue filled with air spaces inside their broad leaves and stems!", "WATER LILY", "AQUATIC BOTANY"],
+  'ι': ["Aloe Vera is a succulent that uses CAM photosynthesis—opening its stomata only at night to conserve desert water!", "ALOE VERA", "XEROPHYTE"],
+  'κ': ["Lavender produces aromatic essential oils like linalool that attract bees while naturally repelling many insect pests!", "LAVENDER", "BOTANY"],
+  'λ': ["Spruce trees have stiff, four-sided needles attached to tiny woody pegs, letting them shed heavy winter snow loads!", "SPRUCE TREE", "FORESTRY"],
+  'μ': ["Fir trees grow upright cones that disintegrate right on the branch to disperse winged seeds in the wind!", "FIR TREE", "FORESTRY"],
+  'ν': ["Tulip bulbs require a cold winter period (vernalization) before warm spring temperatures trigger their colorful blooms!", "TULIP", "BOTANY"],
+  'ξ': ["Sunflower seeds spiral in Fibonacci numbers (34, 55, 89) to pack the maximum number of seeds into the flower head!", "SUNFLOWER", "MATHEMATICS IN NATURE"],
+  'ο': ["Tropical Hibiscus flowers feature a prominent staminal column that dusts visiting hummingbirds and butterflies with pollen!", "HIBISCUS", "TROPICAL BOTANY"],
+  'π': ["Orchids are one of the largest flowering plant families on Earth, with over 28,000 species adapted to specialized pollinators!", "ORCHID", "BOTANY"],
+  'ρ': ["Bamboo is actually a giant woody grass—some species can grow up to 90 centimeters in a single day!", "BAMBOO", "BOTANY"],
+  'σ': ["Ferns are ancient vascular plants that reproduce via microscopic spores on the undersides of their fronds instead of seeds!", "FERN", "BOTANY"],
+  'υ': ["Sakura cherry blossoms bloom in a brief spring wave driven by accumulated warmth after winter dormancy!", "SAKURA TREE", "PHENOLOGY"],
+  'φ': ["Ginkgo biloba is a 'living fossil' tree unchanged for over 200 million years, famous for its fan-shaped golden autumn leaves!", "GINKGO TREE", "PALEOBOTANY"],
+  'χ': ["Oak trees produce nutrient-rich acorns and support more insect and wildlife species than almost any other temperate tree!", "OAK TREE", "FOREST ECOLOGY"],
+  'ψ': ["Elm trees form iconic vase-shaped canopies with serrated leaves and papery winged seeds dispersed by spring winds!", "ELM TREE", "BOTANY"],
+  'ω': ["Silver Birch trees have papery white bark rich in betulin, which reflects harsh winter sunlight to prevent bark cracking!", "BIRCH TREE", "FORESTRY"],
+  'Φ': ["Desert Rose (Adenium) stores water in its swollen caudex trunk and blooms with vivid pink trumpet flowers in arid climates!", "DESERT ROSE", "ARID BOTANY"],
+  'Ψ': ["Scottish Thistles guard their nectar-rich purple flower heads with spiny bracts—a classic botanical defense!", "THISTLE", "BOTANY"],
+  'Ω': ["Haystacks cure and store sun-dried grasses and legumes so livestock have high-energy forage throughout winter!", "HAYSTACK", "AGRICULTURE"],
+  'Α': ["Branching Stony Corals (like Acropora and Staghorn) grow tree-like calcium carbonate limbs rapidly to capture sunlight!", "BRANCHING CORAL", "MARINE BIOLOGY"],
+  'Β': ["Massive Brain Corals grow slow, dense grooved domes that can survive violent storm waves and live for centuries!", "MASSIVE BRAIN CORAL", "MARINE BIOLOGY"],
+  'Γ': ["Pillar Corals form thick vertical columns rising from the reef floor without side branches, waving furry polyps by day!", "PILLAR CORAL", "MARINE BIOLOGY"],
+  'Δ': ["Table / Plating Corals spread wide, flat horizontal shelves to maximize sunlight for their symbiotic zooxanthellae algae!", "TABLE CORAL", "MARINE BIOLOGY"],
+  'Ε': ["Encrusting Corals grow as thin, hard living veneers that hug and cement existing reef rock against wave erosion!", "ENCRUSTING CORAL", "MARINE BIOLOGY"],
+  'Ζ': ["Foliose / Leafy Corals form thin overlapping plates curled like lettuce leaves, creating sheltered crevices for reef fish!", "FOLIOSE CORAL", "MARINE BIOLOGY"],
+  'Η': ["Solitary Mushroom Corals are single unattached polyps resting loosely on the seafloor that can slowly inch toward light!", "MUSHROOM CORAL", "MARINE BIOLOGY"],
+  'Θ': ["Sea Fans and Sea Whips are soft gorgonian corals with a flexible inner core that bends gracefully in ocean currents!", "SEA FAN & WHIP", "MARINE BIOLOGY"]
+});
+
+const FLORA_CORAL_MAP_ASSIGNMENTS = {
+  VILLAGE:         ['α', 'δ', 'γ', 'χ'],
+  UK:              ['α', 'ε', 'δ', 'Ψ', 'χ'],
+  IRELAND:         ['δ', 'γ', 'σ', 'Ψ'],
+  FRANCE:          ['κ', 'α', 'ν', 'Ω'],
+  NETHERLANDS:     ['ν', 'ε', 'δ', 'Ω'],
+  GERMANY:         ['λ', 'μ', 'σ', 'χ', 'ω'],
+  SPAIN:           ['ξ', 'α', 'κ', 'Ω'],
+  PORTUGAL:        ['κ', 'ο', 'Α', 'Ε'],
+  CHINA:           ['β', 'η', 'ρ', 'φ'],
+  JAPAN:           ['υ', 'β', 'ζ', 'φ', 'Α', 'Θ'],
+  TAIWAN:          ['π', 'ρ', 'ο', 'Β', 'Δ'],
+  SOUTH_KOREA:     ['ο', 'β', 'φ'],
+  MONGOLIA:        ['Ω', 'ω'],
+  CANADA:          ['λ', 'μ', 'ω', 'ψ'],
+  USA:             ['ξ', 'λ', 'χ', 'ψ', 'Ω'],
+  MEXICO:          ['ι', 'ξ', 'ο', 'Φ'],
+  NAMIBIA:         ['ι', 'Φ'],
+  BOTSWANA:        ['η', 'θ', 'σ'],
+  SOUTH_AFRICA:    ['ι', 'α', 'σ', 'Φ'],
+  MOZAMBIQUE:      ['Α', 'Β', 'Γ', 'Θ'],
+  AUSTRALIA:       ['Α', 'Β', 'Δ', 'Ζ', 'Θ'],
+  FIJI:            ['π', 'ο', 'Α', 'Γ', 'Η', 'Θ'],
+  SAMOA:           ['ο', 'σ', 'Β', 'Δ', 'Ζ'],
+  TUVALU:          ['Α', 'Δ', 'Ε', 'Η'],
+  SOLOMON_ISLANDS: ['Γ', 'Ζ', 'Η', 'Θ'],
+  TONGA:           ['Β', 'Γ', 'Ε', 'Θ'],
+  NEW_ZEALAND:     ['σ', 'μ', 'λ'],
+  ECUADOR:         ['π', 'η', 'σ'],
+  PERU:            ['π', 'σ', 'ι'],
+  PARAGUAY:        ['η', 'θ', 'σ'],
+  ARGENTINA:       ['Ω', 'ψ']
+};
+
+function injectFloraAndCoralsIntoMaps() {
+  if (typeof WORLD_MAPS === 'undefined' || !WORLD_MAPS) return;
+  const coralSet = new Set(['Α', 'Β', 'Γ', 'Δ', 'Ε', 'Ζ', 'Η', 'Θ']);
+
+  Object.entries(FLORA_CORAL_MAP_ASSIGNMENTS).forEach(([mapId, tiles]) => {
+    const mapObj = WORLD_MAPS[mapId];
+    if (!mapObj || !Array.isArray(mapObj.rows) || mapObj._floraCoralsInjected) return;
+    mapObj._floraCoralsInjected = true;
+
+    const grid = mapObj.rows.map(r => r.split(''));
+    const numRows = grid.length;
+    const numCols = grid[0] ? grid[0].length : 28;
+    const npcs = Array.isArray(mapObj.npcs) ? mapObj.npcs : [];
+    const pokeNpcs = Array.isArray(mapObj.pokeNpcs) ? mapObj.pokeNpcs : [];
+
+    const landSpots = [];
+    const waterSpots = [];
+    for (let r = 2; r < numRows - 2; r++) {
+      for (let c = 2; c < numCols - 2; c++) {
+        if (c >= 10 && c <= 17 && r >= 4 && r <= 12) continue;
+        if (npcs.some(n => n.x === c && n.y === r)) continue;
+        if (pokeNpcs.some(p => p.x === c && p.y === r)) continue;
+        const ch = grid[r][c];
+        if (ch === '.' && ((r + c) % 3 === 0)) {
+          landSpots.push([r, c]);
+        } else if (ch === 'W' && ((r + c) % 4 === 0)) {
+          waterSpots.push([r, c]);
+        }
+      }
+    }
+
+    tiles.forEach((tileCh, idx) => {
+      const isCoral = coralSet.has(tileCh);
+      const pool = (isCoral && waterSpots.length > 0) ? waterSpots : landSpots;
+      for (let k = 0; k < 2 && pool.length > 0; k++) {
+        const pickIdx = (idx * 5 + k * 7) % pool.length;
+        const [rr, cc] = pool.splice(pickIdx, 1)[0];
+        grid[rr][cc] = tileCh;
+      }
+    });
+
+    mapObj.rows = grid.map(row => row.join(''));
+  });
+}
+
+window.addEventListener('DOMContentLoaded', injectFloraAndCoralsIntoMaps);
+window.addEventListener('load', injectFloraAndCoralsIntoMaps);

@@ -304,6 +304,9 @@ function randomizeRespawningBossLocationsForCurrentMap() {
 function isTileBlocked(col, row) {
   if (row < 0 || row >= MAP_ROWS || col < 0 || col >= MAP_COLS) return true;
   if (typeof isFightingDojoBlockedTile === 'function' && isFightingDojoBlockedTile(col, row)) return true;
+  if (typeof isIvoryInstituteBlockedTile === 'function' && isIvoryInstituteBlockedTile(col, row)) return true;
+  if (typeof isNonInteractiveMonumentBlockedTile === 'function' && isNonInteractiveMonumentBlockedTile(col, row)) return true;
+  if (typeof isTaiwanStallBlockedTile === 'function' && isTaiwanStallBlockedTile(col, row)) return true;
   if (getFloorItemAt(col, row)) return true;
 
   const tile = getTileAt(col, row);

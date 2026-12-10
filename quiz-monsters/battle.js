@@ -527,7 +527,10 @@ function renderMoveButtons() {
     let effLabel = cfg.isTransform ? 'MORPH' : '1x';
     let effBadgeClass = cfg.isTransform ? 'bg-purple-300 text-slate-950 font-bold animate-pulse' : 'bg-slate-900/40 text-white';
     if (!cfg.isTransform) {
-      if (mult > 1) {
+      if (mult === 0) {
+        effLabel = 'NO EFFECT (0x)';
+        effBadgeClass = 'bg-slate-950 text-slate-400';
+      } else if (mult > 1) {
         effLabel = 'SUPER (2x!)';
         effBadgeClass = 'bg-yellow-300 text-slate-950 animate-pulse';
       } else if (mult < 1) {
@@ -825,23 +828,9 @@ function startCaptureBallSequence() {
 
   sfx.ballThrow();
 
-  const targetContainer = document.getElementById('enemyContainer');
-  if (targetContainer) {
-    const flyingBall = document.createElement('div');
-    flyingBall.className = 'absolute z-50 w-10 h-10 transition-all duration-600 ease-out pointer-events-none';
-    flyingBall.style.left = '-140px';
-    flyingBall.style.bottom = '-40px';
-    flyingBall.style.transform = 'scale(0.8)';
-    flyingBall.innerHTML = renderCaptureBallSVG(false);
-    targetContainer.appendChild(flyingBall);
-
-    void flyingBall.offsetWidth;
-    setTimeout(() => {
-      flyingBall.style.left = '16px';
-      flyingBall.style.bottom = '16px';
-      flyingBall.style.transform = 'scale(0.8)';
-    }, 40);
-    setTimeout(() => flyingBall.remove(), 620);
+  // Parabolic projectile throw from the left of the wild Pokémon landing on #enemySpriteWrapper
+  if (typeof window.launchPokeballArcFromLeft === 'function') {
+    window.launchPokeballArcFromLeft('POKE', 520);
   }
 
   setDialogue(`Threw a Capture Ball at ${enemy.name}! (HP Catch Rate: ${pctText}%)...`, 'THROWING BALL');
@@ -855,10 +844,16 @@ function startCaptureBallSequence() {
     enemyWrapper.style.opacity = '0';
 
     setTimeout(() => {
+      enemyWrapper.classList.remove('anim-idle');
       enemyWrapper.style.transition = 'none';
       enemyWrapper.style.transform = 'scale(1)';
       enemyWrapper.style.opacity = '1';
       enemyWrapper.innerHTML = renderCaptureBallSVG(false);
+      // Remove thrown ball on the next paint frame after the shaking ball is rendered for a 0-frame seamless swap
+      requestAnimationFrame(() => {
+        const landedBall = document.getElementById('customThrownPokeball');
+        if (landedBall) landedBall.remove();
+      });
 
       const isCaught = Math.random() < catchProb;
       const totalShakes = isCaught ? 3 : (Math.floor(Math.random() * 2) + 1);
@@ -920,16 +915,27 @@ function startCaptureBallSequence() {
           player.hp = Math.max(0, player.hp - enemyDmg);
 
           setTimeout(() => {
-            triggerSpriteAnimation('player', 'anim-hit');
-            spawnFloatingText('player', `-${enemyDmg} HP${typeAdvantageMult > 1 ? ' (CRIT/ADV!)' : ''}`, 'text-red-400');
+            if (typeAdvantageMult === 0) {
+              spawnFloatingText('player', 'NO EFFECT!', 'text-slate-300');
+            } else {
+              triggerSpriteAnimation('player', 'anim-hit');
+              spawnFloatingText('player', `-${enemyDmg} HP${typeAdvantageMult > 1 ? ' (CRIT/ADV!)' : ''}`, 'text-red-400');
+            }
             syncAllUI();
           }, 340);
 
-          const superEffText = typeAdvantageMult > 1 ? "It's SUPER EFFECTIVE! " : (typeAdvantageMult < 1 ? "It's not very effective... " : "");
-          setDialogue(
-            `Argh! Wild ${enemy.name} broke free (${pctText}% odds) and counterattacked for ${enemyDmg} DMG! ${superEffText}`,
-            typeAdvantageMult > 1 ? 'SUPER EFFECTIVE HIT!' : 'BROKE FREE!'
-          );
+          if (typeAdvantageMult === 0) {
+            setDialogue(
+              `Argh! Wild ${enemy.name} broke free (${pctText}% odds) and counterattacked, but it doesn't affect ${player.name}!`,
+              'NO EFFECT!'
+            );
+          } else {
+            const superEffText = typeAdvantageMult > 1 ? "It's SUPER EFFECTIVE! " : (typeAdvantageMult < 1 ? "It's not very effective... " : "");
+            setDialogue(
+              `Argh! Wild ${enemy.name} broke free (${pctText}% odds) and counterattacked for ${enemyDmg} DMG! ${superEffText}`,
+              typeAdvantageMult > 1 ? 'SUPER EFFECTIVE HIT!' : 'BROKE FREE!'
+            );
+          }
           setTimeout(() => {
             if (player.hp <= 0) {
               handleActivePartnerFainted();
@@ -1009,21 +1015,33 @@ function resolveAttackOutcome(isCorrect, speedMult, isTimeout) {
     const stabMult = activeType === state.selectedAttackType && state.selectedAttackType !== 'NORMAL' ? 1.25 : 1.0;
     const streakMult = 1 + Math.min(6, state.streak - 1) * 0.12;
 
-    const totalDmg = Math.max(8, Math.round(basePower * diffMult * speedMult * typeMult * stabMult * streakMult));
+    const totalDmg = typeMult === 0
+      ? 0
+      : Math.max(8, Math.round(basePower * diffMult * speedMult * typeMult * stabMult * streakMult));
     enemy.hp = Math.max(0, enemy.hp - totalDmg);
 
     triggerSpriteAnimation('player', 'anim-lunge-player');
     setTimeout(() => {
-      sfx.attackHit(typeMult > 1);
-      triggerSpriteAnimation('enemy', 'anim-hit');
-      spawnFloatingText('enemy', `-${totalDmg} HP (${speedMult.toFixed(2)}x SPD)`, typeMult > 1 ? 'text-amber-300' : 'text-white');
+      if (typeMult === 0) {
+        spawnFloatingText('enemy', 'NO EFFECT!', 'text-slate-300');
+      } else {
+        sfx.attackHit(typeMult > 1);
+        triggerSpriteAnimation('enemy', 'anim-hit');
+        spawnFloatingText('enemy', `-${totalDmg} HP (${speedMult.toFixed(2)}x SPD)`, typeMult > 1 ? 'text-amber-300' : 'text-white');
+      }
       syncAllUI();
     }, 200);
 
     let msg = `${player.name} used ${state.selectedAttackType} STRIKE! `;
-    if (typeMult > 1) msg += 'SUPER EFFECTIVE! ';
-    msg += `Dealt ${totalDmg} DMG!`;
-    setDialogue(msg, 'DIRECT HIT!');
+    if (typeMult === 0) {
+      msg += `It doesn't affect the opposing ${enemy.name}!`;
+      setDialogue(msg, 'NO EFFECT!');
+    } else {
+      if (typeMult > 1) msg += 'SUPER EFFECTIVE! ';
+      else if (typeMult < 1) msg += "It's not very effective... ";
+      msg += `Dealt ${totalDmg} DMG!`;
+      setDialogue(msg, 'DIRECT HIT!');
+    }
 
     setTimeout(() => {
       if (enemy.hp <= 0) {
@@ -1091,17 +1109,28 @@ function resolveAttackOutcome(isCorrect, speedMult, isTimeout) {
     triggerSpriteAnimation('enemy', 'anim-lunge-enemy');
 
     setTimeout(() => {
-      triggerSpriteAnimation('player', 'anim-hit');
-      spawnFloatingText('player', `-${enemyDmg} HP${typeAdvantageMult > 1 ? ' (CRIT/ADV!)' : ''}`, 'text-red-400');
+      if (typeAdvantageMult === 0) {
+        spawnFloatingText('player', 'NO EFFECT!', 'text-slate-300');
+      } else {
+        triggerSpriteAnimation('player', 'anim-hit');
+        spawnFloatingText('player', `-${enemyDmg} HP${typeAdvantageMult > 1 ? ' (CRIT/ADV!)' : ''}`, 'text-red-400');
+      }
       syncAllUI();
     }, 200);
 
     const reason = isTimeout ? 'TIME UP!' : 'INCORRECT!';
-    const superEffText = typeAdvantageMult > 1 ? "It's SUPER EFFECTIVE! " : (typeAdvantageMult < 1 ? "It's not very effective... " : "");
-    setDialogue(
-      `${reason} Combo streak reset! Wild ${enemy.name} counterattacked ${player.name} for ${enemyDmg} DMG! ${superEffText}`,
-      typeAdvantageMult > 1 ? 'SUPER EFFECTIVE COUNTER!' : 'COUNTERATTACK!'
-    );
+    if (typeAdvantageMult === 0) {
+      setDialogue(
+        `${reason} Combo streak reset! Wild ${enemy.name} counterattacked, but it doesn't affect ${player.name}!`,
+        'NO EFFECT!'
+      );
+    } else {
+      const superEffText = typeAdvantageMult > 1 ? "It's SUPER EFFECTIVE! " : (typeAdvantageMult < 1 ? "It's not very effective... " : "");
+      setDialogue(
+        `${reason} Combo streak reset! Wild ${enemy.name} counterattacked ${player.name} for ${enemyDmg} DMG! ${superEffText}`,
+        typeAdvantageMult > 1 ? 'SUPER EFFECTIVE COUNTER!' : 'COUNTERATTACK!'
+      );
+    }
 
     setTimeout(() => {
       if (player.hp <= 0) {
@@ -1152,6 +1181,77 @@ function handleEvolutionConfirmationStep() {
 /********************************************************************
  * DEX SWITCHERS, LIVE SEARCH & 100% POKEDEX COMPLETION CELEBRATION
  ********************************************************************/
+
+/********************************************************************
+ * CUSTOM DEX PARTNER TOOLTIP (DISABLES DEFAULT BROWSER TOOLTIP)
+ ********************************************************************/
+function getOrCreateDexPartnerTooltip() {
+  let tip = document.getElementById('dexPartnerTooltip');
+  if (!tip) {
+    tip = document.createElement('div');
+    tip.id = 'dexPartnerTooltip';
+    tip.className = 'hidden fixed z-[90] pointer-events-none bg-slate-950/95 text-amber-200 border-2 border-amber-400 rounded px-2.5 py-2 text-[8px] sm:text-[9px] font-bold shadow-2xl max-w-[260px] leading-relaxed';
+    document.body.appendChild(tip);
+  }
+  return tip;
+}
+
+function hideDexPartnerTooltip() {
+  const tip = document.getElementById('dexPartnerTooltip');
+  if (tip) tip.classList.add('hidden');
+}
+
+function positionDexPartnerTooltip(tip, clientX, clientY) {
+  const pad = 12;
+  tip.style.left = `${clientX + pad}px`;
+  tip.style.top = `${clientY + pad}px`;
+  const rect = tip.getBoundingClientRect();
+  let x = clientX + pad;
+  let y = clientY + pad;
+  if (x + rect.width > window.innerWidth - 8) x = Math.max(8, clientX - rect.width - pad);
+  if (y + rect.height > window.innerHeight - 8) y = Math.max(8, clientY - rect.height - pad);
+  tip.style.left = `${x}px`;
+  tip.style.top = `${y}px`;
+}
+
+function attachCustomDexPartnerTooltip(cardEl, info) {
+  if (!cardEl) return;
+  // Disable any default browser tooltip on card and children
+  cardEl.removeAttribute('title');
+  cardEl.querySelectorAll('[title]').forEach(el => el.removeAttribute('title'));
+
+  const showTip = (e) => {
+    const tip = getOrCreateDexPartnerTooltip();
+    const subject = (typeof ELEMENT_TYPES !== 'undefined' && ELEMENT_TYPES[info.type])
+      ? ELEMENT_TYPES[info.type].subject
+      : 'General';
+    const statusLine = info.isCaught
+      ? (info.isFainted
+        ? '<div class="text-rose-400">FAINTED (0 HP) — Heal at Nurse or Chef</div>'
+        : `<div class="text-emerald-300">HP: ${Math.max(0, info.hp)}/${info.maxHp} • ${info.evoText}${info.isCurrent ? ' • ACTIVE' : ''}</div>`)
+      : `<div class="text-slate-300">Uncaught • Habitat: ${info.habitat}</div>`;
+
+    tip.innerHTML = `
+      <div class="text-amber-300">#${String(info.pokedexNo || '???').padStart(3, '0')} ${info.name}</div>
+      <div class="text-sky-300">${info.type} • ${subject}</div>
+      ${statusLine}
+      ${info.isCaught && !info.isFainted && !info.isCurrent ? '<div class="text-slate-400 mt-0.5">Click to set as active Partner</div>' : ''}
+    `;
+    tip.classList.remove('hidden');
+    positionDexPartnerTooltip(tip, e.clientX || 0, e.clientY || 0);
+  };
+
+  cardEl.addEventListener('mouseenter', showTip);
+  cardEl.addEventListener('mousemove', (e) => {
+    const tip = document.getElementById('dexPartnerTooltip');
+    if (tip && !tip.classList.contains('hidden')) {
+      positionDexPartnerTooltip(tip, e.clientX, e.clientY);
+    }
+  });
+  cardEl.addEventListener('mouseleave', hideDexPartnerTooltip);
+  cardEl.addEventListener('click', hideDexPartnerTooltip);
+}
+
 function renderBattleDexCards(filterQuery = '') {
   const container = document.getElementById('dexGridContainer');
   if (!container) return;
@@ -1216,6 +1316,18 @@ function renderBattleDexCards(filterQuery = '') {
       showCommandView();
       const switchCall = (typeof getPokemonCallText === 'function') ? getPokemonCallText(displayName) : `${displayName}!`;
       setDialogue(`Partner switched to ${displayName}! "${switchCall}"`, 'PARTNER SWITCHED!');
+    });
+    attachCustomDexPartnerTooltip(card, {
+      pokedexNo: liveSpecies.pokedexNo,
+      name: displayName,
+      type: displayType,
+      hp: mon.hp,
+      maxHp: mon.maxHp,
+      evoText: typeof getEvoStatusText === 'function' ? getEvoStatusText(mon) : '',
+      habitat: typeof getMonsterHabitatName === 'function' ? getMonsterHabitatName(mon.id, displayName) : 'Unknown',
+      isCaught: true,
+      isFainted,
+      isCurrent
     });
     container.appendChild(card);
   });
@@ -1450,6 +1562,18 @@ function renderOverworldDexCards(filterQuery = '', maxRenderLimit = 80) {
         renderOverworldDexCards(searchInput ? searchInput.value : '', maxRenderLimit);
       });
     }
+    attachCustomDexPartnerTooltip(card, {
+      pokedexNo: species.pokedexNo,
+      name: species.name,
+      type: species.type,
+      hp: caughtMon ? caughtMon.hp : 0,
+      maxHp: caughtMon ? caughtMon.maxHp : (species.baseHp || 100),
+      evoText: caughtMon && typeof getEvoStatusText === 'function' ? getEvoStatusText(caughtMon) : '',
+      habitat: habitatLocation,
+      isCaught: Boolean(caughtMon),
+      isFainted,
+      isCurrent
+    });
     fragment.appendChild(card);
   });
 

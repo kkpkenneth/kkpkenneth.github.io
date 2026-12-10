@@ -129,6 +129,7 @@ if (!window.SAVE_STORAGE_KEY) {
 
     function findSpeciesObject(speciesOrId) {
       if (typeof MONSTER_SPECIES === 'undefined' || !speciesOrId) return null;
+      removeNonVillagePokemonCenters();
       ensureSpeciesLookupMaps();
       if (typeof speciesOrId === 'string') {
         const clean = speciesOrId.toLowerCase().replace(/^overworld_/, '');
@@ -343,16 +344,10 @@ if (!window.SAVE_STORAGE_KEY) {
         }
         if (Array.isArray(mapObj.npcs)) {
           mapObj.npcs.forEach(npc => {
-            if (npc.isMonster || npc.monsterId) {
+            if ((npc.isMonster || npc.monsterId) && (npc.isLegendary || npc.isUltraBeast || npc.isParadox)) {
               const key = (npc.monsterId || npc.id || '').toLowerCase().replace(/^overworld_/, '');
-              if (key) areaEntries.set(key, npc.isLegendary ? 'OVERWORLD' : 'NPC');
+              if (key) areaEntries.set(key, 'OVERWORLD');
             }
-          });
-        }
-        if (Array.isArray(mapObj.pokeNpcs)) {
-          mapObj.pokeNpcs.forEach(p => {
-            const key = (p.speciesId || p.monsterId || p.id || '').toLowerCase().replace(/^overworld_/, '');
-            if (key && !areaEntries.has(key)) areaEntries.set(key, 'NPC');
           });
         }
       }
@@ -539,6 +534,8 @@ if (!window.SAVE_STORAGE_KEY) {
       if (Object.keys(modifiedHaircuts).length > 0) compactObj.h = modifiedHaircuts;
       if (Object.keys(modifiedOutfits).length > 0) compactObj.u = modifiedOutfits;
       if (Object.keys(modifiedMonuments).length > 0) compactObj.mon = modifiedMonuments;
+      if (window.state.aptitudeBestLevel > 0) compactObj.iq = window.state.aptitudeBestLevel;
+      if (window.state.aptitudeCheerId) compactObj.iqc = window.state.aptitudeCheerId;
 
       return 'QM9:' + utf8ToBase64(JSON.stringify(compactObj));
     }
@@ -625,9 +622,14 @@ if (!window.SAVE_STORAGE_KEY) {
         Object.assign(PLAYER_HAIRCUT_OVERLAYS, data.h);
       }
 
+      if (typeof ensureNonInteractiveMonumentsRegistered === 'function') {
+        ensureNonInteractiveMonumentsRegistered();
+      }
       if (data.mon && typeof MONUMENT_DEFS !== 'undefined') {
         Object.assign(MONUMENT_DEFS, data.mon);
       }
+      if (typeof data.iq === 'number') window.state.aptitudeBestLevel = data.iq;
+      if (typeof data.iqc === 'string') window.state.aptitudeCheerId = data.iqc;
 
       if (data.u && typeof PLAYER_OUTFIT_PIXELS !== 'undefined') {
         Object.assign(PLAYER_OUTFIT_PIXELS, data.u);
@@ -786,7 +788,114 @@ if (!window.SAVE_STORAGE_KEY) {
       });
     }
 
-    function initGame() {
+    window.renderCaptureBallSVG = function(ballTypeOrMode) {
+  const mode = String(ballTypeOrMode || 'POKE').toUpperCase();
+  const topMain = mode.includes('GREAT')
+    ? '#2563eb'
+    : (mode.includes('ULTRA') ? '#1e293b' : (mode.includes('MASTER') ? '#7e22ce' : '#ef4444'));
+  const topHi = mode.includes('GREAT')
+    ? '#60a5fa'
+    : (mode.includes('ULTRA') ? '#facc15' : (mode.includes('MASTER') ? '#c084fc' : '#fca5a5'));
+  const topShade = mode.includes('GREAT')
+    ? '#1d4ed8'
+    : (mode.includes('ULTRA') ? '#0f172a' : (mode.includes('MASTER') ? '#581c87' : '#b91c1c'));
+  const botMain = mode.includes('GREAT')
+    ? '#f8fafc'
+    : (mode.includes('ULTRA') ? '#f8fafc' : (mode.includes('MASTER') ? '#f8fafc' : '#f8fafc'));
+  const botShade = '#cbd5e1';
+
+  const pal = {
+    r: topMain,
+    h: topHi,
+    d: topShade,
+    w: botMain,
+    s: botShade,
+    b: '#0f172a',
+    y: '#fde047'
+  };
+
+  // True 16x16 8-bit round Poké Ball silhouette (no black outer outline)
+  const grid = [
+    "................",
+    ".....rrrrrr.....",
+    "...rrhhrrrrrr...",
+    "..rhhhrrrrrrrr..",
+    "..rhrrrrrrrrdd..",
+    ".rrrrrrrrrrrrdd.",
+    ".rrrrrrrrrrrrdd.",
+    ".bbbbbbyybbbbbb.",
+    ".bbbbbbyybbbbbb.",
+    ".wwwwwwbbwwwwss.",
+    ".wwwwwwwwwwwwss.",
+    "..wwwwwwwwwwss..",
+    "..wwwwwwwwwwss..",
+    "...wwwwwwwwss...",
+    ".....ssssss.....",
+    "................"
+  ];
+
+  let rects = '';
+  for (let y = 0; y < 16; y++) {
+    const row = grid[y];
+    for (let x = 0; x < 16; x++) {
+      const ch = row.charAt(x);
+      if (ch !== '.' && pal[ch]) {
+        rects += `<rect x="${x}" y="${y}" width="1" height="1" fill="${pal[ch]}"/>`;
+      }
+    }
+  }
+
+  // Fixed 38x38px size so the Poké Ball stays the exact same size when thrown and when shaking
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" style="width: 38px; height: 38px; min-width: 38px; min-height: 38px; image-rendering: pixelated; display: block; margin: auto;">${rects}</svg>`;
+};
+
+function removeNonVillagePokemonCenters() {
+  if (typeof WORLD_MAPS === 'undefined' || !WORLD_MAPS) return;
+  Object.keys(WORLD_MAPS).forEach(mapId => {
+    if (mapId === 'VILLAGE') return;
+    const mapObj = WORLD_MAPS[mapId];
+    if (!mapObj) return;
+
+    // Remove Nurse Joy / Pokemon Center healer NPCs outside Beige Village
+    if (Array.isArray(mapObj.npcs)) {
+      mapObj.npcs = mapObj.npcs.filter(npc => {
+        const id = String(npc.id || '').toLowerCase();
+        const name = String(npc.name || '').toLowerCase();
+        if (npc.healsParty || id.includes('nurse_joy') || name.includes('nurse joy')) return false;
+        return true;
+      });
+    }
+
+    // Clear Pokemon Center building tiles (HDDH / HDDDDH and its HHHH roof row directly above)
+    if (Array.isArray(mapObj.rows)) {
+      const grid = mapObj.rows.map(r => r.split(''));
+      const numRows = grid.length;
+      const numCols = grid[0] ? grid[0].length : 28;
+      const toClear = [];
+
+      for (let r = 1; r < numRows - 1; r++) {
+        for (let c = 1; c < numCols - 1; c++) {
+          if (grid[r][c] === 'D') {
+            toClear.push([r, c]);
+            // Clear adjacent H wall tiles on the same row and the H roof row directly above
+            for (let dc = -1; dc <= 1; dc++) {
+              const nc = c + dc;
+              if (nc > 0 && nc < numCols - 1) {
+                if (grid[r][nc] === 'H') toClear.push([r, nc]);
+                if (r - 1 > 0 && grid[r - 1][nc] === 'H') toClear.push([r - 1, nc]);
+              }
+            }
+          }
+        }
+      }
+
+      toClear.forEach(([r, c]) => { grid[r][c] = '.'; });
+      mapObj.rows = grid.map(row => row.join(''));
+    }
+  });
+}
+
+function initGame() {
 
       window.saveGameProgress = saveGameProgress;
 
@@ -794,6 +903,9 @@ if (!window.SAVE_STORAGE_KEY) {
         window.state.questions = (typeof DEFAULT_QUESTIONS !== 'undefined') ? safeClone(DEFAULT_QUESTIONS) : [];
       }
 
+      if (typeof ensureNonInteractiveMonumentsRegistered === 'function') {
+        ensureNonInteractiveMonumentsRegistered();
+      }
       ensureSpeciesLookupMaps();
       ensureAllOverworldLegendariesRegistered();
       setupAudioExtensions();
@@ -812,6 +924,7 @@ if (!window.SAVE_STORAGE_KEY) {
       initSpriteStudio();
       initQuestionEditor();
       if (typeof initFightingDojo === 'function') initFightingDojo();
+      if (typeof initAptitudeTest === 'function') initAptitudeTest();
       syncAllUI();
       syncCanvasAspect();
 
@@ -1033,6 +1146,7 @@ if (!window.SAVE_STORAGE_KEY) {
       window.addEventListener('keydown', (e) => {
         if (['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement?.tagName)) return;
         if (typeof isFightingDojoOpen === 'function' && isFightingDojoOpen()) return;
+        if (typeof isAptitudeTestOpen === 'function' && isAptitudeTestOpen()) return;
 
         if (window.state.screen === 'TITLE' && (e.code === 'Enter' || e.code === 'Space')) {
           e.preventDefault();
@@ -1053,7 +1167,133 @@ if (!window.SAVE_STORAGE_KEY) {
 
       window.addEventListener('keyup', (e) => { window.state.keysHeld[e.code] = false; });
 
+      installPokeballProjectileObserver();
       requestAnimationFrame(window.overworldRenderLoop);
     }
 
     window.addEventListener('load', initGame);
+
+
+/********************************************************************
+ * BACKWARD-CALCULATED PARABOLIC PROJECTILE MOTION FROM LEFT OF WILD POKEMON
+ * Launches a dedicated 38x38px 8-bit Poké Ball directly on #battleArena
+ * from the LEFT of the wild Pokémon, solving (vx, vy) backward from the
+ * exact center of #enemySpriteWrapper so it arcs high and lands right on
+ * the wild Pokémon regardless of how battle.js animates its own element.
+ ********************************************************************/
+window._activeProjectileBalls = new Set();
+
+function isExternalThrownBallElement(el) {
+  if (!(el instanceof Element)) return false;
+  if (el.id === 'customThrownPokeball') return false;
+  if (el.id === 'btnBall' || el.id === 'btnBallSub') return false;
+  if (el.id === 'enemySpriteWrapper' || el.id === 'playerSpriteWrapper') return false;
+  if (el.id === 'enemyContainer' || el.id === 'playerContainer') return false;
+  if (el.id === 'enemyFloatContainer' || el.id === 'playerFloatContainer') return false;
+  if (el.closest && (el.closest('#enemySpriteWrapper') || el.closest('#playerSpriteWrapper'))) return false;
+
+  const idLow = String(el.id || '').toLowerCase();
+  const clsLow = String(el.getAttribute ? (el.getAttribute('class') || '') : '').toLowerCase();
+  const hasBallSvg = Boolean(
+    (el.tagName && el.tagName.toLowerCase() === 'svg' && el.getAttribute('viewBox') === '0 0 16 16') ||
+    (el.querySelector && el.querySelector('svg[viewBox="0 0 16 16"]'))
+  );
+
+  // Any element added to #battleArena during a throw that holds a 16x16 ball SVG or has ball/throw classes/ids
+  return (
+    hasBallSvg ||
+    idLow.includes('ball') ||
+    clsLow.includes('ball') ||
+    clsLow.includes('throw') ||
+    window._activeProjectileBalls.size > 0
+  );
+}
+
+window.launchPokeballArcFromLeft = function(ballType = 'POKE', durationMs = 520) {
+  const arena = document.getElementById('battleArena');
+  const enemyWrap = document.getElementById('enemySpriteWrapper');
+  if (!arena || !enemyWrap) return;
+
+  // Remove any previous in-flight custom ball
+  const existing = document.getElementById('customThrownPokeball');
+  if (existing) existing.remove();
+
+  // Pause idle bobbing on enemySpriteWrapper so its resting center matches the shaking ball pixel-for-pixel
+  enemyWrap.classList.remove('anim-idle');
+  enemyWrap.style.transform = 'scale(1)';
+
+  const arenaRect = arena.getBoundingClientRect();
+  const enemyRect = enemyWrap.getBoundingClientRect();
+  if (arenaRect.width <= 0 || enemyRect.width <= 0) return;
+
+  // Exact static landing spot = exact resting center of #enemySpriteWrapper (zero jerk on handoff)
+  const xLand = Math.round((enemyRect.left - arenaRect.left) + enemyRect.width * 0.5);
+  const yLand = Math.round((enemyRect.top - arenaRect.top) + enemyRect.height * 0.5);
+
+  // Launch spot = to the LEFT of the wild Pokémon
+  const leftOffset = Math.max(95, enemyRect.width * 1.15);
+  const xStart = Math.max(16, xLand - leftOffset);
+  const yStart = Math.max(20, yLand - enemyRect.height * 0.15);
+
+  // Backward projectile kinematics from (xLand, yLand):
+  //   x(t) = xStart + vx * t
+  //   y(t) = yStart + vy * t + 0.5 * g * t^2
+  // Requiring y(T) = yLand => vy = (yLand - yStart - 0.5 * g * T^2) / T
+  const T = Math.max(0.25, durationMs / 1000);
+  const g = 1750; // px/s^2 -> clear, visible upward parabolic arc
+  const vx = (xLand - xStart) / T;
+  const vy = (yLand - yStart - 0.5 * g * T * T) / T;
+
+  const ballEl = document.createElement('div');
+  ballEl.id = 'customThrownPokeball';
+  ballEl.innerHTML = typeof window.renderCaptureBallSVG === 'function'
+    ? window.renderCaptureBallSVG(ballType)
+    : '';
+  ballEl.style.position = 'absolute';
+  ballEl.style.width = '38px';
+  ballEl.style.height = '38px';
+  ballEl.style.left = `${(xStart - 19).toFixed(1)}px`;
+  ballEl.style.top = `${(yStart - 19).toFixed(1)}px`;
+  ballEl.style.margin = '0';
+  ballEl.style.pointerEvents = 'none';
+  ballEl.style.zIndex = '50';
+  ballEl.style.willChange = 'left, top, transform';
+
+  arena.appendChild(ballEl);
+  window._activeProjectileBalls.add(ballEl);
+
+  const startTime = performance.now();
+  function frame(now) {
+    if (!ballEl.isConnected) {
+      window._activeProjectileBalls.delete(ballEl);
+      return;
+    }
+    const elapsedMs = now - startTime;
+    const t = Math.min(T, Math.max(0, elapsedMs / 1000));
+    const cx = xStart + vx * t;
+    const cy = yStart + vy * t + 0.5 * g * t * t;
+    const deg = (t / T) * 540;
+
+    ballEl.style.left = `${(cx - 19).toFixed(1)}px`;
+    ballEl.style.top = `${(cy - 19).toFixed(1)}px`;
+    ballEl.style.transform = `rotate(${deg.toFixed(1)}deg)`;
+
+    if (elapsedMs < durationMs) {
+      requestAnimationFrame(frame);
+    } else {
+      ballEl.style.left = `${Math.round(xLand - 19)}px`;
+      ballEl.style.top = `${Math.round(yLand - 19)}px`;
+      ballEl.style.transform = 'rotate(0deg)';
+      // Keep ball solid at landing spot until battle.js swaps in the shaking ball (safety fallback 1200ms)
+      setTimeout(() => {
+        if (ballEl.isConnected) ballEl.remove();
+        window._activeProjectileBalls.delete(ballEl);
+      }, 1200);
+    }
+  }
+  requestAnimationFrame(frame);
+};
+
+function installPokeballProjectileObserver() {
+  // Handled directly by battle.js -> startCaptureBallSequence() calling window.launchPokeballArcFromLeft()
+}

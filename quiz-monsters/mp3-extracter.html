@@ -1,0 +1,988 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Clean Media Converter</title>
+  <script>
+    (function () {
+      try {
+        if (localStorage.getItem("converter-theme") === "dark") {
+          document.documentElement.setAttribute("data-theme", "dark");
+        }
+      } catch (e) {}
+    })();
+  </script>
+  <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --surface-alt: #f0f3f7;
+      --text: #111827;
+      --muted: #6b7280;
+      --border: #d1d5db;
+      --accent: #0055b9;
+      --accent-hover: #004494;
+      --danger: #dc2626;
+      --success: #059669;
+      --shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+    }
+
+    [data-theme="dark"] {
+      --bg: #0f172a;
+      --surface: #1e293b;
+      --surface-alt: #0f172a;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --border: #334155;
+      --accent: #3b82f6;
+      --accent-hover: #2563eb;
+      --danger: #f87171;
+      --success: #34d399;
+      --shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      transition: background 0.2s ease, color 0.2s ease;
+    }
+
+    header {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: var(--surface);
+    }
+
+    .header-inner {
+      max-width: 760px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .brand {
+      font-size: 1.15rem;
+      font-weight: 700;
+      color: var(--text);
+      text-decoration: none;
+      letter-spacing: -0.02em;
+    }
+
+    .theme-btn {
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      width: 38px;
+      height: 38px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+
+    main {
+      flex: 1;
+      width: 100%;
+      max-width: 760px;
+      margin: 36px auto;
+      padding: 0 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px;
+      box-shadow: var(--shadow);
+    }
+
+    h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      margin-bottom: 18px;
+    }
+
+    .input-wrap {
+      position: relative;
+      margin-bottom: 14px;
+    }
+
+    .url-input {
+      width: 100%;
+      padding: 13px 46px 13px 14px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      font-size: 0.98rem;
+      background: var(--surface-alt);
+      color: var(--text);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+    }
+
+    .input-action {
+      position: absolute;
+      right: 8px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 32px;
+      height: 32px;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .input-action:hover {
+      color: var(--text);
+      background: rgba(128, 128, 128, 0.12);
+    }
+
+    .suggestions {
+      position: absolute;
+      top: calc(100% + 4px);
+      left: 0;
+      right: 0;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: var(--shadow);
+      list-style: none;
+      z-index: 50;
+      max-height: 260px;
+      overflow-y: auto;
+      display: none;
+    }
+
+    .suggestions.visible {
+      display: block;
+    }
+
+    .suggestions li {
+      padding: 10px 14px;
+      font-size: 0.92rem;
+      cursor: pointer;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .suggestions li:last-child {
+      border-bottom: none;
+    }
+
+    .suggestions li:hover,
+    .suggestions li.active {
+      background: var(--surface-alt);
+    }
+
+    .controls {
+      display: grid;
+      grid-template-columns: 1fr 1fr auto;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    select {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      color: var(--text);
+      font-size: 0.92rem;
+      cursor: pointer;
+    }
+
+    .format-toggle {
+      display: inline-flex;
+      border: 1.5px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      background: var(--surface-alt);
+    }
+
+    .format-btn {
+      border: none;
+      background: transparent;
+      color: var(--muted);
+      padding: 0 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .format-btn.selected {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .convert-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .convert-btn:hover:not(:disabled) {
+      background: var(--accent-hover);
+    }
+
+    .convert-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .error-msg {
+      margin-top: 12px;
+      color: var(--danger);
+      font-size: 0.9rem;
+      display: none;
+    }
+
+    .error-msg.visible {
+      display: block;
+    }
+
+    .preview-card {
+      margin-top: 16px;
+      padding: 12px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      display: none;
+      gap: 14px;
+      align-items: center;
+    }
+
+    .preview-card.visible {
+      display: flex;
+    }
+
+    .preview-thumb {
+      width: 112px;
+      height: 64px;
+      border-radius: 6px;
+      object-fit: cover;
+      flex-shrink: 0;
+      background: #000;
+    }
+
+    .preview-info {
+      min-width: 0;
+    }
+
+    .preview-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-author {
+      font-size: 0.84rem;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .status-box {
+      margin-top: 18px;
+      padding: 16px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: var(--surface-alt);
+      display: none;
+    }
+
+    .status-box.visible {
+      display: block;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: var(--border);
+      overflow: hidden;
+      margin: 10px 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      transition: width 0.25s ease;
+    }
+
+    .status-text {
+      font-size: 0.88rem;
+      color: var(--muted);
+    }
+
+    .download-btn {
+      display: none;
+      margin-top: 12px;
+      width: 100%;
+      padding: 12px;
+      border-radius: 9px;
+      background: var(--success);
+      color: #ffffff;
+      text-align: center;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.95rem;
+    }
+
+    .download-btn.visible {
+      display: block;
+    }
+
+    .search-results {
+      margin-top: 22px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+      gap: 14px;
+    }
+
+    .result-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .result-card img {
+      width: 100%;
+      aspect-ratio: 16 / 9;
+      object-fit: cover;
+      background: #000;
+    }
+
+    .result-body {
+      padding: 10px;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 8px;
+    }
+
+    .result-title {
+      font-size: 0.88rem;
+      font-weight: 600;
+      line-height: 1.35;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+
+    .result-meta {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .result-btn {
+      margin-top: auto;
+      padding: 8px;
+      border: 1px solid var(--accent);
+      background: transparent;
+      color: var(--accent);
+      border-radius: 7px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .result-btn:hover {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    @media (max-width: 600px) {
+      .controls {
+        grid-template-columns: 1fr;
+      }
+      .format-toggle {
+        justify-content: stretch;
+      }
+      .format-btn {
+        flex: 1;
+        padding: 10px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <a href="#" class="brand">Media Converter</a>
+      <button type="button" id="themeToggle" class="theme-btn" aria-label="Toggle theme"></button>
+    </div>
+  </header>
+
+  <main>
+    <div class="card">
+      <h1>YouTube to MP3 / MP4</h1>
+
+      <form id="convertForm" autocomplete="off">
+        <div class="input-wrap">
+          <input
+            type="text"
+            id="videoUrl"
+            class="url-input"
+            placeholder="Paste YouTube URL or search keywords"
+            required
+          >
+          <button type="button" id="inputAction" class="input-action" title="Paste"></button>
+          <ul id="suggestionsList" class="suggestions" role="listbox"></ul>
+        </div>
+
+        <div class="controls">
+          <select id="qualitySelect" aria-label="Quality"></select>
+          <select id="audioTrackSelect" aria-label="Audio track"></select>
+          <div class="format-toggle">
+            <button type="button" class="format-btn selected" data-format="mp3">MP3</button>
+            <button type="button" class="format-btn" data-format="mp4">MP4</button>
+          </div>
+        </div>
+
+        <button type="submit" id="submitBtn" class="convert-btn">Convert</button>
+      </form>
+
+      <div id="errorMsg" class="error-msg" role="alert"></div>
+
+      <div id="previewCard" class="preview-card">
+        <img id="previewThumb" class="preview-thumb" alt="">
+        <div class="preview-info">
+          <div id="previewTitle" class="preview-title"></div>
+          <div id="previewAuthor" class="preview-author"></div>
+        </div>
+      </div>
+
+      <div id="statusBox" class="status-box">
+        <div id="statusTitle" style="font-weight: 600; font-size: 0.95rem;"></div>
+        <div class="progress-track">
+          <div id="progressFill" class="progress-fill"></div>
+        </div>
+        <div id="statusText" class="status-text"></div>
+        <a id="downloadBtn" class="download-btn" target="_blank" rel="noopener noreferrer">Download File</a>
+      </div>
+    </div>
+
+    <div id="searchResults" class="search-results"></div>
+  </main>
+
+  <script>
+    const API = {
+      primaryHub: "https://hub.convert1s.com",
+      searchBase: "https://yt-meta.convert1s.com",
+      fallbacks: [
+        "https://cnv.y2mp3.co/api/v2/download",
+        "https://nobetube.y2mp3.co/api/v2/download"
+      ]
+    };
+
+    const AUDIO_OPTIONS = [
+      { value: "mp3-320", label: "MP3 - 320kbps", format: "mp3", bitrate: "320" },
+      { value: "mp3-192", label: "MP3 - 192kbps", format: "mp3", bitrate: "192" },
+      { value: "mp3-128", label: "MP3 - 128kbps", format: "mp3", bitrate: "128" },
+      { value: "mp3-64", label: "MP3 - 64kbps", format: "mp3", bitrate: "64" },
+      { value: "wav-128", label: "WAV - Lossless", format: "wav", bitrate: "128" },
+      { value: "m4a-128", label: "M4A", format: "m4a", bitrate: "128" },
+      { value: "flac-128", label: "FLAC", format: "flac", bitrate: "128" },
+      { value: "ogg-128", label: "OGG", format: "ogg", bitrate: "128" },
+      { value: "opus-128", label: "Opus", format: "opus", bitrate: "128" },
+      { value: "aac-128", label: "AAC", format: "aac", bitrate: "128" },
+      { value: "alac-128", label: "ALAC", format: "alac", bitrate: "128" }
+    ];
+
+    const VIDEO_CONTAINERS = ["mp4", "webm", "mkv", "mov", "avi", "flv"];
+    const VIDEO_QUALITIES = ["2160", "1440", "1080", "720", "480", "360", "144"];
+
+    const AUDIO_TRACKS = [
+      { code: "origin", name: "Audio Track: Origin" },
+      { code: "en", name: "English" },
+      { code: "zh-HK", name: "Hong Kong (Cantonese)" },
+      { code: "zh-TW", name: "Taiwan (Traditional)" },
+      { code: "zh-CN", name: "China (Simplified)" },
+      { code: "ja", name: "Japanese" },
+      { code: "ko", name: "Korean" },
+      { code: "es", name: "Spanish" },
+      { code: "fr", name: "French" },
+      { code: "de", name: "German" },
+      { code: "pt", name: "Portuguese" },
+      { code: "hi", name: "Hindi" },
+      { code: "ar", name: "Arabic" },
+      { code: "ru", name: "Russian" },
+      { code: "vi", name: "Vietnamese" },
+      { code: "th", name: "Thai" },
+      { code: "id", name: "Indonesian" },
+      { code: "it", name: "Italian" }
+    ];
+
+    const state = {
+      format: "mp3",
+      audioOption: "mp3-320",
+      videoOption: "mp4-1080",
+      audioTrack: "origin",
+      pollTimer: null
+    };
+
+    const el = {
+      themeToggle: document.getElementById("themeToggle"),
+      form: document.getElementById("convertForm"),
+      input: document.getElementById("videoUrl"),
+      inputAction: document.getElementById("inputAction"),
+      suggestions: document.getElementById("suggestionsList"),
+      quality: document.getElementById("qualitySelect"),
+      track: document.getElementById("audioTrackSelect"),
+      formatBtns: document.querySelectorAll(".format-btn"),
+      submitBtn: document.getElementById("submitBtn"),
+      errorMsg: document.getElementById("errorMsg"),
+      previewCard: document.getElementById("previewCard"),
+      previewThumb: document.getElementById("previewThumb"),
+      previewTitle: document.getElementById("previewTitle"),
+      previewAuthor: document.getElementById("previewAuthor"),
+      statusBox: document.getElementById("statusBox"),
+      statusTitle: document.getElementById("statusTitle"),
+      progressFill: document.getElementById("progressFill"),
+      statusText: document.getElementById("statusText"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      searchResults: document.getElementById("searchResults")
+    };
+
+    // Theme handling
+    const SUN_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+    const MOON_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
+    const PASTE_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
+    const CLEAR_SVG = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
+
+    function syncThemeIcon() {
+      const isDark = document.documentElement.getAttribute("data-theme") === "dark";
+      el.themeToggle.innerHTML = isDark ? SUN_SVG : MOON_SVG;
+    }
+
+    el.themeToggle.addEventListener("click", () => {
+      const next = document.documentElement.getAttribute("data-theme") === "dark" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      try { localStorage.setItem("converter-theme", next); } catch (e) {}
+      syncThemeIcon();
+    });
+    syncThemeIcon();
+
+    // Populate controls
+    function renderQualitySelect() {
+      if (state.format === "mp3") {
+        el.quality.innerHTML = AUDIO_OPTIONS.map(opt =>
+          `<option value="${opt.value}" ${opt.value === state.audioOption ? "selected" : ""}>${opt.label}</option>`
+        ).join("");
+      } else {
+        el.quality.innerHTML = VIDEO_CONTAINERS.map(container => {
+          const opts = VIDEO_QUALITIES.map(q => {
+            const val = `${container}-${q}`;
+            const label = q === "2160" ? "4K" : q === "1440" ? "2K" : `${q}p`;
+            return `<option value="${val}" ${val === state.videoOption ? "selected" : ""}>${container.toUpperCase()} - ${label}</option>`;
+          }).join("");
+          return `<optgroup label="${container.toUpperCase()}">${opts}</optgroup>`;
+        }).join("");
+      }
+    }
+
+    function renderTrackSelect() {
+      el.track.innerHTML = AUDIO_TRACKS.map(t =>
+        `<option value="${t.code}" ${t.code === state.audioTrack ? "selected" : ""}>${t.name}</option>`
+      ).join("");
+    }
+
+    el.formatBtns.forEach(btn => {
+      btn.addEventListener("click", () => {
+        state.format = btn.dataset.format;
+        el.formatBtns.forEach(b => b.classList.toggle("selected", b.dataset.format === state.format));
+        renderQualitySelect();
+      });
+    });
+
+    el.quality.addEventListener("change", e => {
+      if (state.format === "mp3") state.audioOption = e.target.value;
+      else state.videoOption = e.target.value;
+    });
+
+    el.track.addEventListener("change", e => {
+      state.audioTrack = e.target.value;
+    });
+
+    renderQualitySelect();
+    renderTrackSelect();
+
+    // Paste / Clear button
+    function updateInputAction() {
+      const hasVal = el.input.value.trim().length > 0;
+      el.inputAction.innerHTML = hasVal ? CLEAR_SVG : PASTE_SVG;
+      el.inputAction.title = hasVal ? "Clear" : "Paste";
+    }
+    updateInputAction();
+
+    el.inputAction.addEventListener("click", async () => {
+      if (el.input.value.trim()) {
+        el.input.value = "";
+        hidePreview();
+        hideSuggestions();
+        updateInputAction();
+        el.input.focus();
+      } else {
+        try {
+          const text = await navigator.clipboard.readText();
+          if (text) {
+            el.input.value = text.trim();
+            updateInputAction();
+            handleInputChange();
+          }
+        } catch (e) {}
+      }
+    });
+
+    // URL parsing & preview
+    function extractYouTubeId(str) {
+      try {
+        const u = new URL(str.trim());
+        const host = u.hostname.toLowerCase();
+        if (!host.includes("youtube.com") && !host.includes("youtu.be")) return null;
+        const v = u.searchParams.get("v");
+        if (v && /^[a-zA-Z0-9_-]{11}$/.test(v)) return v;
+        const parts = u.pathname.split("/").filter(Boolean);
+        if (host === "youtu.be" && parts[0] && /^[a-zA-Z0-9_-]{11}$/.test(parts[0])) return parts[0];
+        if (parts.length >= 2 && ["shorts", "embed", "live", "v"].includes(parts[0])) {
+          if (/^[a-zA-Z0-9_-]{11}$/.test(parts[1])) return parts[1];
+        }
+      } catch (e) {}
+      return null;
+    }
+
+    function hidePreview() {
+      el.previewCard.classList.remove("visible");
+    }
+
+    async function loadPreview(videoId) {
+      try {
+        const url = `https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=${videoId}&format=json`;
+        const res = await fetch(url);
+        if (!res.ok) return hidePreview();
+        const data = await res.json();
+        el.previewThumb.src = data.thumbnail_url || `https://i.ytimg.com/vi/${videoId}/0.jpg`;
+        el.previewTitle.textContent = data.title || "YouTube Video";
+        el.previewAuthor.textContent = data.author_name || "";
+        el.previewCard.classList.add("visible");
+      } catch (e) {
+        hidePreview();
+      }
+    }
+
+    // Live YouTube suggestions via JSONP
+    let suggestDebounce = null;
+    function hideSuggestions() {
+      el.suggestions.classList.remove("visible");
+      el.suggestions.innerHTML = "";
+    }
+
+    function fetchSuggestions(query) {
+      const cbName = "__ytSug_" + Date.now() + "_" + Math.floor(Math.random() * 1e5);
+      const script = document.createElement("script");
+      window[cbName] = data => {
+        delete window[cbName];
+        script.remove();
+        const items = Array.isArray(data?.[1]) ? data[1].map(x => Array.isArray(x) ? x[0] : x).slice(0, 8) : [];
+        if (!items.length) return hideSuggestions();
+        el.suggestions.innerHTML = items.map(item => `<li></li>`).join("");
+        el.suggestions.querySelectorAll("li").forEach((li, idx) => {
+          li.textContent = items[idx];
+          li.addEventListener("click", () => {
+            el.input.value = items[idx];
+            hideSuggestions();
+            updateInputAction();
+            el.form.requestSubmit();
+          });
+        });
+        el.suggestions.classList.add("visible");
+      };
+      script.src = `https://suggestqueries.google.com/complete/search?client=youtube&ds=yt&hl=en&jsonp=${cbName}&q=${encodeURIComponent(query)}`;
+      script.onerror = () => { delete window[cbName]; script.remove(); };
+      document.head.appendChild(script);
+    }
+
+    function handleInputChange() {
+      updateInputAction();
+      const val = el.input.value.trim();
+      clearTimeout(suggestDebounce);
+      if (!val) {
+        hidePreview();
+        hideSuggestions();
+        return;
+      }
+      const ytId = extractYouTubeId(val);
+      if (ytId) {
+        hideSuggestions();
+        loadPreview(ytId);
+      } else {
+        hidePreview();
+        suggestDebounce = setTimeout(() => fetchSuggestions(val), 250);
+      }
+    }
+
+    el.input.addEventListener("input", handleInputChange);
+    document.addEventListener("click", e => {
+      if (!e.target.closest(".input-wrap")) hideSuggestions();
+    });
+
+    // Helper functions for API requests
+    function detectOS() {
+      const ua = navigator.userAgent.toLowerCase();
+      if (/iphone|ipad|ipod/.test(ua)) return "ios";
+      if (/android/.test(ua)) return "android";
+      if (/mac/.test(ua)) return "macos";
+      if (/linux/.test(ua)) return "linux";
+      return "windows";
+    }
+
+    function relayIfNeeded(url) {
+      try {
+        const u = new URL(url);
+        if (/\.(shop|site)$/i.test(u.hostname)) {
+          return `${API.primaryHub}/relay/${u.hostname}${u.pathname}${u.search}`;
+        }
+      } catch (e) {}
+      return url;
+    }
+
+    async function fetchJsonWithRelay(url, options = {}) {
+      try {
+        const res = await fetch(url, options);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        return await res.json();
+      } catch (err) {
+        const relayed = relayIfNeeded(url);
+        if (relayed !== url) {
+          const res = await fetch(relayed, options);
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          return await res.json();
+        }
+        throw err;
+      }
+    }
+
+    function showError(msg) {
+      el.errorMsg.textContent = msg;
+      el.errorMsg.classList.add("visible");
+    }
+
+    function clearError() {
+      el.errorMsg.textContent = "";
+      el.errorMsg.classList.remove("visible");
+    }
+
+    function setStatus(title, text, pct, downloadUrl = null) {
+      el.statusBox.classList.add("visible");
+      el.statusTitle.textContent = title;
+      el.statusText.textContent = text;
+      el.progressFill.style.width = `${pct}%`;
+      if (downloadUrl) {
+        el.downloadBtn.href = downloadUrl;
+        el.downloadBtn.classList.add("visible");
+      } else {
+        el.downloadBtn.classList.remove("visible");
+      }
+    }
+
+    function buildPayload(url) {
+      if (state.format === "mp4") {
+        const [container, quality] = state.videoOption.split("-");
+        const payload = {
+          url,
+          os: detectOS(),
+          output: { type: "video", format: container || "mp4", quality: `${quality || "1080"}p` }
+        };
+        if (state.audioTrack !== "origin") payload.audio = { trackId: state.audioTrack };
+        return payload;
+      } else {
+        const opt = AUDIO_OPTIONS.find(o => o.value === state.audioOption) || AUDIO_OPTIONS[0];
+        const audio = { bitrate: `${opt.bitrate}k` };
+        if (state.audioTrack !== "origin") audio.trackId = state.audioTrack;
+        return {
+          url,
+          os: detectOS(),
+          output: { type: "audio", format: opt.format },
+          audio
+        };
+      }
+    }
+
+    // Keyword Search
+    async function runSearch(query) {
+      el.searchResults.innerHTML = "";
+      setStatus("Searching...", `Looking up "${query}"`, 25);
+      try {
+        const data = await fetchJsonWithRelay(`${API.searchBase}/search?q=${encodeURIComponent(query)}`);
+        const videos = (data.items || []).filter(item => item.type === "stream");
+        el.statusBox.classList.remove("visible");
+        if (!videos.length) return showError("No videos found for that search.");
+
+        el.searchResults.innerHTML = videos.map(v => {
+          const ytUrl = v.id.startsWith("http") ? v.id : `https://www.youtube.com/watch?v=${v.id}`;
+          return `
+            <div class="result-card">
+              <img src="${v.thumbnailUrl || ""}" alt="" loading="lazy">
+              <div class="result-body">
+                <div class="result-title"></div>
+                <div class="result-meta"></div>
+                <button type="button" class="result-btn" data-url="${ytUrl}">Convert</button>
+              </div>
+            </div>
+          `;
+        }).join("");
+
+        el.searchResults.querySelectorAll(".result-card").forEach((card, i) => {
+          card.querySelector(".result-title").textContent = videos[i].title || "Untitled";
+          card.querySelector(".result-meta").textContent = videos[i].uploaderName || "";
+          card.querySelector(".result-btn").addEventListener("click", e => {
+            const targetUrl = e.currentTarget.dataset.url;
+            el.input.value = targetUrl;
+            el.searchResults.innerHTML = "";
+            handleInputChange();
+            startConversion(targetUrl);
+          });
+        });
+      } catch (err) {
+        el.statusBox.classList.remove("visible");
+        showError("Search failed. The API server may be blocking cross-origin requests.");
+      }
+    }
+
+    // Conversion & Polling
+    async function startConversion(url) {
+      clearTimeout(state.pollTimer);
+      clearError();
+      el.submitBtn.disabled = true;
+      el.searchResults.innerHTML = "";
+
+      const payload = buildPayload(url);
+      setStatus("Starting conversion...", "Sending request to server...", 15);
+
+      try {
+        const job = await fetchJsonWithRelay(`${API.primaryHub}/api/download`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(payload)
+        });
+
+        const data = job.data || job;
+        if (data.error) throw new Error(data.error.message || "Conversion rejected.");
+        if (!data.statusUrl) throw new Error("No status URL returned.");
+
+        const title = data.title || "Media File";
+        await pollJob(data.statusUrl, title);
+      } catch (primaryErr) {
+        // Try secondary endpoints from the original bundle
+        setStatus("Primary server busy...", "Trying fallback server...", 30);
+        const fallbackBody = {
+          url,
+          output: payload.output.type === "video"
+            ? { type: "video", format: payload.output.format, quality: payload.output.quality }
+            : { type: "audio", format: payload.output.format, quality: payload.audio?.bitrate?.replace("k", "kbps") }
+        };
+
+        let succeeded = false;
+        for (const endpoint of API.fallbacks) {
+          try {
+            const res = await fetchJsonWithRelay(endpoint, {
+              method: "POST",
+              headers: { "Content-Type": "application/json", Accept: "application/json" },
+              body: JSON.stringify(fallbackBody)
+            });
+            if (res.status === "completed" && res.downloadUrl) {
+              const dlUrl = res.downloadUrl.startsWith("/") ? new URL(endpoint).origin + res.downloadUrl : res.downloadUrl;
+              setStatus(res.title || "Ready", "Conversion complete.", 100, dlUrl);
+              succeeded = true;
+              break;
+            }
+          } catch (e) {}
+        }
+
+        if (!succeeded) {
+          el.statusBox.classList.remove("visible");
+          showError(`Conversion failed: ${primaryErr.message}`);
+        }
+      } finally {
+        el.submitBtn.disabled = false;
+      }
+    }
+
+    function pollJob(statusUrl, title) {
+      return new Promise((resolve, reject) => {
+        const check = async () => {
+          try {
+            const res = await fetchJsonWithRelay(statusUrl);
+            const data = res.data || res;
+
+            if (data.status === "failed" || data.status === "error") {
+              return reject(new Error(data.jobError || data.message || "Processing failed."));
+            }
+
+            if (data.status === "completed" && data.downloadUrl) {
+              setStatus(title, "Ready to download.", 100, data.downloadUrl);
+              return resolve();
+            }
+
+            const pct = Math.max(15, Math.min(95, Number(data.progress) || 40));
+            setStatus(title, `Processing... ${pct}%`, pct);
+            state.pollTimer = setTimeout(check, 1500);
+          } catch (err) {
+            reject(err);
+          }
+        };
+        check();
+      });
+    }
+
+    el.form.addEventListener("submit", e => {
+      e.preventDefault();
+      hideSuggestions();
+      clearError();
+      const input = el.input.value.trim();
+      if (!input) return showError("Please enter a YouTube URL or search term.");
+
+      if (extractYouTubeId(input)) {
+        startConversion(input);
+      } else {
+        runSearch(input);
+      }
+    });
+  </script>
+</body>
+</html>

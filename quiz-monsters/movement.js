@@ -161,6 +161,18 @@ function interactWithFacingNPC() {
     return;
   }
 
+  if (
+    typeof openIvoryInstituteModal === 'function' &&
+    (
+      (typeof isFacingIvoryInstitute === 'function' && isFacingIvoryInstitute(tx, ty)) ||
+      (typeof isIvoryInstituteEntranceTile === 'function' && isIvoryInstituteEntranceTile(pCur.gridX, pCur.gridY))
+    )
+  ) {
+    state.pendingLegendaryChallengeId = null;
+    openIvoryInstituteModal();
+    return;
+  }
+
   const facingItem = getFloorItemAt(tx, ty);
   if (facingItem) {
     state.pendingLegendaryChallengeId = null;
@@ -342,6 +354,12 @@ function updateOverworldHUD() {
     ) {
       promptEl.textContent = 'PRESS [SPACE] OR [A] TO ENTER FIGHTING DOJO';
       promptEl.classList.remove('hidden');
+    } else if (
+      (typeof isFacingIvoryInstitute === 'function' && isFacingIvoryInstitute(tx, ty)) ||
+      (typeof isIvoryInstituteEntranceTile === 'function' && isIvoryInstituteEntranceTile(gridX, gridY))
+    ) {
+      promptEl.textContent = 'PRESS [SPACE] OR [A] TO ENTER IVORY INSTITUTE';
+      promptEl.classList.remove('hidden');
     } else if (isPortalTileOnCurrentMap(tx, ty)) {
       promptEl.textContent = 'STEP ONTO 2x2 PORTAL TO WARP TO NEXT UNLOCKED REGION';
       promptEl.classList.remove('hidden');
@@ -447,6 +465,13 @@ function onSingleBlockStepLanded() {
   if (typeof isFightingDojoEntranceTile === 'function' && isFightingDojoEntranceTile(p.gridX, p.gridY)) {
     if (typeof openFightingDojoModal === 'function') {
       openFightingDojoModal();
+      return;
+    }
+  }
+
+  if (typeof isIvoryInstituteEntranceTile === 'function' && isIvoryInstituteEntranceTile(p.gridX, p.gridY)) {
+    if (typeof openIvoryInstituteModal === 'function') {
+      openIvoryInstituteModal();
       return;
     }
   }

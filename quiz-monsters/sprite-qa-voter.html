@@ -677,5 +677,54 @@
     populateJumpSelect();
     renderCurrent();
   </script>
+  <script>
+  (() => {
+    let autoPlayTimer = null;
+
+    function isAtEnd() {
+      const jumpSelect = document.getElementById("jumpSelect");
+      if (jumpSelect && jumpSelect.options.length > 0) {
+        return jumpSelect.selectedIndex >= jumpSelect.options.length - 1;
+      }
+      const posText = document.getElementById("posCounter")?.textContent || "";
+      const match = posText.match(/(\d+)\s*\/\s*(\d+)/);
+      return match ? Number(match[1]) >= Number(match[2]) : false;
+    }
+
+    function stopAutoPlay() {
+      if (autoPlayTimer !== null) {
+        clearInterval(autoPlayTimer);
+        autoPlayTimer = null;
+      }
+    }
+
+    function startAutoPlay() {
+      if (isAtEnd()) return;
+      autoPlayTimer = setInterval(() => {
+        if (isAtEnd()) {
+          stopAutoPlay();
+          return;
+        }
+        document.getElementById("btnNext")?.click();
+      }, 1000);
+    }
+
+    document.addEventListener("keydown", (e) => {
+      if (e.code !== "Space" && e.key !== " ") return;
+
+      const tag = document.activeElement?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT") return;
+
+      e.preventDefault();
+      if (tag === "BUTTON") document.activeElement.blur();
+
+      if (autoPlayTimer !== null) {
+        stopAutoPlay();
+      } else {
+        startAutoPlay();
+      }
+    });
+  })();
+</script>
 </body>
 </html>

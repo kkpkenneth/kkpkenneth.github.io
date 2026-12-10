@@ -27,6 +27,8 @@ let _museumRevScore = 0;
 function categorizeVisualQuestion(vq) {
   const q = String(vq.q || '').toLowerCase();
   const ans = String((vq.options && vq.options[vq.answer || 0]) || '').toLowerCase();
+  if (q.includes('traditional outfit') || q.includes('uniform is shown')) return 'Outfits & Uniforms';
+  if (q.includes('animal or organism')) return 'Animals & Taxonomy';
   if (q.includes('flag')) return 'World Flags';
   if (q.includes('color')) return 'Colors & Shades';
   if (q.includes('body part') || q.includes('organ') || q.includes('gesture')) return 'Body & Biology';
@@ -130,7 +132,7 @@ function ensureUKMuseumModal() {
       </div>
 
       <!-- Vertical Chapter Sidebar (like Dex Region Tabs) -->
-      <aside id="museumChapterTabs" class="flex flex-col gap-1 shrink-0 w-32 sm:w-36 max-h-[85vh] overflow-y-auto pr-0.5 z-50"></aside>
+      <aside id="museumChapterTabs" style="display:flex;" class="flex-col gap-1 shrink-0 w-32 sm:w-40 max-h-[82vh] overflow-y-auto pr-1 z-50 bg-slate-900/95 border-2 border-amber-400 rounded p-1.5 shadow-2xl"></aside>
 
       <!-- Floating Brainy Pokémon (Right) -->
       <div id="museumBrainyRight" class="hidden xl:flex flex-col gap-6 shrink-0 items-center"></div>
@@ -343,8 +345,11 @@ function renderRevisionQuestion() {
 }
 
 window.openUKNaturalMuseum = function() {
+  if (typeof ensureNonInteractiveMonumentsRegistered === 'function') ensureNonInteractiveMonumentsRegistered();
   buildMuseumChapters();
   const modal = ensureUKMuseumModal();
+  const tabsEl = document.getElementById('museumChapterTabs');
+  if (tabsEl) tabsEl.style.display = 'flex';
   _museumMode = 'BOOK';
   renderBrainyPokemonFloaters();
   renderMuseumView();

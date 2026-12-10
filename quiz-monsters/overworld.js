@@ -329,12 +329,125 @@ function isTileBlocked(col, row) {
   return false;
 }
 
+let _portalPickerWasOnTile = false;
+
+function getUnlockedPortalDestinations() {
+  const hubs = [
+    { mapId: 'VILLAGE',      label: 'Beige Village (Chroma Archipelago)', color: 'bg-amber-600' },
+    { mapId: 'HONG_KONG',    label: 'Ivory Metro (East Asia)',            region: 'EAST_ASIA',       color: 'bg-rose-700' },
+    { mapId: 'UK',           label: 'Royal Wharf (West Europe)',          region: 'WEST_EUROPE',     color: 'bg-emerald-700' },
+    { mapId: 'CANADA',       label: 'Maple Boreal (North America)',       region: 'NORTH_AMERICA',   color: 'bg-sky-700' },
+    { mapId: 'SOUTH_AFRICA', label: 'Terracotta Mesa (Southern Africa)',  region: 'SOUTHERN_AFRICA', color: 'bg-amber-700' },
+    { mapId: 'AUSTRALIA',    label: 'Cinnabar Outback (Oceania)',         region: 'OCEANIA',         color: 'bg-cyan-700' },
+    { mapId: 'ECUADOR',      label: 'Chartreuse Haven (South America)',   region: 'SOUTH_AMERICA',   color: 'bg-teal-700' },
+    { mapId: 'PARADISE_BAY', label: 'Paradise Bay (Antarctica)',          region: 'ANTARCTICA',      color: 'bg-indigo-700' }
+  ];
+  return hubs.filter(h => !h.region || isRegionUnlocked(h.region));
+}
+
+window.openPortalDestinationModal = function() {
+  let modal = document.getElementById('portalDestinationModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'portalDestinationModal';
+    modal.className = 'fixed inset-0 bg-slate-950/85 backdrop-blur-sm z-50 hidden items-center justify-center p-3';
+    modal.innerHTML = `
+      <div class="w-full max-w-md retro-box p-4 sm:p-5 flex flex-col gap-3 border-4 border-purple-500">
+        <div class="flex items-center justify-between border-b-2 border-slate-300 pb-2">
+          <div>
+            <h2 class="text-xs sm:text-sm font-bold text-purple-950">DIMENSIONAL PORTAL</h2>
+            <p class="text-[8px] text-slate-600 mt-0.5">Choose your destination region or cancel to stay here:</p>
+          </div>
+          <button id="closePortalDestBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
+        </div>
+        <div id="portalDestList" class="flex flex-col gap-2 max-h-72 overflow-y-auto pr-1"></div>
+        <div class="pt-1 border-t border-slate-300 flex justify-end">
+          <button id="cancelPortalDestBtn" type="button" class="pixel-btn bg-slate-700 hover:bg-slate-600 text-white text-[9px] font-bold px-4 py-2">CANCEL</button>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+
+    const closePortalModal = () => {
+      if (typeof sfx !== 'undefined') sfx.blip();
+      modal.classList.add('hidden');
+      modal.classList.remove('flex');
+      if (window.state) { window.state.busy = false; window.state.keysHeld = {}; }
+    };
+    document.getElementById('closePortalDestBtn')?.addEventListener('click', closePortalModal);
+    document.getElementById('cancelPortalDestBtn')?.addEventListener('click', closePortalModal);
+  }
+
+  const listEl = document.getElementById('portalDestList');
+  if (listEl) {
+    listEl.innerHTML = '';
+    const destinations = getUnlockedPortalDestinations();
+    destinations.forEach(dest => {
+      const isHere = state.currentMapId === dest.mapId;
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.disabled = isHere;
+      btn.className = `pixel-btn ${isHere ? 'bg-slate-400 text-slate-800 opacity-70 cursor-not-allowed' : dest.color + ' hover:brightness-110 text-white'} p-2.5 text-[9px] sm:text-[10px] font-bold flex items-center justify-between text-left`;
+      btn.innerHTML = `<span>${dest.label}</span><span class="text-[8px]">${isHere ? '(HERE)' : 'WARP ▶'}</span>`;
+      if (!isHere) {
+        btn.addEventListener('click', () => {
+          if (typeof sfx !== 'undefined') sfx.heal();
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+          if (window.state) { window.state.busy = false; window.state.keysHeld = {}; }
+          const warpFn = () => {
+            clearAreaLegendaryStateOnTransit();
+            state.currentMapId = dest.mapId;
+            if (typeof rollLegendaryRespawnsForMap === 'function') rollLegendaryRespawnsForMap(state.currentMapId);
+            if (typeof placePlayerAndPartnerBelowPortal === 'function') placePlayerAndPartnerBelowPortal();
+            else if (typeof teleportPlayerToGrid === 'function') teleportPlayerToGrid(13, 11);
+            if (typeof sfx !== 'undefined') sfx.startBGM(state.currentMapId);
+            if (typeof updateOverworldHUD === 'function') updateOverworldHUD();
+            if (typeof saveGameProgress === 'function') saveGameProgress();
+            if (typeof setOverworldDialogue === 'function') {
+              setOverworldDialogue(`Warped through the Dimensional Portal to ${dest.label}!`, 'DIMENSIONAL PORTAL', dest.label.toUpperCase());
+            }
+          };
+          if (typeof runShutterTransition === 'function') {
+            runShutterTransition(`WARPING TO ${dest.label.toUpperCase()}...`, warpFn);
+          } else {
+            warpFn();
+          }
+        });
+      }
+      listEl.appendChild(btn);
+    });
+  }
+
+  if (window.state) { window.state.busy = true; window.state.keysHeld = {}; }
+  if (typeof sfx !== 'undefined') sfx.blip();
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+};
+
 function isPortalTileOnCurrentMap(col, row) {
   if (!state) return false;
   const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY']);
-  if (!portalHubs.has(state.currentMapId)) return false;
-  if (state.currentMapId === 'VILLAGE' && !isPortalUnlocked()) return false;
-  return (col === 13 || col === 14) && (row === 9 || row === 10);
+  if (!portalHubs.has(state.currentMapId)) {
+    _portalPickerWasOnTile = false;
+    return false;
+  }
+  if (state.currentMapId === 'VILLAGE' && !isPortalUnlocked()) {
+    _portalPickerWasOnTile = false;
+    return false;
+  }
+  const onPortal = (col === 13 || col === 14) && (row === 9 || row === 10);
+  if (onPortal && state.playerWorld && !state.playerWorld.isStepping && state.playerWorld.gridX === col && state.playerWorld.gridY === row) {
+    if (!_portalPickerWasOnTile && !state.busy) {
+      _portalPickerWasOnTile = true;
+      window.openPortalDestinationModal();
+    }
+    return false; // Prevent old instant auto-warp so player can pick or cancel
+  }
+  if (!onPortal && state.playerWorld && state.playerWorld.gridX === col && state.playerWorld.gridY === row) {
+    _portalPickerWasOnTile = false;
+  }
+  return onPortal;
 }
 
 function drawPortalOnCanvas(ctx, animTick) {

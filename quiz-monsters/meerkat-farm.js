@@ -60,7 +60,7 @@ function ensureMeerkatFarmModal() {
       <div id="bwCropBar" class="flex flex-wrap gap-1.5 justify-center"></div>
 
       <div class="bg-amber-900/20 border-2 border-amber-700 rounded p-2">
-        <div class="text-[8px] font-bold text-amber-950 mb-1 text-center">CLICK ANY FARMLAND PLOT TO PLANT / HARVEST:</div>
+        <div class="text-[8px] font-bold text-amber-950 mb-1 text-center">WHOLE AQUA DELTA MAP (GREEN = FARMABLE • TAN = PATH • BLUE = WATER • DARK = OBSTACLE • BROWN = MEERKATS):</div>
         <div id="bwFarmGrid" class="grid grid-cols-8 gap-1 max-w-md mx-auto"></div>
       </div>
 
@@ -113,35 +113,69 @@ function renderMeerkatFarmUI() {
     });
   }
 
+
+  // Whole 28x20 map editor with rough terrain layout hints per tile
   const grid = document.getElementById('bwFarmGrid');
   if (grid) {
+    grid.className = 'grid gap-[1px] bg-slate-900 p-1 rounded border-2 border-slate-950 mx-auto w-full max-w-[560px]';
+    grid.style.gridTemplateColumns = 'repeat(28, minmax(0, 1fr))';
     grid.innerHTML = '';
-    for (let gr = 0; gr < 6; gr++) {
-      for (let gc = 0; gc < 8; gc++) {
-        const mapCol = 6 + gc * 2;
-        const mapRow = 11 + gr;
-        const key = `${mapCol},${mapRow}`;
-        const cropId = _bwFarmMap[key];
-        const crop = MEERKAT_CROPS.find(c => c.id === cropId);
+
+    const mapObj = (typeof WORLD_MAPS !== 'undefined' && WORLD_MAPS) ? WORLD_MAPS['BOTSWANA'] : null;
+    const rows = (mapObj && Array.isArray(mapObj.rows)) ? mapObj.rows : [];
+    const numRows = rows.length || 20;
+    const numCols = (rows[0] && rows[0].length) || 28;
+    const frag = document.createDocumentFragment();
+
+    for (let r = 0; r < numRows; r++) {
+      const rowStr = rows[r] || '';
+      for (let c = 0; c < numCols; c++) {
+        const ch = rowStr.charAt(c) || '.';
+        const isMon = isBotswanaMeerkatBlockedTile(c, r);
+        const isDoor = isBotswanaMeerkatEntranceTile(c, r);
+        const isWater = (ch === 'W' || ch === 'w');
+        const isPath = (ch === 'P' || ch === 'E');
+        const isGrass = (ch === '.' || ch === 'G' || ch === '~');
+        const isBlockedTile = isMon || isDoor || isWater || (!isGrass && !isPath);
+
+        let bg = '#4ade80'; // Walkable open grass/ground
+        if (isMon) bg = '#78350f';
+        else if (isDoor) bg = '#facc15';
+        else if (isWater) bg = '#0284c7';
+        else if (isPath) bg = '#d6b37c';
+        else if (ch === 'G') bg = '#22c55e';
+        else if (!isGrass) bg = '#334155'; // Tree/Rock/Building obstacle
+
+        const key = `${c},${r}`;
+        const itemId = _bwFarmMap[key];
+        const itemObj = MEERKAT_CROPS.find(x => x.id === itemId);
 
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'h-9 rounded border-2 border-amber-900 bg-amber-200 hover:bg-amber-100 flex items-center justify-center';
-        if (crop) {
-          cell.innerHTML = `<span class="w-5 h-5 rounded-sm border-2 border-slate-900 flex items-center justify-center" style="background:${crop.color}"><span class="w-2 h-2 rounded-full" style="background:${crop.leaf}"></span></span>`;
-        } else {
-          cell.innerHTML = '<span class="text-[7px] text-amber-800">+</span>';
+        cell.disabled = isBlockedTile;
+        cell.style.backgroundColor = bg;
+        cell.className = `aspect-square w-full flex items-center justify-center p-0 border-0 ${
+          isBlockedTile ? 'opacity-75 cursor-not-allowed' : 'hover:brightness-125 cursor-pointer'
+        }`;
+
+        if (itemObj) {
+          const dotColor = itemObj.petal || itemObj.color || '#facc15';
+          cell.innerHTML = `<span class="w-[75%] h-[75%] block border border-slate-950" style="background:${dotColor}"></span>`;
         }
-        cell.addEventListener('click', () => {
-          if (typeof sfx !== 'undefined') sfx.blip();
-          if (_bwFarmMap[key] === _bwActiveCrop) delete _bwFarmMap[key];
-          else _bwFarmMap[key] = _bwActiveCrop;
-          saveBwFarm();
-          renderMeerkatFarmUI();
-        });
-        grid.appendChild(cell);
+
+        if (!isBlockedTile) {
+          cell.addEventListener('click', () => {
+            if (typeof sfx !== 'undefined') sfx.blip();
+            if (_bwFarmMap[key] === _bwActiveCrop) delete _bwFarmMap[key];
+            else _bwFarmMap[key] = _bwActiveCrop;
+            saveBwFarm();
+            renderMeerkatFarmUI();
+          });
+        }
+        frag.appendChild(cell);
       }
     }
+    grid.appendChild(frag);
   }
 
   const cntEl = document.getElementById('bwPlantedCount');

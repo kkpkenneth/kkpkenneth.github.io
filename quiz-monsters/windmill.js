@@ -60,7 +60,7 @@ function ensureWindmillModal() {
       <div id="nlSeedBar" class="flex flex-wrap gap-1.5 justify-center"></div>
 
       <div class="bg-emerald-900/20 border-2 border-emerald-600 rounded p-2">
-        <div class="text-[8px] font-bold text-emerald-950 mb-1 text-center">CLICK ANY PLOT AROUND THE WINDMILL TO PLANT / CLEAR:</div>
+        <div class="text-[8px] font-bold text-emerald-950 mb-1 text-center">WHOLE NETHERLANDS MAP (GREEN = PLANTABLE • TAN = PATH • BLUE = WATER • DARK = OBSTACLE • BROWN = WINDMILL):</div>
         <div id="nlGardenGrid" class="grid grid-cols-8 gap-1 max-w-md mx-auto"></div>
       </div>
 
@@ -113,36 +113,69 @@ function renderWindmillUI() {
     });
   }
 
-  // 8x6 polder grid mapped directly to Netherlands overworld tiles (cols 4..23, rows 11..16)
+
+  // Whole 28x20 map editor with rough terrain layout hints per tile
   const grid = document.getElementById('nlGardenGrid');
   if (grid) {
+    grid.className = 'grid gap-[1px] bg-slate-900 p-1 rounded border-2 border-slate-950 mx-auto w-full max-w-[560px]';
+    grid.style.gridTemplateColumns = 'repeat(28, minmax(0, 1fr))';
     grid.innerHTML = '';
-    for (let gr = 0; gr < 6; gr++) {
-      for (let gc = 0; gc < 8; gc++) {
-        const mapCol = 6 + gc * 2;
-        const mapRow = 11 + gr;
-        const key = `${mapCol},${mapRow}`;
-        const seedId = _nlPlantedMap[key];
-        const seed = WINDMILL_SEEDS.find(s => s.id === seedId);
+
+    const mapObj = (typeof WORLD_MAPS !== 'undefined' && WORLD_MAPS) ? WORLD_MAPS['NETHERLANDS'] : null;
+    const rows = (mapObj && Array.isArray(mapObj.rows)) ? mapObj.rows : [];
+    const numRows = rows.length || 20;
+    const numCols = (rows[0] && rows[0].length) || 28;
+    const frag = document.createDocumentFragment();
+
+    for (let r = 0; r < numRows; r++) {
+      const rowStr = rows[r] || '';
+      for (let c = 0; c < numCols; c++) {
+        const ch = rowStr.charAt(c) || '.';
+        const isMon = isNetherlandsWindmillBlockedTile(c, r);
+        const isDoor = isNetherlandsWindmillEntranceTile(c, r);
+        const isWater = (ch === 'W' || ch === 'w');
+        const isPath = (ch === 'P' || ch === 'E');
+        const isGrass = (ch === '.' || ch === 'G' || ch === '~');
+        const isBlockedTile = isMon || isDoor || isWater || (!isGrass && !isPath);
+
+        let bg = '#4ade80'; // Walkable open grass/ground
+        if (isMon) bg = '#78350f';
+        else if (isDoor) bg = '#facc15';
+        else if (isWater) bg = '#0284c7';
+        else if (isPath) bg = '#d6b37c';
+        else if (ch === 'G') bg = '#22c55e';
+        else if (!isGrass) bg = '#334155'; // Tree/Rock/Building obstacle
+
+        const key = `${c},${r}`;
+        const itemId = _nlPlantedMap[key];
+        const itemObj = WINDMILL_SEEDS.find(x => x.id === itemId);
 
         const cell = document.createElement('button');
         cell.type = 'button';
-        cell.className = 'h-9 rounded border-2 border-emerald-700 bg-emerald-200 hover:bg-emerald-100 flex items-center justify-center relative';
-        if (seed) {
-          cell.innerHTML = `<span class="w-5 h-5 rounded-full border-2 border-slate-900 flex items-center justify-center" style="background:${seed.petal}"><span class="w-2 h-2 rounded-full" style="background:${seed.center}"></span></span>`;
-        } else {
-          cell.innerHTML = '<span class="text-[7px] text-emerald-700">+</span>';
+        cell.disabled = isBlockedTile;
+        cell.style.backgroundColor = bg;
+        cell.className = `aspect-square w-full flex items-center justify-center p-0 border-0 ${
+          isBlockedTile ? 'opacity-75 cursor-not-allowed' : 'hover:brightness-125 cursor-pointer'
+        }`;
+
+        if (itemObj) {
+          const dotColor = itemObj.petal || itemObj.color || '#ef4444';
+          cell.innerHTML = `<span class="w-[75%] h-[75%] block border border-slate-950" style="background:${dotColor}"></span>`;
         }
-        cell.addEventListener('click', () => {
-          if (typeof sfx !== 'undefined') sfx.blip();
-          if (_nlPlantedMap[key] === _nlActiveSeed) delete _nlPlantedMap[key];
-          else _nlPlantedMap[key] = _nlActiveSeed;
-          saveNlFlowers();
-          renderWindmillUI();
-        });
-        grid.appendChild(cell);
+
+        if (!isBlockedTile) {
+          cell.addEventListener('click', () => {
+            if (typeof sfx !== 'undefined') sfx.blip();
+            if (_nlPlantedMap[key] === _nlActiveSeed) delete _nlPlantedMap[key];
+            else _nlPlantedMap[key] = _nlActiveSeed;
+            saveNlFlowers();
+            renderWindmillUI();
+          });
+        }
+        frag.appendChild(cell);
       }
     }
+    grid.appendChild(frag);
   }
 
   const cntEl = document.getElementById('nlPlantedCount');

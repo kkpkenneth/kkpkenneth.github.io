@@ -178,6 +178,7 @@ function startChichenRound() {
 
   _chichenFlashes = [];
   _chichenStartTime = performance.now();
+  buildChichenBackgroundCache();
   renderChichenTargetBar();
   updateChichenHUD();
   drawChichenScene();
@@ -198,19 +199,23 @@ function updateChichenHUD() {
   if (sEl) sEl.textContent = `SCORE: ${_chichenScore}`;
 }
 
-function drawChichenScene() {
-  const cvs = document.getElementById('chichenGhostsCanvas');
-  if (!cvs) return;
-  const ctx = cvs.getContext('2d');
-  ctx.imageSmoothingEnabled = false;
-  const W = cvs.width, H = cvs.height;
+let _chichenBgCache = null;
 
-  // Randomized Mayan temple plaza / twilight jungle tiled background
+function buildChichenBackgroundCache() {
+  const W = 640, H = 360;
+  if (!_chichenBgCache) {
+    _chichenBgCache = document.createElement('canvas');
+    _chichenBgCache.width = W;
+    _chichenBgCache.height = H;
+  }
+  const ctx = _chichenBgCache.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
   const themes = [
-    ['#1e293b', '#334155', '#475569'],
-    ['#14532d', '#166534', '#15803d'],
-    ['#312e81', '#1e1b4b', '#3730a3'],
-    ['#451a03', '#78350f', '#92400e']
+    ['#1e293b', '#334155'],
+    ['#14532d', '#166534'],
+    ['#312e81', '#1e1b4b'],
+    ['#451a03', '#78350f']
   ];
   const th = themes[(_chichenRound - 1) % themes.length];
   for (let y = 0; y < H; y += 32) {
@@ -220,13 +225,9 @@ function drawChichenScene() {
     }
   }
 
-  // Combine decoys and targets sorted by Y so characters overlap naturally like "Where's Wally?"
-  const drawList = [
-    ..._chichenDecoys.map(d => ({ ...d, isTarget: false })),
-    ..._chichenTargets.map(t => ({ kind: 'target', data: t, x: t.x, y: t.y, size: t.size, isTarget: true }))
-  ].sort((a, b) => a.y - b.y);
-
-  drawList.forEach(item => {
+  // Sort decoys once by Y and bake them permanently into the round's offscreen canvas
+  const sortedDecoys = _chichenDecoys.slice().sort((a, b) => a.y - b.y);
+  sortedDecoys.forEach(item => {
     if (item.kind === 'obs' && item.data && item.data.grid && typeof drawBitmap16 === 'function') {
       drawBitmap16(ctx, item.data.grid, item.data.palette, item.x, item.y, item.size, false);
     } else if (item.kind === 'poke' && typeof getMonsterCanvasImage === 'function') {
@@ -244,36 +245,49 @@ function drawChichenScene() {
       if (typeof drawOutfitOverlay16 === 'function') {
         drawOutfitOverlay16(ctx, d.outfit, 'down', item.x, item.y, item.size, item.flip, false);
       }
-    } else if (item.kind === 'target') {
-      const t = item.data;
-      const img = typeof getMonsterCanvasImage === 'function' ? getMonsterCanvasImage(t.mon) : null;
-      ctx.save();
-      if (t.found) ctx.globalAlpha = 0.45;
-      if (img) ctx.drawImage(img, t.x, t.y, t.size, t.size);
-      ctx.restore();
-      if (t.found) {
-        ctx.strokeStyle = '#4ade80';
-        ctx.lineWidth = 3;
-        ctx.strokeRect(t.x - 2, t.y - 2, t.size + 4, t.size + 4);
-      }
+    }
+  });
+}
+
+function drawChichenScene() {
+  const cvs = document.getElementById('chichenGhostsCanvas');
+  if (!cvs) return;
+  const ctx = cvs.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+
+  // Single fast blit of the pre-baked crowd & background (zero lag!)
+  if (_chichenBgCache) {
+    ctx.drawImage(_chichenBgCache, 0, 0);
+  }
+
+  // Draw only the 3-6 hidden Ghost targets
+  _chichenTargets.forEach(t => {
+    const img = typeof getMonsterCanvasImage === 'function' ? getMonsterCanvasImage(t.mon) : null;
+    ctx.save();
+    if (t.found) ctx.globalAlpha = 0.45;
+    if (img) ctx.drawImage(img, t.x, t.y, t.size, t.size);
+    ctx.restore();
+    if (t.found) {
+      ctx.strokeStyle = '#4ade80';
+      ctx.lineWidth = 3;
+      ctx.strokeRect(t.x - 2, t.y - 2, t.size + 4, t.size + 4);
     }
   });
 
-  // Draw click feedback rings
+  // Draw active 8-bit click feedback boxes
   const now = performance.now();
-  _chichenFlashes = _chichenFlashes.filter(f => now - f.start < 750);
+  _chichenFlashes = _chichenFlashes.filter(f => now - f.start < 650);
   _chichenFlashes.forEach(f => {
-    const p = (now - f.start) / 750;
+    const p = (now - f.start) / 650;
+    const sz = Math.round(16 + p * 20);
     ctx.save();
     ctx.globalAlpha = 1 - p;
     ctx.strokeStyle = f.color;
     ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(f.x, f.y, 12 + p * 22, 0, Math.PI * 2);
-    ctx.stroke();
+    ctx.strokeRect(Math.round(f.x - sz / 2), Math.round(f.y - sz / 2), sz, sz);
     ctx.fillStyle = f.color;
     ctx.font = 'bold 11px monospace';
-    ctx.fillText(f.text, f.x - 20, f.y - 14 - p * 12);
+    ctx.fillText(f.text, Math.round(f.x - 20), Math.round(f.y - 14 - p * 10));
     ctx.restore();
   });
 }

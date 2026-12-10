@@ -158,31 +158,33 @@ function spawnDimsumDrop(ingId) {
 }
 
 function drawIngredientIconPx(ctx, id, cx, cy, color) {
-  ctx.save();
-  ctx.translate(Math.round(cx), Math.round(cy));
+  const x = Math.round(cx) - 8;
+  const y = Math.round(cy) - 6;
+  // Pure 8-bit fillRect pixel art (zero vector paths)
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(x, y, 16, 12);
   if (id === 'shrimp') {
-    ctx.fillStyle = '#fb7185'; ctx.fillRect(-7, -4, 12, 6);
-    ctx.fillStyle = '#fda4af'; ctx.fillRect(-5, -2, 8, 3);
-    ctx.fillStyle = '#ef4444'; ctx.fillRect(5, -3, 3, 5);
+    ctx.fillStyle = '#fb7185'; ctx.fillRect(x + 2, y + 2, 10, 8);
+    ctx.fillStyle = '#fda4af'; ctx.fillRect(x + 4, y + 4, 6, 4);
+    ctx.fillStyle = '#ef4444'; ctx.fillRect(x + 12, y + 3, 2, 6);
   } else if (id === 'pork' || id === 'beef') {
-    ctx.fillStyle = color; ctx.fillRect(-7, -5, 14, 10);
-    ctx.fillStyle = '#fef3c7'; ctx.fillRect(-5, -3, 10, 2); ctx.fillRect(-4, 1, 8, 2);
+    ctx.fillStyle = color; ctx.fillRect(x + 2, y + 2, 12, 8);
+    ctx.fillStyle = '#fef3c7'; ctx.fillRect(x + 3, y + 3, 10, 2); ctx.fillRect(x + 4, y + 7, 8, 2);
   } else if (id === 'wrapper' || id === 'dough') {
-    ctx.fillStyle = color; ctx.beginPath(); ctx.arc(0, 0, 7, 0, Math.PI * 2); ctx.fill();
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(-3, -4, 4, 2);
+    ctx.fillStyle = color; ctx.fillRect(x + 3, y + 2, 10, 8); ctx.fillRect(x + 2, y + 4, 12, 4);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 4, y + 3, 4, 2);
   } else if (id === 'scallion') {
-    ctx.fillStyle = '#22c55e'; ctx.fillRect(-7, -2, 14, 4);
-    ctx.fillStyle = '#86efac'; ctx.fillRect(-5, -1, 10, 2);
+    ctx.fillStyle = '#16a34a'; ctx.fillRect(x + 2, y + 4, 12, 4);
+    ctx.fillStyle = '#86efac'; ctx.fillRect(x + 3, y + 5, 10, 2);
   } else if (id === 'boba') {
+    ctx.fillStyle = '#e2e8f0'; ctx.fillRect(x + 2, y + 2, 12, 8);
     ctx.fillStyle = '#0f172a';
-    [[-4,-2],[2,-3],[-1,3],[4,2]].forEach(([bx,by]) => ctx.fillRect(bx, by, 4, 4));
+    ctx.fillRect(x + 3, y + 3, 3, 3); ctx.fillRect(x + 9, y + 3, 3, 3);
+    ctx.fillRect(x + 6, y + 6, 3, 3);
   } else {
-    ctx.fillStyle = color; ctx.fillRect(-6, -5, 12, 10);
-    ctx.fillStyle = '#ffffff'; ctx.fillRect(-4, -3, 4, 2);
+    ctx.fillStyle = color; ctx.fillRect(x + 2, y + 2, 12, 8);
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(x + 3, y + 3, 4, 2);
   }
-  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 1.5;
-  ctx.strokeRect(-7, -5, 14, 10);
-  ctx.restore();
 }
 
 function updateAndDrawDimsumBowl() {
@@ -190,63 +192,63 @@ function updateAndDrawDimsumBowl() {
   if (!cvs) return;
   const ctx = cvs.getContext('2d');
   ctx.imageSmoothingEnabled = false;
-  ctx.clearRect(0, 0, cvs.width, cvs.height);
 
-  // Subtle warm kitchen counter
-  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 320, 80);
-  ctx.fillStyle = '#78350f'; ctx.fillRect(0, 80, 320, 24);
-  ctx.fillStyle = '#b45309'; ctx.fillRect(0, 80, 320, 3);
+  // 8-bit kitchen backdrop & wood counter
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(0, 0, 320, 78);
+  ctx.fillStyle = '#78350f'; ctx.fillRect(0, 78, 320, 26);
+  ctx.fillStyle = '#b45309'; ctx.fillRect(0, 78, 320, 4);
 
-  const shakeX = _dimsumBowlShake > 0 ? Math.sin(_dimsumBowlShake * 2.5) * 4 : 0;
+  const shakeX = _dimsumBowlShake > 0 ? ((_dimsumBowlShake % 2 === 0) ? 4 : -4) : 0;
   if (_dimsumBowlShake > 0) _dimsumBowlShake--;
+  const bx = 92 + shakeX;
 
-  // Back rim of mixing bowl
-  ctx.save();
-  ctx.translate(shakeX, 0);
-  ctx.fillStyle = '#475569';
-  ctx.beginPath(); ctx.ellipse(160, 62, 68, 12, 0, 0, Math.PI * 2); ctx.fill();
-  ctx.fillStyle = '#1e293b';
-  ctx.beginPath(); ctx.ellipse(160, 64, 60, 9, 0, 0, Math.PI * 2); ctx.fill();
+  // 8-bit Back Rim of Mixing Bowl (pure fillRect)
+  ctx.fillStyle = '#0f172a'; ctx.fillRect(bx, 56, 136, 10);
+  ctx.fillStyle = '#475569'; ctx.fillRect(bx + 4, 58, 128, 6);
+  ctx.fillStyle = '#1e293b'; ctx.fillRect(bx + 10, 60, 116, 4);
 
-  // Dropping & settled ingredients inside bowl
+  // Dropping & settled 8-bit ingredients
   _dimsumDrops.forEach(d => {
     if (!d.settled) {
-      d.vy += 0.75;
+      d.vy += 1.1;
       d.y += d.vy;
       if (d.y >= d.targetY) {
         d.y = d.targetY;
         d.settled = true;
         _dimsumBowlShake = 6;
         for (let i = 0; i < 4; i++) {
-          _dimsumSteam.push({ x: d.x + (Math.random() * 14 - 7), y: d.y - 6, vy: -0.9 - Math.random() * 0.7, life: 20 });
+          _dimsumSteam.push({ x: d.x + (Math.random() * 14 - 7), y: d.y - 6, vy: -1.0, life: 16 });
         }
       }
     }
     drawIngredientIconPx(ctx, d.id, d.x, d.y, d.color);
   });
 
-  // Front ceramic/bamboo bowl body covering lower half of ingredients
-  ctx.fillStyle = '#d97706';
-  ctx.beginPath();
-  ctx.moveTo(92, 64);
-  ctx.quadraticCurveTo(100, 96, 160, 96);
-  ctx.quadraticCurveTo(220, 96, 228, 64);
-  ctx.closePath();
-  ctx.fill();
-  ctx.strokeStyle = '#0f172a'; ctx.lineWidth = 2; ctx.stroke();
-  // Decorative gold band on bowl
-  ctx.fillStyle = '#fef08a';
-  ctx.fillRect(102, 74, 116, 4);
+  // 8-bit Stepped Ceramic/Bamboo Mixing Bowl Front (pure fillRect)
+  ctx.fillStyle = '#0f172a';
+  ctx.fillRect(bx, 64, 136, 10);
+  ctx.fillRect(bx + 6, 74, 124, 10);
+  ctx.fillRect(bx + 16, 84, 104, 8);
+  ctx.fillRect(bx + 28, 92, 80, 6);
 
-  // Rising steam wisps
+  ctx.fillStyle = '#d97706';
+  ctx.fillRect(bx + 4, 66, 128, 8);
+  ctx.fillRect(bx + 10, 74, 116, 10);
+  ctx.fillRect(bx + 20, 84, 96, 8);
+  ctx.fillStyle = '#b45309';
+  ctx.fillRect(bx + 32, 92, 72, 4);
+  // Gold pixel trim band
+  ctx.fillStyle = '#fef08a';
+  ctx.fillRect(bx + 8, 72, 120, 4);
+
+  // 8-bit rising steam pixels
   _dimsumSteam = _dimsumSteam.filter(s => s.life > 0);
   _dimsumSteam.forEach(s => {
     s.y += s.vy;
     s.life--;
-    ctx.fillStyle = `rgba(248, 250, 252, ${(s.life / 22).toFixed(2)})`;
+    ctx.fillStyle = s.life > 8 ? '#f8fafc' : '#94a3b8';
     ctx.fillRect(Math.round(s.x), Math.round(s.y), 4, 4);
   });
-  ctx.restore();
 }
 
 function renderDimsumTray() {
@@ -376,7 +378,8 @@ window.openDimsumCooking = function() {
       _dimsumStreak = 0;
       if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
       const msgEl = document.getElementById('dimsumStatusMsg');
-      if (msgEl) msgEl.textContent = `TIME'S UP! ${(_dimsumFoodie.name || _dimsumFoodie.id).toUpperCase()} got hungry — next customer!`;
+      const ansNames = _dimsumDish ? _dimsumDish.ingredients.map(id => DIMSUM_INGREDIENTS.find(x => x.id === id)?.label || id).join(' + ') : '';
+      if (msgEl) msgEl.textContent = `TIME'S UP! ${_dimsumDish ? _dimsumDish.name : 'Dish'} needed: ${ansNames}!`;
       startNextDimsumOrder();
     }
   }, 100);

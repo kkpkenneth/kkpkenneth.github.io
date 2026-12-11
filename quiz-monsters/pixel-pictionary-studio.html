@@ -3,51 +3,186 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Pixel Pictionary Studio — 16x16 Sprite Code Generator</title>
-  <!-- Tailwind CSS via CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Retro Pixel & Clean UI Fonts -->
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
-
+  <title>Pixel Pictionary Studio - 16x16 Sprite Code Generator</title>
   <style>
     :root {
       --bg-deep: #0b1120;
+      --bg-dark: #020617;
       --panel-bg: #131c31;
-      --panel-border: #2a3958;
-      --accent-amber: #f59e0b;
-      --accent-indigo: #6366f1;
+      --panel-inner: rgba(2, 6, 23, 0.72);
+      --panel-border: #263554;
+      --border-subtle: #1e293b;
+      --border-input: #334155;
+      --text-main: #f1f5f9;
+      --text-muted: #94a3b8;
+      --text-dim: #64748b;
+      --amber: #f59e0b;
+      --amber-light: #fcd34d;
+      --indigo: #4f46e5;
+      --indigo-light: #6366f1;
+      --emerald: #059669;
+      --emerald-light: #34d399;
+      --rose: #e11d48;
+      --rose-dark: #881337;
+      --sky: #0284c7;
+      --sky-light: #7dd3fc;
+      --slate-btn: #334155;
+      --slate-btn-dark: #1e293b;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
     }
 
     body {
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
       background-color: var(--bg-deep);
       background-image:
-        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.12), transparent 35%),
-        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.08), transparent 35%);
-      color: #f1f5f9;
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.14), transparent 36%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.1), transparent 36%);
+      color: var(--text-main);
       min-height: 100vh;
+      line-height: 1.4;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    ::selection {
+      background: #fbbf24;
+      color: #020617;
     }
 
     .font-pixel {
-      font-family: 'Press Start 2P', monospace;
+      font-family: "Courier New", Courier, "Lucida Console", Monaco, monospace;
+      font-weight: 800;
+      letter-spacing: 0.08em;
     }
 
     .font-mono-code {
-      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
     }
 
-    /* Crisp retro pixel buttons */
+    /* Layout Container */
+    .app-container {
+      max-width: 1440px;
+      margin: 0 auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.9);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #6366f1, #9333ea);
+      border: 2px solid #020617;
+      box-shadow: 0 6px 14px rgba(0, 0, 0, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-icon svg {
+      width: 24px;
+      height: 24px;
+      display: block;
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 16px;
+      color: #fbbf24;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-block;
+      padding: 5px 10px;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      border: 1px solid var(--border-input);
+      background: #1e293b;
+      color: #cbd5e1;
+    }
+
+    .status-badge.live {
+      background: rgba(16, 185, 129, 0.18);
+      color: #6ee7b7;
+      border-color: rgba(16, 185, 129, 0.45);
+    }
+
+    .status-badge.guessed {
+      background: rgba(245, 158, 11, 0.18);
+      color: #fcd34d;
+      border-color: rgba(245, 158, 11, 0.45);
+    }
+
+    /* Studio Card */
+    .studio-card {
+      background: rgba(19, 28, 49, 0.94);
+      border: 2px solid var(--panel-border);
+      border-radius: 16px;
+      padding: 16px;
+      box-shadow: 0 10px 25px -5px rgba(2, 6, 23, 0.65);
+    }
+
+    /* Retro Pixel Buttons */
     .pixel-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
       border: 2px solid #0f172a;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      color: var(--text-main);
+      background: var(--slate-btn);
       box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #020617;
       transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
       user-select: none;
     }
 
     .pixel-btn:hover:not(:disabled) {
-      filter: brightness(1.08);
+      filter: brightness(1.1);
     }
 
     .pixel-btn:active:not(:disabled) {
@@ -60,14 +195,402 @@
       cursor: not-allowed;
     }
 
-    /* Studio panel card */
-    .studio-card {
-      background: rgba(19, 28, 49, 0.92);
-      border: 2px solid #263554;
-      box-shadow: 0 10px 25px -5px rgba(2, 6, 23, 0.65);
+    .btn-indigo { background: var(--indigo); color: #ffffff; }
+    .btn-emerald { background: var(--emerald); color: #ffffff; }
+    .btn-rose { background: var(--rose); color: #ffffff; }
+    .btn-rose-dark { background: var(--rose-dark); color: #ffe4e6; }
+    .btn-amber { background: var(--amber); color: #020617; font-weight: 800; }
+    .btn-sky { background: var(--sky); color: #ffffff; }
+    .btn-slate { background: var(--slate-btn); color: #f1f5f9; }
+    .btn-slate-dark { background: var(--slate-btn-dark); color: #cbd5e1; }
+    .btn-gradient {
+      background: linear-gradient(90deg, #4f46e5, #9333ea);
+      color: #ffffff;
     }
 
-    /* Pixelated canvas rendering */
+    .btn-sm {
+      padding: 5px 9px;
+      font-size: 11px;
+      border-radius: 6px;
+    }
+
+    .btn-xs {
+      padding: 4px 8px;
+      font-size: 10px;
+      border-radius: 6px;
+    }
+
+    .btn-lg {
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 12px;
+    }
+
+    .btn-full {
+      width: 100%;
+      padding: 10px 14px;
+      border-radius: 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    /* Top Pictionary Round Bar */
+    .round-bar {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: center;
+    }
+
+    .round-left {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .category-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .field-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .studio-select {
+      flex: 1;
+      min-width: 200px;
+      background: #0f172a;
+      border: 2px solid var(--border-input);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-main);
+      outline: none;
+      cursor: pointer;
+    }
+
+    .studio-select:focus {
+      border-color: var(--indigo-light);
+    }
+
+    .prompt-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel-inner);
+      border: 2px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .prompt-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .category-pill {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      padding: 3px 8px;
+      border-radius: 6px;
+      background: rgba(99, 102, 241, 0.2);
+      color: #a5b4fc;
+      border: 1px solid rgba(99, 102, 241, 0.35);
+      flex-shrink: 0;
+    }
+
+    .prompt-caption {
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    .secret-word {
+      font-size: 16px;
+      color: var(--amber-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .visibility-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Timer Box */
+    .timer-box {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel-inner);
+      border: 2px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px 14px;
+    }
+
+    .timer-meta {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .timer-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+    }
+
+    .timer-display {
+      font-size: 32px;
+      font-weight: 700;
+      color: var(--emerald-light);
+      line-height: 1.1;
+      margin-top: 2px;
+    }
+
+    .timer-result {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber-light);
+      margin-top: 4px;
+      min-height: 16px;
+    }
+
+    .timer-buttons {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* Main 3-Column Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+      align-items: start;
+    }
+
+    .col-left { order: 2; display: flex; flex-direction: column; gap: 16px; }
+    .col-center { order: 1; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+    .col-right { order: 3; display: flex; flex-direction: column; gap: 16px; }
+
+    @media (min-width: 1024px) {
+      .round-bar {
+        grid-template-columns: 7fr 5fr;
+      }
+      .workspace-grid {
+        grid-template-columns: 3fr 5fr 4fr;
+      }
+      .col-left { order: 1; }
+      .col-center { order: 2; }
+      .col-right { order: 3; }
+    }
+
+    /* Section Headings */
+    .section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #e2e8f0;
+    }
+
+    .section-sub {
+      font-size: 10px;
+      color: var(--text-muted);
+    }
+
+    /* Live Preview */
+    .preview-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      background: var(--panel-inner);
+      border: 1px solid var(--border-subtle);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .preview-key {
+      margin: 4px 0 0 0;
+      font-size: 11px;
+      color: #fbbf24;
+      max-width: 140px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .preview-frame {
+      width: 64px;
+      height: 64px;
+      border-radius: 8px;
+      background: #0f172a;
+      border: 2px solid var(--border-input);
+      padding: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .preview-canvas {
+      width: 48px;
+      height: 48px;
+      display: block;
+    }
+
+    /* Palette Swatches */
+    .swatch-list {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .swatch-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 2px solid var(--border-input);
+      background: rgba(15, 23, 42, 0.85);
+      transition: border-color 0.12s ease, background-color 0.12s ease;
+    }
+
+    .swatch-row:hover {
+      border-color: var(--indigo-light);
+    }
+
+    .swatch-row.active {
+      border-color: #fbbf24;
+      background: rgba(251, 191, 36, 0.15);
+    }
+
+    .swatch-select-btn {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 0;
+      background: transparent;
+      border: none;
+      padding: 0;
+      color: var(--text-main);
+      font-size: 12px;
+      font-weight: 700;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .swatch-box {
+      width: 20px;
+      height: 20px;
+      border-radius: 4px;
+      border: 2px solid #020617;
+      flex-shrink: 0;
+    }
+
+    .swatch-slot-key {
+      color: var(--amber-light);
+    }
+
+    .swatch-label-text {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .color-picker {
+      width: 28px;
+      height: 24px;
+      border: 1px solid #475569;
+      border-radius: 4px;
+      background: transparent;
+      cursor: pointer;
+      padding: 0;
+      flex-shrink: 0;
+    }
+
+    /* Quick Presets */
+    .preset-grid {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      background: var(--panel-inner);
+      padding: 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .preset-btn {
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 5px;
+      border: 1px solid #020617;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+      padding: 0;
+    }
+
+    .preset-btn:hover {
+      transform: scale(1.12);
+    }
+
+    /* Center Canvas Column */
+    .toolbar-row {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .tool-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .canvas-frame {
+      padding: 10px;
+      background: #020617;
+      border-radius: 16px;
+      border: 2px solid var(--border-input);
+      box-shadow: 0 18px 36px rgba(0, 0, 0, 0.55);
+    }
+
     canvas.pixelated {
       image-rendering: -moz-crisp-edges;
       image-rendering: -webkit-crisp-edges;
@@ -76,7 +599,199 @@
       touch-action: none;
     }
 
-    /* Highlight pulse for post-guess naming box */
+    .main-canvas {
+      display: block;
+      width: 288px;
+      height: 288px;
+      border-radius: 6px;
+      cursor: crosshair;
+    }
+
+    @media (min-width: 640px) {
+      .main-canvas {
+        width: 320px;
+        height: 320px;
+      }
+    }
+
+    .canvas-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .toolbar-bottom {
+      width: 100%;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding-top: 10px;
+      border-top: 1px solid rgba(30, 41, 59, 0.9);
+    }
+
+    /* Right Column: Naming, Code Export & Gallery */
+    .naming-card {
+      background: var(--panel-inner);
+      border: 2px solid var(--border-input);
+      border-radius: 12px;
+      padding: 14px;
+      transition: border-color 0.2s ease;
+    }
+
+    .naming-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+
+    .naming-label {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: #fbbf24;
+    }
+
+    .studio-input {
+      width: 100%;
+      background: #0f172a;
+      border: 2px solid var(--border-input);
+      border-radius: 8px;
+      padding: 8px 12px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #ffffff;
+      outline: none;
+    }
+
+    .studio-input:focus {
+      border-color: #fbbf24;
+    }
+
+    .studio-input::placeholder {
+      color: var(--text-dim);
+    }
+
+    .key-preview-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11px;
+    }
+
+    .key-value {
+      font-weight: 700;
+      color: var(--emerald-light);
+    }
+
+    .code-textarea {
+      width: 100%;
+      background: #020617;
+      border: 2px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 11px;
+      line-height: 1.5;
+      color: var(--sky-light);
+      outline: none;
+      resize: none;
+    }
+
+    .gallery-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .gallery-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 240px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .gallery-empty {
+      font-size: 12px;
+      color: var(--text-dim);
+      text-align: center;
+      padding: 20px 12px;
+      background: rgba(2, 6, 23, 0.5);
+      border-radius: 10px;
+      border: 1px dashed var(--border-subtle);
+    }
+
+    .gallery-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 8px;
+      border-radius: 10px;
+      background: rgba(15, 23, 42, 0.92);
+      border: 1px solid var(--border-input);
+      transition: border-color 0.15s ease;
+    }
+
+    .gallery-card:hover {
+      border-color: var(--indigo-light);
+    }
+
+    .gallery-thumb {
+      width: 44px;
+      height: 44px;
+      border-radius: 8px;
+      background: #020617;
+      border: 1px solid var(--border-input);
+      padding: 2px;
+      flex-shrink: 0;
+    }
+
+    .gallery-thumb svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .gallery-meta {
+      min-width: 0;
+      flex: 1;
+    }
+
+    .gallery-key {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--amber-light);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .gallery-info {
+      font-size: 10px;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      margin-top: 2px;
+    }
+
+    .gallery-actions {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      flex-shrink: 0;
+    }
+
+    /* Highlight Pulse Animation */
     @keyframes pulseBorder {
       0%, 100% {
         box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75);
@@ -93,7 +808,43 @@
       border-color: #facc15 !important;
     }
 
-    /* Subtle custom scrollbar */
+    /* Toast Notifications */
+    .toast-container {
+      position: fixed;
+      bottom: 16px;
+      right: 16px;
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      pointer-events: none;
+    }
+
+    .toast-item {
+      padding: 8px 14px;
+      border-radius: 10px;
+      border: 2px solid #475569;
+      background: #1e293b;
+      color: #f1f5f9;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.5);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .toast-item.success {
+      background: #059669;
+      border-color: #34d399;
+      color: #ffffff;
+    }
+
+    .toast-item.warn {
+      background: #f59e0b;
+      border-color: #fcd34d;
+      color: #020617;
+    }
+
+    /* Custom Scrollbar */
     ::-webkit-scrollbar {
       width: 8px;
       height: 8px;
@@ -110,22 +861,19 @@
     }
   </style>
 </head>
-<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+<body>
 
-  <!-- Toast Notification Banner (Replaces alert/confirm) -->
-  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+  <!-- Toast Notification Banner -->
+  <div id="toastContainer" class="toast-container"></div>
 
   <!-- Main Container -->
-  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 flex flex-col gap-4">
+  <div class="app-container">
 
-    <!-- =========================================================
-         TOP BAR: BRANDING + SOUND TOGGLE
-         ========================================================= -->
-    <header class="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-slate-800/80">
-      <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 border-2 border-slate-950 shadow-lg flex items-center justify-center shrink-0">
-          <!-- Mini Pixel Pencil SVG -->
-          <svg viewBox="0 0 16 16" class="w-6 h-6" shape-rendering="crispEdges">
+    <!-- TOP BAR -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-icon">
+          <svg viewBox="0 0 16 16" shape-rendering="crispEdges">
             <rect x="11" y="1" width="3" height="3" fill="#f43f5e"/>
             <rect x="9" y="3" width="3" height="3" fill="#facc15"/>
             <rect x="7" y="5" width="3" height="3" fill="#facc15"/>
@@ -135,215 +883,126 @@
           </svg>
         </div>
         <div>
-          <h1 class="font-pixel text-xs sm:text-sm md:text-base text-amber-400 tracking-wide">
-            PIXEL PICTIONARY STUDIO
-          </h1>
-          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
-            16×16 Retro Sprite Canvas • 24 Categories • Live Palette &amp; Grid Code Generator
-          </p>
+          <h1 class="brand-title font-pixel">PIXEL PICTIONARY STUDIO</h1>
+          <p class="brand-subtitle">16x16 Retro Sprite Canvas | 24 Categories | Live Palette &amp; Grid Code Generator</p>
         </div>
       </div>
 
-      <div class="flex items-center gap-2">
-        <span id="roundStatusBadge" class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
-          READY
-        </span>
-        <button id="muteToggleBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold flex items-center gap-1.5">
-          <span id="muteIcon">🔊</span>
+      <div class="header-actions">
+        <span id="roundStatusBadge" class="status-badge">READY</span>
+        <button id="muteToggleBtn" type="button" class="pixel-btn btn-slate-dark">
           <span id="muteLabel">SFX ON</span>
         </button>
       </div>
     </header>
 
-    <!-- =========================================================
-         1. PICTIONARY GAME HEADER & ROUND CONTROLS (TOP PANEL)
-         ========================================================= -->
-    <section class="studio-card rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
-
-      <!-- Category & Word Controls (7 cols on lg) -->
-      <div class="lg:col-span-7 flex flex-col gap-3">
-        <div class="flex flex-wrap items-center gap-2.5">
-          <label for="categorySelect" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
-            Category:
-          </label>
-          <select id="categorySelect" class="flex-1 min-w-[200px] bg-slate-900 border-2 border-slate-700 focus:border-indigo-500 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-100 outline-none cursor-pointer">
-            <!-- Populated dynamically with All/Random + 24 Categories -->
-          </select>
-          <button id="newWordBtn" type="button" class="pixel-btn px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold tracking-wide">
-            🎲 NEW WORD
-          </button>
-          <button id="toggleWordBtn" type="button" class="pixel-btn px-3.5 py-2 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold tracking-wide">
-            🙈 HIDE WORD
-          </button>
+    <!-- PICTIONARY GAME HEADER & ROUND CONTROLS -->
+    <section class="studio-card round-bar">
+      <div class="round-left">
+        <div class="category-row">
+          <label for="categorySelect" class="field-label">Category:</label>
+          <select id="categorySelect" class="studio-select"></select>
+          <button id="newWordBtn" type="button" class="pixel-btn btn-indigo">NEW WORD</button>
+          <button id="toggleWordBtn" type="button" class="pixel-btn btn-slate">HIDE WORD</button>
         </div>
 
-        <!-- Secret Prompt Display Box -->
-        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border-2 border-slate-800 rounded-xl px-4 py-2.5">
-          <div class="flex items-center gap-2.5 min-w-0">
-            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0" id="activeCategoryPill">
-              POKÉMON
-            </span>
-            <span class="text-xs text-slate-400 hidden sm:inline">Secret Prompt:</span>
-            <span id="secretWordDisplay" class="font-pixel text-sm sm:text-base text-amber-300 tracking-wider truncate">
-              ZACIAN
-            </span>
+        <div class="prompt-box">
+          <div class="prompt-left">
+            <span id="activeCategoryPill" class="category-pill">POKÉMON</span>
+            <span class="prompt-caption">Secret Prompt:</span>
+            <span id="secretWordDisplay" class="secret-word font-pixel">ZACIAN</span>
           </div>
-          <span id="wordVisibilityHint" class="text-[11px] text-slate-400">
-            Visible to artist
-          </span>
+          <span id="wordVisibilityHint" class="visibility-hint">Visible to artist</span>
         </div>
       </div>
 
-      <!-- Timer & Guessing Time Calculator (5 cols on lg) -->
-      <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-between gap-3 bg-slate-950/75 border-2 border-slate-800 rounded-xl p-3">
-        <div class="flex flex-col items-center sm:items-start">
-          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">
-            Guessing Stopwatch
-          </span>
-          <div id="timerDisplay" class="font-mono-code text-3xl sm:text-4xl font-bold text-emerald-400 tracking-tight leading-none mt-1">
-            00:00.0
-          </div>
-          <div id="guessTimeResult" class="text-xs font-bold text-amber-300 mt-1 min-h-[16px]">
-            Press START to begin round
-          </div>
+      <div class="timer-box">
+        <div class="timer-meta">
+          <span class="timer-label">Guessing Stopwatch</span>
+          <div id="timerDisplay" class="timer-display font-mono-code">00:00.0</div>
+          <div id="guessTimeResult" class="timer-result">Press START to begin round</div>
         </div>
 
-        <div class="flex flex-wrap items-center justify-center gap-2">
-          <button id="startTimerBtn" type="button" class="pixel-btn px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-pixel text-[10px] sm:text-xs tracking-wide">
-            ▶ START
-          </button>
-          <button id="stopTimerBtn" type="button" class="pixel-btn px-4 py-2.5 rounded-xl bg-rose-600 text-white font-pixel text-[10px] sm:text-xs tracking-wide" disabled>
-            ■ STOP
-          </button>
-          <button id="resetTimerBtn" type="button" class="pixel-btn px-3 py-2.5 rounded-xl bg-slate-700 text-slate-200 text-xs font-bold" title="Reset Stopwatch">
-            ↺ RESET
-          </button>
+        <div class="timer-buttons">
+          <button id="startTimerBtn" type="button" class="pixel-btn btn-emerald btn-lg font-pixel">START</button>
+          <button id="stopTimerBtn" type="button" class="pixel-btn btn-rose btn-lg font-pixel" disabled>STOP</button>
+          <button id="resetTimerBtn" type="button" class="pixel-btn btn-slate btn-lg" title="Reset Stopwatch">RESET</button>
         </div>
       </div>
-
     </section>
 
-    <!-- =========================================================
-         MAIN 3-COLUMN STUDIO WORKSPACE
-         ========================================================= -->
-    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+    <!-- MAIN 3-COLUMN STUDIO WORKSPACE -->
+    <main class="workspace-grid">
 
-      <!-- =======================================================
-           LEFT COLUMN: 6-SLOT PALETTE, PRESETS & LIVE 48x48 PREVIEW
-           ======================================================= -->
-      <aside class="lg:col-span-3 studio-card rounded-2xl p-4 flex flex-col gap-4 order-2 lg:order-1">
-        <!-- Live 48x48 Preview -->
-        <div class="flex items-center justify-between gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+      <!-- LEFT COLUMN: LIVE PREVIEW, 6-SLOT PALETTE & QUICK PRESETS -->
+      <aside class="studio-card col-left">
+        <div class="preview-card">
           <div>
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Live Preview</h2>
-            <p class="text-[11px] text-slate-400 mt-0.5">48×48 Crisp Pixel</p>
-            <p id="previewKeyLabel" class="font-mono-code text-[11px] text-amber-400 mt-1 truncate max-w-[130px]">
-              zacian
-            </p>
+            <h2 class="section-title">Live Preview</h2>
+            <p class="brand-subtitle">48x48 Crisp Pixel</p>
+            <p id="previewKeyLabel" class="preview-key font-mono-code">zacian</p>
           </div>
-          <div class="w-16 h-16 rounded-lg bg-slate-900 border-2 border-slate-700 p-1 flex items-center justify-center shrink-0 shadow-inner">
-            <canvas id="studioLivePreview" width="48" height="48" class="w-12 h-12 pixelated block"></canvas>
+          <div class="preview-frame">
+            <canvas id="studioLivePreview" width="48" height="48" class="preview-canvas pixelated"></canvas>
           </div>
         </div>
 
-        <!-- 6-Slot Studio Palette -->
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
-              6-Slot Palette
-            </h2>
-            <span class="font-mono-code text-[10px] text-slate-400">p, d, l, b, s, t</span>
+          <div class="section-head">
+            <h2 class="section-title">6-Slot Palette</h2>
+            <span class="section-sub font-mono-code">p, d, l, b, s, t</span>
           </div>
-          <div id="studioBrushList" class="flex flex-col gap-1.5">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="studioBrushList" class="swatch-list"></div>
         </div>
 
-        <!-- 16 Quick Color Presets -->
         <div>
-          <div class="flex items-center justify-between mb-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
-              Quick Presets
-            </h2>
-            <span class="text-[10px] text-slate-400">Applies to active slot</span>
+          <div class="section-head">
+            <h2 class="section-title">Quick Presets</h2>
+            <span class="section-sub">Applies to active slot</span>
           </div>
-          <div id="studioPresetBar" class="grid grid-cols-8 gap-1.5 bg-slate-950/70 p-2 rounded-xl border border-slate-800">
-            <!-- Populated dynamically -->
-          </div>
+          <div id="studioPresetBar" class="preset-grid"></div>
         </div>
       </aside>
 
-      <!-- =======================================================
-           CENTER COLUMN: 16x16 HTML5 CANVAS & TOOLS BAR
-           ======================================================= -->
-      <section class="lg:col-span-5 studio-card rounded-2xl p-4 flex flex-col items-center gap-4 order-1 lg:order-2">
-        <!-- Tools Row 1: Brush / Fill / Eraser + Sizes -->
-        <div class="w-full flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-1.5">
-            <button id="toolBrushBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold">
-              ✏️ BRUSH
-            </button>
-            <button id="toolFillBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold">
-              🪣 FILL
-            </button>
-            <button id="toolEraserBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold">
-              🧽 ERASER
-            </button>
+      <!-- CENTER COLUMN: 16x16 HTML5 CANVAS & TOOLS -->
+      <section class="studio-card col-center">
+        <div class="toolbar-row">
+          <div class="tool-group">
+            <button id="toolBrushBtn" type="button" class="pixel-btn btn-indigo">BRUSH</button>
+            <button id="toolFillBtn" type="button" class="pixel-btn btn-slate-dark">FILL</button>
+            <button id="toolEraserBtn" type="button" class="pixel-btn btn-slate-dark">ERASER</button>
           </div>
 
-          <div class="flex items-center gap-1">
-            <span class="text-[10px] font-bold uppercase text-slate-400 mr-1">Size:</span>
-            <button id="toolSize1Btn" type="button" class="pixel-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">1x</button>
-            <button id="toolSize2Btn" type="button" class="pixel-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">2x</button>
-            <button id="toolSize3Btn" type="button" class="pixel-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">3x</button>
+          <div class="tool-group">
+            <span class="field-label">Size:</span>
+            <button id="toolSize1Btn" type="button" class="pixel-btn btn-amber btn-sm">1x</button>
+            <button id="toolSize2Btn" type="button" class="pixel-btn btn-slate-dark btn-sm">2x</button>
+            <button id="toolSize3Btn" type="button" class="pixel-btn btn-slate-dark btn-sm">3x</button>
           </div>
         </div>
 
-        <!-- 16x16 Crisp Pixel Canvas Container -->
-        <div class="relative p-2.5 bg-slate-950 rounded-2xl border-2 border-slate-700 shadow-2xl">
-          <canvas
-            id="studioPixelCanvas"
-            width="320"
-            height="320"
-            class="pixelated block rounded-lg cursor-crosshair w-[288px] h-[288px] sm:w-[320px] sm:h-[320px]"
-          ></canvas>
+        <div class="canvas-frame">
+          <canvas id="studioPixelCanvas" width="320" height="320" class="main-canvas pixelated"></canvas>
         </div>
 
-        <div class="text-[11px] font-mono-code text-slate-400 text-center">
-          16×16 GRID • L-CLICK / TOUCH: PAINT • R-CLICK: ERASE
+        <div class="canvas-hint font-mono-code">
+          16x16 GRID | L-CLICK / TOUCH: PAINT | R-CLICK: ERASE
         </div>
 
-        <!-- Tools Row 2: Mirror X, Undo, Clear, Load Zacian Demo -->
-        <div class="w-full flex flex-wrap items-center justify-center gap-2 pt-1 border-t border-slate-800/80">
-          <button id="toolMirrorBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold">
-            🪞 MIRROR X: OFF
-          </button>
-          <button id="toolUndoBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">
-            ↩ UNDO
-          </button>
-          <button id="studioClearGridBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-rose-900/90 text-rose-100 text-xs font-bold">
-            🗑 CLEAR GRID
-          </button>
-          <button id="loadZacianBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">
-            ⚔️ LOAD ZACIAN DEMO
-          </button>
+        <div class="toolbar-bottom">
+          <button id="toolMirrorBtn" type="button" class="pixel-btn btn-slate-dark">MIRROR X: OFF</button>
+          <button id="toolUndoBtn" type="button" class="pixel-btn btn-slate">UNDO</button>
+          <button id="studioClearGridBtn" type="button" class="pixel-btn btn-rose-dark">CLEAR GRID</button>
+          <button id="loadZacianBtn" type="button" class="pixel-btn btn-sky">LOAD ZACIAN DEMO</button>
         </div>
       </section>
 
-      <!-- =======================================================
-           RIGHT COLUMN: POST-GUESS NAMING & CODE SEQUENCE GENERATOR
-           ======================================================= -->
-      <aside class="lg:col-span-4 studio-card rounded-2xl p-4 flex flex-col gap-4 order-3">
-
-        <!-- Post-Guess Graphic Naming Box -->
-        <div id="namingBoxCard" class="bg-slate-950/75 border-2 border-slate-700 rounded-xl p-3.5 transition-colors">
-          <div class="flex items-center justify-between gap-2 mb-2">
-            <label for="graphicNameInput" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
-              Add Name After Guessing
-            </label>
-            <button id="usePromptWordBtn" type="button" class="pixel-btn px-2.5 py-1 rounded-md bg-indigo-600 text-white text-[10px] font-bold">
-              Use Prompt Word
-            </button>
+      <!-- RIGHT COLUMN: POST-GUESS NAMING, CODE SEQUENCE & SAVED GALLERY -->
+      <aside class="studio-card col-right">
+        <div id="namingBoxCard" class="naming-card">
+          <div class="naming-header">
+            <label for="graphicNameInput" class="naming-label">Add Name After Guessing</label>
+            <button id="usePromptWordBtn" type="button" class="pixel-btn btn-indigo btn-xs">Use Prompt Word</button>
           </div>
           <input
             id="graphicNameInput"
@@ -351,62 +1010,46 @@
             placeholder="e.g. zacian, spicy_ramen..."
             value="zacian"
             autocomplete="off"
-            class="w-full bg-slate-900 border-2 border-slate-700 focus:border-amber-400 rounded-lg px-3 py-2 text-sm font-semibold text-white outline-none placeholder:text-slate-500"
+            class="studio-input"
           />
-          <div class="flex items-center justify-between mt-1.5 text-[11px]">
-            <span class="text-slate-400">Clean JS Key:</span>
-            <span id="sanitizedKeyDisplay" class="font-mono-code font-bold text-emerald-400">zacian</span>
+          <div class="key-preview-row">
+            <span class="section-sub">Clean JS Key:</span>
+            <span id="sanitizedKeyDisplay" class="key-value font-mono-code">zacian</span>
           </div>
         </div>
 
-        <!-- Live Code Sequence Output -->
-        <div class="flex flex-col gap-2">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
-              Sprite Code Sequence
-            </h2>
-            <button id="copyCodeBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">
-              📋 COPY CODE
-            </button>
+        <div>
+          <div class="section-head">
+            <h2 class="section-title">Sprite Code Sequence</h2>
+            <button id="copyCodeBtn" type="button" class="pixel-btn btn-amber btn-sm">COPY CODE</button>
           </div>
-          <textarea
-            id="studioCodeTextarea"
-            readonly
-            rows="6"
-            class="w-full bg-slate-950 border-2 border-slate-800 rounded-xl p-3 font-mono-code text-[11px] leading-relaxed text-sky-300 outline-none resize-none"
-          ></textarea>
+          <textarea id="studioCodeTextarea" readonly rows="6" class="code-textarea font-mono-code"></textarea>
         </div>
 
-        <!-- Save Round to Gallery Button -->
-        <button id="saveToGalleryBtn" type="button" class="pixel-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs uppercase tracking-wider">
-          💾 Save Round to Gallery
+        <button id="saveToGalleryBtn" type="button" class="pixel-btn btn-gradient btn-full">
+          Save Round to Gallery
         </button>
 
-        <!-- Round History & Saved Gallery -->
-        <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
-          <div class="flex items-center justify-between gap-2">
-            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
-              Saved Gallery (<span id="galleryCount">0</span>)
-            </h2>
-            <button id="copyAllGalleryBtn" type="button" class="pixel-btn px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[10px] font-bold" disabled>
-              📋 Copy All Gallery Code
-            </button>
+        <div class="gallery-section">
+          <div class="section-head">
+            <h2 class="section-title">Saved Gallery (<span id="galleryCount">0</span>)</h2>
+            <div class="tool-group">
+              <button id="copyAllGalleryBtn" type="button" class="pixel-btn btn-slate btn-xs" disabled>Copy All</button>
+              <button id="clearAllGalleryBtn" type="button" class="pixel-btn btn-rose btn-xs" title="Clear all saved gallery items" disabled>Clear</button>
+            </div>
           </div>
 
-          <div id="galleryList" class="flex flex-col gap-2 max-h-[240px] overflow-y-auto pr-1">
-            <div class="text-xs text-slate-500 text-center py-6 bg-slate-950/50 rounded-xl border border-dashed border-slate-800">
+          <div id="galleryList" class="gallery-list">
+            <div class="gallery-empty">
               No saved rounds yet. Draw, stop the timer, name it, and save!
             </div>
           </div>
         </div>
-
       </aside>
+
     </main>
   </div>
 
-  <!-- =========================================================
-       APPLICATION LOGIC (SELF-CONTAINED)
-       ========================================================= -->
   <script>
     /********************************************************************
      * 1. DATA BANKS: 24 CATEGORIES, PRESETS, SLOT NAMES & ZACIAN DEMO
@@ -889,17 +1532,505 @@
   'Margarita', 'Mojito', 'Pina Colada', 'Bahama Mama', 'Vanilla Liqueur'
 ],
       'Animals': [
-        'Cat', 'Penguin', 'Octopus', 'Fox', 'Turtle', 'Elephant',
-        'Flamingo', 'Owl', 'Shark', 'Panda', 'Koala', 'Frog'
-      ],
+  // 1–50: Big Cats, Wild Canines, Bears & Carnivores
+  'Lion', 'Tiger', 'Leopard', 'Jaguar', 'Cheetah',
+  'Snow Leopard', 'Clouded Leopard', 'Cougar', 'Lynx', 'Bobcat',
+  'Caracal', 'Serval', 'Ocelot', 'Margay', 'Jaguarundi',
+  'Fishing Cat', 'Sand Cat', 'Pallas Cat', 'Black Panther', 'Gray Wolf',
+  'Arctic Wolf', 'Red Wolf', 'Coyote', 'Golden Jackal', 'African Wild Dog',
+  'Dhole', 'Dingo', 'Red Fox', 'Arctic Fox', 'Fennec Fox',
+  'Gray Fox', 'Bat-Eared Fox', 'Maned Wolf', 'Bush Dog', 'Raccoon Dog',
+  'Grizzly Bear', 'Polar Bear', 'Black Bear', 'Giant Panda', 'Sun Bear',
+  'Sloth Bear', 'Spectacled Bear', 'Spotted Hyena', 'Striped Hyena', 'Aardwolf',
+  'Wolverine', 'Honey Badger', 'European Badger', 'Tasmanian Devil', 'Fossa',
+
+  // 51–100: Primates, Marsupials & Monotremes
+  'Chimpanzee', 'Bonobo', 'Gorilla', 'Orangutan', 'Gibbon',
+  'Siamang', 'Baboon', 'Mandrill', 'Drill', 'Gelada',
+  'Rhesus Macaque', 'Japanese Macaque', 'Proboscis Monkey', 'Langur', 'Colobus Monkey',
+  'Vervet Monkey', 'Capuchin Monkey', 'Squirrel Monkey', 'Howler Monkey', 'Spider Monkey',
+  'Marmoset', 'Golden Lion Tamarin', 'Emperor Tamarin', 'Owl Monkey', 'Uakari',
+  'Ring-Tailed Lemur', 'Indri', 'Aye-Aye', 'Mouse Lemur', 'Sifaka',
+  'Slow Loris', 'Bushbaby', 'Tarsier', 'Red Kangaroo', 'Wallaby',
+  'Tree Kangaroo', 'Quokka', 'Koala', 'Wombat', 'Numat',
+  'Sugar Glider', 'Brushtail Possum', 'Virginia Opossum', 'Bilby', 'Bandicoot',
+  'Quoll', 'Cuscus', 'Platypus', 'Echidna', 'Pademelon',
+
+  // 101–150: Hoofed Mammals & Savannah Wildlife
+  'African Elephant', 'Asian Elephant', 'White Rhinoceros', 'Black Rhinoceros', 'Indian Rhinoceros',
+  'Hippopotamus', 'Pygmy Hippo', 'Giraffe', 'Okapi', 'Plains Zebra',
+  'Grevy Zebra', 'Wild Horse', 'Przewalski Horse', 'Wild Ass', 'Tapir',
+  'Dromedary Camel', 'Bactrian Camel', 'Llama', 'Alpaca', 'Vicuna',
+  'Guanaco', 'White-Tailed Deer', 'Red Deer', 'Mule Deer', 'Reindeer',
+  'Moose', 'Elk', 'Fallow Deer', 'Roe Deer', 'Muntjac',
+  'Musk Deer', 'Mouse Deer', 'Pronghorn', 'Impala', 'Thomson Gazelle',
+  'Springbok', 'Wildebeest', 'Hartebeest', 'Kudu', 'Eland',
+  'Oryx', 'Gemsbok', 'Sable Antelope', 'Bongo', 'Dik-Dik',
+  'Saiga Antelope', 'Chamois', 'Ibex', 'Bighorn Sheep', 'Mountain Goat',
+
+  // 151–200: More Hoofed Mammals, Mustelids, Procyonids & Edentates
+  'American Bison', 'European Bison', 'African Buffalo', 'Water Buffalo', 'Yak',
+  'Musk Ox', 'Gaur', 'Wild Boar', 'Warthog', 'Babirusa',
+  'Peccary', 'Red River Hog', 'Giant Forest Hog', 'Meerkat', 'Banded Mongoose',
+  'Dwarf Mongoose', 'Civet', 'Genet', 'Binturong', 'Raccoon',
+  'Coati', 'Kinkajou', 'Ringtail', 'Red Panda', 'Sea Otter',
+  'River Otter', 'Giant Otter', 'Stoat', 'Least Weasel', 'Mink',
+  'Pine Marten', 'Fisher', 'Sable', 'Polecat', 'Black-Footed Ferret',
+  'Striped Skunk', 'Spotted Skunk', 'Three-Toed Sloth', 'Two-Toed Sloth', 'Giant Anteater',
+  'Tamandua', 'Silky Anteater', 'Nine-Banded Armadillo', 'Pink Fairy Armadillo', 'Giant Armadillo',
+  'Aardvark', 'Pangolin', 'Rock Hyrax', 'Tree Hyrax', 'Elephant Shrew',
+
+  // 201–250: Rodents, Lagomorphs, Bats & Insectivores
+  'Gray Squirrel', 'Red Squirrel', 'Flying Squirrel', 'Chipmunk', 'Prairie Dog',
+  'Marmot', 'Groundhog', 'Beaver', 'Capybara', 'Porcupine',
+  'Guinea Pig', 'Chinchilla', 'Degu', 'Agouti', 'Paca',
+  'Mara', 'Nutria', 'Muskrat', 'Hamster', 'Gerbil',
+  'Lemming', 'Vole', 'Brown Rat', 'House Mouse', 'Harvest Mouse',
+  'Kangaroo Rat', 'Jerboa', 'Dormouse', 'Naked Mole-Rat', 'Gopher',
+  'Springhare', 'Cottontail Rabbit', 'European Rabbit', 'Snowshoe Hare', 'Jackrabbit',
+  'Arctic Hare', 'Pika', 'Hedgehog', 'Star-Nosed Mole', 'European Mole',
+  'Golden Mole', 'Shrew', 'Water Shrew', 'Tenrec', 'Solenodon',
+  'Fruit Bat', 'Vampire Bat', 'Bumblebee Bat', 'Little Brown Bat', 'Honduran White Bat',
+
+  // 251–300: Domestic Animals, Farm Animals & Breeds
+  'Dog', 'Cat', 'Cow', 'Bull', 'Calf',
+  'Pig', 'Piglet', 'Sheep', 'Lamb', 'Goat',
+  'Horse', 'Pony', 'Foal', 'Donkey', 'Mule',
+  'Chicken', 'Rooster', 'Hen', 'Chick', 'Turkey',
+  'Domestic Duck', 'Domestic Goose', 'Guineafowl', 'Ferret', 'Golden Retriever',
+  'Labrador', 'German Shepherd', 'Bulldog', 'French Bulldog', 'Poodle',
+  'Beagle', 'Dachshund', 'Corgi', 'Siberian Husky', 'Chihuahua',
+  'Pug', 'Dalmatian', 'Border Collie', 'Shiba Inu', 'Pomeranian',
+  'Great Dane', 'Greyhound', 'Saint Bernard', 'Siamese Cat', 'Persian Cat',
+  'Maine Coon', 'Sphynx Cat', 'Bengal Cat', 'Scottish Fold', 'Ragdoll Cat',
+
+  // 301–350: Marine Mammals
+  'Blue Whale', 'Humpback Whale', 'Fin Whale', 'Minke Whale', 'Sei Whale',
+  'Gray Whale', 'Right Whale', 'Bowhead Whale', 'Sperm Whale', 'Pygmy Sperm Whale',
+  'Orca', 'Beluga Whale', 'Narwhal', 'Pilot Whale', 'False Killer Whale',
+  'Beaked Whale', 'Bottlenose Dolphin', 'Spinner Dolphin', 'Common Dolphin', 'Risso Dolphin',
+  'Pacific White-Sided Dolphin', 'Hector Dolphin', 'Irrawaddy Dolphin', 'Amazon River Dolphin', 'Ganges River Dolphin',
+  'Harbor Porpoise', 'Vaquita', 'Dall Porpoise', 'Finless Porpoise', 'Manatee',
+  'Dugong', 'Walrus', 'Harbor Seal', 'Gray Seal', 'Harp Seal',
+  'Leopard Seal', 'Weddell Seal', 'Elephant Seal', 'Monk Seal', 'Crabeater Seal',
+  'Ribbon Seal', 'Ringed Seal', 'Bearded Seal', 'Hooded Seal', 'California Sea Lion',
+  'Steller Sea Lion', 'Australian Sea Lion', 'Galapagos Sea Lion', 'Northern Fur Seal', 'Antarctic Fur Seal',
+
+  // 351–400: Raptors, Owls & Seabirds
+  'Bald Eagle', 'Golden Eagle', 'Harpy Eagle', 'Wedge-Tailed Eagle', 'Philippine Eagle',
+  'Sea Eagle', 'Osprey', 'Peregrine Falcon', 'Gyrfalcon', 'American Kestrel',
+  'Merlin', 'Red-Tailed Hawk', 'Cooper Hawk', 'Sharp-Shinned Hawk', 'Northern Goshawk',
+  'Marsh Harrier', 'Red Kite', 'Swallow-Tailed Kite', 'Secretary Bird', 'Caracara',
+  'Turkey Vulture', 'Black Vulture', 'Griffon Vulture', 'Bearded Vulture', 'Andean Condor',
+  'California Condor', 'Great Horned Owl', 'Snowy Owl', 'Barn Owl', 'Barred Owl',
+  'Burrowing Owl', 'Screech Owl', 'Elf Owl', 'Great Gray Owl', 'Eurasian Eagle-Owl',
+  'Tawny Owl', 'Short-Eared Owl', 'Long-Eared Owl', 'Albatross', 'Atlantic Puffin',
+  'Tufted Puffin', 'Seagull', 'Herring Gull', 'Pelican', 'Cormorant',
+  'Gannet', 'Blue-Footed Booby', 'Frigatebird', 'Arctic Tern', 'Petrel',
+
+  // 401–450: Waterfowl, Waders & Flightless Birds
+  'Emperor Penguin', 'King Penguin', 'Adelie Penguin', 'Gentoo Penguin', 'Chinstrap Penguin',
+  'Rockhopper Penguin', 'Macaroni Penguin', 'Little Penguin', 'African Penguin', 'Galapagos Penguin',
+  'Ostrich', 'Emu', 'Cassowary', 'Rhea', 'Kiwi',
+  'Mallard Duck', 'Wood Duck', 'Mandarin Duck', 'Canvasback', 'Eider',
+  'Merganser', 'Teal', 'Pintail', 'Canada Goose', 'Snow Goose',
+  'Barnacle Goose', 'Mute Swan', 'Black Swan', 'Trumpeter Swan', 'Whooper Swan',
+  'Greater Flamingo', 'Great Blue Heron', 'Great Egret', 'Snowy Egret', 'Cattle Egret',
+  'Bittern', 'White Stork', 'Marabou Stork', 'Shoebill', 'Scarlet Ibis',
+  'Sacred Ibis', 'Roseate Spoonbill', 'Sandhill Crane', 'Whooping Crane', 'Red-Crowned Crane',
+  'Crowned Crane', 'Sandpiper', 'Plover', 'Avocet', 'Oystercatcher',
+
+  // 451–500: Parrots, Songbirds & Backyard Birds
+  'Scarlet Macaw', 'Blue-and-Gold Macaw', 'Hyacinth Macaw', 'African Grey Parrot', 'Cockatoo',
+  'Cockatiel', 'Budgerigar', 'Lovebird', 'Amazon Parrot', 'Eclectus Parrot',
+  'Rainbow Lorikeet', 'Kakapo', 'Kea', 'Conure', 'Parakeet',
+  'American Robin', 'European Robin', 'Northern Cardinal', 'Blue Jay', 'Eurasian Jay',
+  'American Crow', 'Common Raven', 'Magpie', 'Jackdaw', 'Rook',
+  'House Sparrow', 'Goldfinch', 'Bullfinch', 'Chaffinch', 'Canary',
+  'Zebra Finch', 'Gouldian Finch', 'Starling', 'Myna Bird', 'Barn Swallow',
+  'Purple Martin', 'House Wren', 'Chickadee', 'Blue Tit', 'Great Tit',
+  'Nuthatch', 'Mockingbird', 'Catbird', 'Thrush', 'Nightingale',
+  'Skylark', 'Meadowlark', 'Baltimore Oriole', 'Red-Winged Blackbird', 'Grackle',
+
+  // 501–550: Exotic, Tropical & Forest Birds
+  'Peacock', 'Ring-Necked Pheasant', 'Golden Pheasant', 'Quail', 'Partridge',
+  'Grouse', 'Ptarmigan', 'Wild Turkey', 'Toco Toucan', 'Keel-Billed Toucan',
+  'Great Hornbill', 'Rhinoceros Hornbill', 'Kookaburra', 'Belted Kingfisher', 'Common Kingfisher',
+  'Ruby-Throated Hummingbird', 'Bee Hummingbird', 'Quetzal', 'Trogon', 'Bird of Paradise',
+  'Lyrebird', 'Bowerbird', 'Hoatzin', 'Roadrunner', 'Cuckoo',
+  'Pileated Woodpecker', 'Downy Woodpecker', 'Acorn Woodpecker', 'Sapsucker', 'Flicker',
+  'Pigeon', 'Mourning Dove', 'Crowned Pigeon', 'Dodo', 'Hoopoe',
+  'Bee-Eater', 'Motmot', 'Roller', 'Jacana', 'Coot',
+  'Moorhen', 'Rail', 'Puffin', 'Guillemot', 'Razorbill',
+  'Skua', 'Shearwater', 'Storm Petrel', 'Tropicbird', 'Anhinga',
+
+  // 551–600: Snakes & Lizards
+  'King Cobra', 'Indian Cobra', 'Spitting Cobra', 'Black Mamba', 'Green Mamba',
+  'Rattlesnake', 'Copperhead', 'Cottonmouth', 'Bushmaster', 'Fer-de-Lance',
+  'Gaboon Viper', 'Puff Adder', 'Horned Viper', 'Saw-Scaled Viper', 'Russell Viper',
+  'Inland Taipan', 'Coastal Taipan', 'Coral Snake', 'Sea Snake', 'Green Anaconda',
+  'Boa Constrictor', 'Reticulated Python', 'Burmese Python', 'Ball Python', 'Green Tree Python',
+  'Garter Snake', 'Corn Snake', 'Milk Snake', 'King Snake', 'Rat Snake',
+  'Hognose Snake', 'Boomslang', 'Komodo Dragon', 'Nile Monitor', 'Savannah Monitor',
+  'Green Iguana', 'Marine Iguana', 'Bearded Dragon', 'Frilled Lizard', 'Thorny Devil',
+  'Veiled Chameleon', 'Panther Chameleon', 'Jackson Chameleon', 'Leopard Gecko', 'Tokay Gecko',
+  'Crested Gecko', 'Day Gecko', 'Green Anole', 'Blue-Tongued Skink', 'Gila Monster',
+
+  // 601–650: Turtles, Crocodilians & More Reptiles
+  'Green Sea Turtle', 'Loggerhead Sea Turtle', 'Hawksbill Sea Turtle', 'Leatherback Sea Turtle', 'Olive Ridley Turtle',
+  'Kemp Ridley Turtle', 'Flatback Sea Turtle', 'Galapagos Tortoise', 'Aldabra Tortoise', 'Sulcata Tortoise',
+  'Hermann Tortoise', 'Russian Tortoise', 'Leopard Tortoise', 'Radiated Tortoise', 'Desert Tortoise',
+  'Gopher Tortoise', 'Box Turtle', 'Red-Eared Slider', 'Painted Turtle', 'Snapping Turtle',
+  'Alligator Snapping Turtle', 'Softshell Turtle', 'Matamata Turtle', 'Pig-Nosed Turtle', 'Musk Turtle',
+  'Diamondback Terrapin', 'Map Turtle', 'Spotted Turtle', 'Wood Turtle', 'Side-Necked Turtle',
+  'Nile Crocodile', 'Saltwater Crocodile', 'American Crocodile', 'Mugger Crocodile', 'Cuban Crocodile',
+  'Orinoco Crocodile', 'Siamese Crocodile', 'Dwarf Crocodile', 'American Alligator', 'Chinese Alligator',
+  'Spectacled Caiman', 'Black Caiman', 'Dwarf Caiman', 'Gharial', 'False Gharial',
+  'Tuatara', 'Basilisk Lizard', 'Horned Lizard', 'Tegu', 'Slow Worm',
+
+  // 651–700: Amphibians (Frogs, Toads, Salamanders, Newts, Caecilians)
+  'Red-Eyed Tree Frog', 'Green Tree Frog', 'Gray Tree Frog', 'Glass Frog', 'Poison Dart Frog',
+  'Blue Poison Dart Frog', 'Golden Poison Frog', 'Strawberry Poison Frog', 'American Bullfrog', 'African Bullfrog',
+  'Goliath Frog', 'Wood Frog', 'Leopard Frog', 'Pickerel Frog', 'Spring Peeper',
+  'Chorus Frog', 'Pacman Frog', 'African Clawed Frog', 'Surinam Toad', 'Budgett Frog',
+  'Desert Rain Frog', 'Tomato Frog', 'Waxy Monkey Frog', 'Flying Frog', 'Mossy Frog',
+  'Cane Toad', 'American Toad', 'Common Toad', 'Natterjack Toad', 'Fire-Bellied Toad',
+  'Midwife Toad', 'Spadefoot Toad', 'Axolotl', 'Tiger Salamander', 'Spotted Salamander',
+  'Fire Salamander', 'Hellbender', 'Chinese Giant Salamander', 'Japanese Giant Salamander', 'Mudpuppy',
+  'Olm', 'Siren', 'Amphiuma', 'Red-Backed Salamander', 'Dusky Salamander',
+  'Eastern Newt', 'Rough-Skinned Newt', 'Great Crested Newt', 'Alpine Newt', 'Caecilian',
+
+  // 701–750: Sharks, Rays & Large Ocean Fish
+  'Great White Shark', 'Tiger Shark', 'Bull Shark', 'Hammerhead Shark', 'Whale Shark',
+  'Basking Shark', 'Mako Shark', 'Thresher Shark', 'Nurse Shark', 'Lemon Shark',
+  'Blacktip Reef Shark', 'Whitetip Reef Shark', 'Oceanic Whitetip Shark', 'Blue Shark', 'Goblin Shark',
+  'Greenland Shark', 'Wobbegong', 'Leopard Shark', 'Zebra Shark', 'Sawshark',
+  'Angel Shark', 'Megamouth Shark', 'Cookiecutter Shark', 'Dogfish Shark', 'Manta Ray',
+  'Stingray', 'Spotted Eagle Ray', 'Cownose Ray', 'Electric Ray', 'Guitarfish',
+  'Sawfish', 'Skate', 'Chimaera', 'Bluefin Tuna', 'Yellowfin Tuna',
+  'Albacore', 'Swordfish', 'Blue Marlin', 'Sailfish', 'Mahi-Mahi',
+  'Wahoo', 'Barracuda', 'Ocean Sunfish', 'Oarfish', 'Goliath Grouper',
+  'Atlantic Cod', 'Halibut', 'Flounder', 'Coelacanth', 'Sturgeon',
+
+  // 751–800: Reef Fish & Saltwater Fish
+  'Clownfish', 'Blue Tang', 'Yellow Tang', 'Moorish Idol', 'Butterflyfish',
+  'Emperor Angelfish', 'Queen Angelfish', 'Parrotfish', 'Lionfish', 'Stonefish',
+  'Scorpionfish', 'Pufferfish', 'Porcupinefish', 'Boxfish', 'Triggerfish',
+  'Filefish', 'Wrasse', 'Cleaner Wrasse', 'Mandarinfish', 'Blenny',
+  'Goby', 'Cardinalfish', 'Damselfish', 'Chromis', 'Anthias',
+  'Squirrelfish', 'Soldierfish', 'Frogfish', 'Batfish', 'Hawkfish',
+  'Seahorse', 'Leafy Seadragon', 'Weedy Seadragon', 'Pipefish', 'Moray Eel',
+  'Ribbon Eel', 'Garden Eel', 'Conger Eel', 'Flying Fish', 'Anchovy',
+  'Sardine', 'Herring', 'Mackerel', 'Snapper', 'Sea Bass',
+  'Anglerfish', 'Viperfish', 'Lanternfish', 'Gulper Eel', 'Blobfish',
+
+  // 801–850: Freshwater Fish & Aquarium Fish
+  'Atlantic Salmon', 'Chinook Salmon', 'Sockeye Salmon', 'Rainbow Trout', 'Brown Trout',
+  'Brook Trout', 'Lake Trout', 'Arctic Char', 'Largemouth Bass', 'Smallmouth Bass',
+  'Northern Pike', 'Muskellunge', 'Walleye', 'Yellow Perch', 'Bluegill',
+  'Crappie', 'Common Carp', 'Koi', 'Goldfish', 'Channel Catfish',
+  'Blue Catfish', 'Flathead Catfish', 'Mekong Giant Catfish', 'Wels Catfish', 'Electric Eel',
+  'Piranha', 'Pacu', 'Arapaima', 'Arowana', 'Alligator Gar',
+  'Bowfin', 'Paddlefish', 'Lungfish', 'Bichir', 'Tilapia',
+  'Betta Fish', 'Guppy', 'Molly', 'Platy', 'Swordtail',
+  'Neon Tetra', 'Cardinal Tetra', 'Zebrafish', 'Danio', 'Tiger Barb',
+  'Discus', 'Freshwater Angelfish', 'Oscar', 'Cichlid', 'Pleco',
+
+  // 851–900: Crustaceans, Mollusks & Marine Invertebrates
+  'King Crab', 'Snow Crab', 'Blue Crab', 'Dungeness Crab', 'Hermit Crab',
+  'Coconut Crab', 'Fiddler Crab', 'Spider Crab', 'Horseshoe Crab', 'Yeti Crab',
+  'American Lobster', 'Spiny Lobster', 'Slipper Lobster', 'Crayfish', 'Langoustine',
+  'Tiger Shrimp', 'Mantis Shrimp', 'Pistol Shrimp', 'Cleaner Shrimp', 'Skeleton Shrimp',
+  'Krill', 'Barnacle', 'Giant Isopod', 'Amphipod', 'Copepod',
+  'Giant Pacific Octopus', 'Blue-Ringed Octopus', 'Mimic Octopus', 'Dumbo Octopus', 'Vampire Squid',
+  'Giant Squid', 'Colossal Squid', 'Humboldt Squid', 'Firefly Squid', 'Cuttlefish',
+  'Nautilus', 'Giant Clam', 'Oyster', 'Mussel', 'Scallop',
+  'Abalone', 'Conch', 'Sea Slug', 'Nudibranch', 'Moon Jellyfish',
+  'Box Jellyfish', 'Portuguese Man o War', 'Sea Anemone', 'Starfish', 'Sea Urchin',
+
+  // 901–950: Beetles, Butterflies & Moths
+  'Ladybug', 'Hercules Beetle', 'Goliath Beetle', 'Stag Beetle', 'Rhinoceros Beetle',
+  'Dung Beetle', 'Scarab Beetle', 'Firefly', 'Click Beetle', 'Jewel Beetle',
+  'Longhorn Beetle', 'Tiger Beetle', 'Ground Beetle', 'Rove Beetle', 'Blister Beetle',
+  'Boll Weevil', 'Acorn Weevil', 'Japanese Beetle', 'June Bug', 'Colorado Potato Beetle',
+  'Mealworm Beetle', 'Whirligig Beetle', 'Diving Beetle', 'Burying Beetle', 'Monarch Butterfly',
+  'Swallowtail Butterfly', 'Blue Morpho', 'Painted Lady', 'Red Admiral', 'Peacock Butterfly',
+  'Cabbage White', 'Glasswing Butterfly', 'Owl Butterfly', 'Birdwing Butterfly', 'Viceroy Butterfly',
+  'Zebra Longwing', 'Fritillary', 'Luna Moth', 'Atlas Moth', 'Cecropia Moth',
+  'Death-Head Hawkmoth', 'Hummingbird Moth', 'Rosy Maple Moth', 'Poodle Moth', 'Silkworm Moth',
+  'Peppered Moth', 'Gypsy Moth', 'Clothes Moth', 'Tiger Moth', 'Emperor Moth',
+
+  // 951–1000: Other Insects, Arachnids & Land Invertebrates
+  'Honeybee', 'Bumblebee', 'Carpenter Bee', 'Leafcutter Bee', 'Yellowjacket',
+  'Paper Wasp', 'Asian Giant Hornet', 'Bald-Faced Hornet', 'Tarantula Hawk', 'Fire Ant',
+  'Leafcutter Ant', 'Carpenter Ant', 'Army Ant', 'Bullet Ant', 'Weaver Ant',
+  'Termite', 'Praying Mantis', 'Orchid Mantis', 'Walking Stick', 'Leaf Insect',
+  'Grasshopper', 'Locust', 'Cricket', 'Katydid', 'Mole Cricket',
+  'Cicada', 'Dragonfly', 'Damselfly', 'Mayfly', 'Stonefly',
+  'Caddisfly', 'Housefly', 'Horsefly', 'Fruit Fly', 'Robber Fly',
+  'Hoverfly', 'Crane Fly', 'Mosquito', 'Flea', 'Louse',
+  'Bedbug', 'Stink Bug', 'Assassin Bug', 'Water Strider', 'Aphid',
+  'Earwig', 'Cockroach', 'Black Widow', 'Tarantula', 'Emperor Scorpion',
+
+  // 1001–1025: Dinosaurs & Prehistoric Animals
+  'Tyrannosaurus Rex', 'Triceratops', 'Velociraptor', 'Stegosaurus', 'Brachiosaurus',
+  'Diplodocus', 'Brontosaurus', 'Ankylosaurus', 'Spinosaurus', 'Allosaurus',
+  'Parasaurolophus', 'Iguanodon', 'Pachycephalosaurus', 'Carnotaurus', 'Deinonychus',
+  'Archaeopteryx', 'Pteranodon', 'Pterodactyl', 'Quetzalcoatlus', 'Mosasaurus',
+  'Plesiosaur', 'Ichthyosaur', 'Dimetrodon', 'Woolly Mammoth', 'Saber-Toothed Cat'
+],
       'Body Parts': [
         'Eye', 'Hand', 'Heart', 'Brain', 'Foot', 'Tooth',
         'Ear', 'Nose', 'Lips', 'Skull', 'Bone', 'Tongue'
       ],
       'Nature & Plants': [
-        'Tree', 'Cactus', 'Sunflower', 'Mushroom', 'Volcano', 'Waterfall',
-        'Rainbow', 'Cloud', 'Bonsai', 'Leaf', 'Rose', 'Pine Tree'
-      ],
+  // 1–50: Common & Garden Flowers
+  'Rose', 'Tulip', 'Sunflower', 'Daisy', 'Daffodil',
+  'Lily', 'Orchid', 'Carnation', 'Peony', 'Chrysanthemum',
+  'Marigold', 'Hydrangea', 'Lavender', 'Iris', 'Poppy',
+  'Dandelion', 'Pansy', 'Violet', 'Petunia', 'Geranium',
+  'Begonia', 'Zinnia', 'Dahlia', 'Camellia', 'Azalea',
+  'Rhododendron', 'Hibiscus', 'Jasmine', 'Gardenia', 'Magnolia',
+  'Lilac', 'Wisteria', 'Snapdragon', 'Foxglove', 'Bluebell',
+  'Buttercup', 'Forget-Me-Not', 'Snowdrop', 'Crocus', 'Hyacinth',
+  'Freesia', 'Gladiolus', 'Cosmos', 'Aster', 'Anemone',
+  'Ranunculus', 'Delphinium', 'Sweet Pea', 'Morning Glory', 'Calendula',
+
+  // 51–100: Exotic, Wild & Tropical Flowers
+  'Bird of Paradise', 'Lotus', 'Water Lily', 'Plumeria', 'Bougainvillea',
+  'Anthurium', 'Protea', 'Rafflesia', 'Corpse Flower', 'Passionflower',
+  'Heliconia', 'Ginger Lily', 'Canna Lily', 'Calla Lily', 'Spider Lily',
+  'Tiger Lily', 'Peace Lily', 'Amaryllis', 'Agapanthus', 'Allium',
+  'Bleeding Heart', 'Columbine', 'Coneflower', 'Black-Eyed Susan', 'Goldenrod',
+  'Lupine', 'Larkspur', 'Hollyhock', 'hibiscus', 'Nasturtium',
+  'Primrose', 'Verbena', 'Yarrow', 'Chamomile', 'Edelweiss',
+  'Gentian', 'Heather', 'Thistle', 'Clover', 'Four-Leaf Clover',
+  'Queen Anne Lace', 'Milkweed', 'Indian Paintbrush', 'Fireweed', 'Trillium',
+  'Lady Slipper', 'Ghost Orchid', 'Jade Vine', 'Torch Ginger', 'Jacaranda Blossom',
+
+  // 101–150: Deciduous & Hardwood Trees
+  'Oak Tree', 'Maple Tree', 'Birch Tree', 'Willow Tree', 'Weeping Willow',
+  'Elm Tree', 'Ash Tree', 'Beech Tree', 'Poplar Tree', 'Aspen Tree',
+  'Alder Tree', 'Sycamore', 'Chestnut Tree', 'Horse Chestnut', 'Walnut Tree',
+  'Hickory Tree', 'Pecan Tree', 'Hazel Tree', 'Hornbeam', 'Linden Tree',
+  'Cherry Blossom Tree', 'Apple Tree', 'Pear Tree', 'Plum Tree', 'Peach Tree',
+  'Apricot Tree', 'Fig Tree', 'Olive Tree', 'Mulberry Tree', 'Persimmon Tree',
+  'Magnolia Tree', 'Dogwood Tree', 'Redbud Tree', 'Hawthorn Tree', 'Rowan Tree',
+  'Linden', 'Cottonwood', 'Catalpa', 'Locust Tree', 'Sweetgum Tree',
+  'Tulip Tree', 'Sassafras', 'Ginkgo Tree', 'Japanese Maple', 'Silver Birch',
+  'White Oak', 'Red Oak', 'Live Oak', 'Cork Oak', 'Sugar Maple',
+
+  // 151–200: Conifers, Palms & Tropical Trees
+  'Pine Tree', 'Spruce Tree', 'Fir Tree', 'Cedar Tree', 'Redwood',
+  'Giant Sequoia', 'Cypress Tree', 'Bald Cypress', 'Juniper Tree', 'Yew Tree',
+  'Hemlock Tree', 'Larch Tree', 'Douglas Fir', 'Balsam Fir', 'Blue Spruce',
+  'Monkey Puzzle Tree', 'Norfolk Pine', 'Palm Tree', 'Coconut Palm', 'Date Palm',
+  'Royal Palm', 'Fan Palm', 'Sago Palm', 'Banana Tree', 'Papaya Tree',
+  'Mango Tree', 'Avocado Tree', 'Cacao Tree', 'Coffee Tree', 'Rubber Tree',
+  'Banyan Tree', 'Baobab Tree', 'Dragon Blood Tree', 'Eucalyptus', 'Acacia Tree',
+  'Jacaranda Tree', 'Flame Tree', 'Kapok Tree', 'Teak Tree', 'Mahogany Tree',
+  'Sandalwood Tree', 'Cinnamon Tree', 'Clove Tree', 'Nutmeg Tree', 'Mangrove Tree',
+  'Joshua Tree', 'Bonsai Tree', 'Christmas Tree', 'Ponderosa Pine', 'Scots Pine',
+
+  // 201–250: Shrubs, Bushes & Hedgerows
+  'Rose Bush', 'Boxwood', 'Holly Bush', 'Forsythia', 'Privet',
+  'Oleander', 'Crape Myrtle', 'Butterfly Bush', 'Lilac Bush', 'Hydrangea Bush',
+  'Viburnum', 'Spirea', 'Weigela', 'Barberry', 'Cotoneaster',
+  'Pyracantha', 'Mahonia', 'Nandina', 'Aucuba', 'Camellia Bush',
+  'Blueberry Bush', 'Raspberry Bush', 'Blackberry Bush', 'Gooseberry Bush', 'Currant Bush',
+  'Elderberry Bush', 'Cranberry Bog', 'Juniper Bush', 'Sagebrush', 'Creosote Bush',
+  'Manzanita', 'Ceanothus', 'Broom Bush', 'Gorse', 'Hawthorn Hedge',
+  'Blackthorn', 'Buckthorn', 'Sumac', 'Witch Hazel', 'Smoke Bush',
+  'Rose of Sharon', 'Mock Orange', 'Beautyberry', 'Snowberry', 'Coralberry',
+  'Serviceberry', 'Chokeberry', 'Bayberry', 'Wax Myrtle', 'Tea Bush',
+
+  // 251–300: Vines, Climbers & Groundcovers
+  'English Ivy', 'Poison Ivy', 'Poison Oak', 'Poison Sumac', 'Boston Ivy',
+  'Virginia Creeper', 'Grapevine', 'Honeysuckle', 'Clematis', 'Trumpet Vine',
+  'Wisteria Vine', 'Bougainvillea Vine', 'Star Jasmine', 'Climbing Rose', 'Sweet Pea Vine',
+  'Morning Glory Vine', 'Moonflower', 'Black-Eyed Susan Vine', 'Mandevilla', 'Passionfruit Vine',
+  'Kiwi Vine', 'Hops Vine', 'Kudzu', 'Liana', 'Rattan',
+  'Vanilla Vine', 'Betel Vine', 'Pothos', 'Philodendron', 'Monstera',
+  'String of Pearls', 'String of Hearts', 'Creeping Fig', 'Creeping Thyme', 'Creeping Jenny',
+  'Periwinkle', 'Pachysandra', 'Ajuga', 'Vinca', 'Sedum Carpet',
+  'Irish Moss', 'Scotch Moss', 'Dichondra', 'Clover Lawn', 'Sweet Woodruff',
+  'Wild Ginger', 'Bearberry', 'Wintergreen', 'Partridgeberry', 'Bunchberry',
+
+  // 301–350: Succulents, Cacti & Desert Plants
+  'Saguaro Cactus', 'Prickly Pear', 'Barrel Cactus', 'Organ Pipe Cactus', 'Cholla Cactus',
+  'Pincushion Cactus', 'Christmas Cactus', 'Thanksgiving Cactus', 'Easter Cactus', 'Moon Cactus',
+  'Star Cactus', 'Bunny Ears Cactus', 'Old Man Cactus', 'Golden Barrel', 'Fishhook Cactus',
+  'Aloe Vera', 'Agave', 'Blue Agave', 'Yucca', 'Jade Plant',
+  'Echeveria', 'Sempervivum', 'Hens and Chicks', 'Haworthia', 'Gasteria',
+  'Kalanchoe', 'Panda Plant', 'Mother of Thousands', 'Burro Tail', 'Jelly Bean Plant',
+  'Lithops', 'Living Stones', 'Split Rock', 'Crown of Thorns', 'Pencil Cactus',
+  'Snake Plant', 'ZZ Plant', 'Ponytail Palm', 'Desert Rose', 'Ocotillo',
+  'Tumbleweed', 'Century Plant', 'Aeonium', 'Crassula', 'Portulacaria',
+  'Ice Plant', 'Ghost Plant', 'Flapjack Succulent', 'Zebra Plant', 'Stapelia',
+
+  // 351–400: Ferns, Mosses, Lichens & Aquatic Plants
+  'Boston Fern', 'Maidenhair Fern', 'Bracken Fern', 'Ostrich Fern', 'Cinnamon Fern',
+  'Sword Fern', 'Staghorn Fern', 'Bird Nest Fern', 'Tree Fern', 'Silver Fern',
+  'Fiddlehead Fern', 'Horsetail', 'Clubmoss', 'Sphagnum Moss', 'Peat Moss',
+  'Spanish Moss', 'Sheet Moss', 'Cushion Moss', 'Haircap Moss', 'Reindeer Moss',
+  'Liverwort', 'Hornwort', 'Crustose Lichen', 'Foliose Lichen', 'Fruticose Lichen',
+  'Old Man Beard', 'Kelp', 'Giant Kelp', 'Bull Kelp', 'Seaweed',
+  'Nori', 'Wakame', 'Kombu', 'Sargassum', 'Seagrass',
+  'Eelgrass', 'Turtle Grass', 'Duckweed', 'Water Hyacinth', 'Water Lettuce',
+  'Cattail', 'Bulrush', 'Papyrus', 'Water Chestnut Plant', 'Mangrove Root',
+  'Algae', 'Green Algae', 'Red Algae', 'Blue-Green Algae', 'Coral Reef',
+
+  // 401–450: Grasses, Grains, Bamboos & Reeds
+  'Lawn Grass', 'Bermuda Grass', 'Kentucky Bluegrass', 'Fescue', 'Ryegrass',
+  'Pampas Grass', 'Fountain Grass', 'Feather Reed Grass', 'Switchgrass', 'Blue Oat Grass',
+  'Lemongrass', 'Citronella Grass', 'Wheat', 'Barley', 'Oats',
+  'Rye', 'Rice Plant', 'Corn Stalk', 'Millet', 'Sorghum',
+  'Quinoa Plant', 'Amaranth', 'Buckwheat', 'Sugarcane', 'Bamboo',
+  'Giant Bamboo', 'Black Bamboo', 'Lucky Bamboo', 'Golden Bamboo', 'Reed',
+  'Common Reed', 'Sedge', 'Rush', 'Tussock Grass', 'Prairie Grass',
+  'Buffalo Grass', 'Savanna Grass', 'Elephant Grass', 'Sawgrass', 'Marsh Grass',
+  'Beach Grass', 'Dune Grass', 'Crabgrass', 'Foxtail Grass', 'Wild Oats',
+  'Sweetgrass', 'Vetiver', 'Esparto Grass', 'Hay', 'Straw',
+
+  // 451–500: Herbs, Spices & Medicinal Plants
+  'Basil', 'Sweet Basil', 'Thai Basil', 'Peppermint', 'Spearmint',
+  'Rosemary', 'Thyme', 'Oregano', 'Marjoram', 'Sage',
+  'Parsley', 'Cilantro', 'Dill', 'Tarragon', 'Chives',
+  'Fennel', 'Bay Laurel', 'Savory', 'Chervil', 'Borage',
+  'Lemon Balm', 'Catnip', 'Feverfew', 'Echinacea', 'Ginseng',
+  'Turmeric Plant', 'Ginger Plant', 'Garlic Bulb', 'Saffron Crocus', 'Cardamom',
+  'Star Anise', 'Vanilla Orchid', 'Black Pepper Vine', 'Mustard Plant', 'Horseradish',
+  'Wasabi Plant', 'Fenugreek', 'Cumin', 'Coriander', 'Caraway',
+  'Anise', 'Licorice Plant', 'Stevia', 'Valerian', 'St. John Wort',
+  'Calendula Herb', 'Comfrey', 'Aloe Leaf', 'Tea Tree', 'Eucalyptus Leaf',
+
+  // 501–550: Carnivorous, Parasitic & Weird Plants
+  'Venus Flytrap', 'Pitcher Plant', 'Tropical Pitcher', 'Cobra Lily', 'Sundew',
+  'Butterwort', 'Bladderwort', 'Waterwheel Plant', 'Corkscrew Plant', 'Rainbow Plant',
+  'Mistletoe', 'Dodder', 'Broomrape', 'Indian Pipe', 'Ghost Plant',
+  'Sensitive Plant', 'Touch-Me-Not', 'Jumping Cholla', 'Sandbox Tree', 'Manchineel',
+  'Deadly Nightshade', 'Hemlock', 'Wolfsbane', 'Oleander Leaf', 'Castor Bean',
+  'Gympie-Gympie', 'Stinging Nettle', 'Giant Hogweed', 'Welwitschia', 'Lithops',
+  'Baseball Plant', 'Buddha Temple', 'Bat Flower', 'Monkey Face Orchid', 'Bee Orchid',
+  'Flying Duck Orchid', 'Hooker Lips', 'Dancing Girls', 'Flame Lily', 'Bleeding Tooth',
+  'Doll Eyes', 'Corpse Lily', 'Titan Arum', 'Voodoo Lily', 'Dragon Arum',
+  'Squirting Cucumber', 'resurrection Plant', 'Air Plant', 'Tillandsia', 'Bonsai',
+
+  // 551–600: Mushrooms, Fungi & Slime Molds
+  'Button Mushroom', 'Portobello', 'Shiitake', 'Oyster Mushroom', 'Enoki',
+  'Chanterelle', 'Morel', 'Porcini', 'Black Truffle', 'White Truffle',
+  'Fly Agaric', 'Toadstool', 'Death Cap', 'Destroying Angel', 'Puffball',
+  'Giant Puffball', 'Earthstar', 'Stinkhorn', 'Bird Nest Fungus', 'Coral Fungus',
+  'Lion Mane', 'Hen of the Woods', 'Chicken of the Woods', 'Turkey Tail', 'Reishi',
+  'Chaga', 'Shelf Fungus', 'Bracket Fungus', 'Wood Ear', 'Jelly Fungus',
+  'Witch Butter', 'Ink Cap', 'Shaggy Mane', 'Parasol Mushroom', 'Honey Mushroom',
+  'Milk Cap', 'Bolete', 'Russula', 'Cortinarius', 'Jack-o-Lantern',
+  'Bioluminescent Mushroom', 'Cordyceps', 'Mold', 'Yeast', 'Mildew',
+  'Mycelium', 'Spore Print', 'Fairy Ring', 'Slime Mold', 'Dog Vomit Slime Mold',
+
+  // 601–650: Seeds, Nuts, Cones & Plant Parts
+  'Acorn', 'Pinecone', 'Chestnut', 'Walnut', 'Hazelnut',
+  'Almond', 'Pecan', 'Pistachio', 'Cashew', 'Macadamia',
+  'Brazil Nut', 'Coconut', 'Dandelion Seed', 'Maple Helicopter', 'Sunflower Seed',
+  'Pumpkin Seed', 'Apple Seed', 'Avocado Pit', 'Peach Pit', 'Cherry Pit',
+  'Seed Pod', 'Pea Pod', 'Milkweed Pod', 'Cotton Boll', 'Burr',
+  'Root', 'Taproot', 'Aerial Root', 'Tree Trunk', 'Tree Stump',
+  'Tree Ring', 'Tree Bark', 'Branch', 'Twig', 'Leaf',
+  'Maple Leaf', 'Oak Leaf', 'Palm Frond', 'Pine Needle', 'Petal',
+  'Pollen', 'Nectar', 'Stamen', 'Pistil', 'Thorn',
+  'Spine', 'Tendril', 'Bulb', 'Rhizome', 'Sap',
+
+  // 651–700: Mountains, Hills, Valleys & Landforms
+  'Mountain', 'Mountain Peak', 'Mountain Range', 'Hill', 'Rolling Hills',
+  'Valley', 'Canyon', 'Gorge', 'Ravine', 'Gully',
+  'Plateau', 'Mesa', 'Butte', 'Cliff', 'Bluff',
+  'Escarpment', 'Ridge', 'Saddle', 'Mountain Pass', 'Summit',
+  'Foothills', 'Plain', 'Steppe', 'Prairie', 'Meadow',
+  'Basin', 'Crater', 'Caldera', 'Sinkhole', 'Sand Dune',
+  'Barchan Dune', 'Erg', 'Badlands', 'Hoodoos', 'Natural Arch',
+  'Sea Stack', 'Peninsula', 'Isthmus', 'Cape', 'Headland',
+  'Island', 'Archipelago', 'Atoll', 'Cay', 'Sandbar',
+  'Spit', 'Delta', 'Alluvial Fan', 'Floodplain', 'Terrace',
+
+  // 701–750: Oceans, Rivers, Lakes & Water Features
+  'Ocean', 'Sea', 'Bay', 'Gulf', 'Cove',
+  'Fjord', 'Strait', 'Channel', 'Sound', 'Lagoon',
+  'Estuary', 'Tide Pool', 'Beach', 'Shoreline', 'Coastline',
+  'Coral Atoll', 'Kelp Forest', 'Abyssal Plain', 'Ocean Trench', 'Hydrothermal Vent',
+  'River', 'Stream', 'Creek', 'Brook', 'Tributary',
+  'River Bend', 'Oxbow Lake', 'Rapids', 'Whitewater', 'Waterfall',
+  'Cascade', 'Cataract', 'Plunge Pool', 'Lake', 'Pond',
+  'Puddle', 'Reservoir', 'Crater Lake', 'Salt Lake', 'Tarn',
+  'Spring', 'Hot Spring', 'Geyser', 'Oasis', 'Aquifer',
+  'Well', 'Wave', 'Tsunami', 'Whirlpool', 'Tide',
+
+  // 751–800: Forests, Deserts, Biomes & Ecosystems
+  'Rainforest', 'Tropical Rainforest', 'Temperate Rainforest', 'Jungle', 'Woodland',
+  'Old-Growth Forest', 'Pine Forest', 'Bamboo Forest', 'Cloud Forest', 'Mangrove Swamp',
+  'Taiga', 'Boreal Forest', 'Tundra', 'Arctic Tundra', 'Alpine Tundra',
+  'Desert', 'Sahara Desert', 'Salt Flat', 'Savanna', 'Grassland',
+  'Pampas', 'Veldt', 'Chaparral', 'Shrubland', 'Heathland',
+  'Moorland', 'Wetland', 'Marsh', 'Salt Marsh', 'Swamp',
+  'Bog', 'Fen', 'Bayou', 'Everglades', 'Riparian Zone',
+  'Intertidal Zone', 'Pelagic Zone', 'Benthic Zone', 'Deep Sea', 'Polar Ice Cap',
+  'Canopy', 'Understory', 'Forest Floor', 'Clearing', 'Glade',
+  'Grove', 'Orchard', 'Thicket', 'Copse', 'Wilderness',
+
+  // 801–850: Weather, Clouds & Storms
+  'Rain', 'Drizzle', 'Downpour', 'Monsoon', 'Sunshower',
+  'Snow', 'Snowflake', 'Blizzard', 'Snowstorm', 'Sleet',
+  'Hail', 'Hailstone', 'Freezing Rain', 'Frost', 'Hoarfrost',
+  'Dew', 'Dewdrop', 'Fog', 'Mist', 'Haze',
+  'Wind', 'Breeze', 'Gust', 'Gale', 'Trade Wind',
+  'Thunderstorm', 'Lightning', 'Sheet Lightning', 'Ball Lightning', 'Thunder',
+  'Tornado', 'Twister', 'Waterspout', 'Dust Devil', 'Hurricane',
+  'Typhoon', 'Cyclone', 'Sandstorm', 'Dust Storm', 'Heatwave',
+  'Drought', 'Cold Snap', 'Cumulus Cloud', 'Stratus Cloud', 'Cirrus Cloud',
+  'Cumulonimbus', 'Lenticular Cloud', 'Mammatus Cloud', 'Overcast', 'Clear Sky',
+
+  // 851–900: Sky, Space & Natural Phenomena
+  'Sun', 'Sunrise', 'Sunset', 'Dawn', 'Dusk',
+  'Twilight', 'Blue Hour', 'Golden Hour', 'Moon', 'Full Moon',
+  'Crescent Moon', 'New Moon', 'Blood Moon', 'Solar Eclipse', 'Lunar Eclipse',
+  'Star', 'Constellation', 'Milky Way', 'Shooting Star', 'Meteor Shower',
+  'Comet', 'Asteroid', 'Nebula', 'Galaxy', 'Black Hole',
+  'Aurora Borealis', 'Aurora Australis', 'Rainbow', 'Double Rainbow', 'Moonbow',
+  'Sun Dog', 'Solar Halo', 'Crepuscular Rays', 'Green Flash', 'Mirage',
+  'Fata Morgana', 'Bioluminescence', 'Red Tide', 'St. Elmo Fire', 'Wildfire',
+  'Forest Fire', 'Avalanche', 'Landslide', 'Mudslide', 'Earthquake',
+  'Fault Line', 'Tectonic Plate', 'Magnetic Field', 'Gravity', 'Atmosphere',
+
+  // 901–950: Rocks, Minerals & Gemstones
+  'Rock', 'Boulder', 'Pebble', 'Gravel', 'Sand',
+  'Silt', 'Clay', 'Soil', 'Mud', 'Loam',
+  'Granite', 'Basalt', 'Obsidian', 'Pumice', 'Sandstone',
+  'Limestone', 'Shale', 'Chalk', 'Coal', 'Marble',
+  'Slate', 'Quartzite', 'Gneiss', 'Schist', 'Quartz',
+  'Amethyst', 'Citrine', 'Rose Quartz', 'Smoky Quartz', 'Agate',
+  'Jasper', 'Onyx', 'Opal', 'Jade', 'Turquoise',
+  'Lapis Lazuli', 'Malachite', 'Pyrite', 'Fool Gold', 'Gold Nugget',
+  'Silver Ore', 'Copper Ore', 'Iron Ore', 'Diamond', 'Ruby',
+  'Sapphire', 'Emerald', 'Topaz', 'Garnet', 'Amber',
+
+  // 951–1000: Volcanoes, Caves, Glaciers & Earth Features
+  'Volcano', 'Shield Volcano', 'Stratovolcano', 'Lava', 'Lava Flow',
+  'Magma', 'Lava Tube', 'Volcanic Ash', 'Fumarole', 'Mud Pot',
+  'Cave', 'Cavern', 'Grotto', 'Sea Cave', 'Ice Cave',
+  'Stalactite', 'Stalagmite', 'Column', 'Flowstone', 'Cenote',
+  'Karst', 'Glacier', 'Iceberg', 'Ice Sheet', 'Ice Shelf',
+  'Crevasse', 'Moraine', 'Fjord Glacier', 'Permafrost', 'Icicle',
+  'Frozen Lake', 'Snowdrift', 'Cornice', 'Fossil', 'Petrified Wood',
+  'Geode', 'Crystal Cluster', 'Salt Crystal', 'Columnar Basalt', 'Canyon Wall',
+  'Rock Slide', 'Talus Slope', 'Scree', 'Bouldering Field', 'Natural Bridge',
+  'Blowhole', 'Tidal Bore', 'Quicksand', 'Tar Pit', 'Meteor Crater',
+
+  // 1001–1025: Seasons, Cycles & Natural Elements
+  'Springtime', 'Summer', 'Autumn', 'Winter', 'Solstice',
+  'Equinox', 'Water Cycle', 'Photosynthesis', 'Pollination', 'Germination',
+  'Decomposition', 'Erosion', 'Weathering', 'Sediment', 'Driftwood',
+  'Fallen Log', 'Leaf Litter', 'Pine Straw', 'Cobweb', 'Spiderweb',
+  'Bird Nest', 'Beehive', 'Anthill', 'Termite Mound', 'Beaver Dam'
+],
       'Vehicles & Transport': [
         'Rocket', 'Submarine', 'Train', 'Bicycle', 'Helicopter', 'Sailboat',
         'UFO', 'Tractor', 'Hot Air Balloon', 'Skateboard', 'Bus', 'Airplane'
@@ -1055,7 +2186,7 @@
           gain.connect(ctx.destination);
           osc.start(now);
           osc.stop(now + duration);
-        } catch (_) { /* ignore audio errors */ }
+        } catch (_) {}
       },
       blip() {
         this.playTone(540, 0.045, 'square', 0.045);
@@ -1087,31 +2218,24 @@
     }
 
     const appState = {
-      // Pictionary round state
       selectedCategory: 'ALL',
       activeCategoryName: 'Pokémon',
       currentWord: 'Zacian',
       isWordHidden: false,
-
-      // Timer state
       timerRunning: false,
       timerStartTs: 0,
       elapsedMs: 0,
       lastGuessSeconds: null,
       timerRafId: null,
-
-      // Studio canvas state
       palette: { ...ZACIAN_DEMO.palette },
       grid: [...ZACIAN_DEMO.grid],
       activeBrush: 'p',
-      toolMode: 'BRUSH', // BRUSH | FILL | ERASER
-      brushSize: 1,      // 1 | 2 | 3
+      toolMode: 'BRUSH',
+      brushSize: 1,
       mirrorX: false,
       isPainting: false,
       paintRightClick: false,
       undoStack: [],
-
-      // Naming & Gallery
       graphicName: 'zacian',
       gallery: []
     };
@@ -1126,7 +2250,6 @@
         .replace(/\s+/g, '_')
         .replace(/[^a-z0-9_]/g, '');
       if (!cleaned) return 'untitled_sprite';
-      // Ensure valid JS identifier if starts with a digit
       return /^[0-9]/.test(cleaned) ? `sprite_${cleaned}` : cleaned;
     }
 
@@ -1159,7 +2282,7 @@
           rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="${color}"/>`;
         }
       }
-      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" class="w-full h-full">${rects}</svg>`;
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges">${rects}</svg>`;
     }
 
     function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
@@ -1184,10 +2307,7 @@
       const container = document.getElementById('toastContainer');
       if (!container) return;
       const toast = document.createElement('div');
-      const colorCls = type === 'success'
-        ? 'bg-emerald-600 border-emerald-400 text-white'
-        : (type === 'warn' ? 'bg-amber-500 border-amber-300 text-slate-950' : 'bg-slate-800 border-slate-600 text-slate-100');
-      toast.className = `px-3.5 py-2 rounded-xl border-2 text-xs font-bold shadow-xl transition-all duration-300 ${colorCls}`;
+      toast.className = `toast-item ${type === 'success' ? 'success' : (type === 'warn' ? 'warn' : '')}`;
       toast.textContent = message;
       container.appendChild(toast);
       setTimeout(() => {
@@ -1207,7 +2327,7 @@
 
       const allOpt = document.createElement('option');
       allOpt.value = 'ALL';
-      allOpt.textContent = '✨ All / Random Category (24 Categories)';
+      allOpt.textContent = 'All / Random Category (24 Categories)';
       sel.appendChild(allOpt);
 
       Object.keys(CATEGORIES).forEach((catName, idx) => {
@@ -1234,6 +2354,13 @@
       appState.activeCategoryName = chosenCat;
       appState.currentWord = nextWord;
       appState.isWordHidden = false;
+
+      // Auto-clear graphic name input when a new word is chosen
+      appState.graphicName = '';
+      const nameInput = document.getElementById('graphicNameInput');
+      if (nameInput) nameInput.value = '';
+      updateCodeExportUI();
+
       renderPromptUI();
     }
 
@@ -1245,10 +2372,10 @@
 
       if (catPill) catPill.textContent = appState.activeCategoryName.toUpperCase();
       if (wordEl) {
-        wordEl.textContent = appState.isWordHidden ? '••••••' : appState.currentWord.toUpperCase();
+        wordEl.textContent = appState.isWordHidden ? '******' : appState.currentWord.toUpperCase();
       }
       if (toggleBtn) {
-        toggleBtn.textContent = appState.isWordHidden ? '👁 PEEK WORD' : '🙈 HIDE WORD';
+        toggleBtn.textContent = appState.isWordHidden ? 'PEEK WORD' : 'HIDE WORD';
       }
       if (hintEl) {
         hintEl.textContent = appState.isWordHidden ? 'Hidden from guessers' : 'Visible to artist';
@@ -1267,7 +2394,6 @@
       sfx.startChime();
       if (appState.timerRafId) cancelAnimationFrame(appState.timerRafId);
 
-      // Auto-hide word so guessers cannot see it while artist draws
       appState.isWordHidden = true;
       renderPromptUI();
 
@@ -1282,7 +2408,7 @@
       const statusBadge = document.getElementById('roundStatusBadge');
       if (statusBadge) {
         statusBadge.textContent = 'DRAWING LIVE';
-        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+        statusBadge.className = 'status-badge live';
       }
 
       const resultEl = document.getElementById('guessTimeResult');
@@ -1309,13 +2435,12 @@
       const statusBadge = document.getElementById('roundStatusBadge');
       if (statusBadge) {
         statusBadge.textContent = `GUESSED (${secStr}s)`;
-        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+        statusBadge.className = 'status-badge guessed';
       }
 
       const resultEl = document.getElementById('guessTimeResult');
-      if (resultEl) resultEl.textContent = `Guessed in ${secStr}s! Add a name →`;
+      if (resultEl) resultEl.textContent = `Guessed in ${secStr}s! Add a name`;
 
-      // Highlight & focus the post-guess naming box
       const namingCard = document.getElementById('namingBoxCard');
       const nameInput = document.getElementById('graphicNameInput');
       if (namingCard) {
@@ -1343,7 +2468,7 @@
       const statusBadge = document.getElementById('roundStatusBadge');
       if (statusBadge) {
         statusBadge.textContent = 'READY';
-        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700';
+        statusBadge.className = 'status-badge';
       }
 
       const resultEl = document.getElementById('guessTimeResult');
@@ -1431,10 +2556,9 @@
       const ctx = cvs.getContext('2d');
       ctx.imageSmoothingEnabled = false;
 
-      const displayPx = cvs.width; // 320
-      const cell = displayPx / GRID_SIZE; // 20
+      const displayPx = cvs.width;
+      const cell = displayPx / GRID_SIZE;
 
-      // Checkerboard + pixels
       for (let r = 0; r < GRID_SIZE; r++) {
         const row = appState.grid[r] || '';
         for (let c = 0; c < GRID_SIZE; c++) {
@@ -1445,7 +2569,6 @@
         }
       }
 
-      // Subtle pixel gridlines
       ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
       ctx.lineWidth = 1;
       ctx.beginPath();
@@ -1458,7 +2581,6 @@
       }
       ctx.stroke();
 
-      // Center mirror guide line when Mirror X is enabled
       if (appState.mirrorX) {
         ctx.save();
         ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
@@ -1481,7 +2603,7 @@
       ctx.fillStyle = '#0f172a';
       ctx.fillRect(0, 0, cvs.width, cvs.height);
 
-      const cell = cvs.width / GRID_SIZE; // 3px per pixel
+      const cell = cvs.width / GRID_SIZE;
       for (let r = 0; r < GRID_SIZE; r++) {
         const row = appState.grid[r] || '';
         for (let c = 0; c < GRID_SIZE; c++) {
@@ -1524,19 +2646,15 @@
         const isSelected = appState.toolMode !== 'ERASER' && appState.activeBrush === slotKey;
 
         const row = document.createElement('div');
-        row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border-2 transition-colors ${
-          isSelected
-            ? 'border-amber-400 bg-amber-400/15'
-            : 'border-slate-700 bg-slate-900/80 hover:border-indigo-400'
-        }`;
+        row.className = `swatch-row${isSelected ? ' active' : ''}`;
 
         const leftBtn = document.createElement('button');
         leftBtn.type = 'button';
-        leftBtn.className = 'flex items-center gap-2 text-left min-w-0 flex-1 cursor-pointer';
+        leftBtn.className = 'swatch-select-btn';
         leftBtn.innerHTML = `
-          <span class="inline-block w-5 h-5 rounded border-2 border-slate-950 shrink-0 shadow-sm" style="background:${hex};"></span>
-          <span class="text-xs font-bold text-slate-100 truncate">
-            <span class="font-mono-code text-amber-300">${slotKey}:</span> ${SLOT_NAMES[slotKey]}
+          <span class="swatch-box" style="background:${hex};"></span>
+          <span class="swatch-label-text">
+            <span class="swatch-slot-key font-mono-code">${slotKey}:</span> ${SLOT_NAMES[slotKey]}
           </span>
         `;
         leftBtn.addEventListener('click', () => {
@@ -1550,13 +2668,13 @@
         const picker = document.createElement('input');
         picker.type = 'color';
         picker.value = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#ffffff';
-        picker.className = 'w-7 h-6 border border-slate-600 rounded cursor-pointer bg-transparent shrink-0';
+        picker.className = 'color-picker';
         picker.title = `Change color for slot ${slotKey}`;
         picker.addEventListener('input', () => {
           appState.palette[slotKey] = picker.value;
           appState.activeBrush = slotKey;
           if (appState.toolMode === 'ERASER') appState.toolMode = 'BRUSH';
-          const swatchSpan = leftBtn.querySelector('span');
+          const swatchSpan = leftBtn.querySelector('.swatch-box');
           if (swatchSpan) swatchSpan.style.background = picker.value;
           renderAllCanvasOutputs();
         });
@@ -1575,7 +2693,7 @@
       STUDIO_QUICK_PRESETS.forEach(hex => {
         const btn = document.createElement('button');
         btn.type = 'button';
-        btn.className = 'w-full aspect-square rounded-md border border-slate-950 cursor-pointer hover:scale-110 transition-transform shadow-sm';
+        btn.className = 'preset-btn';
         btn.style.backgroundColor = hex;
         btn.title = `Set active slot to ${hex}`;
         btn.addEventListener('click', () => {
@@ -1601,26 +2719,20 @@
         const btn = document.getElementById(id);
         if (!btn) return;
         const active = appState.toolMode === key;
-        btn.className = `pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold ${
-          active ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300'
-        }`;
+        btn.className = `pixel-btn ${active ? 'btn-indigo' : 'btn-slate-dark'}`;
       });
 
       [1, 2, 3].forEach(sz => {
         const btn = document.getElementById(`toolSize${sz}Btn`);
         if (!btn) return;
         const active = appState.brushSize === sz;
-        btn.className = `pixel-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${
-          active ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
-        }`;
+        btn.className = `pixel-btn btn-sm ${active ? 'btn-amber' : 'btn-slate-dark'}`;
       });
 
       const mirrorBtn = document.getElementById('toolMirrorBtn');
       if (mirrorBtn) {
-        mirrorBtn.textContent = `🪞 MIRROR X: ${appState.mirrorX ? 'ON' : 'OFF'}`;
-        mirrorBtn.className = `pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold ${
-          appState.mirrorX ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'
-        }`;
+        mirrorBtn.textContent = `MIRROR X: ${appState.mirrorX ? 'ON' : 'OFF'}`;
+        mirrorBtn.className = `pixel-btn ${appState.mirrorX ? 'btn-emerald' : 'btn-slate-dark'}`;
       }
     }
 
@@ -1650,18 +2762,37 @@
       showToast(`Saved "${key}" to gallery!`, 'success');
     }
 
+    function removeGalleryItem(id) {
+      sfx.blip();
+      const target = appState.gallery.find(item => item.id === id);
+      appState.gallery = appState.gallery.filter(item => item.id !== id);
+      renderGalleryUI();
+      if (target) showToast(`Removed "${target.key}" from gallery`, 'warn');
+    }
+
+    function clearAllGallery() {
+      if (appState.gallery.length === 0) return;
+      sfx.blip();
+      const count = appState.gallery.length;
+      appState.gallery = [];
+      renderGalleryUI();
+      showToast(`Cleared ${count} saved sprite${count === 1 ? '' : 's'}`, 'warn');
+    }
+
     function renderGalleryUI() {
       const listEl = document.getElementById('galleryList');
       const countEl = document.getElementById('galleryCount');
       const copyAllBtn = document.getElementById('copyAllGalleryBtn');
+      const clearAllBtn = document.getElementById('clearAllGalleryBtn');
 
       if (countEl) countEl.textContent = String(appState.gallery.length);
       if (copyAllBtn) copyAllBtn.disabled = appState.gallery.length === 0;
+      if (clearAllBtn) clearAllBtn.disabled = appState.gallery.length === 0;
       if (!listEl) return;
 
       if (appState.gallery.length === 0) {
         listEl.innerHTML = `
-          <div class="text-xs text-slate-500 text-center py-6 bg-slate-950/50 rounded-xl border border-dashed border-slate-800">
+          <div class="gallery-empty">
             No saved rounds yet. Draw, stop the timer, name it, and save!
           </div>
         `;
@@ -1671,25 +2802,25 @@
       listEl.innerHTML = '';
       appState.gallery.forEach(item => {
         const card = document.createElement('div');
-        card.className = 'flex items-center justify-between gap-2.5 p-2 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-indigo-400 transition-colors';
+        card.className = 'gallery-card';
 
         const thumb = document.createElement('div');
-        thumb.className = 'w-11 h-11 rounded-lg bg-slate-950 border border-slate-700 p-0.5 shrink-0';
+        thumb.className = 'gallery-thumb';
         thumb.innerHTML = renderGridToSVG(item.grid, item.palette);
 
         const meta = document.createElement('div');
-        meta.className = 'min-w-0 flex-1';
+        meta.className = 'gallery-meta';
         meta.innerHTML = `
-          <div class="font-mono-code text-xs font-bold text-amber-300 truncate">${item.key}</div>
-          <div class="text-[10px] text-slate-400 truncate">${item.category} • ⏱ ${item.timeLabel}</div>
+          <div class="gallery-key font-mono-code">${item.key}</div>
+          <div class="gallery-info">${item.category} | Time: ${item.timeLabel}</div>
         `;
 
         const actions = document.createElement('div');
-        actions.className = 'flex items-center gap-1 shrink-0';
+        actions.className = 'gallery-actions';
 
         const loadBtn = document.createElement('button');
         loadBtn.type = 'button';
-        loadBtn.className = 'pixel-btn px-2 py-1 rounded-md bg-slate-700 text-slate-100 text-[10px] font-bold';
+        loadBtn.className = 'pixel-btn btn-slate btn-xs';
         loadBtn.textContent = 'Load';
         loadBtn.title = 'Load sprite back onto canvas';
         loadBtn.addEventListener('click', () => {
@@ -1706,7 +2837,7 @@
 
         const copyBtn = document.createElement('button');
         copyBtn.type = 'button';
-        copyBtn.className = 'pixel-btn px-2 py-1 rounded-md bg-indigo-600 text-white text-[10px] font-bold';
+        copyBtn.className = 'pixel-btn btn-indigo btn-xs';
         copyBtn.textContent = 'Copy';
         copyBtn.title = 'Copy sprite code';
         copyBtn.addEventListener('click', () => {
@@ -1714,8 +2845,16 @@
           copyTextToClipboard(item.code, `Copied "${item.key}" code!`);
         });
 
+        const deleteBtn = document.createElement('button');
+        deleteBtn.type = 'button';
+        deleteBtn.className = 'pixel-btn btn-rose btn-xs';
+        deleteBtn.textContent = 'X';
+        deleteBtn.title = `Remove "${item.key}" from gallery`;
+        deleteBtn.addEventListener('click', () => removeGalleryItem(item.id));
+
         actions.appendChild(loadBtn);
         actions.appendChild(copyBtn);
+        actions.appendChild(deleteBtn);
 
         card.appendChild(thumb);
         card.appendChild(meta);
@@ -1742,7 +2881,6 @@
 
       cvs.addEventListener('contextmenu', e => e.preventDefault());
 
-      // Mouse events
       cvs.addEventListener('mousedown', e => {
         e.preventDefault();
         pushUndoSnapshot();
@@ -1763,7 +2901,6 @@
         appState.paintRightClick = false;
       });
 
-      // Touch events for mobile/tablet
       cvs.addEventListener('touchstart', e => {
         if (e.touches.length === 0) return;
         e.preventDefault();
@@ -1801,15 +2938,12 @@
       updateUndoButtonState();
       bindCanvasEvents();
 
-      // Mute / Unmute SFX
       document.getElementById('muteToggleBtn').addEventListener('click', () => {
         sfx.muted = !sfx.muted;
-        document.getElementById('muteIcon').textContent = sfx.muted ? '🔇' : '🔊';
         document.getElementById('muteLabel').textContent = sfx.muted ? 'MUTED' : 'SFX ON';
         if (!sfx.muted) sfx.blip();
       });
 
-      // Category & Word Controls
       document.getElementById('categorySelect').addEventListener('change', e => {
         sfx.blip();
         appState.selectedCategory = e.target.value;
@@ -1827,12 +2961,10 @@
         renderPromptUI();
       });
 
-      // Timer Controls
       document.getElementById('startTimerBtn').addEventListener('click', startRoundTimer);
       document.getElementById('stopTimerBtn').addEventListener('click', stopRoundTimer);
       document.getElementById('resetTimerBtn').addEventListener('click', resetRoundTimer);
 
-      // Studio Tools
       document.getElementById('toolBrushBtn').addEventListener('click', () => {
         sfx.blip();
         appState.toolMode = 'BRUSH';
@@ -1890,7 +3022,6 @@
         showToast('Loaded Zacian Demo sprite!', 'success');
       });
 
-      // Post-Guess Naming & Code Export
       document.getElementById('graphicNameInput').addEventListener('input', e => {
         appState.graphicName = e.target.value;
         updateCodeExportUI();
@@ -1910,11 +3041,10 @@
         const btn = document.getElementById('copyCodeBtn');
         copyTextToClipboard(ta.value, 'Sprite code copied!');
         const orig = btn.textContent;
-        btn.textContent = '✓ COPIED!';
+        btn.textContent = 'COPIED!';
         setTimeout(() => { btn.textContent = orig; }, 1600);
       });
 
-      // Gallery
       document.getElementById('saveToGalleryBtn').addEventListener('click', saveCurrentRoundToGallery);
 
       document.getElementById('copyAllGalleryBtn').addEventListener('click', () => {
@@ -1923,6 +3053,8 @@
         const allCode = appState.gallery.map(item => item.code).join('\n');
         copyTextToClipboard(allCode, `Copied all ${appState.gallery.length} sprites!`);
       });
+
+      document.getElementById('clearAllGalleryBtn').addEventListener('click', clearAllGallery);
     };
   </script>
 </body>

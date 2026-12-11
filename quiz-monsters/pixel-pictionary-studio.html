@@ -1,0 +1,1462 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Pixel Pictionary Studio — 16x16 Sprite Code Generator</title>
+  <!-- Tailwind CSS via CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Retro Pixel & Clean UI Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&family=JetBrains+Mono:wght@500;700&family=Press+Start+2P&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --bg-deep: #0b1120;
+      --panel-bg: #131c31;
+      --panel-border: #2a3958;
+      --accent-amber: #f59e0b;
+      --accent-indigo: #6366f1;
+    }
+
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(99, 102, 241, 0.12), transparent 35%),
+        radial-gradient(circle at 85% 85%, rgba(245, 158, 11, 0.08), transparent 35%);
+      color: #f1f5f9;
+      min-height: 100vh;
+    }
+
+    .font-pixel {
+      font-family: 'Press Start 2P', monospace;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+    }
+
+    /* Crisp retro pixel buttons */
+    .pixel-btn {
+      border: 2px solid #0f172a;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.18), 0 3px 0 #020617;
+      transition: transform 0.08s ease, box-shadow 0.08s ease, filter 0.12s ease;
+      user-select: none;
+    }
+
+    .pixel-btn:hover:not(:disabled) {
+      filter: brightness(1.08);
+    }
+
+    .pixel-btn:active:not(:disabled) {
+      transform: translateY(2px);
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.12), 0 1px 0 #020617;
+    }
+
+    .pixel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    /* Studio panel card */
+    .studio-card {
+      background: rgba(19, 28, 49, 0.92);
+      border: 2px solid #263554;
+      box-shadow: 0 10px 25px -5px rgba(2, 6, 23, 0.65);
+    }
+
+    /* Pixelated canvas rendering */
+    canvas.pixelated {
+      image-rendering: -moz-crisp-edges;
+      image-rendering: -webkit-crisp-edges;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      touch-action: none;
+    }
+
+    /* Highlight pulse for post-guess naming box */
+    @keyframes pulseBorder {
+      0%, 100% {
+        box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.75);
+        border-color: #facc15;
+      }
+      50% {
+        box-shadow: 0 0 0 6px rgba(250, 204, 21, 0);
+        border-color: #fde047;
+      }
+    }
+
+    .naming-highlight {
+      animation: pulseBorder 1.4s ease-in-out 3;
+      border-color: #facc15 !important;
+    }
+
+    /* Subtle custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #0f172a;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #475569;
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-amber-400 selection:text-slate-950">
+
+  <!-- Toast Notification Banner (Replaces alert/confirm) -->
+  <div id="toastContainer" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+  <!-- Main Container -->
+  <div class="max-w-[1440px] mx-auto px-3 sm:px-5 py-4 flex flex-col gap-4">
+
+    <!-- =========================================================
+         TOP BAR: BRANDING + SOUND TOGGLE
+         ========================================================= -->
+    <header class="flex flex-wrap items-center justify-between gap-3 pb-1 border-b border-slate-800/80">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-lg bg-gradient-to-br from-indigo-500 to-purple-600 border-2 border-slate-950 shadow-lg flex items-center justify-center shrink-0">
+          <!-- Mini Pixel Pencil SVG -->
+          <svg viewBox="0 0 16 16" class="w-6 h-6" shape-rendering="crispEdges">
+            <rect x="11" y="1" width="3" height="3" fill="#f43f5e"/>
+            <rect x="9" y="3" width="3" height="3" fill="#facc15"/>
+            <rect x="7" y="5" width="3" height="3" fill="#facc15"/>
+            <rect x="5" y="7" width="3" height="3" fill="#facc15"/>
+            <rect x="3" y="9" width="3" height="3" fill="#fed7aa"/>
+            <rect x="2" y="12" width="2" height="2" fill="#0f172a"/>
+          </svg>
+        </div>
+        <div>
+          <h1 class="font-pixel text-xs sm:text-sm md:text-base text-amber-400 tracking-wide">
+            PIXEL PICTIONARY STUDIO
+          </h1>
+          <p class="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+            16×16 Retro Sprite Canvas • 24 Categories • Live Palette &amp; Grid Code Generator
+          </p>
+        </div>
+      </div>
+
+      <div class="flex items-center gap-2">
+        <span id="roundStatusBadge" class="px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700">
+          READY
+        </span>
+        <button id="muteToggleBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs font-bold flex items-center gap-1.5">
+          <span id="muteIcon">🔊</span>
+          <span id="muteLabel">SFX ON</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- =========================================================
+         1. PICTIONARY GAME HEADER & ROUND CONTROLS (TOP PANEL)
+         ========================================================= -->
+    <section class="studio-card rounded-2xl p-3.5 sm:p-4 grid grid-cols-1 lg:grid-cols-12 gap-4 items-center">
+
+      <!-- Category & Word Controls (7 cols on lg) -->
+      <div class="lg:col-span-7 flex flex-col gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+          <label for="categorySelect" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 shrink-0">
+            Category:
+          </label>
+          <select id="categorySelect" class="flex-1 min-w-[200px] bg-slate-900 border-2 border-slate-700 focus:border-indigo-500 rounded-lg px-3 py-2 text-xs sm:text-sm font-semibold text-slate-100 outline-none cursor-pointer">
+            <!-- Populated dynamically with All/Random + 24 Categories -->
+          </select>
+          <button id="newWordBtn" type="button" class="pixel-btn px-3.5 py-2 rounded-lg bg-indigo-600 text-white text-xs font-bold tracking-wide">
+            🎲 NEW WORD
+          </button>
+          <button id="toggleWordBtn" type="button" class="pixel-btn px-3.5 py-2 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold tracking-wide">
+            🙈 HIDE WORD
+          </button>
+        </div>
+
+        <!-- Secret Prompt Display Box -->
+        <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-950/80 border-2 border-slate-800 rounded-xl px-4 py-2.5">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="text-[10px] font-bold uppercase tracking-widest px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30 shrink-0" id="activeCategoryPill">
+              POKÉMON
+            </span>
+            <span class="text-xs text-slate-400 hidden sm:inline">Secret Prompt:</span>
+            <span id="secretWordDisplay" class="font-pixel text-sm sm:text-base text-amber-300 tracking-wider truncate">
+              ZACIAN
+            </span>
+          </div>
+          <span id="wordVisibilityHint" class="text-[11px] text-slate-400">
+            Visible to artist
+          </span>
+        </div>
+      </div>
+
+      <!-- Timer & Guessing Time Calculator (5 cols on lg) -->
+      <div class="lg:col-span-5 flex flex-col sm:flex-row lg:flex-col xl:flex-row items-center justify-between gap-3 bg-slate-950/75 border-2 border-slate-800 rounded-xl p-3">
+        <div class="flex flex-col items-center sm:items-start">
+          <span class="text-[10px] font-bold uppercase tracking-widest text-slate-400">
+            Guessing Stopwatch
+          </span>
+          <div id="timerDisplay" class="font-mono-code text-3xl sm:text-4xl font-bold text-emerald-400 tracking-tight leading-none mt-1">
+            00:00.0
+          </div>
+          <div id="guessTimeResult" class="text-xs font-bold text-amber-300 mt-1 min-h-[16px]">
+            Press START to begin round
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center justify-center gap-2">
+          <button id="startTimerBtn" type="button" class="pixel-btn px-4 py-2.5 rounded-xl bg-emerald-600 text-white font-pixel text-[10px] sm:text-xs tracking-wide">
+            ▶ START
+          </button>
+          <button id="stopTimerBtn" type="button" class="pixel-btn px-4 py-2.5 rounded-xl bg-rose-600 text-white font-pixel text-[10px] sm:text-xs tracking-wide" disabled>
+            ■ STOP
+          </button>
+          <button id="resetTimerBtn" type="button" class="pixel-btn px-3 py-2.5 rounded-xl bg-slate-700 text-slate-200 text-xs font-bold" title="Reset Stopwatch">
+            ↺ RESET
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- =========================================================
+         MAIN 3-COLUMN STUDIO WORKSPACE
+         ========================================================= -->
+    <main class="grid grid-cols-1 lg:grid-cols-12 gap-4 items-start">
+
+      <!-- =======================================================
+           LEFT COLUMN: 6-SLOT PALETTE, PRESETS & LIVE 48x48 PREVIEW
+           ======================================================= -->
+      <aside class="lg:col-span-3 studio-card rounded-2xl p-4 flex flex-col gap-4 order-2 lg:order-1">
+        <!-- Live 48x48 Preview -->
+        <div class="flex items-center justify-between gap-3 bg-slate-950/70 border border-slate-800 rounded-xl p-3">
+          <div>
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">Live Preview</h2>
+            <p class="text-[11px] text-slate-400 mt-0.5">48×48 Crisp Pixel</p>
+            <p id="previewKeyLabel" class="font-mono-code text-[11px] text-amber-400 mt-1 truncate max-w-[130px]">
+              zacian
+            </p>
+          </div>
+          <div class="w-16 h-16 rounded-lg bg-slate-900 border-2 border-slate-700 p-1 flex items-center justify-center shrink-0 shadow-inner">
+            <canvas id="studioLivePreview" width="48" height="48" class="w-12 h-12 pixelated block"></canvas>
+          </div>
+        </div>
+
+        <!-- 6-Slot Studio Palette -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+              6-Slot Palette
+            </h2>
+            <span class="font-mono-code text-[10px] text-slate-400">p, d, l, b, s, t</span>
+          </div>
+          <div id="studioBrushList" class="flex flex-col gap-1.5">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <!-- 16 Quick Color Presets -->
+        <div>
+          <div class="flex items-center justify-between mb-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+              Quick Presets
+            </h2>
+            <span class="text-[10px] text-slate-400">Applies to active slot</span>
+          </div>
+          <div id="studioPresetBar" class="grid grid-cols-8 gap-1.5 bg-slate-950/70 p-2 rounded-xl border border-slate-800">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+      </aside>
+
+      <!-- =======================================================
+           CENTER COLUMN: 16x16 HTML5 CANVAS & TOOLS BAR
+           ======================================================= -->
+      <section class="lg:col-span-5 studio-card rounded-2xl p-4 flex flex-col items-center gap-4 order-1 lg:order-2">
+        <!-- Tools Row 1: Brush / Fill / Eraser + Sizes -->
+        <div class="w-full flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-1.5">
+            <button id="toolBrushBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold">
+              ✏️ BRUSH
+            </button>
+            <button id="toolFillBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold">
+              🪣 FILL
+            </button>
+            <button id="toolEraserBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold">
+              🧽 ERASER
+            </button>
+          </div>
+
+          <div class="flex items-center gap-1">
+            <span class="text-[10px] font-bold uppercase text-slate-400 mr-1">Size:</span>
+            <button id="toolSize1Btn" type="button" class="pixel-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">1x</button>
+            <button id="toolSize2Btn" type="button" class="pixel-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">2x</button>
+            <button id="toolSize3Btn" type="button" class="pixel-btn px-2.5 py-1.5 rounded-lg text-xs font-bold">3x</button>
+          </div>
+        </div>
+
+        <!-- 16x16 Crisp Pixel Canvas Container -->
+        <div class="relative p-2.5 bg-slate-950 rounded-2xl border-2 border-slate-700 shadow-2xl">
+          <canvas
+            id="studioPixelCanvas"
+            width="320"
+            height="320"
+            class="pixelated block rounded-lg cursor-crosshair w-[288px] h-[288px] sm:w-[320px] sm:h-[320px]"
+          ></canvas>
+        </div>
+
+        <div class="text-[11px] font-mono-code text-slate-400 text-center">
+          16×16 GRID • L-CLICK / TOUCH: PAINT • R-CLICK: ERASE
+        </div>
+
+        <!-- Tools Row 2: Mirror X, Undo, Clear, Load Zacian Demo -->
+        <div class="w-full flex flex-wrap items-center justify-center gap-2 pt-1 border-t border-slate-800/80">
+          <button id="toolMirrorBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold">
+            🪞 MIRROR X: OFF
+          </button>
+          <button id="toolUndoBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-slate-700 text-slate-100 text-xs font-bold">
+            ↩ UNDO
+          </button>
+          <button id="studioClearGridBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-rose-900/90 text-rose-100 text-xs font-bold">
+            🗑 CLEAR GRID
+          </button>
+          <button id="loadZacianBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-sky-600 text-white text-xs font-bold">
+            ⚔️ LOAD ZACIAN DEMO
+          </button>
+        </div>
+      </section>
+
+      <!-- =======================================================
+           RIGHT COLUMN: POST-GUESS NAMING & CODE SEQUENCE GENERATOR
+           ======================================================= -->
+      <aside class="lg:col-span-4 studio-card rounded-2xl p-4 flex flex-col gap-4 order-3">
+
+        <!-- Post-Guess Graphic Naming Box -->
+        <div id="namingBoxCard" class="bg-slate-950/75 border-2 border-slate-700 rounded-xl p-3.5 transition-colors">
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <label for="graphicNameInput" class="text-xs font-extrabold uppercase tracking-wider text-amber-400">
+              Add Name After Guessing
+            </label>
+            <button id="usePromptWordBtn" type="button" class="pixel-btn px-2.5 py-1 rounded-md bg-indigo-600 text-white text-[10px] font-bold">
+              Use Prompt Word
+            </button>
+          </div>
+          <input
+            id="graphicNameInput"
+            type="text"
+            placeholder="e.g. zacian, spicy_ramen..."
+            value="zacian"
+            autocomplete="off"
+            class="w-full bg-slate-900 border-2 border-slate-700 focus:border-amber-400 rounded-lg px-3 py-2 text-sm font-semibold text-white outline-none placeholder:text-slate-500"
+          />
+          <div class="flex items-center justify-between mt-1.5 text-[11px]">
+            <span class="text-slate-400">Clean JS Key:</span>
+            <span id="sanitizedKeyDisplay" class="font-mono-code font-bold text-emerald-400">zacian</span>
+          </div>
+        </div>
+
+        <!-- Live Code Sequence Output -->
+        <div class="flex flex-col gap-2">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+              Sprite Code Sequence
+            </h2>
+            <button id="copyCodeBtn" type="button" class="pixel-btn px-3 py-1.5 rounded-lg bg-amber-500 text-slate-950 text-xs font-extrabold">
+              📋 COPY CODE
+            </button>
+          </div>
+          <textarea
+            id="studioCodeTextarea"
+            readonly
+            rows="6"
+            class="w-full bg-slate-950 border-2 border-slate-800 rounded-xl p-3 font-mono-code text-[11px] leading-relaxed text-sky-300 outline-none resize-none"
+          ></textarea>
+        </div>
+
+        <!-- Save Round to Gallery Button -->
+        <button id="saveToGalleryBtn" type="button" class="pixel-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-indigo-600 to-purple-600 text-white font-bold text-xs uppercase tracking-wider">
+          💾 Save Round to Gallery
+        </button>
+
+        <!-- Round History & Saved Gallery -->
+        <div class="flex flex-col gap-2 pt-2 border-t border-slate-800">
+          <div class="flex items-center justify-between gap-2">
+            <h2 class="text-xs font-extrabold uppercase tracking-wider text-slate-200">
+              Saved Gallery (<span id="galleryCount">0</span>)
+            </h2>
+            <button id="copyAllGalleryBtn" type="button" class="pixel-btn px-2.5 py-1 rounded-lg bg-slate-700 text-slate-100 text-[10px] font-bold" disabled>
+              📋 Copy All Gallery Code
+            </button>
+          </div>
+
+          <div id="galleryList" class="flex flex-col gap-2 max-h-[240px] overflow-y-auto pr-1">
+            <div class="text-xs text-slate-500 text-center py-6 bg-slate-950/50 rounded-xl border border-dashed border-slate-800">
+              No saved rounds yet. Draw, stop the timer, name it, and save!
+            </div>
+          </div>
+        </div>
+
+      </aside>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       APPLICATION LOGIC (SELF-CONTAINED)
+       ========================================================= -->
+  <script>
+    /********************************************************************
+     * 1. DATA BANKS: 24 CATEGORIES, PRESETS, SLOT NAMES & ZACIAN DEMO
+     ********************************************************************/
+    const CATEGORIES = {
+      'Pokémon': [
+        'Pikachu', 'Zacian', 'Charizard', 'Bulbasaur', 'Eevee', 'Gengar',
+        'Snorlax', 'Mewtwo', 'Jigglypuff', 'Magikarp', 'Lucario', 'Rayquaza',
+        'Squirtle', 'Psyduck', 'Mimikyu'
+      ],
+      'Food': [
+        'Pizza', 'Sushi', 'Burger', 'Takoyaki', 'Ramen', 'Donut',
+        'Taco', 'Ice Cream', 'Croissant', 'Bento', 'Dumpling', 'Pancake'
+      ],
+      'Animals': [
+        'Cat', 'Penguin', 'Octopus', 'Fox', 'Turtle', 'Elephant',
+        'Flamingo', 'Owl', 'Shark', 'Panda', 'Koala', 'Frog'
+      ],
+      'Body Parts': [
+        'Eye', 'Hand', 'Heart', 'Brain', 'Foot', 'Tooth',
+        'Ear', 'Nose', 'Lips', 'Skull', 'Bone', 'Tongue'
+      ],
+      'Nature & Plants': [
+        'Tree', 'Cactus', 'Sunflower', 'Mushroom', 'Volcano', 'Waterfall',
+        'Rainbow', 'Cloud', 'Bonsai', 'Leaf', 'Rose', 'Pine Tree'
+      ],
+      'Vehicles & Transport': [
+        'Rocket', 'Submarine', 'Train', 'Bicycle', 'Helicopter', 'Sailboat',
+        'UFO', 'Tractor', 'Hot Air Balloon', 'Skateboard', 'Bus', 'Airplane'
+      ],
+      'Household Objects': [
+        'Lamp', 'Mug', 'Chair', 'Clock', 'Scissors', 'Umbrella',
+        'Key', 'Bed', 'Toaster', 'Teapot', 'Mirror', 'Candle'
+      ],
+      'Clothing & Accessories': [
+        'Crown', 'Sneaker', 'Sunglasses', 'Wizard Hat', 'Backpack', 'Scarf',
+        'Bowtie', 'Kimono', 'Helmet', 'Boots', 'T-Shirt', 'Ring'
+      ],
+      'Musical Instruments': [
+        'Guitar', 'Piano', 'Drum', 'Trumpet', 'Violin', 'Saxophone',
+        'Harp', 'Maracas', 'Banjo', 'Flute', 'Tambourine', 'Microphone'
+      ],
+      'Sports & Games': [
+        'Soccer Ball', 'Trophy', 'Chess King', 'Bowling Pin', 'Dice', 'Boxing Glove',
+        'Dartboard', 'Basketball', 'Shuttlecock', 'Tennis Racket', 'Medal', 'Skateboard'
+      ],
+      'Fantasy & Mythology': [
+        'Dragon', 'Unicorn', 'Phoenix', 'Ghost', 'Wizard', 'Mermaid',
+        'Treasure Chest', 'Magic Wand', 'Slime', 'Goblin', 'Fairy', 'Crystal Ball'
+      ],
+      'Space & Sci-Fi': [
+        'Saturn', 'Astronaut', 'Alien', 'Comet', 'Telescope', 'Robot',
+        'Ray Gun', 'Black Hole', 'Satellite', 'Crescent Moon', 'Meteor', 'Spaceship'
+      ],
+      'Weather & Seasons': [
+        'Tornado', 'Snowflake', 'Lightning', 'Sun', 'Raincloud', 'Snowman',
+        'Autumn Leaf', 'Icicle', 'Campfire', 'Crescent Moon', 'Wind', 'Fog'
+      ],
+      'Professions & Characters': [
+        'Chef', 'Pirate', 'Ninja', 'Detective', 'Doctor', 'Knight',
+        'Clown', 'Firefighter', 'Samurai', 'King', 'Astronaut', 'Witch'
+      ],
+      'Landmarks & Architecture': [
+        'Eiffel Tower', 'Pyramid', 'Torii Gate', 'Castle', 'Lighthouse', 'Igloo',
+        'Windmill', 'Pagoda', 'Bridge', 'Tent', 'Statue', 'Temple'
+      ],
+      'Technology & Gadgets': [
+        'Gameboy', 'Laptop', 'Camera', 'Headphones', 'Smartphone', 'Joystick',
+        'Floppy Disk', 'Battery', 'TV', 'Smartwatch', 'Mouse', 'Radio'
+      ],
+      'Ocean & Marine Life': [
+        'Coral', 'Seahorse', 'Jellyfish', 'Starfish', 'Clownfish', 'Crab',
+        'Whale', 'Anchor', 'Pearl Clam', 'Manta Ray', 'Dolphin', 'Pufferfish'
+      ],
+      'Insects & Bugs': [
+        'Butterfly', 'Ladybug', 'Bee', 'Spider', 'Dragonfly', 'Ant',
+        'Beetle', 'Snail', 'Caterpillar', 'Firefly', 'Grasshopper', 'Scorpion'
+      ],
+      'Fruits & Vegetables': [
+        'Strawberry', 'Pineapple', 'Watermelon', 'Avocado', 'Carrot', 'Broccoli',
+        'Banana', 'Chili Pepper', 'Pumpkin', 'Cherry', 'Grapes', 'Corn'
+      ],
+      'School & Stationery': [
+        'Pencil', 'Book', 'Globe', 'Microscope', 'Ruler', 'Paint Palette',
+        'Chalkboard', 'Graduation Cap', 'Apple', 'Paperclip', 'Magnifying Glass', 'Notebook'
+      ],
+      'Holidays & Celebrations': [
+        'Birthday Cake', 'Jack-o-Lantern', 'Gift Box', 'Fireworks', 'Christmas Tree', 'Red Envelope',
+        'Balloon', 'Lantern', 'Party Hat', 'Snowglobe', 'Candy Cane', 'Bell'
+      ],
+      'Tools & Hardware': [
+        'Hammer', 'Wrench', 'Saw', 'Flashlight', 'Magnet', 'Compass',
+        'Ladder', 'Axe', 'Paintbrush', 'Padlock', 'Screwdriver', 'Gear'
+      ],
+      'Weapons & RPG Items': [
+        'Sword', 'Shield', 'Potion', 'Bow & Arrow', 'Bomb', 'Spellbook',
+        'Gem', 'Staff', 'Crystal', 'Dagger', 'Helmet', 'Scroll'
+      ],
+      'Emotions & Symbols': [
+        'Smiley', 'Broken Heart', 'Fire', 'Star', 'Peace Sign', 'Skull & Crossbones',
+        'Music Note', 'Lightbulb', 'Yin Yang', 'Exclamation', 'Question Mark', 'Checkmark'
+      ]
+    };
+
+    const STUDIO_QUICK_PRESETS = [
+      '#0f172a', '#ffffff', '#ef4444', '#f97316', '#facc15', '#22c55e',
+      '#14b8a6', '#38bdf8', '#2563eb', '#9333ea', '#ec4899', '#78350f',
+      '#fed7aa', '#94a3b8', '#475569', '#1e293b'
+    ];
+
+    const SLOT_NAMES = {
+      p: 'Primary',
+      d: 'Dark / Shade',
+      l: 'Light / Trim',
+      b: 'Outline / Black',
+      s: 'Secondary',
+      t: 'Tertiary / Accent'
+    };
+
+    const ZACIAN_DEMO = {
+      name: 'zacian',
+      palette: {
+        p: '#4195b9',
+        d: '#1e3a8a',
+        l: '#f3e5b0',
+        b: '#0f172a',
+        s: '#f43f5e',
+        t: '#f1ffad'
+      },
+      grid: [
+        ".p...p..........",
+        ".ppllp..........",
+        ".pbllpp......ppp",
+        ".lllppp...sppppp",
+        "sbblppppssppppp.",
+        ".ssspppssppppp..",
+        "sppssssspppp..ss",
+        "sspspdpppppp.ssp",
+        "sspdddpspps.ssp.",
+        "..pppppssssssppp",
+        ".pppppppppsssp..",
+        "...plpppppllssp.",
+        "...llp.pppll.sss",
+        ".bbll...bll.....",
+        ".bbb....bbb.....",
+        "................"
+      ]
+    };
+
+    /********************************************************************
+     * 2. WEB AUDIO API RETRO SYNTHESIZER (SFX)
+     ********************************************************************/
+    const sfx = {
+      ctx: null,
+      muted: false,
+      ensureCtx() {
+        if (this.muted) return null;
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') {
+          this.ctx.resume().catch(() => {});
+        }
+        return this.ctx;
+      },
+      playTone(freq, duration = 0.06, type = 'square', gainVal = 0.06, delay = 0) {
+        try {
+          const ctx = this.ensureCtx();
+          if (!ctx) return;
+          const now = ctx.currentTime + delay;
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration);
+        } catch (_) { /* ignore audio errors */ }
+      },
+      blip() {
+        this.playTone(540, 0.045, 'square', 0.045);
+      },
+      startChime() {
+        this.playTone(440, 0.08, 'square', 0.06, 0);
+        this.playTone(554.37, 0.08, 'square', 0.06, 0.08);
+        this.playTone(659.25, 0.14, 'square', 0.06, 0.16);
+      },
+      stopFanfare() {
+        this.playTone(523.25, 0.09, 'triangle', 0.09, 0);
+        this.playTone(659.25, 0.09, 'triangle', 0.09, 0.09);
+        this.playTone(783.99, 0.09, 'triangle', 0.09, 0.18);
+        this.playTone(1046.5, 0.22, 'triangle', 0.09, 0.27);
+      },
+      saveChime() {
+        this.playTone(660, 0.07, 'sine', 0.07, 0);
+        this.playTone(880, 0.14, 'sine', 0.07, 0.07);
+      }
+    };
+
+    /********************************************************************
+     * 3. APPLICATION STATE
+     ********************************************************************/
+    const GRID_SIZE = 16;
+
+    function createBlankGrid() {
+      return Array.from({ length: GRID_SIZE }, () => '.'.repeat(GRID_SIZE));
+    }
+
+    const appState = {
+      // Pictionary round state
+      selectedCategory: 'ALL',
+      activeCategoryName: 'Pokémon',
+      currentWord: 'Zacian',
+      isWordHidden: false,
+
+      // Timer state
+      timerRunning: false,
+      timerStartTs: 0,
+      elapsedMs: 0,
+      lastGuessSeconds: null,
+      timerRafId: null,
+
+      // Studio canvas state
+      palette: { ...ZACIAN_DEMO.palette },
+      grid: [...ZACIAN_DEMO.grid],
+      activeBrush: 'p',
+      toolMode: 'BRUSH', // BRUSH | FILL | ERASER
+      brushSize: 1,      // 1 | 2 | 3
+      mirrorX: false,
+      isPainting: false,
+      paintRightClick: false,
+      undoStack: [],
+
+      // Naming & Gallery
+      graphicName: 'zacian',
+      gallery: []
+    };
+
+    /********************************************************************
+     * 4. UTILITY HELPERS
+     ********************************************************************/
+    function sanitizeKey(raw) {
+      const cleaned = String(raw || '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '_')
+        .replace(/[^a-z0-9_]/g, '');
+      if (!cleaned) return 'untitled_sprite';
+      // Ensure valid JS identifier if starts with a digit
+      return /^[0-9]/.test(cleaned) ? `sprite_${cleaned}` : cleaned;
+    }
+
+    function formatStopwatch(ms) {
+      const totalTenths = Math.floor(ms / 100);
+      const tenths = totalTenths % 10;
+      const totalSeconds = Math.floor(totalTenths / 10);
+      const secs = totalSeconds % 60;
+      const mins = Math.floor(totalSeconds / 60);
+      return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}.${tenths}`;
+    }
+
+    function buildCodeSequence(nameKey, palette, grid) {
+      const key = sanitizeKey(nameKey);
+      const palEntries = Object.entries(palette)
+        .map(([k, v]) => `${k}: '${v}'`)
+        .join(', ');
+      const compactGrid = grid.map(r => `"${r}"`).join(',');
+      return `${key}: { palette: { ${palEntries} }, grid: [${compactGrid}] },`;
+    }
+
+    function renderGridToSVG(grid, palette) {
+      let rects = '';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const row = grid[r] || '';
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const ch = row.charAt(c);
+          const color = (ch && ch !== '.') ? palette[ch] : null;
+          if (!color) continue;
+          rects += `<rect x="${c}" y="${r}" width="1" height="1" fill="${color}"/>`;
+        }
+      }
+      return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" shape-rendering="crispEdges" class="w-full h-full">${rects}</svg>`;
+    }
+
+    function copyTextToClipboard(text, successMsg = 'Copied to clipboard!') {
+      try {
+        const tempTa = document.createElement('textarea');
+        tempTa.value = text;
+        tempTa.style.position = 'fixed';
+        tempTa.style.opacity = '0';
+        document.body.appendChild(tempTa);
+        tempTa.select();
+        document.execCommand('copy');
+        document.body.removeChild(tempTa);
+        showToast(successMsg, 'success');
+      } catch (err) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(() => showToast(successMsg, 'success'));
+        }
+      }
+    }
+
+    function showToast(message, type = 'info') {
+      const container = document.getElementById('toastContainer');
+      if (!container) return;
+      const toast = document.createElement('div');
+      const colorCls = type === 'success'
+        ? 'bg-emerald-600 border-emerald-400 text-white'
+        : (type === 'warn' ? 'bg-amber-500 border-amber-300 text-slate-950' : 'bg-slate-800 border-slate-600 text-slate-100');
+      toast.className = `px-3.5 py-2 rounded-xl border-2 text-xs font-bold shadow-xl transition-all duration-300 ${colorCls}`;
+      toast.textContent = message;
+      container.appendChild(toast);
+      setTimeout(() => {
+        toast.style.opacity = '0';
+        toast.style.transform = 'translateY(8px)';
+        setTimeout(() => toast.remove(), 300);
+      }, 2200);
+    }
+
+    /********************************************************************
+     * 5. PICTIONARY CATEGORY, WORD & STOPWATCH LOGIC
+     ********************************************************************/
+    function populateCategories() {
+      const sel = document.getElementById('categorySelect');
+      if (!sel) return;
+      sel.innerHTML = '';
+
+      const allOpt = document.createElement('option');
+      allOpt.value = 'ALL';
+      allOpt.textContent = '✨ All / Random Category (24 Categories)';
+      sel.appendChild(allOpt);
+
+      Object.keys(CATEGORIES).forEach((catName, idx) => {
+        const opt = document.createElement('option');
+        opt.value = catName;
+        opt.textContent = `${idx + 1}. ${catName} (${CATEGORIES[catName].length})`;
+        sel.appendChild(opt);
+      });
+
+      sel.value = appState.selectedCategory;
+    }
+
+    function pickNewWord() {
+      const catKeys = Object.keys(CATEGORIES);
+      let chosenCat = appState.selectedCategory;
+      if (chosenCat === 'ALL' || !CATEGORIES[chosenCat]) {
+        chosenCat = catKeys[Math.floor(Math.random() * catKeys.length)];
+      }
+      const words = CATEGORIES[chosenCat];
+      let nextWord = words[Math.floor(Math.random() * words.length)];
+      if (words.length > 1 && nextWord === appState.currentWord) {
+        nextWord = words[(words.indexOf(nextWord) + 1) % words.length];
+      }
+      appState.activeCategoryName = chosenCat;
+      appState.currentWord = nextWord;
+      appState.isWordHidden = false;
+      renderPromptUI();
+    }
+
+    function renderPromptUI() {
+      const catPill = document.getElementById('activeCategoryPill');
+      const wordEl = document.getElementById('secretWordDisplay');
+      const toggleBtn = document.getElementById('toggleWordBtn');
+      const hintEl = document.getElementById('wordVisibilityHint');
+
+      if (catPill) catPill.textContent = appState.activeCategoryName.toUpperCase();
+      if (wordEl) {
+        wordEl.textContent = appState.isWordHidden ? '••••••' : appState.currentWord.toUpperCase();
+      }
+      if (toggleBtn) {
+        toggleBtn.textContent = appState.isWordHidden ? '👁 PEEK WORD' : '🙈 HIDE WORD';
+      }
+      if (hintEl) {
+        hintEl.textContent = appState.isWordHidden ? 'Hidden from guessers' : 'Visible to artist';
+      }
+    }
+
+    function updateTimerLoop() {
+      if (!appState.timerRunning) return;
+      appState.elapsedMs = performance.now() - appState.timerStartTs;
+      const display = document.getElementById('timerDisplay');
+      if (display) display.textContent = formatStopwatch(appState.elapsedMs);
+      appState.timerRafId = requestAnimationFrame(updateTimerLoop);
+    }
+
+    function startRoundTimer() {
+      sfx.startChime();
+      if (appState.timerRafId) cancelAnimationFrame(appState.timerRafId);
+
+      // Auto-hide word so guessers cannot see it while artist draws
+      appState.isWordHidden = true;
+      renderPromptUI();
+
+      appState.elapsedMs = 0;
+      appState.lastGuessSeconds = null;
+      appState.timerStartTs = performance.now();
+      appState.timerRunning = true;
+
+      document.getElementById('startTimerBtn').disabled = true;
+      document.getElementById('stopTimerBtn').disabled = false;
+
+      const statusBadge = document.getElementById('roundStatusBadge');
+      if (statusBadge) {
+        statusBadge.textContent = 'DRAWING LIVE';
+        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-emerald-500/20 text-emerald-300 border border-emerald-500/40';
+      }
+
+      const resultEl = document.getElementById('guessTimeResult');
+      if (resultEl) resultEl.textContent = 'Round in progress... draw!';
+
+      updateTimerLoop();
+    }
+
+    function stopRoundTimer() {
+      if (!appState.timerRunning) return;
+      sfx.stopFanfare();
+
+      appState.timerRunning = false;
+      if (appState.timerRafId) cancelAnimationFrame(appState.timerRafId);
+      appState.elapsedMs = performance.now() - appState.timerStartTs;
+
+      const secStr = (appState.elapsedMs / 1000).toFixed(1);
+      appState.lastGuessSeconds = secStr;
+
+      document.getElementById('timerDisplay').textContent = formatStopwatch(appState.elapsedMs);
+      document.getElementById('startTimerBtn').disabled = false;
+      document.getElementById('stopTimerBtn').disabled = true;
+
+      const statusBadge = document.getElementById('roundStatusBadge');
+      if (statusBadge) {
+        statusBadge.textContent = `GUESSED (${secStr}s)`;
+        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-amber-500/20 text-amber-300 border border-amber-500/40';
+      }
+
+      const resultEl = document.getElementById('guessTimeResult');
+      if (resultEl) resultEl.textContent = `Guessed in ${secStr}s! Add a name →`;
+
+      // Highlight & focus the post-guess naming box
+      const namingCard = document.getElementById('namingBoxCard');
+      const nameInput = document.getElementById('graphicNameInput');
+      if (namingCard) {
+        namingCard.classList.remove('naming-highlight');
+        void namingCard.offsetWidth;
+        namingCard.classList.add('naming-highlight');
+      }
+      if (nameInput) {
+        nameInput.focus();
+        nameInput.select();
+      }
+    }
+
+    function resetRoundTimer() {
+      sfx.blip();
+      appState.timerRunning = false;
+      if (appState.timerRafId) cancelAnimationFrame(appState.timerRafId);
+      appState.elapsedMs = 0;
+      appState.lastGuessSeconds = null;
+
+      document.getElementById('timerDisplay').textContent = '00:00.0';
+      document.getElementById('startTimerBtn').disabled = false;
+      document.getElementById('stopTimerBtn').disabled = true;
+
+      const statusBadge = document.getElementById('roundStatusBadge');
+      if (statusBadge) {
+        statusBadge.textContent = 'READY';
+        statusBadge.className = 'px-2.5 py-1 rounded-md text-[11px] font-bold uppercase tracking-wider bg-slate-800 text-slate-300 border border-slate-700';
+      }
+
+      const resultEl = document.getElementById('guessTimeResult');
+      if (resultEl) resultEl.textContent = 'Press START to begin round';
+    }
+
+    /********************************************************************
+     * 6. PIXEL STUDIO CANVAS ENGINE (16x16 + 48x48 PREVIEW)
+     ********************************************************************/
+    function pushUndoSnapshot() {
+      appState.undoStack.push(appState.grid.slice());
+      if (appState.undoStack.length > 30) {
+        appState.undoStack.shift();
+      }
+      updateUndoButtonState();
+    }
+
+    function updateUndoButtonState() {
+      const btn = document.getElementById('toolUndoBtn');
+      if (btn) btn.disabled = appState.undoStack.length === 0;
+    }
+
+    function undoLastAction() {
+      if (appState.undoStack.length === 0) return;
+      sfx.blip();
+      appState.grid = appState.undoStack.pop();
+      updateUndoButtonState();
+      renderAllCanvasOutputs();
+    }
+
+    function applyPaintAt(r, c, isRightClick) {
+      if (r < 0 || r >= GRID_SIZE || c < 0 || c >= GRID_SIZE) return;
+
+      const grid = appState.grid.slice();
+      const effectiveTool = isRightClick ? 'ERASER' : appState.toolMode;
+      const targetCh = effectiveTool === 'ERASER' ? '.' : (appState.activeBrush || 'p');
+
+      let changed = false;
+      const setCell = (rr, cc, ch) => {
+        if (rr < 0 || rr >= GRID_SIZE || cc < 0 || cc >= GRID_SIZE) return;
+        const row = grid[rr];
+        if (row.charAt(cc) === ch) return;
+        grid[rr] = row.slice(0, cc) + ch + row.slice(cc + 1);
+        changed = true;
+      };
+
+      if (effectiveTool === 'FILL') {
+        const origCh = grid[r].charAt(c);
+        if (origCh === targetCh) return;
+        const stack = [[r, c]];
+        const visited = new Uint8Array(GRID_SIZE * GRID_SIZE);
+        while (stack.length > 0) {
+          const [cr, cc] = stack.pop();
+          if (cr < 0 || cr >= GRID_SIZE || cc < 0 || cc >= GRID_SIZE) continue;
+          const idx = cr * GRID_SIZE + cc;
+          if (visited[idx]) continue;
+          if (grid[cr].charAt(cc) !== origCh) continue;
+          visited[idx] = 1;
+          setCell(cr, cc, targetCh);
+          if (appState.mirrorX) setCell(cr, GRID_SIZE - 1 - cc, targetCh);
+          stack.push([cr - 1, cc], [cr + 1, cc], [cr, cc - 1], [cr, cc + 1]);
+        }
+      } else {
+        const bSz = Math.max(1, Math.min(3, appState.brushSize));
+        const half = Math.floor(bSz / 2);
+        for (let dy = -half; dy < bSz - half; dy++) {
+          for (let dx = -half; dx < bSz - half; dx++) {
+            const rr = r + dy;
+            const cc = c + dx;
+            setCell(rr, cc, targetCh);
+            if (appState.mirrorX) setCell(rr, GRID_SIZE - 1 - cc, targetCh);
+          }
+        }
+      }
+
+      if (changed) {
+        appState.grid = grid;
+        renderAllCanvasOutputs();
+      }
+    }
+
+    function renderStudioPixelCanvas() {
+      const cvs = document.getElementById('studioPixelCanvas');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      const displayPx = cvs.width; // 320
+      const cell = displayPx / GRID_SIZE; // 20
+
+      // Checkerboard + pixels
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const row = appState.grid[r] || '';
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const ch = row.charAt(c);
+          const color = (ch && ch !== '.') ? appState.palette[ch] : null;
+          ctx.fillStyle = color || (((r + c) % 2 === 0) ? '#1e293b' : '#334155');
+          ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+
+      // Subtle pixel gridlines
+      ctx.strokeStyle = 'rgba(15, 23, 42, 0.45)';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      for (let i = 1; i < GRID_SIZE; i++) {
+        const pos = Math.round(i * cell) + 0.5;
+        ctx.moveTo(pos, 0);
+        ctx.lineTo(pos, displayPx);
+        ctx.moveTo(0, pos);
+        ctx.lineTo(displayPx, pos);
+      }
+      ctx.stroke();
+
+      // Center mirror guide line when Mirror X is enabled
+      if (appState.mirrorX) {
+        ctx.save();
+        ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+        ctx.lineWidth = 2;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        ctx.moveTo(displayPx / 2, 0);
+        ctx.lineTo(displayPx / 2, displayPx);
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
+    function renderStudioLivePreview() {
+      const cvs = document.getElementById('studioLivePreview');
+      if (!cvs) return;
+      const ctx = cvs.getContext('2d');
+      ctx.imageSmoothingEnabled = false;
+
+      ctx.fillStyle = '#0f172a';
+      ctx.fillRect(0, 0, cvs.width, cvs.height);
+
+      const cell = cvs.width / GRID_SIZE; // 3px per pixel
+      for (let r = 0; r < GRID_SIZE; r++) {
+        const row = appState.grid[r] || '';
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const ch = row.charAt(c);
+          const color = (ch && ch !== '.') ? appState.palette[ch] : null;
+          if (!color) continue;
+          ctx.fillStyle = color;
+          ctx.fillRect(Math.floor(c * cell), Math.floor(r * cell), Math.ceil(cell), Math.ceil(cell));
+        }
+      }
+    }
+
+    function updateCodeExportUI() {
+      const key = sanitizeKey(appState.graphicName);
+      const keyDisplay = document.getElementById('sanitizedKeyDisplay');
+      const previewKey = document.getElementById('previewKeyLabel');
+      const ta = document.getElementById('studioCodeTextarea');
+
+      if (keyDisplay) keyDisplay.textContent = key;
+      if (previewKey) previewKey.textContent = key;
+      if (ta) ta.value = buildCodeSequence(key, appState.palette, appState.grid);
+    }
+
+    function renderAllCanvasOutputs() {
+      renderStudioPixelCanvas();
+      renderStudioLivePreview();
+      updateCodeExportUI();
+    }
+
+    /********************************************************************
+     * 7. PALETTE, PRESETS & TOOLBAR UI
+     ********************************************************************/
+    function renderPaletteSwatches() {
+      const listEl = document.getElementById('studioBrushList');
+      if (!listEl) return;
+      listEl.innerHTML = '';
+
+      Object.keys(SLOT_NAMES).forEach(slotKey => {
+        const hex = appState.palette[slotKey] || '#ffffff';
+        const isSelected = appState.toolMode !== 'ERASER' && appState.activeBrush === slotKey;
+
+        const row = document.createElement('div');
+        row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg border-2 transition-colors ${
+          isSelected
+            ? 'border-amber-400 bg-amber-400/15'
+            : 'border-slate-700 bg-slate-900/80 hover:border-indigo-400'
+        }`;
+
+        const leftBtn = document.createElement('button');
+        leftBtn.type = 'button';
+        leftBtn.className = 'flex items-center gap-2 text-left min-w-0 flex-1 cursor-pointer';
+        leftBtn.innerHTML = `
+          <span class="inline-block w-5 h-5 rounded border-2 border-slate-950 shrink-0 shadow-sm" style="background:${hex};"></span>
+          <span class="text-xs font-bold text-slate-100 truncate">
+            <span class="font-mono-code text-amber-300">${slotKey}:</span> ${SLOT_NAMES[slotKey]}
+          </span>
+        `;
+        leftBtn.addEventListener('click', () => {
+          sfx.blip();
+          appState.activeBrush = slotKey;
+          if (appState.toolMode === 'ERASER') appState.toolMode = 'BRUSH';
+          renderPaletteSwatches();
+          renderToolbarUI();
+        });
+
+        const picker = document.createElement('input');
+        picker.type = 'color';
+        picker.value = /^#[0-9a-fA-F]{6}$/.test(hex) ? hex : '#ffffff';
+        picker.className = 'w-7 h-6 border border-slate-600 rounded cursor-pointer bg-transparent shrink-0';
+        picker.title = `Change color for slot ${slotKey}`;
+        picker.addEventListener('input', () => {
+          appState.palette[slotKey] = picker.value;
+          appState.activeBrush = slotKey;
+          if (appState.toolMode === 'ERASER') appState.toolMode = 'BRUSH';
+          const swatchSpan = leftBtn.querySelector('span');
+          if (swatchSpan) swatchSpan.style.background = picker.value;
+          renderAllCanvasOutputs();
+        });
+
+        row.appendChild(leftBtn);
+        row.appendChild(picker);
+        listEl.appendChild(row);
+      });
+    }
+
+    function renderQuickPresets() {
+      const bar = document.getElementById('studioPresetBar');
+      if (!bar) return;
+      bar.innerHTML = '';
+
+      STUDIO_QUICK_PRESETS.forEach(hex => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'w-full aspect-square rounded-md border border-slate-950 cursor-pointer hover:scale-110 transition-transform shadow-sm';
+        btn.style.backgroundColor = hex;
+        btn.title = `Set active slot to ${hex}`;
+        btn.addEventListener('click', () => {
+          sfx.blip();
+          const slotKey = appState.activeBrush || 'p';
+          appState.palette[slotKey] = hex;
+          if (appState.toolMode === 'ERASER') appState.toolMode = 'BRUSH';
+          renderPaletteSwatches();
+          renderToolbarUI();
+          renderAllCanvasOutputs();
+        });
+        bar.appendChild(btn);
+      });
+    }
+
+    function renderToolbarUI() {
+      const toolMap = [
+        ['toolBrushBtn', 'BRUSH'],
+        ['toolFillBtn', 'FILL'],
+        ['toolEraserBtn', 'ERASER']
+      ];
+      toolMap.forEach(([id, key]) => {
+        const btn = document.getElementById(id);
+        if (!btn) return;
+        const active = appState.toolMode === key;
+        btn.className = `pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold ${
+          active ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-300'
+        }`;
+      });
+
+      [1, 2, 3].forEach(sz => {
+        const btn = document.getElementById(`toolSize${sz}Btn`);
+        if (!btn) return;
+        const active = appState.brushSize === sz;
+        btn.className = `pixel-btn px-2.5 py-1.5 rounded-lg text-xs font-bold ${
+          active ? 'bg-amber-500 text-slate-950' : 'bg-slate-800 text-slate-300'
+        }`;
+      });
+
+      const mirrorBtn = document.getElementById('toolMirrorBtn');
+      if (mirrorBtn) {
+        mirrorBtn.textContent = `🪞 MIRROR X: ${appState.mirrorX ? 'ON' : 'OFF'}`;
+        mirrorBtn.className = `pixel-btn px-3 py-1.5 rounded-lg text-xs font-bold ${
+          appState.mirrorX ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-slate-300'
+        }`;
+      }
+    }
+
+    /********************************************************************
+     * 8. GALLERY & ROUND HISTORY
+     ********************************************************************/
+    function saveCurrentRoundToGallery() {
+      sfx.saveChime();
+      const key = sanitizeKey(appState.graphicName);
+      const code = buildCodeSequence(key, appState.palette, appState.grid);
+      const timeLabel = appState.lastGuessSeconds !== null
+        ? `${appState.lastGuessSeconds}s`
+        : (appState.elapsedMs > 0 ? `${(appState.elapsedMs / 1000).toFixed(1)}s` : 'Free Draw');
+
+      const entry = {
+        id: Date.now(),
+        key,
+        category: appState.activeCategoryName,
+        timeLabel,
+        palette: { ...appState.palette },
+        grid: appState.grid.slice(),
+        code
+      };
+
+      appState.gallery.unshift(entry);
+      renderGalleryUI();
+      showToast(`Saved "${key}" to gallery!`, 'success');
+    }
+
+    function renderGalleryUI() {
+      const listEl = document.getElementById('galleryList');
+      const countEl = document.getElementById('galleryCount');
+      const copyAllBtn = document.getElementById('copyAllGalleryBtn');
+
+      if (countEl) countEl.textContent = String(appState.gallery.length);
+      if (copyAllBtn) copyAllBtn.disabled = appState.gallery.length === 0;
+      if (!listEl) return;
+
+      if (appState.gallery.length === 0) {
+        listEl.innerHTML = `
+          <div class="text-xs text-slate-500 text-center py-6 bg-slate-950/50 rounded-xl border border-dashed border-slate-800">
+            No saved rounds yet. Draw, stop the timer, name it, and save!
+          </div>
+        `;
+        return;
+      }
+
+      listEl.innerHTML = '';
+      appState.gallery.forEach(item => {
+        const card = document.createElement('div');
+        card.className = 'flex items-center justify-between gap-2.5 p-2 rounded-xl bg-slate-900/90 border border-slate-700 hover:border-indigo-400 transition-colors';
+
+        const thumb = document.createElement('div');
+        thumb.className = 'w-11 h-11 rounded-lg bg-slate-950 border border-slate-700 p-0.5 shrink-0';
+        thumb.innerHTML = renderGridToSVG(item.grid, item.palette);
+
+        const meta = document.createElement('div');
+        meta.className = 'min-w-0 flex-1';
+        meta.innerHTML = `
+          <div class="font-mono-code text-xs font-bold text-amber-300 truncate">${item.key}</div>
+          <div class="text-[10px] text-slate-400 truncate">${item.category} • ⏱ ${item.timeLabel}</div>
+        `;
+
+        const actions = document.createElement('div');
+        actions.className = 'flex items-center gap-1 shrink-0';
+
+        const loadBtn = document.createElement('button');
+        loadBtn.type = 'button';
+        loadBtn.className = 'pixel-btn px-2 py-1 rounded-md bg-slate-700 text-slate-100 text-[10px] font-bold';
+        loadBtn.textContent = 'Load';
+        loadBtn.title = 'Load sprite back onto canvas';
+        loadBtn.addEventListener('click', () => {
+          sfx.blip();
+          pushUndoSnapshot();
+          appState.palette = { ...item.palette };
+          appState.grid = item.grid.slice();
+          appState.graphicName = item.key;
+          document.getElementById('graphicNameInput').value = item.key;
+          renderPaletteSwatches();
+          renderAllCanvasOutputs();
+          showToast(`Loaded "${item.key}" onto canvas`);
+        });
+
+        const copyBtn = document.createElement('button');
+        copyBtn.type = 'button';
+        copyBtn.className = 'pixel-btn px-2 py-1 rounded-md bg-indigo-600 text-white text-[10px] font-bold';
+        copyBtn.textContent = 'Copy';
+        copyBtn.title = 'Copy sprite code';
+        copyBtn.addEventListener('click', () => {
+          sfx.blip();
+          copyTextToClipboard(item.code, `Copied "${item.key}" code!`);
+        });
+
+        actions.appendChild(loadBtn);
+        actions.appendChild(copyBtn);
+
+        card.appendChild(thumb);
+        card.appendChild(meta);
+        card.appendChild(actions);
+        listEl.appendChild(card);
+      });
+    }
+
+    /********************************************************************
+     * 9. CANVAS POINTER & TOUCH EVENT BINDING
+     ********************************************************************/
+    function getCellFromClientCoords(cvs, clientX, clientY) {
+      const rect = cvs.getBoundingClientRect();
+      const x = clientX - rect.left;
+      const y = clientY - rect.top;
+      const c = Math.floor((x / rect.width) * GRID_SIZE);
+      const r = Math.floor((y / rect.height) * GRID_SIZE);
+      return { r, c };
+    }
+
+    function bindCanvasEvents() {
+      const cvs = document.getElementById('studioPixelCanvas');
+      if (!cvs) return;
+
+      cvs.addEventListener('contextmenu', e => e.preventDefault());
+
+      // Mouse events
+      cvs.addEventListener('mousedown', e => {
+        e.preventDefault();
+        pushUndoSnapshot();
+        appState.isPainting = true;
+        appState.paintRightClick = (e.button === 2);
+        const { r, c } = getCellFromClientCoords(cvs, e.clientX, e.clientY);
+        applyPaintAt(r, c, appState.paintRightClick);
+      });
+
+      cvs.addEventListener('mousemove', e => {
+        if (!appState.isPainting) return;
+        const { r, c } = getCellFromClientCoords(cvs, e.clientX, e.clientY);
+        applyPaintAt(r, c, appState.paintRightClick || (e.buttons & 2) === 2);
+      });
+
+      window.addEventListener('mouseup', () => {
+        appState.isPainting = false;
+        appState.paintRightClick = false;
+      });
+
+      // Touch events for mobile/tablet
+      cvs.addEventListener('touchstart', e => {
+        if (e.touches.length === 0) return;
+        e.preventDefault();
+        pushUndoSnapshot();
+        appState.isPainting = true;
+        const t = e.touches[0];
+        const { r, c } = getCellFromClientCoords(cvs, t.clientX, t.clientY);
+        applyPaintAt(r, c, false);
+      }, { passive: false });
+
+      cvs.addEventListener('touchmove', e => {
+        if (!appState.isPainting || e.touches.length === 0) return;
+        e.preventDefault();
+        const t = e.touches[0];
+        const { r, c } = getCellFromClientCoords(cvs, t.clientX, t.clientY);
+        applyPaintAt(r, c, false);
+      }, { passive: false });
+
+      cvs.addEventListener('touchend', () => {
+        appState.isPainting = false;
+      });
+    }
+
+    /********************************************************************
+     * 10. INITIALIZATION
+     ********************************************************************/
+    window.onload = function () {
+      populateCategories();
+      renderPromptUI();
+      renderPaletteSwatches();
+      renderQuickPresets();
+      renderToolbarUI();
+      renderAllCanvasOutputs();
+      renderGalleryUI();
+      updateUndoButtonState();
+      bindCanvasEvents();
+
+      // Mute / Unmute SFX
+      document.getElementById('muteToggleBtn').addEventListener('click', () => {
+        sfx.muted = !sfx.muted;
+        document.getElementById('muteIcon').textContent = sfx.muted ? '🔇' : '🔊';
+        document.getElementById('muteLabel').textContent = sfx.muted ? 'MUTED' : 'SFX ON';
+        if (!sfx.muted) sfx.blip();
+      });
+
+      // Category & Word Controls
+      document.getElementById('categorySelect').addEventListener('change', e => {
+        sfx.blip();
+        appState.selectedCategory = e.target.value;
+        pickNewWord();
+      });
+
+      document.getElementById('newWordBtn').addEventListener('click', () => {
+        sfx.blip();
+        pickNewWord();
+      });
+
+      document.getElementById('toggleWordBtn').addEventListener('click', () => {
+        sfx.blip();
+        appState.isWordHidden = !appState.isWordHidden;
+        renderPromptUI();
+      });
+
+      // Timer Controls
+      document.getElementById('startTimerBtn').addEventListener('click', startRoundTimer);
+      document.getElementById('stopTimerBtn').addEventListener('click', stopRoundTimer);
+      document.getElementById('resetTimerBtn').addEventListener('click', resetRoundTimer);
+
+      // Studio Tools
+      document.getElementById('toolBrushBtn').addEventListener('click', () => {
+        sfx.blip();
+        appState.toolMode = 'BRUSH';
+        renderToolbarUI();
+        renderPaletteSwatches();
+      });
+
+      document.getElementById('toolFillBtn').addEventListener('click', () => {
+        sfx.blip();
+        appState.toolMode = 'FILL';
+        renderToolbarUI();
+        renderPaletteSwatches();
+      });
+
+      document.getElementById('toolEraserBtn').addEventListener('click', () => {
+        sfx.blip();
+        appState.toolMode = 'ERASER';
+        renderToolbarUI();
+        renderPaletteSwatches();
+      });
+
+      [1, 2, 3].forEach(sz => {
+        document.getElementById(`toolSize${sz}Btn`).addEventListener('click', () => {
+          sfx.blip();
+          appState.brushSize = sz;
+          renderToolbarUI();
+        });
+      });
+
+      document.getElementById('toolMirrorBtn').addEventListener('click', () => {
+        sfx.blip();
+        appState.mirrorX = !appState.mirrorX;
+        renderToolbarUI();
+        renderStudioPixelCanvas();
+      });
+
+      document.getElementById('toolUndoBtn').addEventListener('click', undoLastAction);
+
+      document.getElementById('studioClearGridBtn').addEventListener('click', () => {
+        sfx.blip();
+        pushUndoSnapshot();
+        appState.grid = createBlankGrid();
+        renderAllCanvasOutputs();
+      });
+
+      document.getElementById('loadZacianBtn').addEventListener('click', () => {
+        sfx.blip();
+        pushUndoSnapshot();
+        appState.palette = { ...ZACIAN_DEMO.palette };
+        appState.grid = [...ZACIAN_DEMO.grid];
+        appState.graphicName = ZACIAN_DEMO.name;
+        document.getElementById('graphicNameInput').value = ZACIAN_DEMO.name;
+        renderPaletteSwatches();
+        renderAllCanvasOutputs();
+        showToast('Loaded Zacian Demo sprite!', 'success');
+      });
+
+      // Post-Guess Naming & Code Export
+      document.getElementById('graphicNameInput').addEventListener('input', e => {
+        appState.graphicName = e.target.value;
+        updateCodeExportUI();
+      });
+
+      document.getElementById('usePromptWordBtn').addEventListener('click', () => {
+        sfx.blip();
+        const key = sanitizeKey(appState.currentWord);
+        appState.graphicName = key;
+        document.getElementById('graphicNameInput').value = key;
+        updateCodeExportUI();
+      });
+
+      document.getElementById('copyCodeBtn').addEventListener('click', () => {
+        sfx.blip();
+        const ta = document.getElementById('studioCodeTextarea');
+        const btn = document.getElementById('copyCodeBtn');
+        copyTextToClipboard(ta.value, 'Sprite code copied!');
+        const orig = btn.textContent;
+        btn.textContent = '✓ COPIED!';
+        setTimeout(() => { btn.textContent = orig; }, 1600);
+      });
+
+      // Gallery
+      document.getElementById('saveToGalleryBtn').addEventListener('click', saveCurrentRoundToGallery);
+
+      document.getElementById('copyAllGalleryBtn').addEventListener('click', () => {
+        if (appState.gallery.length === 0) return;
+        sfx.blip();
+        const allCode = appState.gallery.map(item => item.code).join('\n');
+        copyTextToClipboard(allCode, `Copied all ${appState.gallery.length} sprites!`);
+      });
+    };
+  </script>
+</body>
+</html>

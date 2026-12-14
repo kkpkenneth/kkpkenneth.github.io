@@ -181,16 +181,23 @@ function returnToOverworldFromBattle(statusMessage = null) {
   });
 }
 
+let _shutterTransitionSeq = 0;
+
 function runShutterTransition(bannerLabel, midCallback) {
   const overlay = document.getElementById('screenTransitionOverlay');
   const shutterTop = document.getElementById('shutterTop');
   const shutterBottom = document.getElementById('shutterBottom');
   const banner = document.getElementById('transitionCenterBanner');
 
+  const seq = ++_shutterTransitionSeq;
+  let closedDone = false;
+
   overlay.classList.add('hidden');
   banner.querySelector('div').textContent = bannerLabel;
 
-  requestAnimationFrame(() => {
+  const rafId = requestAnimationFrame(() => {
+    // Ignore stale rAF if the user swiped away and the timeouts already finished
+    if (closedDone || seq !== _shutterTransitionSeq) return;
     overlay.classList.remove('hidden');
     shutterTop.classList.remove('-translate-y-full');
     shutterBottom.classList.remove('translate-y-full');
@@ -198,6 +205,9 @@ function runShutterTransition(bannerLabel, midCallback) {
   });
 
   setTimeout(() => {
+    if (seq !== _shutterTransitionSeq) return;
+    closedDone = true;
+    cancelAnimationFrame(rafId);
     if (midCallback) midCallback();
     shutterTop.classList.add('-translate-y-full');
     shutterBottom.classList.add('translate-y-full');
@@ -205,6 +215,9 @@ function runShutterTransition(bannerLabel, midCallback) {
   }, 360);
 
   setTimeout(() => {
+    if (seq !== _shutterTransitionSeq) return;
+    closedDone = true;
+    cancelAnimationFrame(rafId);
     overlay.classList.add('hidden');
   }, 700);
 }

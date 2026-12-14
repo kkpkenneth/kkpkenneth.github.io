@@ -3,7 +3,7 @@
  * UK Monument: Natural History Museum with Big Ben behind & on the side
  * Entrance Gimmick: Giant Visual Encyclopedia Book
  * - Organizes all VISUAL_QUESTIONS graphics into themed Chapters
- * - Custom retro tooltip for full names (disables default browser tooltip)
+ * - Custom retro tooltip for full names, IDs, subcategories & descriptions
  * - Brainy Pokémon floating around the giant book
  * - Interactive Revision Quiz mode for every chapter
  ********************************************************************/
@@ -48,7 +48,53 @@ function categorizeVisualQuestion(vq) {
   return 'Landmarks, Science & Culture';
 }
 
+const MUSEUM_CHAPTER_DEFS = [
+  { key: 'food',              title: 'Food & Drinks' },
+  { key: 'colors',            title: 'Colors & Shades' },
+  { key: 'body',              title: 'Human Body' },
+  { key: 'flags',             title: 'World Flags' },
+  { key: 'animals',           title: 'Animals' },
+  { key: 'symbols',           title: 'Symbols & Signs' },
+  { key: 'nature',            title: 'Nature & Weather' },
+  { key: 'science',           title: 'Science & Space' },
+  { key: 'landmarks_objects', title: 'Landmarks & Objects' },
+  { key: 'clothing',          title: 'Clothing & Outfits' },
+  { key: 'brands',            title: 'Brand Logos' }
+];
+
 function buildMuseumChapters() {
+  const cats = (typeof VISUAL_CATEGORIES !== 'undefined' && VISUAL_CATEGORIES) ? VISUAL_CATEGORIES : null;
+  if (cats && Object.keys(cats).length > 0) {
+    const chapters = [];
+    const usedKeys = new Set();
+    MUSEUM_CHAPTER_DEFS.forEach(def => {
+      const list = cats[def.key];
+      if (Array.isArray(list) && list.length > 0) {
+        const items = list.filter(vq => vq && vq.pixelArt && Array.isArray(vq.pixelArt.grid));
+        if (items.length > 0) {
+          chapters.push({ key: def.key, title: def.title, items });
+          usedKeys.add(def.key);
+        }
+      }
+    });
+    // Append any extra categories registered in VISUAL_CATEGORIES dynamically
+    Object.keys(cats).forEach(k => {
+      if (usedKeys.has(k)) return;
+      const list = cats[k];
+      if (Array.isArray(list) && list.length > 0) {
+        const items = list.filter(vq => vq && vq.pixelArt && Array.isArray(vq.pixelArt.grid));
+        if (items.length > 0) {
+          const pretty = k.replace(/[_-]+/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+          chapters.push({ key: k, title: pretty, items });
+        }
+      }
+    });
+    _museumChapters = chapters;
+    if (_museumActiveChapterIdx >= _museumChapters.length) _museumActiveChapterIdx = 0;
+    return;
+  }
+
+  // Fallback if VISUAL_CATEGORIES is unavailable
   const pool = (typeof VISUAL_QUESTIONS !== 'undefined' && Array.isArray(VISUAL_QUESTIONS)) ? VISUAL_QUESTIONS : [];
   const map = new Map();
   pool.forEach(vq => {
@@ -58,6 +104,16 @@ function buildMuseumChapters() {
     map.get(chName).push(vq);
   });
   _museumChapters = Array.from(map.entries()).map(([title, items]) => ({ title, items }));
+  if (_museumActiveChapterIdx >= _museumChapters.length) _museumActiveChapterIdx = 0;
+}
+
+function escapeMuseumHtml(str) {
+  return String(str ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
 }
 
 function getOrCreateMuseumTooltip() {
@@ -65,10 +121,23 @@ function getOrCreateMuseumTooltip() {
   if (!tip) {
     tip = document.createElement('div');
     tip.id = 'museumVisualTooltip';
-    tip.className = 'hidden fixed z-[95] pointer-events-none bg-slate-950/95 text-amber-200 border-2 border-amber-400 rounded px-2.5 py-1.5 text-[8px] sm:text-[9px] font-bold shadow-2xl max-w-[240px] leading-snug';
+    tip.className = 'hidden fixed z-[95] pointer-events-none bg-slate-950/95 text-amber-200 border-2 border-amber-400 rounded px-2.5 py-2 text-[8px] sm:text-[9px] font-bold shadow-2xl max-w-[260px] leading-snug';
     document.body.appendChild(tip);
   }
   return tip;
+}
+
+function positionMuseumTooltip(tip, e) {
+  const pad = 12;
+  const vw = window.innerWidth;
+  const vh = window.innerHeight;
+  const rect = tip.getBoundingClientRect();
+  let left = e.clientX + pad;
+  let top = e.clientY + pad;
+  if (left + rect.width > vw - 8) left = Math.max(8, e.clientX - rect.width - pad);
+  if (top + rect.height > vh - 8) top = Math.max(8, e.clientY - rect.height - pad);
+  tip.style.left = `${left}px`;
+  tip.style.top = `${top}px`;
 }
 
 function hideMuseumTooltip() {
@@ -242,19 +311,29 @@ function renderMuseumView() {
     card.appendChild(artHolder);
     card.appendChild(lbl);
 
-    // Custom tooltip for full name (no default browser title attribute)
+    // Custom tooltip with ID, full name, chapter, subcategory, type & description
     card.addEventListener('mouseenter', (e) => {
       const tip = getOrCreateMuseumTooltip();
-      tip.innerHTML = `<div class="text-amber-300">${fullName}</div><div class="text-sky-300">${ch.title} • ${item.type || 'NORMAL'}</div>`;
+      const idBadge = item.id != null
+        ? `<span class="text-slate-400 mr-1">#${escapeMuseumHtml(String(item.id).padStart(4, '0'))}</span>`
+        : '';
+      const subBadge = item.subcategory
+        ? `<span class="text-emerald-300">${escapeMuseumHtml(item.subcategory)}</span> • `
+        : '';
+      const descHtml = item.desc
+        ? `<div class="text-slate-200 font-normal mt-1 pt-1 border-t border-slate-700/80">${escapeMuseumHtml(item.desc)}</div>`
+        : '';
+      tip.innerHTML =
+        `<div class="text-amber-300">${idBadge}${escapeMuseumHtml(fullName)}</div>` +
+        `<div class="text-sky-300 mt-0.5">${subBadge}${escapeMuseumHtml(ch.title)} • ${escapeMuseumHtml(item.type || 'NORMAL')}</div>` +
+        descHtml;
       tip.classList.remove('hidden');
-      tip.style.left = `${e.clientX + 12}px`;
-      tip.style.top = `${e.clientY + 12}px`;
+      positionMuseumTooltip(tip, e);
     });
     card.addEventListener('mousemove', (e) => {
       const tip = document.getElementById('museumVisualTooltip');
       if (tip && !tip.classList.contains('hidden')) {
-        tip.style.left = `${e.clientX + 12}px`;
-        tip.style.top = `${e.clientY + 12}px`;
+        positionMuseumTooltip(tip, e);
       }
     });
     card.addEventListener('mouseleave', hideMuseumTooltip);

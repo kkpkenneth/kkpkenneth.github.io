@@ -1,7 +1,7 @@
 /********************************************************************
  * evolution.js
  * Complete National Dex Evolution Sheet (Gen 1 - Gen 9)
- * Supports EXP Wins, Elemental Stones, Held/Trade Items & Split Evolutions
+ * Supports EXP Wins, Walking Steps, Elemental Stones, Held/Trade Items & Split Evolutions
  ********************************************************************/
 
 const EVOLUTION_CHAINS = {
@@ -388,7 +388,7 @@ const EVOLUTION_CHAINS = {
   vanillite:    { to: 'vanillish',    method: 'EXP', winsNeeded: 2 },
   vanillish:    { to: 'vanilluxe',    method: 'EXP', winsNeeded: 3 },
   deerling:     { to: 'sawsbuck',     method: 'EXP', winsNeeded: 2 },
-  karrablast:   { to: 'escavalier',   method: 'EXP', winsNeeded: 2 },
+  karrablast:   { to: 'escavalier',   method: 'EVOITEM', stone: 'LINK', stoneLabel: 'LINKING CORD'},
   foongus:      { to: 'amoonguss',    method: 'EXP', winsNeeded: 2 },
   frillish:     { to: 'jellicent',    method: 'EXP', winsNeeded: 2 },
   joltik:       { to: 'galvantula',   method: 'EXP', winsNeeded: 2 },
@@ -403,7 +403,7 @@ const EVOLUTION_CHAINS = {
   axew:         { to: 'fraxure',      method: 'EXP', winsNeeded: 2 },
   fraxure:      { to: 'haxorus',      method: 'EXP', winsNeeded: 3 },
   cubchoo:      { to: 'beartic',      method: 'EXP', winsNeeded: 2 },
-  shelmet:      { to: 'accelgor',     method: 'EXP', winsNeeded: 2 },
+  shelmet:      { to: 'accelgor',     method: 'EVOITEM', stone: 'LINK', stoneLabel: 'LINKING CORD'},
   mienfoo:      { to: 'mienshao',     method: 'EXP', winsNeeded: 2 },
   golett:       { to: 'golurk',       method: 'EXP', winsNeeded: 2 },
   pawniard:     { to: 'bisharp',      method: 'EXP', winsNeeded: 2 },
@@ -533,7 +533,7 @@ const EVOLUTION_CHAINS = {
   tarountula:   { to: 'spidops',      method: 'EXP', winsNeeded: 2 },
   nymble:       { to: 'lokix',        method: 'EXP', winsNeeded: 2 },
   pawmi:        { to: 'pawmo',        method: 'EXP', winsNeeded: 2 },
-  pawmo:        { to: 'pawmot',       method: 'EXP', winsNeeded: 3 },
+  pawmo:        { to: 'pawmot',       method: 'WALK', stepsNeeded: 100 },
   tandemaus:    { to: 'maushold',     method: 'EXP', winsNeeded: 2 },
   fidough:      { to: 'dachsbun',     method: 'EXP', winsNeeded: 2 },
   smoliv:       { to: 'dolliv',       method: 'EXP', winsNeeded: 2 },
@@ -548,10 +548,10 @@ const EVOLUTION_CHAINS = {
   wattrel:      { to: 'kilowattrel',  method: 'EXP', winsNeeded: 2 },
   maschiff:     { to: 'mabosstiff',   method: 'EXP', winsNeeded: 2 },
   shroodle:     { to: 'grafaiai',     method: 'EXP', winsNeeded: 2 },
-  bramblin:     { to: 'brambleghast', method: 'EXP', winsNeeded: 2 },
+  bramblin:     { to: 'brambleghast', method: 'WALK', stepsNeeded: 100 },
   toedscool:    { to: 'toedscruel',   method: 'EXP', winsNeeded: 2 },
   capsakid:     { to: 'scovillain',   method: 'EVOITEM', stone: 'FIRE',    stoneLabel: 'FIRE STONE' },
-  rellor:       { to: 'rabsca',       method: 'EXP', winsNeeded: 2 },
+  rellor:       { to: 'rabsca',       method: 'WALK', stepsNeeded: 100 },
   flittle:      { to: 'espathra',     method: 'EXP', winsNeeded: 2 },
   tinkatink:    { to: 'tinkatuff',    method: 'EXP', winsNeeded: 2 },
   tinkatuff:    { to: 'tinkaton',     method: 'EXP', winsNeeded: 3 },
@@ -582,14 +582,23 @@ function getExpEvolutionRequirement(speciesId) {
   return opts.find(o => o.method === 'EXP') || null;
 }
 
+function getWalkEvolutionRequirement(speciesId) {
+  const opts = getEvolutionOptionsForSpecies(speciesId);
+  return opts.find(o => o.method === 'WALK') || null;
+}
+
 function getEvoStatusText(mon) {
   if (!mon) return 'MAX EVO';
   const opts = getEvolutionOptionsForSpecies(mon.id);
   if (opts.length === 0) return 'MAX EVO';
 
   const expOpt = opts.find(o => o.method === 'EXP');
+  const walkOpt = opts.find(o => o.method === 'WALK');
   const stoneOpts = opts.filter(o => o.method === 'EVOITEM');
 
+  if (walkOpt) {
+    return `WALK ${mon.evoSteps || 0}/${walkOpt.stepsNeeded}`;
+  }
   if (expOpt && stoneOpts.length > 0) {
     return `EXP ${mon.evoWins || 0}/${expOpt.winsNeeded} OR ${stoneOpts[0].stoneLabel}`;
   }
@@ -648,6 +657,7 @@ function evolveMonsterInstance(playerMon, targetSpeciesId) {
   playerMon.maxHp = nextSpecies.baseHp;
   playerMon.hp = nextSpecies.baseHp;
   playerMon.evoWins = 0;
+  playerMon.evoSteps = 0;
 
   if (typeof state !== 'undefined' && Array.isArray(state.dex)) {
     const alreadyInDex = state.dex.some(p => p.id === nextSpecies.id && p !== playerMon);
@@ -668,4 +678,23 @@ function tryStoneEvolution(playerMon, stoneItem) {
   const match = opts.find(o => o.method === 'EVOITEM' && o.stone === stoneItem.stoneType);
   if (!match) return null;
   return evolveMonsterInstance(playerMon, match.to);
+}
+
+function recordWalkStepAndCheckEvolution(playerMon, steps = 1) {
+  if (!playerMon) return null;
+  const walkReq = getWalkEvolutionRequirement(playerMon.id);
+  if (!walkReq) return null;
+
+  playerMon.evoSteps = (playerMon.evoSteps || 0) + steps;
+  if (playerMon.evoSteps >= walkReq.stepsNeeded) {
+    const resolvedTarget = resolveTargetSpeciesId(walkReq.to);
+    return {
+      ready: true,
+      req: { ...walkReq, to: resolvedTarget }
+    };
+  }
+  return {
+    ready: false,
+    req: walkReq
+  };
 }

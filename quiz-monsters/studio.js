@@ -312,6 +312,7 @@ function ensureStudioState() {
   if (!st.selectedMonumentId) st.selectedMonumentId = 'fighting_dojo';
   if (!st.activeDir) st.activeDir = 'down';
   if (!st.brushSize) st.brushSize = 1;
+  if (typeof st.searchQuery !== 'string') st.searchQuery = '';
   return st;
 }
 
@@ -725,71 +726,114 @@ function populateStudioDropdown() {
 
   const st = ensureStudioState();
   const mode = st.editTarget || 'MONSTER';
+  const query = (st.searchQuery || '').trim().toLowerCase();
   sel.innerHTML = '';
+
+  const optionsData = [];
 
   if (mode === 'MONSTER') {
     if (lbl) lbl.textContent = '1. SELECT MONSTER:';
     const list = (typeof MONSTER_SPECIES !== 'undefined') ? MONSTER_SPECIES : [];
     list.forEach((m, idx) => {
-      const opt = document.createElement('option');
-      opt.value = m.id;
       const num = String(m.pokedexNo || m.dexNo || (idx + 1)).padStart(3, '0');
-      opt.textContent = `#${num} ${m.name}`;
-      sel.appendChild(opt);
+      optionsData.push({
+        value: m.id,
+        text: `#${num} ${m.name}`,
+        search: `${num} ${m.name} ${m.id} ${m.type || ''}`.toLowerCase()
+      });
     });
-    sel.value = st.selectedMonsterId || (list[0] ? list[0].id : '');
   } else if (mode === 'OBSTACLE') {
     if (lbl) lbl.textContent = '1. SELECT OBSTACLE:';
     const defs = (typeof OBSTACLE_DEFS !== 'undefined') ? OBSTACLE_DEFS : {};
     Object.entries(defs).forEach(([key, def]) => {
-      const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = `[${key}] ${def.name || key}`;
-      sel.appendChild(opt);
+      optionsData.push({
+        value: key,
+        text: `[${key}] ${def.name || key}`,
+        search: `${key} ${def.name || ''}`.toLowerCase()
+      });
     });
-    sel.value = st.selectedObstacleId || Object.keys(defs)[0] || '';
   } else if (mode === 'QUIZ') {
     if (lbl) lbl.textContent = '1. SELECT QUIZ CLUE:';
     const list = (typeof VISUAL_QUESTIONS !== 'undefined' && Array.isArray(VISUAL_QUESTIONS)) ? VISUAL_QUESTIONS : [];
     list.forEach((item, idx) => {
-      const opt = document.createElement('option');
-      opt.value = String(idx);
       const title = getQuizQuestionDisplayName(item, idx);
-      opt.textContent = `#${idx + 1} ${title.slice(0, 28)}`;
-      sel.appendChild(opt);
+      optionsData.push({
+        value: String(idx),
+        text: `#${idx + 1} ${title.slice(0, 28)}`,
+        search: `${idx + 1} ${title} ${item.subcategory || ''} ${item.q || ''}`.toLowerCase()
+      });
     });
-    sel.value = String(st.selectedQuizPicIndex || 0);
   } else if (mode === 'HAIRCUT') {
     if (lbl) lbl.textContent = '1. SELECT HAIRSTYLE:';
     const hcs = (typeof PLAYER_HAIRCUT_OVERLAYS !== 'undefined') ? PLAYER_HAIRCUT_OVERLAYS : {};
     Object.entries(hcs).forEach(([key, val]) => {
-      const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = val.label || key;
-      sel.appendChild(opt);
+      optionsData.push({
+        value: key,
+        text: val.label || key,
+        search: `${key} ${val.label || ''}`.toLowerCase()
+      });
     });
-    sel.value = st.selectedHaircutId || Object.keys(hcs)[0] || 'cap';
   } else if (mode === 'OUTFIT') {
     if (lbl) lbl.textContent = '1. SELECT OUTFIT:';
     const outs = (typeof PLAYER_OUTFIT_PIXELS !== 'undefined') ? PLAYER_OUTFIT_PIXELS : {};
     Object.entries(outs).forEach(([key, val]) => {
-      const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = val.label || key;
-      sel.appendChild(opt);
+      optionsData.push({
+        value: key,
+        text: val.label || key,
+        search: `${key} ${val.label || ''}`.toLowerCase()
+      });
     });
-    sel.value = st.selectedOutfitId || Object.keys(outs)[0] || 'classic';
   } else if (mode === 'MONUMENT') {
     ensureAllMonumentsInStudioBank();
-    if (lbl) lbl.textContent = '1. SELECT MONUMENT:'
+    if (lbl) lbl.textContent = '1. SELECT MONUMENT:';
     const mons = (typeof MONUMENT_DEFS !== 'undefined' && MONUMENT_DEFS) ? MONUMENT_DEFS : {};
     Object.entries(mons).forEach(([key, val]) => {
-      const opt = document.createElement('option');
-      opt.value = key;
-      opt.textContent = `${val.name || key} (${val.tilesW || 3}x${val.tilesH || 3})`;
-      sel.appendChild(opt);
+      optionsData.push({
+        value: key,
+        text: `${val.name || key} (${val.tilesW || 3}x${val.tilesH || 3})`,
+        search: `${key} ${val.name || ''}`.toLowerCase()
+      });
     });
-    sel.value = st.selectedMonumentId || Object.keys(mons)[0] || 'fighting_dojo';
+  }
+
+  const filtered = query ? optionsData.filter(o => o.search.includes(query)) : optionsData;
+
+  if (filtered.length === 0) {
+    const emptyOpt = document.createElement('option');
+    emptyOpt.value = '';
+    emptyOpt.textContent = `No matches for "${st.searchQuery.trim()}"`;
+    emptyOpt.disabled = true;
+    sel.appendChild(emptyOpt);
+    return;
+  }
+
+  filtered.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o.value;
+    opt.textContent = o.text;
+    sel.appendChild(opt);
+  });
+
+  const currentVal =
+    mode === 'MONSTER' ? (st.selectedMonsterId || '') :
+    mode === 'OBSTACLE' ? (st.selectedObstacleId || '') :
+    mode === 'QUIZ' ? String(st.selectedQuizPicIndex || 0) :
+    mode === 'HAIRCUT' ? (st.selectedHaircutId || '') :
+    mode === 'OUTFIT' ? (st.selectedOutfitId || '') :
+    (st.selectedMonumentId || '');
+
+  const hasCurrent = filtered.some(o => o.value === currentVal);
+  if (hasCurrent) {
+    sel.value = currentVal;
+  } else {
+    const firstVal = filtered[0].value;
+    sel.value = firstVal;
+    if (mode === 'MONSTER') st.selectedMonsterId = firstVal;
+    else if (mode === 'OBSTACLE') st.selectedObstacleId = firstVal;
+    else if (mode === 'QUIZ') st.selectedQuizPicIndex = Number(firstVal) || 0;
+    else if (mode === 'HAIRCUT') st.selectedHaircutId = firstVal;
+    else if (mode === 'OUTFIT') st.selectedOutfitId = firstVal;
+    else if (mode === 'MONUMENT') st.selectedMonumentId = firstVal;
   }
 }
 
@@ -1123,10 +1167,22 @@ function initSpriteStudio() {
     if (typeof sfx !== 'undefined') sfx.blip();
     st.editTarget = newMode;
     st.toolMode = 'BRUSH';
+    st.searchQuery = '';
+    const searchInp = document.getElementById('studioSpriteSearchInput');
+    if (searchInp) searchInp.value = '';
     if (newMode !== 'MONUMENT' && st.brushSize > 1) st.brushSize = 1;
     populateStudioDropdown();
     refreshStudioUI();
   };
+
+  const searchInputEl = document.getElementById('studioSpriteSearchInput');
+  if (searchInputEl) {
+    searchInputEl.addEventListener('input', (e) => {
+      st.searchQuery = e.target.value || '';
+      populateStudioDropdown();
+      refreshStudioUI();
+    });
+  }
 
   document.getElementById('studioModeMonsterBtn')?.addEventListener('click', () => switchMode('MONSTER'));
   document.getElementById('studioModeObstacleBtn')?.addEventListener('click', () => switchMode('OBSTACLE'));
@@ -1202,6 +1258,14 @@ function initSpriteStudio() {
     if (typeof sfx !== 'undefined') sfx.blip();
     st.mirrorX = !st.mirrorX;
     refreshStudioUI();
+  });
+  document.getElementById('toolFlipBtn')?.addEventListener('click', () => {
+    if (typeof sfx !== 'undefined') sfx.blip();
+    const ctxObj = getActiveStudioContext();
+    const flipped = (ctxObj.grid || []).map(row => String(row).split('').reverse().join(''));
+    ctxObj.setGrid(flipped);
+    refreshStudioUI();
+    if (typeof saveGameProgress === 'function') saveGameProgress(false);
   });
 
   document.getElementById('studioClearGridBtn')?.addEventListener('click', () => {

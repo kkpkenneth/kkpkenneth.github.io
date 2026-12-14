@@ -1,0 +1,1954 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Offline Voiceover & Local Voice Cloner Studio</title>
+  <style>
+    :root {
+      --bg-base: #0b0f17;
+      --bg-surface: #131924;
+      --bg-elevated: #1b2434;
+      --bg-input: #0e141f;
+      --border: #263247;
+      --border-strong: #374863;
+      --text-main: #eef2f8;
+      --text-muted: #93a2b8;
+      --text-dim: #64748b;
+      --accent: #6366f1;
+      --accent-hover: #7c7ff6;
+      --emerald: #10b981;
+      --emerald-hover: #059669;
+      --danger: #ef4444;
+      --danger-hover: #dc2626;
+      --amber: #f59e0b;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font-sans: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: radial-gradient(circle at top right, #151e30 0%, var(--bg-base) 55%);
+      color: var(--text-main);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    /* Scrollbars */
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: var(--bg-base); }
+    ::-webkit-scrollbar-thumb { background: var(--border-strong); border-radius: 4px; }
+
+    /* Header */
+    .studio-header {
+      position: sticky;
+      top: 0;
+      z-index: 30;
+      background: rgba(11, 15, 23, 0.9);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .header-inner {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 14px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, var(--accent), var(--emerald));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 6px 18px rgba(99, 102, 241, 0.25);
+      flex-shrink: 0;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+
+    .brand p {
+      margin: 2px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Tabs */
+    .tab-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      background: var(--bg-surface);
+      padding: 5px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+    }
+
+    .tab-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover {
+      color: var(--text-main);
+      background: var(--bg-elevated);
+    }
+
+    .tab-btn.active {
+      background: var(--accent);
+      color: #fff;
+      box-shadow: 0 4px 12px rgba(99, 102, 241, 0.3);
+    }
+
+    /* Main Layout */
+    .container {
+      max-width: 1140px;
+      margin: 0 auto;
+      padding: 24px 20px 64px;
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .tab-panel.active {
+      display: flex;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(12, 1fr);
+      gap: 20px;
+    }
+
+    .col-5 { grid-column: span 5; }
+    .col-6 { grid-column: span 6; }
+    .col-7 { grid-column: span 7; }
+    .col-12 { grid-column: span 12; }
+
+    @media (max-width: 900px) {
+      .col-5, .col-6, .col-7 { grid-column: span 12; }
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-main);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .badge {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--bg-elevated);
+      color: var(--text-muted);
+      border: 1px solid var(--border);
+      font-family: var(--font-mono);
+    }
+
+    .badge-emerald {
+      background: rgba(16, 185, 129, 0.14);
+      color: #34d399;
+      border-color: rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-indigo {
+      background: rgba(99, 102, 241, 0.15);
+      color: #a5b4fc;
+      border-color: rgba(99, 102, 241, 0.35);
+    }
+
+    /* Buttons */
+    .btn {
+      appearance: none;
+      border: 1px solid var(--border-strong);
+      background: var(--bg-elevated);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 9px 15px;
+      border-radius: var(--radius-sm);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: all 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: #253147;
+      border-color: #4b6084;
+    }
+
+    .btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-emerald {
+      background: var(--emerald);
+      border-color: var(--emerald);
+      color: #042f2e;
+    }
+    .btn-emerald:hover:not(:disabled) {
+      background: var(--emerald-hover);
+      color: #fff;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      border-color: var(--danger);
+      color: #fff;
+    }
+    .btn-danger:hover:not(:disabled) {
+      background: var(--danger-hover);
+    }
+
+    .btn-sm {
+      padding: 6px 11px;
+      font-size: 12px;
+    }
+
+    .btn-full {
+      width: 100%;
+    }
+
+    /* Inputs */
+    textarea, input[type="text"], input[type="url"], select {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      color: var(--text-main);
+      font-family: inherit;
+      font-size: 14px;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    textarea:focus, input[type="text"]:focus, input[type="url"]:focus, select:focus {
+      border-color: var(--accent);
+    }
+
+    label.field-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 6px;
+    }
+
+    /* Sliders */
+    .slider-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+      gap: 12px;
+    }
+
+    .slider-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+    }
+
+    .slider-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      margin-bottom: 8px;
+    }
+
+    .slider-val {
+      font-family: var(--font-mono);
+      color: #a5b4fc;
+      font-weight: 600;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      outline: none;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: var(--accent);
+      border: 2px solid #fff;
+      cursor: pointer;
+    }
+
+    /* Teleprompter */
+    .teleprompter {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 20px 22px;
+      font-size: clamp(18px, 2.2vw, 24px);
+      line-height: 1.65;
+      font-weight: 500;
+      color: #f8fafc;
+    }
+
+    .cue-emphasis {
+      color: #fbbf24;
+      font-weight: 700;
+      text-decoration: underline;
+      text-decoration-color: rgba(251, 191, 36, 0.45);
+      text-underline-offset: 4px;
+    }
+
+    .cue-pause {
+      display: inline-block;
+      margin: 0 5px;
+      padding: 1px 7px;
+      font-size: 0.62em;
+      font-family: var(--font-mono);
+      font-weight: 700;
+      background: rgba(16, 185, 129, 0.16);
+      color: #34d399;
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      border-radius: 6px;
+      vertical-align: middle;
+    }
+
+    /* Waveform & Meter */
+    .wave-wrap {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 10px;
+    }
+
+    canvas.waveform {
+      width: 100%;
+      height: 86px;
+      display: block;
+      border-radius: 6px;
+    }
+
+    .meter-row {
+      margin-top: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .rec-indicator {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--font-mono);
+      font-size: 13px;
+      font-weight: 600;
+    }
+
+    .rec-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      background: var(--text-dim);
+    }
+
+    .rec-dot.live {
+      background: var(--danger);
+      animation: pulse 1s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.35; transform: scale(0.85); }
+    }
+
+    .level-meter {
+      flex: 1;
+      max-width: 180px;
+      height: 8px;
+      background: var(--bg-elevated);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .level-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--emerald), var(--amber), var(--danger));
+      transition: width 0.06s linear;
+    }
+
+    /* Takes List */
+    .takes-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 230px;
+      overflow-y: auto;
+    }
+
+    .take-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 9px 12px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      font-size: 13px;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .take-item.selected {
+      border-color: var(--accent);
+      background: rgba(99, 102, 241, 0.12);
+    }
+
+    .take-empty {
+      padding: 18px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--text-dim);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-sm);
+    }
+
+    /* Preset Pills */
+    .preset-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .preset-btn.active {
+      background: rgba(99, 102, 241, 0.22);
+      border-color: var(--accent);
+      color: #c7d2fe;
+    }
+
+    /* Dropzone */
+    .dropzone {
+      border: 2px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      background: var(--bg-input);
+      padding: 20px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .dropzone.dragover {
+      border-color: var(--emerald);
+      background: rgba(16, 185, 129, 0.08);
+    }
+
+    /* Collapsible Setup Guide */
+    details.setup-guide {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+    }
+
+    details.setup-guide summary {
+      padding: 16px 20px;
+      cursor: pointer;
+      font-size: 13px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-main);
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    details.setup-guide summary::-webkit-details-marker { display: none; }
+
+    .guide-body {
+      padding: 0 20px 20px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      font-size: 13px;
+      color: var(--text-muted);
+    }
+
+    .code-block {
+      position: relative;
+      background: #090d14;
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 12px 90px 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: #cbd5e1;
+      overflow-x: auto;
+      white-space: pre;
+    }
+
+    .copy-btn {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+    }
+
+    /* Status Box */
+    .status-box {
+      padding: 12px 14px;
+      border-radius: var(--radius-sm);
+      font-size: 13px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      display: none;
+    }
+
+    .status-box.show { display: block; }
+    .status-box.error {
+      border-color: rgba(239, 68, 68, 0.45);
+      background: rgba(239, 68, 68, 0.1);
+      color: #fecaca;
+    }
+    .status-box.success {
+      border-color: rgba(16, 185, 129, 0.45);
+      background: rgba(16, 185, 129, 0.1);
+      color: #a7f3d0;
+    }
+    .status-box.info {
+      border-color: rgba(99, 102, 241, 0.45);
+      background: rgba(99, 102, 241, 0.12);
+      color: #c7d2fe;
+    }
+
+    /* Countdown Overlay */
+    .countdown-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      background: rgba(6, 9, 15, 0.82);
+      backdrop-filter: blur(6px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      flex-direction: column;
+    }
+
+    .countdown-overlay.show { display: flex; }
+
+    .countdown-num {
+      font-size: 96px;
+      font-weight: 800;
+      font-family: var(--font-mono);
+      color: var(--emerald);
+      line-height: 1;
+    }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed;
+      bottom: 20px;
+      right: 20px;
+      z-index: 80;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-width: min(92vw, 360px);
+    }
+
+    .toast {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      color: var(--text-main);
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      font-size: 13px;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transition: opacity 0.2s ease, transform 0.2s ease;
+    }
+
+    .toast.success { border-color: var(--emerald); }
+    .toast.error { border-color: var(--danger); }
+
+    .flex-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .spacer { flex: 1; }
+    .hidden { display: none !important; }
+    audio { width: 100%; height: 36px; }
+  </style>
+</head>
+<body>
+
+  <!-- Toast Notifications -->
+  <div id="toast-wrap" class="toast-wrap" aria-live="polite"></div>
+
+  <!-- 3-2-1 Countdown Overlay -->
+  <div id="countdown-overlay" class="countdown-overlay">
+    <div id="countdown-num" class="countdown-num">3</div>
+    <p style="color:#cbd5e1; letter-spacing:0.12em; text-transform:uppercase; font-size:13px; margin-top:12px;">
+      Get ready to speak...
+    </p>
+  </div>
+
+  <!-- HEADER -->
+  <header class="studio-header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"></path>
+            <path d="M19 10v2a7 7 0 0 1-14 0v-2"></path>
+            <line x1="12" y1="19" x2="12" y2="22"></line>
+          </svg>
+        </div>
+        <div>
+          <h1>Offline Voiceover &amp; Local Voice Cloner Studio</h1>
+          <p>100% Free • No Cloud API Keys • Local Web Audio &amp; Open-Source Cloning</p>
+        </div>
+      </div>
+
+      <nav class="tab-bar" role="tablist">
+        <button class="tab-btn active" data-tab="tab-studio" role="tab" aria-selected="true">
+          🎙️ Studio Recorder &amp; FX
+        </button>
+        <button class="tab-btn" data-tab="tab-local-ai" role="tab" aria-selected="false">
+          🧬 Local AI Cloner
+        </button>
+        <button class="tab-btn" data-tab="tab-pacing" role="tab" aria-selected="false">
+          ⏱️ Pacing Preview
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+
+    <!-- ==========================================================
+         TAB 1: STUDIO RECORDER & FX (100% OFFLINE, DEFAULT)
+         ========================================================== -->
+    <section id="tab-studio" class="tab-panel active">
+
+      <!-- Teleprompter + Editable Script -->
+      <div class="card">
+        <div class="card-header">
+          <h2 class="card-title">📜 Teleprompter &amp; Script</h2>
+          <div class="flex-row">
+            <span id="studio-read-time" class="badge badge-indigo">Est. 0.0s • 0 words</span>
+            <button id="btn-toggle-cues" class="btn btn-sm btn-primary">✨ Pacing Cues: ON</button>
+            <button id="btn-toggle-script" class="btn btn-sm">✏️ Edit Script</button>
+          </div>
+        </div>
+
+        <div id="teleprompter-view" class="teleprompter"></div>
+        <textarea id="studio-script-input" rows="3" class="hidden" placeholder="Type your voiceover script..."></textarea>
+      </div>
+
+      <div class="grid-2">
+        <!-- Microphone Recorder & Take History -->
+        <div class="card col-5">
+          <div class="card-header">
+            <h3 class="card-title">🎙️ Mic Recorder</h3>
+            <label style="display:flex; align-items:center; gap:6px; font-size:12px; color:var(--text-muted); cursor:pointer;">
+              <input id="chk-countdown" type="checkbox" checked />
+              3-2-1 Countdown
+            </label>
+          </div>
+
+          <div class="wave-wrap">
+            <canvas id="studio-wave" class="waveform"></canvas>
+            <div class="meter-row">
+              <div class="rec-indicator">
+                <span id="studio-rec-dot" class="rec-dot"></span>
+                <span id="studio-rec-timer">00:00</span>
+              </div>
+              <div class="level-meter" title="Input Volume Level">
+                <div id="studio-level-fill" class="level-fill"></div>
+              </div>
+            </div>
+          </div>
+
+          <button id="btn-studio-record" class="btn btn-danger btn-full">
+            ● Start Recording Take
+          </button>
+
+          <div style="display:flex; flex-direction:column; gap:8px;">
+            <div class="card-header">
+              <span style="font-size:12px; font-weight:600; color:var(--text-muted);">Take History</span>
+              <span id="take-count" class="badge">0 takes</span>
+            </div>
+            <div id="takes-list" class="takes-list">
+              <div class="take-empty">No takes yet. Hit Record above to capture your intro!</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Studio FX Rack & WAV Export -->
+        <div class="card col-7">
+          <div class="card-header">
+            <h3 class="card-title">🎛️ Web Audio Studio FX Rack</h3>
+            <span id="active-take-badge" class="badge">No take selected</span>
+          </div>
+
+          <!-- Presets -->
+          <div class="preset-row" id="preset-row">
+            <button class="btn btn-sm preset-btn active" data-preset="podcast">🎙️ Podcast Studio</button>
+            <button class="btn btn-sm preset-btn" data-preset="youtuber">⚡ Crisp YouTuber</button>
+            <button class="btn btn-sm preset-btn" data-preset="narrator">🎬 Deep Narrator</button>
+            <button class="btn btn-sm preset-btn" data-preset="raw">🌿 Natural Raw</button>
+            <button class="btn btn-sm preset-btn" data-preset="retro8bit">👾 8-Bit Retro</button>
+          </div>
+
+          <!-- Manual Sliders -->
+          <div class="slider-grid">
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>Bass (Low Shelf)</span>
+                <span id="val-bass" class="slider-val">+3.0 dB</span>
+              </div>
+              <input id="fx-bass" type="range" min="-8" max="10" step="0.5" value="3" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>Presence (Mid EQ)</span>
+                <span id="val-presence" class="slider-val">+4.0 dB</span>
+              </div>
+              <input id="fx-presence" type="range" min="-6" max="10" step="0.5" value="4" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>Air (High Shelf)</span>
+                <span id="val-air" class="slider-val">+2.5 dB</span>
+              </div>
+              <input id="fx-air" type="range" min="-8" max="10" step="0.5" value="2.5" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>Compressor Intensity</span>
+                <span id="val-comp" class="slider-val">60%</span>
+              </div>
+              <input id="fx-comp" type="range" min="0" max="100" step="5" value="60" />
+            </div>
+
+            <div class="slider-box">
+              <div class="slider-top">
+                <span>Pitch / Speed</span>
+                <span id="val-rate" class="slider-val">1.00x</span>
+              </div>
+              <input id="fx-rate" type="range" min="0.75" max="1.25" step="0.01" value="1" />
+            </div>
+          </div>
+
+          <!-- Playback & Export -->
+          <div class="flex-row" style="margin-top:auto; padding-top:12px; border-top:1px solid var(--border);">
+            <button id="btn-play-fx" class="btn btn-primary">▶ Preview with FX</button>
+            <button id="btn-stop-fx" class="btn hidden">■ Stop</button>
+            <span class="spacer"></span>
+            <button id="btn-export-wav" class="btn btn-emerald">⬇ Export Studio WAV</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==========================================================
+         TAB 2: LOCAL AI CLONER (100% FREE, SELF-HOSTED)
+         ========================================================== -->
+    <section id="tab-local-ai" class="tab-panel">
+
+      <div class="status-box info show">
+        <strong>100% Free &amp; Private Local Cloning:</strong> Connects directly to an open-source voice cloning server running on your own PC (like <strong>F5-TTS</strong> or <strong>AllTalk / Coqui XTTS-v2</strong>). Zero cloud uploads, zero subscriptions, zero API keys.
+      </div>
+
+      <div class="grid-2">
+        <!-- Reference Voice Sample -->
+        <div class="card col-6">
+          <div class="card-header">
+            <h3 class="card-title">1. Reference Voice Sample (5–15s)</h3>
+            <span id="ref-status-badge" class="badge">No sample loaded</span>
+          </div>
+
+          <div id="ref-dropzone" class="dropzone">
+            <div style="font-size:22px; margin-bottom:6px;">📂</div>
+            <div style="font-size:13px; font-weight:600;">Drag &amp; drop a WAV/MP3 reference clip here</div>
+            <div style="font-size:12px; color:var(--text-muted); margin-top:4px;">or click to browse files</div>
+            <input id="ref-file-input" type="file" accept=".wav,.mp3,audio/*" class="hidden" />
+          </div>
+
+          <div class="flex-row">
+            <button id="btn-ref-record" class="btn btn-danger">● Record 5–15s Reference</button>
+            <span id="ref-rec-timer" class="badge">00:00</span>
+          </div>
+
+          <div id="ref-player-wrap" class="hidden" style="display:flex; flex-direction:column; gap:6px;">
+            <div class="card-header">
+              <span id="ref-filename" style="font-size:12px; color:var(--text-muted);">reference.wav</span>
+              <button id="btn-ref-clear" class="btn btn-sm">✕ Clear</button>
+            </div>
+            <audio id="ref-audio-player" controls></audio>
+          </div>
+
+          <div>
+            <label class="field-label" for="ref-transcript">Optional Reference Transcript (Recommended for F5-TTS)</label>
+            <input id="ref-transcript" type="text" placeholder="Type what you said in the reference clip (leave blank for auto-ASR)..." />
+          </div>
+        </div>
+
+        <!-- Local Server Connection & Generation -->
+        <div class="card col-6">
+          <div class="card-header">
+            <h3 class="card-title">2. Local Engine &amp; Script</h3>
+            <span class="badge badge-emerald">Localhost Only</span>
+          </div>
+
+          <div>
+            <label class="field-label" for="local-engine-select">Local Voice Cloning Engine</label>
+            <select id="local-engine-select">
+              <option value="f5tts">F5-TTS (Local Gradio - http://127.0.0.1:7860)</option>
+              <option value="xtts">AllTalk / Coqui XTTS-v2 (http://127.0.0.1:7851)</option>
+              <option value="custom">Custom Local Endpoint</option>
+            </select>
+          </div>
+
+          <div>
+            <label class="field-label" for="local-endpoint-url">Server Endpoint URL</label>
+            <input id="local-endpoint-url" type="url" value="http://127.0.0.1:7860" />
+          </div>
+
+          <div>
+            <label class="field-label" for="local-script-input">Voiceover Script</label>
+            <textarea id="local-script-input" rows="4"></textarea>
+          </div>
+
+          <div id="local-api-status" class="status-box"></div>
+
+          <div class="flex-row">
+            <button id="btn-generate-local" class="btn btn-primary">⚡ Generate Cloned Voice</button>
+            <a id="btn-download-local" class="btn btn-emerald hidden" download="local-cloned-voiceover.wav">⬇ Download Audio</a>
+          </div>
+
+          <div id="local-output-wrap" class="hidden">
+            <audio id="local-output-audio" controls></audio>
+          </div>
+        </div>
+      </div>
+
+      <!-- Collapsible Quick Local Setup Guide -->
+      <details class="setup-guide">
+        <summary>
+          <span>🛠️ Quick Local Setup Guide (Run F5-TTS or XTTS-v2 Free on Your PC)</span>
+          <span style="font-size:12px; color:var(--text-muted);">Click to expand ▼</span>
+        </summary>
+        <div class="guide-body">
+          <p style="margin:12px 0 0;">
+            Run either of these free open-source servers in your terminal, then click <strong>Generate Cloned Voice</strong> above. If your browser blocks localhost requests from a local HTML file, serve this HTML file via <code style="color:#a5b4fc;">python -m http.server 8000</code> or launch the TTS server with CORS enabled.
+          </p>
+
+          <div>
+            <strong style="color:var(--text-main);">Option A: F5-TTS (Fastest &amp; Most Natural Open-Source Cloner)</strong>
+            <div class="code-block">pip install f5-tts
+f5-tts_infer-gradio --host 127.0.0.1 --port 7860<button class="btn btn-sm copy-btn" data-copy="pip install f5-tts&#10;f5-tts_infer-gradio --host 127.0.0.1 --port 7860">Copy</button></div>
+          </div>
+
+          <div>
+            <strong style="color:var(--text-main);">Option B: AllTalk / Coqui XTTS-v2 (Local REST API on Port 7851)</strong>
+            <div class="code-block">git clone https://github.com/erew123/alltalk_tts
+cd alltalk_tts &amp;&amp; python script.py --host 127.0.0.1 --port 7851<button class="btn btn-sm copy-btn" data-copy="git clone https://github.com/erew123/alltalk_tts&#10;cd alltalk_tts &amp;&amp; python script.py --host 127.0.0.1 --port 7851">Copy</button></div>
+          </div>
+        </div>
+      </details>
+    </section>
+
+    <!-- ==========================================================
+         TAB 3: PACING PREVIEW (100% OFFLINE WEB SPEECH API)
+         ========================================================== -->
+    <section id="tab-pacing" class="tab-panel">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h2 class="card-title">⏱️ Offline Script Pacing Preview (Web Speech API)</h2>
+            <p style="margin:4px 0 0; font-size:12px; color:var(--text-muted);">
+              Check your intro rhythm and duration using your device's built-in system voices before hitting record.
+            </p>
+          </div>
+          <div class="flex-row">
+            <span id="pacing-est-badge" class="badge badge-indigo">Est: ~0.0s</span>
+            <span id="pacing-live-timer" class="badge badge-emerald">Live: 0.0s</span>
+          </div>
+        </div>
+
+        <textarea id="pacing-script-input" rows="4"></textarea>
+
+        <div class="slider-grid">
+          <div class="slider-box">
+            <label class="field-label" for="tts-voice-select" style="margin-bottom:8px;">System Voice</label>
+            <select id="tts-voice-select">
+              <option value="">Loading system voices...</option>
+            </select>
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Speed</span>
+              <span id="val-tts-rate" class="slider-val">1.00x</span>
+            </div>
+            <input id="tts-rate" type="range" min="0.6" max="1.6" step="0.05" value="1.0" />
+          </div>
+
+          <div class="slider-box">
+            <div class="slider-top">
+              <span>Pitch</span>
+              <span id="val-tts-pitch" class="slider-val">1.00</span>
+            </div>
+            <input id="tts-pitch" type="range" min="0.5" max="1.8" step="0.05" value="1.0" />
+          </div>
+        </div>
+
+        <div class="flex-row">
+          <button id="btn-tts-play" class="btn btn-primary">▶ Play Pacing Preview</button>
+          <button id="btn-tts-stop" class="btn">■ Stop</button>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <script>
+    (function () {
+      // =========================================================================
+      // 1. SHARED STATE & DEFAULT SCRIPT
+      // =========================================================================
+      const DEFAULT_SCRIPT =
+        "Can AI draw all 1,025 Pokémon in pixel art without ruining them? Let's put the AI versions side-by-side with the official sprites. Tell me in the comments—are these actually recognizable, or total abominations?";
+
+      const state = {
+        script: DEFAULT_SCRIPT,
+        showCues: true,
+        // Studio Recorder
+        recording: false,
+        stream: null,
+        recorder: null,
+        chunks: [],
+        recStart: 0,
+        recTimerId: null,
+        audioCtx: null,
+        stopWave: null,
+        takes: [],
+        activeTakeId: null,
+        // FX Rack
+        preset: 'podcast',
+        fx: { bass: 3, presence: 4, air: 2.5, comp: 60, rate: 1.0, bitcrush: false },
+        previewSrc: null,
+        previewCtx: null,
+        // Local AI Reference
+        refBlob: null,
+        refName: 'reference.wav',
+        refRecording: false,
+        refStream: null,
+        refRecorder: null,
+        refChunks: [],
+        refStart: 0,
+        refTimerId: null,
+        localOutputUrl: null,
+        // Pacing Timer
+        ttsTimerId: null,
+        ttsStart: 0
+      };
+
+      // =========================================================================
+      // 2. TOAST, COPY & WAV ENCODER UTILITIES
+      // =========================================================================
+      function showToast(msg, type = 'info') {
+        const wrap = document.getElementById('toast-wrap');
+        const el = document.createElement('div');
+        el.className = `toast ${type}`;
+        el.textContent = msg;
+        wrap.appendChild(el);
+        setTimeout(() => {
+          el.style.opacity = '0';
+          el.style.transform = 'translateY(8px)';
+          setTimeout(() => el.remove(), 200);
+        }, 3400);
+      }
+
+      function copyText(text) {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try {
+          document.execCommand('copy');
+          showToast('Command copied to clipboard!', 'success');
+        } catch (e) {
+          showToast('Could not copy automatically.', 'error');
+        }
+        ta.remove();
+      }
+
+      function formatMMSS(sec) {
+        const s = Math.max(0, Math.floor(sec));
+        return `${String(Math.floor(s / 60)).padStart(2, '0')}:${String(s % 60).padStart(2, '0')}`;
+      }
+
+      function encodeWAV(audioBuffer) {
+        const numChannels = audioBuffer.numberOfChannels;
+        const sampleRate = audioBuffer.sampleRate;
+        const length = audioBuffer.length;
+        const blockAlign = numChannels * 2;
+        const dataSize = length * blockAlign;
+        const buffer = new ArrayBuffer(44 + dataSize);
+        const view = new DataView(buffer);
+
+        const writeStr = (off, str) => {
+          for (let i = 0; i < str.length; i++) view.setUint8(off + i, str.charCodeAt(i));
+        };
+
+        writeStr(0, 'RIFF');
+        view.setUint32(4, 36 + dataSize, true);
+        writeStr(8, 'WAVE');
+        writeStr(12, 'fmt ');
+        view.setUint32(16, 16, true);
+        view.setUint16(20, 1, true);
+        view.setUint16(22, numChannels, true);
+        view.setUint32(24, sampleRate, true);
+        view.setUint32(28, sampleRate * blockAlign, true);
+        view.setUint16(32, blockAlign, true);
+        view.setUint16(34, 16, true);
+        writeStr(36, 'data');
+        view.setUint32(40, dataSize, true);
+
+        const chans = [];
+        for (let c = 0; c < numChannels; c++) chans.push(audioBuffer.getChannelData(c));
+
+        let offset = 44;
+        for (let i = 0; i < length; i++) {
+          for (let c = 0; c < numChannels; c++) {
+            const sample = Math.max(-1, Math.min(1, chans[c][i]));
+            view.setInt16(offset, sample < 0 ? sample * 0x8000 : sample * 0x7fff, true);
+            offset += 2;
+          }
+        }
+        return new Blob([buffer], { type: 'audio/wav' });
+      }
+
+      async function decodeBlob(blob) {
+        const ab = await blob.arrayBuffer();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        try {
+          return await ctx.decodeAudioData(ab);
+        } finally {
+          ctx.close().catch(() => {});
+        }
+      }
+
+      // =========================================================================
+      // 3. TABS & SCRIPT SYNC
+      // =========================================================================
+      const tabBtns = document.querySelectorAll('.tab-btn');
+      const tabPanels = document.querySelectorAll('.tab-panel');
+
+      tabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = btn.dataset.tab;
+          tabBtns.forEach((b) => {
+            const active = b === btn;
+            b.classList.toggle('active', active);
+            b.setAttribute('aria-selected', active ? 'true' : 'false');
+          });
+          tabPanels.forEach((p) => p.classList.toggle('active', p.id === id));
+        });
+      });
+
+      const studioScriptInput = document.getElementById('studio-script-input');
+      const localScriptInput = document.getElementById('local-script-input');
+      const pacingScriptInput = document.getElementById('pacing-script-input');
+      const teleprompterView = document.getElementById('teleprompter-view');
+
+      function escapeHtml(str) {
+        return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+      }
+
+      function renderTeleprompter() {
+        const safe = escapeHtml(state.script);
+        if (!state.showCues) {
+          teleprompterView.innerHTML = safe;
+          return;
+        }
+        const keyPhrases = /(1,025 Pokémon|without ruining them|side-by-side|recognizable|total abominations)/gi;
+        const html = safe
+          .replace(keyPhrases, '<span class="cue-emphasis">$1</span>')
+          .replace(/([?.!])\s+/g, '$1 <span class="cue-pause">BEAT</span> ')
+          .replace(/—/g, ' <span class="cue-pause">PAUSE</span> ');
+        teleprompterView.innerHTML = html;
+      }
+
+      function updateReadEstimates() {
+        const words = state.script.trim() ? state.script.trim().split(/\s+/).length : 0;
+        const baseSec = (words / 150) * 60;
+        document.getElementById('studio-read-time').textContent = `Est. ${baseSec.toFixed(1)}s • ${words} words`;
+
+        const ttsRate = parseFloat(document.getElementById('tts-rate').value) || 1;
+        document.getElementById('pacing-est-badge').textContent = `Est: ~${(baseSec / ttsRate).toFixed(1)}s`;
+      }
+
+      function syncScript(text, sourceEl) {
+        state.script = text;
+        if (sourceEl !== studioScriptInput) studioScriptInput.value = text;
+        if (sourceEl !== localScriptInput) localScriptInput.value = text;
+        if (sourceEl !== pacingScriptInput) pacingScriptInput.value = text;
+        renderTeleprompter();
+        updateReadEstimates();
+      }
+
+      studioScriptInput.addEventListener('input', (e) => syncScript(e.target.value, studioScriptInput));
+      localScriptInput.addEventListener('input', (e) => syncScript(e.target.value, localScriptInput));
+      pacingScriptInput.addEventListener('input', (e) => syncScript(e.target.value, pacingScriptInput));
+
+      document.getElementById('btn-toggle-cues').addEventListener('click', (e) => {
+        state.showCues = !state.showCues;
+        e.target.textContent = state.showCues ? '✨ Pacing Cues: ON' : '✨ Pacing Cues: OFF';
+        e.target.classList.toggle('btn-primary', state.showCues);
+        renderTeleprompter();
+      });
+
+      document.getElementById('btn-toggle-script').addEventListener('click', (e) => {
+        const hidden = studioScriptInput.classList.toggle('hidden');
+        e.target.textContent = hidden ? '✏️ Edit Script' : '✅ Done Editing';
+        if (!hidden) studioScriptInput.focus();
+      });
+
+      // =========================================================================
+      // 4. TAB 1: STUDIO RECORDER & WEB AUDIO FX RACK
+      // =========================================================================
+      const studioWave = document.getElementById('studio-wave');
+      const studioRecDot = document.getElementById('studio-rec-dot');
+      const studioRecTimer = document.getElementById('studio-rec-timer');
+      const studioLevelFill = document.getElementById('studio-level-fill');
+      const btnStudioRecord = document.getElementById('btn-studio-record');
+      const chkCountdown = document.getElementById('chk-countdown');
+      const takesList = document.getElementById('takes-list');
+      const takeCount = document.getElementById('take-count');
+      const activeTakeBadge = document.getElementById('active-take-badge');
+      const countdownOverlay = document.getElementById('countdown-overlay');
+      const countdownNum = document.getElementById('countdown-num');
+
+      function drawIdleWave(canvas) {
+        const dpr = window.devicePixelRatio || 1;
+        const rect = canvas.getBoundingClientRect();
+        if (!rect.width) return;
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const ctx = canvas.getContext('2d');
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.fillStyle = '#0e141f';
+        ctx.fillRect(0, 0, rect.width, rect.height);
+        ctx.strokeStyle = '#263247';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(0, rect.height / 2);
+        ctx.lineTo(rect.width, rect.height / 2);
+        ctx.stroke();
+      }
+
+      function startWaveVisualizer(canvas, analyser, meterEl) {
+        const data = new Uint8Array(analyser.fftSize);
+        let rafId = null;
+
+        function loop() {
+          rafId = requestAnimationFrame(loop);
+          const dpr = window.devicePixelRatio || 1;
+          const rect = canvas.getBoundingClientRect();
+          if (!rect.width) return;
+          if (canvas.width !== Math.round(rect.width * dpr)) {
+            canvas.width = Math.round(rect.width * dpr);
+            canvas.height = Math.round(rect.height * dpr);
+          }
+          const ctx = canvas.getContext('2d');
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          analyser.getByteTimeDomainData(data);
+
+          ctx.fillStyle = '#0e141f';
+          ctx.fillRect(0, 0, rect.width, rect.height);
+          ctx.lineWidth = 2.2;
+          ctx.strokeStyle = '#10b981';
+          ctx.beginPath();
+
+          let sumSq = 0;
+          const step = rect.width / data.length;
+          for (let i = 0; i < data.length; i++) {
+            const v = (data[i] - 128) / 128;
+            sumSq += v * v;
+            const y = (v * 0.85 + 0.5) * rect.height;
+            if (i === 0) ctx.moveTo(0, y);
+            else ctx.lineTo(i * step, y);
+          }
+          ctx.stroke();
+
+          const rms = Math.sqrt(sumSq / data.length);
+          meterEl.style.width = `${Math.min(100, Math.round(rms * 280))}%`;
+        }
+        loop();
+        return () => cancelAnimationFrame(rafId);
+      }
+
+      function runCountdown() {
+        return new Promise((resolve) => {
+          countdownOverlay.classList.add('show');
+          let n = 3;
+          countdownNum.textContent = n;
+          const id = setInterval(() => {
+            n--;
+            if (n <= 0) {
+              clearInterval(id);
+              countdownOverlay.classList.remove('show');
+              resolve();
+            } else {
+              countdownNum.textContent = n;
+            }
+          }, 700);
+        });
+      }
+
+      btnStudioRecord.addEventListener('click', async () => {
+        if (state.recording) {
+          state.recording = false;
+          clearInterval(state.recTimerId);
+          if (state.stopWave) state.stopWave();
+          if (state.recorder && state.recorder.state !== 'inactive') state.recorder.stop();
+          if (state.stream) state.stream.getTracks().forEach((t) => t.stop());
+          if (state.audioCtx) state.audioCtx.close().catch(() => {});
+          studioRecDot.classList.remove('live');
+          studioLevelFill.style.width = '0%';
+          btnStudioRecord.textContent = '● Start Recording Take';
+          btnStudioRecord.className = 'btn btn-danger btn-full';
+          drawIdleWave(studioWave);
+          return;
+        }
+
+        let stream;
+        try {
+          stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+        } catch (err) {
+          showToast('Microphone permission denied or unavailable.', 'error');
+          return;
+        }
+
+        if (chkCountdown.checked) await runCountdown();
+
+        state.stream = stream;
+        state.chunks = [];
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        state.audioCtx = new Ctx();
+        const src = state.audioCtx.createMediaStreamSource(stream);
+        const analyser = state.audioCtx.createAnalyser();
+        analyser.fftSize = 1024;
+        src.connect(analyser);
+
+        state.recorder = new MediaRecorder(stream);
+        state.recorder.ondataavailable = (e) => {
+          if (e.data.size > 0) state.chunks.push(e.data);
+        };
+        state.recorder.onstop = async () => {
+          const blob = new Blob(state.chunks, { type: state.recorder.mimeType || 'audio/webm' });
+          try {
+            const audioBuffer = await decodeBlob(blob);
+            const id = Date.now();
+            const num = state.takes.length + 1;
+            state.takes.unshift({ id, name: `Take #${num}`, duration: audioBuffer.duration, audioBuffer });
+            state.activeTakeId = id;
+            renderTakes();
+            showToast(`Take #${num} saved!`, 'success');
+          } catch (err) {
+            showToast('Failed to decode recorded audio.', 'error');
+          }
+        };
+
+        state.recorder.start();
+        state.recording = true;
+        state.recStart = Date.now();
+        studioRecTimer.textContent = '00:00';
+        studioRecDot.classList.add('live');
+        btnStudioRecord.textContent = '■ Stop Recording';
+        btnStudioRecord.className = 'btn btn-full';
+
+        state.recTimerId = setInterval(() => {
+          studioRecTimer.textContent = formatMMSS((Date.now() - state.recStart) / 1000);
+        }, 200);
+
+        state.stopWave = startWaveVisualizer(studioWave, analyser, studioLevelFill);
+      });
+
+      function getActiveTake() {
+        return state.takes.find((t) => t.id === state.activeTakeId) || null;
+      }
+
+      function renderTakes() {
+        takeCount.textContent = `${state.takes.length} take${state.takes.length === 1 ? '' : 's'}`;
+        const active = getActiveTake();
+        activeTakeBadge.textContent = active ? `${active.name} (${active.duration.toFixed(1)}s)` : 'No take selected';
+        activeTakeBadge.className = active ? 'badge badge-emerald' : 'badge';
+
+        if (!state.takes.length) {
+          takesList.innerHTML = '<div class="take-empty">No takes yet. Hit Record above to capture your intro!</div>';
+          return;
+        }
+
+        takesList.innerHTML = '';
+        state.takes.forEach((take) => {
+          const row = document.createElement('div');
+          row.className = `take-item ${take.id === state.activeTakeId ? 'selected' : ''}`;
+          row.innerHTML = `
+            <div style="display:flex; align-items:center; gap:8px;">
+              <strong>${take.name}</strong>
+              <span style="font-family:var(--font-mono); font-size:12px; color:var(--text-muted);">${take.duration.toFixed(1)}s</span>
+            </div>
+            <div class="flex-row" style="gap:6px;">
+              <button class="btn btn-sm" data-act="play" title="Play with FX">▶</button>
+              <button class="btn btn-sm" data-act="del" title="Delete">✕</button>
+            </div>
+          `;
+          row.addEventListener('click', (e) => {
+            const act = e.target.dataset.act;
+            if (act === 'del') {
+              state.takes = state.takes.filter((t) => t.id !== take.id);
+              if (state.activeTakeId === take.id) state.activeTakeId = state.takes[0]?.id || null;
+              renderTakes();
+              return;
+            }
+            state.activeTakeId = take.id;
+            renderTakes();
+            if (act === 'play') playActiveTakeWithFx();
+          });
+          takesList.appendChild(row);
+        });
+      }
+
+      // FX Presets & Sliders
+      const PRESETS = {
+        podcast:   { bass: 3.0,  presence: 4.0, air: 2.5, comp: 60, rate: 1.00, bitcrush: false },
+        youtuber:  { bass: 1.5,  presence: 5.5, air: 4.0, comp: 75, rate: 1.04, bitcrush: false },
+        narrator:  { bass: 6.0,  presence: 2.0, air: 1.0, comp: 55, rate: 0.90, bitcrush: false },
+        raw:       { bass: 0.0,  presence: 0.0, air: 0.0, comp: 0,  rate: 1.00, bitcrush: false },
+        retro8bit: { bass: -4.0, presence: 3.0, air: -5.0, comp: 50, rate: 1.00, bitcrush: true }
+      };
+
+      const fxBass = document.getElementById('fx-bass');
+      const fxPresence = document.getElementById('fx-presence');
+      const fxAir = document.getElementById('fx-air');
+      const fxComp = document.getElementById('fx-comp');
+      const fxRate = document.getElementById('fx-rate');
+      const presetBtns = document.querySelectorAll('.preset-btn');
+
+      function updateFxLabels() {
+        const fmtDb = (v) => `${v >= 0 ? '+' : ''}${v.toFixed(1)} dB`;
+        document.getElementById('val-bass').textContent = fmtDb(state.fx.bass);
+        document.getElementById('val-presence').textContent = fmtDb(state.fx.presence);
+        document.getElementById('val-air').textContent = fmtDb(state.fx.air);
+        document.getElementById('val-comp').textContent = `${state.fx.comp}%`;
+        document.getElementById('val-rate').textContent = `${state.fx.rate.toFixed(2)}x`;
+      }
+
+      function applyPreset(name) {
+        const p = PRESETS[name];
+        if (!p) return;
+        state.preset = name;
+        state.fx = { ...p };
+        fxBass.value = p.bass;
+        fxPresence.value = p.presence;
+        fxAir.value = p.air;
+        fxComp.value = p.comp;
+        fxRate.value = p.rate;
+        updateFxLabels();
+        presetBtns.forEach((b) => b.classList.toggle('active', b.dataset.preset === name));
+      }
+
+      presetBtns.forEach((b) => b.addEventListener('click', () => applyPreset(b.dataset.preset)));
+      fxBass.addEventListener('input', () => { state.fx.bass = parseFloat(fxBass.value); updateFxLabels(); });
+      fxPresence.addEventListener('input', () => { state.fx.presence = parseFloat(fxPresence.value); updateFxLabels(); });
+      fxAir.addEventListener('input', () => { state.fx.air = parseFloat(fxAir.value); updateFxLabels(); });
+      fxComp.addEventListener('input', () => { state.fx.comp = parseInt(fxComp.value, 10); updateFxLabels(); });
+      fxRate.addEventListener('input', () => { state.fx.rate = parseFloat(fxRate.value); updateFxLabels(); });
+
+      function buildFxChain(ctx, buffer, fx) {
+        let workBuf = buffer;
+        if (fx.bitcrush) {
+          workBuf = ctx.createBuffer(buffer.numberOfChannels, buffer.length, buffer.sampleRate);
+          const step = 5;
+          const levels = 28;
+          for (let c = 0; c < buffer.numberOfChannels; c++) {
+            const inp = buffer.getChannelData(c);
+            const out = workBuf.getChannelData(c);
+            let held = 0;
+            for (let i = 0; i < inp.length; i++) {
+              if (i % step === 0) held = Math.round(inp[i] * levels) / levels;
+              out[i] = held;
+            }
+          }
+        }
+
+        const src = ctx.createBufferSource();
+        src.buffer = workBuf;
+        src.playbackRate.value = fx.rate;
+
+        let node = src;
+
+        // Subtle rumble cut (except Natural Raw)
+        if (state.preset !== 'raw') {
+          const hp = ctx.createBiquadFilter();
+          hp.type = 'highpass';
+          hp.frequency.value = fx.bitcrush ? 260 : 75;
+          node.connect(hp);
+          node = hp;
+        }
+
+        // Bass (Low Shelf)
+        const low = ctx.createBiquadFilter();
+        low.type = 'lowshelf';
+        low.frequency.value = 160;
+        low.gain.value = fx.bass;
+        node.connect(low);
+        node = low;
+
+        // Presence (Peaking Mid)
+        const mid = ctx.createBiquadFilter();
+        mid.type = 'peaking';
+        mid.frequency.value = 3200;
+        mid.Q.value = 1.1;
+        mid.gain.value = fx.presence;
+        node.connect(mid);
+        node = mid;
+
+        // Air (High Shelf)
+        const high = ctx.createBiquadFilter();
+        high.type = 'highshelf';
+        high.frequency.value = 8500;
+        high.gain.value = fx.air;
+        node.connect(high);
+        node = high;
+
+        // Bandpass ceiling for 8-Bit Retro
+        if (fx.bitcrush) {
+          const lp = ctx.createBiquadFilter();
+          lp.type = 'lowpass';
+          lp.frequency.value = 3200;
+          node.connect(lp);
+          node = lp;
+        }
+
+        // Compressor
+        if (fx.comp > 0) {
+          const comp = ctx.createDynamicsCompressor();
+          const k = fx.comp / 100;
+          comp.threshold.value = -10 - k * 24;
+          comp.knee.value = 18;
+          comp.ratio.value = 2 + k * 8;
+          comp.attack.value = 0.005;
+          comp.release.value = 0.16;
+          node.connect(comp);
+          node = comp;
+
+          const gain = ctx.createGain();
+          gain.gain.value = 1 + k * 0.4;
+          node.connect(gain);
+          node = gain;
+        }
+
+        node.connect(ctx.destination);
+        return src;
+      }
+
+      const btnPlayFx = document.getElementById('btn-play-fx');
+      const btnStopFx = document.getElementById('btn-stop-fx');
+      const btnExportWav = document.getElementById('btn-export-wav');
+
+      function stopFxPreview() {
+        if (state.previewSrc) {
+          try { state.previewSrc.stop(); } catch (_) {}
+          state.previewSrc = null;
+        }
+        if (state.previewCtx) {
+          state.previewCtx.close().catch(() => {});
+          state.previewCtx = null;
+        }
+        btnStopFx.classList.add('hidden');
+      }
+
+      function playActiveTakeWithFx() {
+        const take = getActiveTake();
+        if (!take) {
+          showToast('Record and select a take first.', 'error');
+          return;
+        }
+        stopFxPreview();
+        const Ctx = window.AudioContext || window.webkitAudioContext;
+        const ctx = new Ctx();
+        state.previewCtx = ctx;
+        const src = buildFxChain(ctx, take.audioBuffer, state.fx);
+        state.previewSrc = src;
+        btnStopFx.classList.remove('hidden');
+        src.onended = stopFxPreview;
+        src.start(0);
+      }
+
+      btnPlayFx.addEventListener('click', playActiveTakeWithFx);
+      btnStopFx.addEventListener('click', stopFxPreview);
+
+      btnExportWav.addEventListener('click', async () => {
+        const take = getActiveTake();
+        if (!take) {
+          showToast('Record and select a take before exporting.', 'error');
+          return;
+        }
+        btnExportWav.disabled = true;
+        btnExportWav.textContent = '⏳ Rendering WAV...';
+        try {
+          const sr = take.audioBuffer.sampleRate;
+          const outLen = Math.ceil((take.audioBuffer.length / state.fx.rate) + sr * 0.2);
+          const offline = new OfflineAudioContext(take.audioBuffer.numberOfChannels, outLen, sr);
+          const src = buildFxChain(offline, take.audioBuffer, state.fx);
+          src.start(0);
+          const rendered = await offline.startRendering();
+          const wavBlob = encodeWAV(rendered);
+          const url = URL.createObjectURL(wavBlob);
+          const a = document.createElement('a');
+          a.href = url;
+          a.download = `voiceover-${state.preset}.wav`;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          setTimeout(() => URL.revokeObjectURL(url), 4000);
+          showToast(`Downloaded voiceover-${state.preset}.wav`, 'success');
+        } catch (err) {
+          showToast(`Export error: ${err.message}`, 'error');
+        } finally {
+          btnExportWav.disabled = false;
+          btnExportWav.textContent = '⬇ Export Studio WAV';
+        }
+      });
+
+      // =========================================================================
+      // 5. TAB 2: LOCAL AI CLONER (F5-TTS / XTTS-V2 / CUSTOM)
+      // =========================================================================
+      const refDropzone = document.getElementById('ref-dropzone');
+      const refFileInput = document.getElementById('ref-file-input');
+      const btnRefRecord = document.getElementById('btn-ref-record');
+      const refRecTimer = document.getElementById('ref-rec-timer');
+      const refPlayerWrap = document.getElementById('ref-player-wrap');
+      const refAudioPlayer = document.getElementById('ref-audio-player');
+      const refFilename = document.getElementById('ref-filename');
+      const refStatusBadge = document.getElementById('ref-status-badge');
+      const btnRefClear = document.getElementById('btn-ref-clear');
+      const refTranscript = document.getElementById('ref-transcript');
+
+      const localEngineSelect = document.getElementById('local-engine-select');
+      const localEndpointUrl = document.getElementById('local-endpoint-url');
+      const localApiStatus = document.getElementById('local-api-status');
+      const btnGenerateLocal = document.getElementById('btn-generate-local');
+      const btnDownloadLocal = document.getElementById('btn-download-local');
+      const localOutputWrap = document.getElementById('local-output-wrap');
+      const localOutputAudio = document.getElementById('local-output-audio');
+
+      function setRefSample(blob, name) {
+        state.refBlob = blob;
+        state.refName = name;
+        refAudioPlayer.src = URL.createObjectURL(blob);
+        refFilename.textContent = `${name} (${(blob.size / 1024).toFixed(1)} KB)`;
+        refPlayerWrap.classList.remove('hidden');
+        refStatusBadge.textContent = 'Sample ready';
+        refStatusBadge.className = 'badge badge-emerald';
+      }
+
+      refDropzone.addEventListener('click', () => refFileInput.click());
+      refDropzone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        refDropzone.classList.add('dragover');
+      });
+      refDropzone.addEventListener('dragleave', () => refDropzone.classList.remove('dragover'));
+      refDropzone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        refDropzone.classList.remove('dragover');
+        const file = e.dataTransfer.files[0];
+        if (file) {
+          setRefSample(file, file.name);
+          showToast(`Loaded "${file.name}"`, 'success');
+        }
+      });
+
+      refFileInput.addEventListener('change', (e) => {
+        const file = e.target.files[0];
+        if (file) {
+          setRefSample(file, file.name);
+          showToast(`Loaded "${file.name}"`, 'success');
+        }
+        e.target.value = '';
+      });
+
+      btnRefClear.addEventListener('click', () => {
+        state.refBlob = null;
+        refPlayerWrap.classList.add('hidden');
+        refStatusBadge.textContent = 'No sample loaded';
+        refStatusBadge.className = 'badge';
+        refRecTimer.textContent = '00:00';
+      });
+
+      btnRefRecord.addEventListener('click', async () => {
+        if (state.refRecording) {
+          state.refRecording = false;
+          clearInterval(state.refTimerId);
+          if (state.refRecorder && state.refRecorder.state !== 'inactive') state.refRecorder.stop();
+          if (state.refStream) state.refStream.getTracks().forEach((t) => t.stop());
+          btnRefRecord.textContent = '● Record 5–15s Reference';
+          btnRefRecord.className = 'btn btn-danger';
+          return;
+        }
+
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+          state.refStream = stream;
+          state.refChunks = [];
+          state.refRecorder = new MediaRecorder(stream);
+          state.refRecorder.ondataavailable = (e) => {
+            if (e.data.size > 0) state.refChunks.push(e.data);
+          };
+          state.refRecorder.onstop = async () => {
+            const raw = new Blob(state.refChunks, { type: state.refRecorder.mimeType || 'audio/webm' });
+            try {
+              const buf = await decodeBlob(raw);
+              setRefSample(encodeWAV(buf), 'mic-reference.wav');
+              showToast('Reference clip recorded & saved as WAV!', 'success');
+            } catch (_) {
+              setRefSample(raw, 'mic-reference.webm');
+            }
+          };
+          state.refRecorder.start();
+          state.refRecording = true;
+          state.refStart = Date.now();
+          refRecTimer.textContent = '00:00';
+          btnRefRecord.textContent = '■ Stop Reference';
+          btnRefRecord.className = 'btn';
+          state.refTimerId = setInterval(() => {
+            refRecTimer.textContent = formatMMSS((Date.now() - state.refStart) / 1000);
+          }, 250);
+        } catch (err) {
+          showToast('Microphone permission denied.', 'error');
+        }
+      });
+
+      localEngineSelect.addEventListener('change', () => {
+        const val = localEngineSelect.value;
+        if (val === 'f5tts') localEndpointUrl.value = 'http://127.0.0.1:7860';
+        else if (val === 'xtts') localEndpointUrl.value = 'http://127.0.0.1:7851';
+        else localEndpointUrl.value = 'http://127.0.0.1:8000/clone';
+      });
+
+      function setLocalStatus(msg, type = 'info') {
+        localApiStatus.className = `status-box show ${type}`;
+        localApiStatus.textContent = msg;
+      }
+
+      btnGenerateLocal.addEventListener('click', async () => {
+        const baseUrl = localEndpointUrl.value.trim().replace(/\/+$/, '');
+        const text = localScriptInput.value.trim();
+        const engine = localEngineSelect.value;
+
+        if (!state.refBlob) {
+          setLocalStatus('Please upload or record a 5–15 second reference voice clip first.', 'error');
+          return;
+        }
+        if (!text) {
+          setLocalStatus('Please enter a voiceover script.', 'error');
+          return;
+        }
+        if (!baseUrl) {
+          setLocalStatus('Please enter a valid local server URL.', 'error');
+          return;
+        }
+
+        btnGenerateLocal.disabled = true;
+        btnGenerateLocal.textContent = '⏳ Contacting Local Server...';
+        setLocalStatus(`Sending reference audio & script to ${baseUrl}...`, 'info');
+
+        try {
+          let audioBlob = null;
+
+          if (engine === 'f5tts') {
+            // Standard Gradio 4/5 upload + predict flow
+            const upForm = new FormData();
+            upForm.append('files', state.refBlob, state.refName);
+            const upRes = await fetch(`${baseUrl}/gradio_api/upload`, { method: 'POST', body: upForm });
+            if (!upRes.ok) throw new Error(`F5-TTS upload failed (HTTP ${upRes.status})`);
+            const uploadedPaths = await upRes.json();
+            const serverFilePath = Array.isArray(uploadedPaths) ? uploadedPaths[0] : uploadedPaths;
+
+            const callRes = await fetch(`${baseUrl}/gradio_api/call/basic_tts`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({
+                data: [
+                  { path: serverFilePath, orig_name: state.refName },
+                  refTranscript.value.trim(),
+                  text,
+                  false, // remove_silence
+                  0.15,  // cross_fade_duration
+                  1.0    // speed
+                ]
+              })
+            });
+            if (!callRes.ok) throw new Error(`F5-TTS call failed (HTTP ${callRes.status})`);
+            const { event_id } = await callRes.json();
+
+            const streamRes = await fetch(`${baseUrl}/gradio_api/call/basic_tts/${event_id}`);
+            const streamText = await streamRes.text();
+            const match = streamText.match(/"url"\s*:\s*"([^"]+)"/);
+            if (!match) throw new Error('Could not parse audio URL from F5-TTS response.');
+            const audioRes = await fetch(match[1]);
+            audioBlob = await audioRes.blob();
+          } else {
+            // AllTalk / Coqui XTTS-v2 or Custom Local Multipart POST
+            const form = new FormData();
+            form.append('text', text);
+            form.append('text_input', text);
+            form.append('reference_audio', state.refBlob, state.refName);
+            if (refTranscript.value.trim()) form.append('reference_text', refTranscript.value.trim());
+
+            const targetUrl = engine === 'xtts' ? `${baseUrl}/api/tts-generate` : baseUrl;
+            const res = await fetch(targetUrl, { method: 'POST', body: form });
+            if (!res.ok) throw new Error(`Local server returned HTTP ${res.status}`);
+
+            const contentType = res.headers.get('content-type') || '';
+            if (contentType.includes('application/json')) {
+              const json = await res.json();
+              const audioUrl = json.output_file_url || json.audio_url || json.url;
+              if (!audioUrl) throw new Error('Server returned JSON without an audio URL.');
+              const fullUrl = audioUrl.startsWith('http') ? audioUrl : `${baseUrl}${audioUrl.startsWith('/') ? '' : '/'}${audioUrl}`;
+              const audioRes = await fetch(fullUrl);
+              audioBlob = await audioRes.blob();
+            } else {
+              audioBlob = await res.blob();
+            }
+          }
+
+          if (state.localOutputUrl) URL.revokeObjectURL(state.localOutputUrl);
+          state.localOutputUrl = URL.createObjectURL(audioBlob);
+          localOutputAudio.src = state.localOutputUrl;
+          btnDownloadLocal.href = state.localOutputUrl;
+          btnDownloadLocal.classList.remove('hidden');
+          localOutputWrap.classList.remove('hidden');
+          localOutputAudio.play().catch(() => {});
+          setLocalStatus('Cloned voiceover generated locally!', 'success');
+          showToast('Local voiceover ready!', 'success');
+        } catch (err) {
+          const isNetErr = err.message.includes('Failed to fetch') || err.name === 'TypeError';
+          const helpMsg = isNetErr
+            ? `Could not connect to ${baseUrl}. Make sure your local F5-TTS or XTTS-v2 server is running (see the Quick Local Setup Guide below) and allows CORS.`
+            : `Local Server Error: ${err.message}`;
+          setLocalStatus(helpMsg, 'error');
+          showToast('Could not reach local server.', 'error');
+        } finally {
+          btnGenerateLocal.disabled = false;
+          btnGenerateLocal.textContent = '⚡ Generate Cloned Voice';
+        }
+      });
+
+      document.querySelectorAll('.copy-btn').forEach((btn) => {
+        btn.addEventListener('click', () => copyText(btn.dataset.copy));
+      });
+
+      // =========================================================================
+      // 6. TAB 3: PACING PREVIEW (WEB SPEECH API)
+      // =========================================================================
+      const ttsVoiceSelect = document.getElementById('tts-voice-select');
+      const ttsRate = document.getElementById('tts-rate');
+      const ttsPitch = document.getElementById('tts-pitch');
+      const btnTtsPlay = document.getElementById('btn-tts-play');
+      const btnTtsStop = document.getElementById('btn-tts-stop');
+      const pacingLiveTimer = document.getElementById('pacing-live-timer');
+
+      let sysVoices = [];
+
+      function populateVoices() {
+        if (!('speechSynthesis' in window)) {
+          ttsVoiceSelect.innerHTML = '<option value="">Web Speech API not supported</option>';
+          return;
+        }
+        sysVoices = window.speechSynthesis.getVoices();
+        if (!sysVoices.length) return;
+        ttsVoiceSelect.innerHTML = '';
+        sysVoices.forEach((v, idx) => {
+          const opt = document.createElement('option');
+          opt.value = idx;
+          opt.textContent = `${v.name} (${v.lang})`;
+          if (v.default) opt.selected = true;
+          ttsVoiceSelect.appendChild(opt);
+        });
+      }
+
+      if ('speechSynthesis' in window) {
+        populateVoices();
+        window.speechSynthesis.onvoiceschanged = populateVoices;
+      }
+
+      ttsRate.addEventListener('input', () => {
+        document.getElementById('val-tts-rate').textContent = `${parseFloat(ttsRate.value).toFixed(2)}x`;
+        updateReadEstimates();
+      });
+
+      ttsPitch.addEventListener('input', () => {
+        document.getElementById('val-tts-pitch').textContent = parseFloat(ttsPitch.value).toFixed(2);
+      });
+
+      function stopPacingTimer() {
+        clearInterval(state.ttsTimerId);
+        state.ttsTimerId = null;
+      }
+
+      btnTtsPlay.addEventListener('click', () => {
+        if (!('speechSynthesis' in window)) {
+          showToast('SpeechSynthesis not supported in this browser.', 'error');
+          return;
+        }
+        window.speechSynthesis.cancel();
+        stopPacingTimer();
+
+        const text = pacingScriptInput.value.trim();
+        if (!text) return;
+
+        const utter = new SpeechSynthesisUtterance(text);
+        const idx = parseInt(ttsVoiceSelect.value, 10);
+        if (!isNaN(idx) && sysVoices[idx]) utter.voice = sysVoices[idx];
+        utter.rate = parseFloat(ttsRate.value);
+        utter.pitch = parseFloat(ttsPitch.value);
+
+        utter.onstart = () => {
+          state.ttsStart = performance.now();
+          pacingLiveTimer.textContent = 'Live: 0.0s';
+          state.ttsTimerId = setInterval(() => {
+            const elapsed = (performance.now() - state.ttsStart) / 1000;
+            pacingLiveTimer.textContent = `Live: ${elapsed.toFixed(1)}s`;
+          }, 100);
+        };
+        utter.onend = stopPacingTimer;
+        utter.onerror = stopPacingTimer;
+
+        window.speechSynthesis.speak(utter);
+      });
+
+      btnTtsStop.addEventListener('click', () => {
+        if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+        stopPacingTimer();
+      });
+
+      // =========================================================================
+      // 7. INIT
+      // =========================================================================
+      syncScript(DEFAULT_SCRIPT, null);
+      updateFxLabels();
+      window.addEventListener('load', () => drawIdleWave(studioWave));
+      window.addEventListener('resize', () => {
+        if (!state.recording) drawIdleWave(studioWave);
+      });
+    })();
+  </script>
+</body>
+</html>

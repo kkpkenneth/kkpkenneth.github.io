@@ -73,31 +73,69 @@ const OVERWORLD_EGG_CRACK2_GRID = [
   "................"
 ];
 
+function getMapBiomeType(mapObj) {
+  if (!mapObj) return 'NONE';
+  const mapId = String(mapObj.id || (typeof state !== 'undefined' ? state.currentMapId : '') || '').toUpperCase();
+  const region = String(mapObj.region || '').toUpperCase();
+  const gridStr = Array.isArray(mapObj.rows) ? mapObj.rows.join('') : '';
+  const isAntarctica = region === 'ANTARCTICA' ||
+    (typeof ANTARCTICA_MAP_IDS !== 'undefined' && ANTARCTICA_MAP_IDS.has(mapId));
+
+  if (mapId === 'VILLAGE') return 'NONE';
+
+  // Specific Antarctic area overrides
+  if (isAntarctica) {
+    if (/EREBUS|VOLCANO/.test(mapId)) return 'SUNNY';
+    if (/DRAKE/.test(mapId)) return 'RAINY';
+    if (/WEDDELL/.test(mapId)) return 'FOGGY_MISTY';
+    if (/VOSTOK/.test(mapId)) return 'CLOUDY_PSYCHIC';
+    if (/MCMURDO|STATION|BASE/.test(mapId)) return 'THUNDERSTORM_ELECTRIC';
+    return 'SNOWY'; // PARADISE_BAY, ROSS, and all other Antarctic maps
+  }
+
+  // Check all explicit map IDs first so tile fallbacks (like water W or sand ~) never override them
+  if (/VOLCANO|CALDERA|VANUATU|SAVANNA|SPAIN|MEXICO|CUBA|JAMAICA|DOMINICAN_REPUBLIC/.test(mapId)) return 'SUNNY';
+  if (/DESERT|BADLANDS|NAMIBIA|AUSTRALIA|CHILE|MONGOLIA|SOUTH_AFRICA/.test(mapId)) return 'SANDSTORM';
+  if (/COAST|ABYSS|OCEAN|REEF|PORTUGAL|BAHAMAS|MOZAMBIQUE|ZAMBIA|TUVALU|SAMOA|FIJI|TONGA|SOLOMON|ECUADOR|URUGUAY/.test(mapId)) return 'RAINY';
+  if (/CLIFF|TUNDRA|TAIGA|CANADA|LESOTHO|NEW_ZEALAND|BOLIVIA|ARGENTINA/.test(mapId)) return 'SNOWY';
+  if (/TOWN|ZONE|HONG_KONG|NORTH_KOREA|BELGIUM|GERMANY|USA|SOUTH_KOREA|MACAU/.test(mapId)) return 'THUNDERSTORM_ELECTRIC';
+  if (/FOREST|PINES|JUNGLE|WOODS|SWAMP|IRELAND|NETHERLANDS|BOTSWANA|ESWATINI|PARAGUAY|TAIWAN|UK|FRANCE/.test(mapId)) return 'CLEAR_SKY_GRASSY';
+  if (/CAVE|SHRUBLAND|DISTRICT|PERU|HAITI/.test(mapId)) return 'CLOUDY_PSYCHIC';
+  if (/MOUNTAIN|LAKE|GEYSER|CHINA|ZIMBABWE|JAPAN/.test(mapId)) return 'FOGGY_MISTY';
+
+  // Tile-based fallback only if no explicit map ID matched
+  if (/[~]/.test(gridStr)) return 'SANDSTORM';
+  if (/[W9]/.test(gridStr)) return 'RAINY';
+  if (/I/.test(gridStr)) return 'SNOWY';
+  if (/L/.test(gridStr)) return 'CLEAR_SKY_GRASSY';
+
+  return 'NONE';
+}
+
 function getLocalizedStoneIdsForMap(mapObj) {
-  if (!mapObj || !Array.isArray(mapObj.rows)) return ['moon_stone', 'sun_stone', 'shiny_stone', 'kings_rock', 'linking_cord'];
-  const gridStr = mapObj.rows.join('');
-  const pool = new Set(['linking_cord']);
+  if (!mapObj || !Array.isArray(mapObj.rows)) return [];
+  const biomeType = getMapBiomeType(mapObj);
 
-  if (/[LCfy~7*]/.test(gridStr) || /VOLCANO|DESERT|SAVANNA|BADLANDS|SPAIN|MEXICO|NAMIBIA|AUSTRALIA|VANUATU|CHILE/.test(mapObj.id)) {
-    ['fire_stone', 'sun_stone', 'magmarizer', 'protector', 'auspicious_armor'].forEach(id => pool.add(id));
+  switch (biomeType) {
+    case 'SUNNY':
+      return ['fire_stone', 'magmarizer', 'auspicious_armor'];
+    case 'SANDSTORM':
+      return ['sun_stone', 'protector', 'razor_fang','dragon_scale'];
+    case 'RAINY':
+      return ['water_stone', 'deep_sea_tooth', 'deep_sea_scale', 'prism_scale', 'kings_rock', 'scroll_of_waters'];
+    case 'SNOWY':
+      return ['ice_stone', 'dawn_stone', 'razor_claw'];
+    case 'THUNDERSTORM_ELECTRIC':
+      return ['thunder_stone', 'metal_coat', 'electirizer', 'metal_alloy', 'gimmighoul_coin', 'linking_cord','leaders_crest'];
+    case 'CLEAR_SKY_GRASSY':
+      return ['leaf_stone', 'tart_apple', 'sweet_apple', 'syrupy_apple', 'strawberry_sweet', 'unremarkable_cup', 'peat_block'];
+    case 'CLOUDY_PSYCHIC':
+      return ['shiny_stone', 'whipped_dream', 'sachet','oval_stone', 'razor_fang', 'up_grade', 'dubious_disc'];
+    case 'FOGGY_MISTY':
+      return ['moon_stone', 'dusk_stone', 'reaper_cloth', 'black_augurite', 'cracked_pot', 'malicious_armor'];
+    default:
+      return [];
   }
-  if (/[WKBqo1345689]/.test(gridStr) || /COAST|ABYSS|OCEAN|REEF|PORTUGAL|BAHAMAS|MOZAMBIQUE|ZAMBIA|TUVALU|SAMOA|FIJI|TONGA|SOLOMON|ECUADOR|URUGUAY/.test(mapObj.id)) {
-    ['water_stone', 'deep_sea_tooth', 'deep_sea_scale', 'prism_scale', 'kings_rock', 'scroll_of_waters'].forEach(id => pool.add(id));
-  }
-  if (/[I]/.test(gridStr) || /CLIFF|TUNDRA|CANADA|LESOTHO|NEW_ZEALAND|BOLIVIA|ARGENTINA|PARADISE_BAY|DRAKE|WEDDELL|ROSS|VOSTOK/.test(mapObj.id)) {
-    ['ice_stone', 'dawn_stone', 'razor_claw'].forEach(id => pool.add(id));
-  }
-  if (/[VYXub!#]/.test(gridStr) || /TOWN|ZONE|BELGIUM|GERMANY|USA|SOUTH_KOREA|MACAU/.test(mapObj.id)) {
-    ['thunder_stone', 'metal_coat', 'up_grade', 'dubious_disc', 'electirizer', 'metal_alloy', 'gimmighoul_coin', 'leaders_crest'].forEach(id => pool.add(id));
-  }
-  if (/[TFJOmp20]/.test(gridStr) || /FOREST|JUNGLE|WOODS|SWAMP|IRELAND|NETHERLANDS|BOTSWANA|ESWATINI|NEW_ZEALAND|PARAGUAY|TAIWAN|UK|FRANCE/.test(mapObj.id)) {
-    ['leaf_stone', 'shiny_stone', 'oval_stone', 'whipped_dream', 'sachet', 'tart_apple', 'sweet_apple', 'syrupy_apple', 'strawberry_sweet', 'unremarkable_cup', 'peat_block'].forEach(id => pool.add(id));
-  }
-  if (/[RANQZr]/.test(gridStr) || /MOUNTAIN|CAVE|SHRUBLAND|DISTRICT|BADLANDS|CHINA|ZIMBABWE|PERU|HAITI|JAPAN/.test(mapObj.id)) {
-    ['moon_stone', 'dusk_stone', 'dragon_scale', 'reaper_cloth', 'razor_fang', 'black_augurite', 'cracked_pot', 'malicious_armor'].forEach(id => pool.add(id));
-  }
-
-  return Array.from(pool);
 }
 
 function spawnFloorItemsForCurrentMap() {
@@ -140,14 +178,17 @@ function spawnFloorItemsForCurrentMap() {
     ? preferredCoords
     : preferredCoords.concat(fallbackCoords);
 
-  const stonePool = FLOOR_ITEM_TYPES.filter(it => it.category === 'STONE' && localStoneIds.includes(it.id));
+  const stonePool = localStoneIds.length > 0
+    ? FLOOR_ITEM_TYPES.filter(it => it.category === 'STONE' && localStoneIds.includes(it.id))
+    : [];
   const berryPool = FLOOR_ITEM_TYPES.filter(it => it.category === 'BERRY');
 
   for (let i = 0; i < numItems && candidatePool.length > 0; i++) {
     const randIdx = Math.floor(Math.random() * candidatePool.length);
     const coord = candidatePool.splice(randIdx, 1)[0];
-    const isStone = Math.random() < 0.48 && stonePool.length > 0;
-    const pool = isStone ? stonePool : berryPool;
+    const isStone = stonePool.length > 0 && berryPool.length > 0 ? (Math.random() < 0.48) : (stonePool.length > 0);
+    const pool = isStone ? stonePool : (berryPool.length > 0 ? berryPool : stonePool);
+    if (!pool || pool.length === 0) continue;
     const chosenItem = pool[Math.floor(Math.random() * pool.length)];
 
     state.floorItems.push({

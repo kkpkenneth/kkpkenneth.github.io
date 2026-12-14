@@ -144,7 +144,12 @@ function handleTwoStepLegendaryInteraction(npcObj, rawMonId) {
 }
 
 function interactWithFacingNPC() {
-  if (state.screen !== 'OVERWORLD' || state.busy || state.playerWorld.isStepping) return;
+  if (state.screen !== 'OVERWORLD') return;
+  if (state.pendingWalkEvo) {
+    triggerPendingWalkEvolution();
+    return;
+  }
+  if (state.busy || state.walkEvoAnim || state.playerWorld.isStepping) return;
 
   const { tx, ty } = getFacingTileCoords();
   const pCur = state.playerWorld;
@@ -327,9 +332,16 @@ function updateOverworldHUD() {
     const eggHud = (state.eggWorld && state.eggWorld.active)
       ? ` - EGG: ${state.eggWorld.steps}/${state.eggWorld.maxSteps}`
       : '';
+    const activePartner = (typeof getActivePlayer === 'function') ? getActivePlayer() : null;
+    const walkReq = (activePartner && typeof getWalkEvolutionRequirement === 'function')
+      ? getWalkEvolutionRequirement(activePartner.id)
+      : null;
+    const walkHud = walkReq
+      ? ` - WALK EVO: ${activePartner.evoSteps || 0}/${walkReq.stepsNeeded}`
+      : '';
     const isWildTile = (tile === 'G' || tile === 'M' || tile === '~');
     const terrainLabel = tile === 'W' ? 'SURFING' : (isWildTile ? 'WILD HABITAT' : 'SAFE PATH');
-    coordsText.innerHTML = `AREA: ${mapObj.name}${starHtml} - POS: (${gridX}, ${gridY}) - ITEMS: ${itemsLeft}${eggHud} - ${terrainLabel}`;
+    coordsText.innerHTML = `AREA: ${mapObj.name}${starHtml} - POS: (${gridX}, ${gridY}) - ITEMS: ${itemsLeft}${eggHud}${walkHud} - ${terrainLabel}`;
   }
   if (zoneName) {
     zoneName.innerHTML = `${mapObj.name}${starHtml}`;
@@ -401,7 +413,7 @@ function updateOverworldHUD() {
 function initiateOneBlockStep(dir) {
   const now = performance.now();
   const p = state.playerWorld;
-  if (state.busy || state.screen !== 'OVERWORLD' || p.isStepping) return;
+  if (state.busy || state.walkEvoAnim || state.screen !== 'OVERWORLD' || p.isStepping) return;
   if (now - p.lastStepEndTime < p.stepPauseMs) return;
 
   const prevX = p.gridX;
@@ -550,6 +562,18 @@ function onSingleBlockStepLanded() {
     }
   }
 
+  if (typeof recordWalkStepAndCheckEvolution === 'function' && typeof getActivePlayer === 'function') {
+    const activePartner = getActivePlayer();
+    const walkEvo = recordWalkStepAndCheckEvolution(activePartner, 1);
+    if (walkEvo) {
+      updateOverworldHUD();
+      if (walkEvo.ready) {
+        startOverworldWalkEvolutionAnimation(activePartner, walkEvo.req.to);
+        return;
+      }
+    }
+  }
+
   if (tile === 'G' || tile === 'M' || tile === '~') {
     sfx.stepGrass();
     p.stepsSinceBattle++;
@@ -601,7 +625,7 @@ function overworldRenderLoop(now) {
         p.lastStepEndTime = now;
         onSingleBlockStepLanded();
       }
-    } else if (!state.busy) {
+    } else if (!state.busy && !state.walkEvoAnim) {
       if (state.keysHeld['ArrowUp'] || state.keysHeld['KeyW'] || state.keysHeld['up']) initiateOneBlockStep('up');
       else if (state.keysHeld['ArrowDown'] || state.keysHeld['KeyS'] || state.keysHeld['down']) initiateOneBlockStep('down');
       else if (state.keysHeld['ArrowLeft'] || state.keysHeld['KeyA'] || state.keysHeld['left']) initiateOneBlockStep('left');
@@ -638,7 +662,7 @@ function enterOverworldFromTitle() {
 }
 
 function updateRoamingOverworldPokemon(now) {
-  if (typeof getCurrentMap !== 'function' || state.screen !== 'OVERWORLD' || state.busy) return;
+  if (typeof getCurrentMap !== 'function' || state.screen !== 'OVERWORLD' || state.busy || state.walkEvoAnim) return;
   const mapObj = getCurrentMap();
   if (!mapObj) return;
 
@@ -734,4 +758,108 @@ function updateRoamingOverworldPokemon(now) {
       npc._nextRoamAt = now + 1800 + Math.random() * 1800;
     }
   });
+}
+
+function startOverworldWalkEvolutionAnimation(playerMon, targetSpeciesId) {
+  if (!playerMon || !targetSpeciesId) return;
+
+  // Pause overworld movement and wait for SPACE / A button
+  state.walkEvoAnim = true;
+  state.keysHeld = {};
+  if (state.playerWorld) state.playerWorld.isStepping = false;
+
+  state.pendingWalkEvo = {
+    mon: playerMon,
+    oldId: playerMon.id,
+    oldName: playerMon.name,
+    targetSpeciesId: targetSpeciesId
+  };
+
+  if (typeof sfx !== 'undefined' && typeof sfx.blip === 'function') {
+    sfx.blip();
+  }
+
+  const promptEl = document.getElementById('npcPromptBanner');
+  if (promptEl) {
+    promptEl.textContent = 'PRESS [SPACE] OR [A] TO EVOLVE!';
+    promptEl.classList.remove('hidden');
+  }
+
+  setOverworldDialogue(
+    `Look! ${playerMon.name} is evolving! [Press SPACE or A to continue]`,
+    'EVOLUTION!',
+    'PRESS SPACE'
+  );
+}
+
+function triggerPendingWalkEvolution() {
+  const pending = state.pendingWalkEvo;
+  if (!pending) return;
+  state.pendingWalkEvo = null;
+
+  const { mon: playerMon, oldId, oldName, targetSpeciesId } = pending;
+  state.busy = true;
+  state.walkEvoAnim = true;
+  state.keysHeld = {};
+
+  const promptEl = document.getElementById('npcPromptBanner');
+  if (promptEl) promptEl.classList.add('hidden');
+
+  if (typeof sfx !== 'undefined') {
+    if (typeof sfx.transformEffect === 'function') sfx.transformEffect();
+    else if (typeof sfx.blip === 'function') sfx.blip();
+  }
+
+  setOverworldDialogue(
+    `${oldName} is evolving...`,
+    'EVOLUTION!',
+    'WALK EVOLUTION'
+  );
+
+  // Overworld partner animation: accelerating sprite swap + hop bounce directly on the map
+  const totalDurationMs = 1600;
+  const startTime = performance.now();
+  let stepCount = 0;
+
+  function runOverworldEvoFrame() {
+    state.busy = true;
+    state.keysHeld = {};
+    const elapsed = performance.now() - startTime;
+
+    if (elapsed < totalDurationMs) {
+      stepCount++;
+      const progress = elapsed / totalDurationMs;
+      const showNew = (stepCount % 2 === 0);
+      playerMon.id = showNew ? targetSpeciesId : oldId;
+      if (state.partnerWorld) {
+        state.partnerWorld.hopOffsetY = (stepCount % 2 === 0) ? -6 : 0;
+      }
+      const nextDelay = Math.max(60, Math.round(220 - progress * 160));
+      setTimeout(runOverworldEvoFrame, nextDelay);
+      return;
+    }
+
+    // Restore oldId briefly so evolveMonsterInstance performs the full clean evolution
+    playerMon.id = oldId;
+    if (state.partnerWorld) state.partnerWorld.hopOffsetY = 0;
+
+    const evoMsg = evolveMonsterInstance(playerMon, targetSpeciesId);
+    if (typeof syncAllUI === 'function') syncAllUI();
+    updateOverworldHUD();
+    if (typeof saveGameProgress === 'function') saveGameProgress();
+
+    if (typeof sfx !== 'undefined' && typeof sfx.pokemonCry === 'function') {
+      setTimeout(() => sfx.pokemonCry(playerMon.name), 200);
+    }
+
+    setOverworldDialogue(evoMsg, 'EVOLUTION!', playerMon.name);
+
+    // Brief celebration pause before resuming overworld movement
+    setTimeout(() => {
+      state.walkEvoAnim = false;
+      state.busy = false;
+    }, 900);
+  }
+
+  runOverworldEvoFrame();
 }

@@ -270,6 +270,9 @@ function clearAreaLegendaryStateOnTransit() {
 // Moves every Ultra Beast & Paradox Pokemon in the current map to a fresh random walkable tile on entry
 function randomizeRespawningBossLocationsForCurrentMap() {
   const mapObj = getCurrentMap();
+  if (mapObj && typeof rollSpecialWeatherForCurrentMap === 'function') {
+    rollSpecialWeatherForCurrentMap(mapObj);
+  }
   if (!mapObj || !Array.isArray(mapObj.npcs)) return;
 
   const bossNpcs = mapObj.npcs.filter(npc => isRespawningBossNPC(npc));
@@ -453,32 +456,37 @@ function isPortalTileOnCurrentMap(col, row) {
 function drawPortalOnCanvas(ctx, animTick) {
   if (!state) return;
   const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY']);
-  if (!portalHubs.has(state.currentMapId)) return;
-  if (state.currentMapId === 'VILLAGE' && !isPortalUnlocked()) return;
+  const showPortal = portalHubs.has(state.currentMapId) && !(state.currentMapId === 'VILLAGE' && !isPortalUnlocked());
 
-  const px = 13 * TILE_SIZE;
-  const py = 9 * TILE_SIZE;
-  const size = TILE_SIZE * 2;
-  const pulse = Math.sin(animTick / 180) * 3;
+  if (showPortal) {
+    const px = 13 * TILE_SIZE;
+    const py = 9 * TILE_SIZE;
+    const size = TILE_SIZE * 2;
+    const pulse = Math.sin(animTick / 180) * 3;
 
-  ctx.save();
-  ctx.fillStyle = '#1e1b4b';
-  ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
+    ctx.save();
+    ctx.fillStyle = '#1e1b4b';
+    ctx.fillRect(px + 2, py + 2, size - 4, size - 4);
 
-  ctx.strokeStyle = '#a855f7';
-  ctx.lineWidth = 3;
-  ctx.strokeRect(px + 4, py + 4, size - 8, size - 8);
+    ctx.strokeStyle = '#a855f7';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(px + 4, py + 4, size - 8, size - 8);
 
-  ctx.fillStyle = '#7e22ce';
-  ctx.fillRect(px + 8, py + 8, size - 16, size - 16);
+    ctx.fillStyle = '#7e22ce';
+    ctx.fillRect(px + 8, py + 8, size - 16, size - 16);
 
-  ctx.fillStyle = '#38bdf8';
-  ctx.fillRect(px + 14 - pulse, py + 14 - pulse, size - 28 + pulse * 2, size - 28 + pulse * 2);
+    ctx.fillStyle = '#38bdf8';
+    ctx.fillRect(px + 14 - pulse, py + 14 - pulse, size - 28 + pulse * 2, size - 28 + pulse * 2);
 
-  ctx.fillStyle = '#f8fafc';
-  ctx.fillRect(px + 24, py + 24, size - 48, size - 48);
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(px + 24, py + 24, size - 48, size - 48);
 
-  ctx.restore();
+    ctx.restore();
+  }
+
+  if (typeof drawSpecialWeatherOverlayOnCanvas === 'function') {
+    drawSpecialWeatherOverlayOnCanvas(ctx, animTick);
+  }
 }
 
 function getAreaCompletionStatus(mapObj) {
@@ -641,4 +649,555 @@ window.getWorldCompletionStatus = getWorldCompletionStatus;
 
 function isAreaPokedexComplete(mapObj) {
   return getAreaCompletionStatus(mapObj).tier === 'GOLD';
+}
+
+/********************************************************************
+ * SPECIAL REGIONAL WEATHER SYSTEM (20% CHANCE PER MAP ENTRY)
+ * - 8-Bit 16x16 Weather Logos (Zero Emojis)
+ * - Overworld Canvas Weather Particle & Tint Animations
+ * - Location Name + 8-Bit Weather Logo Banner (Fades Left after 5s)
+ ********************************************************************/
+const SPECIAL_WEATHER_CHANCE = 0.2; // 1/5 (20%) chance
+
+const WEATHER_META = {
+  NORMAL: {
+    label: 'NORMAL',
+    accent: '#94a3b8',
+    palette: { s: '#7dd3fc', c: '#f8fafc', l: '#e2e8f0', y: '#fde047' },
+    grid: [
+      "................",
+      ".........yy.....",
+      "........yyyy....",
+      "........yyyy....",
+      ".....ccccyy.....",
+      "...ccccccccc....",
+      "..ccccccccccc...",
+      ".ccccccccccccc..",
+      ".cclllllllllcc..",
+      "..lllllllllll...",
+      "................",
+      "...ssss..ssss...",
+      "......ssss......",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  SUNNY: {
+    label: 'SUNNY',
+    accent: '#f59e0b',
+    palette: { y: '#facc15', o: '#f97316', w: '#fef08a' },
+    grid: [
+      ".......yy.......",
+      "..y....yy....y..",
+      "...y........y...",
+      ".....yyyyyy.....",
+      "....yywwwwyy....",
+      "...yywwwwwwyy...",
+      ".y.ywwyyyywwy.y.",
+      "yy.ywwyyyywwy.yy",
+      "...ywwyyyywwy...",
+      "....yywwwwyy....",
+      ".....yyyyyy.....",
+      "...o........o...",
+      "..o....oo....o..",
+      ".......oo.......",
+      "................",
+      "................"
+    ]
+  },
+  SANDSTORM: {
+    label: 'SANDSTORM',
+    accent: '#d97706',
+    palette: { s: '#fbbf24', d: '#b45309', l: '#fde68a' },
+    grid: [
+      "................",
+      "....llllllll....",
+      "..llssssssssll..",
+      ".lssddddddddssl.",
+      "..dd........dd..",
+      "....ssssssss....",
+      "..ssllllllllss..",
+      ".sll........dds.",
+      "....dddddddd....",
+      "..ddssssssssdd..",
+      ".dss........lld.",
+      "....llllllll....",
+      "......ssss......",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  RAINY: {
+    label: 'RAINY',
+    accent: '#0284c7',
+    palette: { c: '#cbd5e1', g: '#64748b', b: '#38bdf8', d: '#0284c7' },
+    grid: [
+      "................",
+      ".....cccccc.....",
+      "...cccccccccc...",
+      "..cccccccccccc..",
+      "..ccggggggggcc..",
+      "...gggggggggg...",
+      "................",
+      "...b....b....b..",
+      "..bd...bd...bd..",
+      "..d....d....d...",
+      ".....b....b.....",
+      "....bd...bd.....",
+      "....d....d......",
+      "..b....b....b...",
+      ".bd...bd...bd...",
+      "................"
+    ]
+  },
+  SNOWY: {
+    label: 'SNOWY',
+    accent: '#38bdf8',
+    palette: { w: '#ffffff', c: '#bae6fd', b: '#38bdf8' },
+    grid: [
+      ".......ww.......",
+      "......cwwc......",
+      "..w....ww....w..",
+      "...w..cwwc..w...",
+      "....w..ww..w....",
+      "..c..wwwwww..c..",
+      ".cwwwwbbbbwwwwc.",
+      "wwwwwwbbbbwwwwww",
+      ".cwwwwbbbbwwwwc.",
+      "..c..wwwwww..c..",
+      "....w..ww..w....",
+      "...w..cwwc..w...",
+      "..w....ww....w..",
+      "......cwwc......",
+      ".......ww.......",
+      "................"
+    ]
+  },
+  THUNDERSTORM_ELECTRIC: {
+    label: 'THUNDERSTORM',
+    accent: '#eab308',
+    palette: { g: '#475569', d: '#1e293b', y: '#facc15', w: '#fef9c3' },
+    grid: [
+      ".....gggggg.....",
+      "...gggggggggg...",
+      "..ggddddddddgg..",
+      "..dddddddddddd..",
+      "......yyyy......",
+      ".....yywwy......",
+      "....yywwy.......",
+      "...yyyyyyyyy....",
+      ".......yywwy....",
+      "......yywwy.....",
+      ".....yywwy......",
+      "....yywwy.......",
+      "...yyyyy........",
+      "..yyy...........",
+      "................",
+      "................"
+    ]
+  },
+  CLEAR_SKY_GRASSY: {
+    label: 'GRASSY TERRAIN',
+    accent: '#22c55e',
+    palette: { g: '#22c55e', d: '#15803d', l: '#86efac', y: '#fef08a' },
+    grid: [
+      ".........y......",
+      "........yyy.....",
+      ".........y......",
+      "......gggggg....",
+      "....ggllllgggg..",
+      "...ggllggggddgg.",
+      "..gglgggggdddg..",
+      "..ggggggddddgg..",
+      "..ggggdddddgg...",
+      "...ggddddggg....",
+      "...ddgggg.......",
+      "..dd............",
+      ".dd....y........",
+      "......yyy.......",
+      ".......y........",
+      "................"
+    ]
+  },
+  CLOUDY_PSYCHIC: {
+    label: 'PSYCHIC TERRAIN',
+    accent: '#ec4899',
+    palette: { p: '#c084fc', m: '#ec4899', w: '#fdf4ff', d: '#7e22ce' },
+    grid: [
+      "................",
+      ".....pppppp.....",
+      "...ppmmmmmmpp...",
+      "..pmmwwwwwwmmp..",
+      ".pmwwppppppwwmp.",
+      ".pmwppddddppwmp.",
+      ".pmwpddwwddpwmp.",
+      ".pmwpddwwddpwmp.",
+      ".pmwppddddppwmp.",
+      ".pmwwppppppwwmp.",
+      "..pmmwwwwwwmmp..",
+      "...ppmmmmmmpp...",
+      ".....pppppp.....",
+      "................",
+      "................",
+      "................"
+    ]
+  },
+  FOGGY_MISTY: {
+    label: 'MISTY TERRAIN',
+    accent: '#a855f7',
+    palette: { w: '#f8fafc', l: '#e9d5ff', p: '#c084fc', m: '#f472b6' },
+    grid: [
+      "................",
+      "....wwwwwwww....",
+      "..wwllllllllww..",
+      "................",
+      ".llllllllllllll.",
+      "...pppppppppp...",
+      "................",
+      "....mmmmmmmm....",
+      "..mmwwwwwwwwmm..",
+      "................",
+      ".pppppppppppppp.",
+      "...llllllllll...",
+      "................",
+      ".....wwwwww.....",
+      "................",
+      "................"
+    ]
+  }
+};
+
+let _locationBannerHideTimer = null;
+let _lastBannerMapId = null;
+
+function getOverworldWeatherBiomeType(mapObj) {
+  if (!mapObj) return 'NONE';
+  if (typeof getMapBiomeType === 'function') {
+    return getMapBiomeType(mapObj);
+  }
+  const mapId = String(mapObj.id || (typeof state !== 'undefined' ? state.currentMapId : '') || '').toUpperCase();
+  const region = String(mapObj.region || '').toUpperCase();
+  const gridStr = Array.isArray(mapObj.rows) ? mapObj.rows.join('') : '';
+  const isAntarctica = region === 'ANTARCTICA' ||
+    (typeof ANTARCTICA_MAP_IDS !== 'undefined' && ANTARCTICA_MAP_IDS.has(mapId));
+
+  if (mapId === 'VILLAGE') return 'NONE';
+
+  if (isAntarctica) {
+    if (/EREBUS|VOLCANO/.test(mapId)) return 'SUNNY';
+    if (/DRAKE/.test(mapId)) return 'RAINY';
+    if (/WEDDELL/.test(mapId)) return 'FOGGY_MISTY';
+    if (/VOSTOK/.test(mapId)) return 'CLOUDY_PSYCHIC';
+    if (/MCMURDO|STATION|BASE/.test(mapId)) return 'THUNDERSTORM_ELECTRIC';
+    return 'SNOWY';
+  }
+
+  // Check all explicit map IDs first so tile fallbacks (like water W or sand ~) never override them
+  if (/VOLCANO|CALDERA|VANUATU|SAVANNA|SPAIN|MEXICO|CUBA|JAMAICA|DOMINICAN_REPUBLIC/.test(mapId)) return 'SUNNY';
+  if (/DESERT|BADLANDS|NAMIBIA|AUSTRALIA|CHILE|MONGOLIA|SOUTH_AFRICA/.test(mapId)) return 'SANDSTORM';
+  if (/COAST|ABYSS|OCEAN|REEF|PORTUGAL|BAHAMAS|MOZAMBIQUE|ZAMBIA|TUVALU|SAMOA|FIJI|TONGA|SOLOMON|ECUADOR|URUGUAY/.test(mapId)) return 'RAINY';
+  if (/CLIFF|TUNDRA|TAIGA|CANADA|LESOTHO|NEW_ZEALAND|BOLIVIA|ARGENTINA/.test(mapId)) return 'SNOWY';
+  if (/TOWN|ZONE|HONG_KONG|NORTH_KOREA|BELGIUM|GERMANY|USA|SOUTH_KOREA|MACAU/.test(mapId)) return 'THUNDERSTORM_ELECTRIC';
+  if (/FOREST|PINES|JUNGLE|WOODS|SWAMP|IRELAND|NETHERLANDS|BOTSWANA|ESWATINI|PARAGUAY|TAIWAN|UK|FRANCE/.test(mapId)) return 'CLEAR_SKY_GRASSY';
+  if (/CAVE|SHRUBLAND|DISTRICT|PERU|HAITI/.test(mapId)) return 'CLOUDY_PSYCHIC';
+  if (/MOUNTAIN|LAKE|GEYSER|CHINA|ZIMBABWE|JAPAN/.test(mapId)) return 'FOGGY_MISTY';
+
+  // Tile-based fallback only if no explicit map ID matched
+  if (/[~]/.test(gridStr)) return 'SANDSTORM';
+  if (/[W9]/.test(gridStr)) return 'RAINY';
+  if (/I/.test(gridStr)) return 'SNOWY';
+  if (/L/.test(gridStr)) return 'CLEAR_SKY_GRASSY';
+
+  return 'NONE';
+}
+
+function rollSpecialWeatherForCurrentMap(mapObj) {
+  if (typeof state === 'undefined') return null;
+  if (!mapObj) {
+    state.activeSpecialWeather = null;
+    return null;
+  }
+  const biomeType = getOverworldWeatherBiomeType(mapObj);
+  if (!biomeType || biomeType === 'NONE' || !WEATHER_META[biomeType]) {
+    state.activeSpecialWeather = null;
+  } else {
+    state.activeSpecialWeather = (Math.random() < SPECIAL_WEATHER_CHANCE) ? biomeType : null;
+  }
+  showLocationBannerWithWeather(mapObj, state.activeSpecialWeather, true);
+  return state.activeSpecialWeather;
+}
+
+function renderWeatherLogoCanvas(weatherKey, size = 18) {
+  const key = (weatherKey && WEATHER_META[weatherKey]) ? weatherKey : 'NORMAL';
+  const meta = WEATHER_META[key];
+  if (!meta) return null;
+  const cvs = document.createElement('canvas');
+  cvs.width = size;
+  cvs.height = size;
+  cvs.style.width = `${size}px`;
+  cvs.style.height = `${size}px`;
+  cvs.style.imageRendering = 'pixelated';
+  cvs.style.display = 'inline-block';
+  cvs.style.flexShrink = '0';
+
+  const ctx = cvs.getContext('2d');
+  const scale = size / 16;
+  for (let r = 0; r < 16; r++) {
+    const row = meta.grid[r] || '';
+    for (let c = 0; c < 16; c++) {
+      const ch = row.charAt(c);
+      if (ch && ch !== '.' && meta.palette[ch]) {
+        ctx.fillStyle = meta.palette[ch];
+        ctx.fillRect(Math.floor(c * scale), Math.floor(r * scale), Math.ceil(scale), Math.ceil(scale));
+      }
+    }
+  }
+  return cvs;
+}
+
+function findExistingLocationLabelElement(areaName) {
+  if (typeof document === 'undefined') return null;
+
+  const knownIds = [
+    'overworldAreaName',
+    'overworldMapName',
+    'overworldLocationName',
+    'hudAreaName',
+    'areaNameText',
+    'mapNameText',
+    'currentAreaName',
+    'locationName'
+  ];
+  for (const id of knownIds) {
+    const el = document.getElementById(id);
+    if (el) return el;
+  }
+
+  if (!areaName) return null;
+  const target = areaName.toLowerCase();
+  const candidates = document.querySelectorAll('h1, h2, h3, span, div, p');
+  for (const el of candidates) {
+    if (el.id === 'overworldWeatherLogo' || el.closest('#worldMapModal') || el.closest('#overworldDexModal')) continue;
+    const rawText = (el.textContent || '').replace(/\*/g, '').trim().toLowerCase();
+    if (!rawText) continue;
+    if (rawText === target || rawText === `${target} *` || (rawText.startsWith(target) && rawText.length <= target.length + 12)) {
+      const childMatch = Array.from(el.children).some(ch => {
+        const ct = (ch.textContent || '').replace(/\*/g, '').trim().toLowerCase();
+        return ct === target || ct.startsWith(target);
+      });
+      if (!childMatch) return el;
+    }
+  }
+  return null;
+}
+
+function getWholeLocationLabelContainer(labelEl) {
+  if (!labelEl) return null;
+  // Climb to the enclosing pill/badge/box container if it only wraps the location label
+  let cur = labelEl;
+  for (let i = 0; i < 2; i++) {
+    const parent = cur.parentElement;
+    if (!parent || parent === document.body || parent.id === 'overworldView') break;
+    const tag = parent.tagName;
+    if (tag === 'HEADER' || tag === 'MAIN' || tag === 'SECTION') break;
+    // Stop if parent holds other HUD controls like buttons or inputs
+    if (parent.querySelector('button, input, canvas:not(#overworldWeatherLogo)')) break;
+    cur = parent;
+  }
+  return cur;
+}
+
+function showLocationBannerWithWeather(mapObj, weatherKey, forceResetTimer = false) {
+  if (typeof document === 'undefined' || !mapObj) return;
+
+  // Remove any previously injected extra banner if present
+  const extraBanner = document.getElementById('overworldLocationBanner');
+  if (extraBanner) extraBanner.remove();
+
+  const areaName = (mapObj.name || mapObj.id || '').replace(/\s*\([^)]*\)\s*/g, '').trim();
+  const labelEl = findExistingLocationLabelElement(areaName);
+  if (!labelEl) return;
+
+  const wholeLabel = getWholeLocationLabelContainer(labelEl) || labelEl;
+
+  // Remove any old weather logo before re-attaching
+  const oldLogo = document.getElementById('overworldWeatherLogo');
+  if (oldLogo) oldLogo.remove();
+
+  // Always attach an 8-bit weather logo (special weather or NORMAL)
+  const effectiveKey = (weatherKey && WEATHER_META[weatherKey]) ? weatherKey : 'NORMAL';
+  const meta = WEATHER_META[effectiveKey];
+  const logoCanvas = renderWeatherLogoCanvas(effectiveKey, 16);
+  if (logoCanvas) {
+    logoCanvas.id = 'overworldWeatherLogo';
+    logoCanvas.title = meta ? meta.label : 'NORMAL';
+    logoCanvas.style.marginLeft = '6px';
+    logoCanvas.style.verticalAlign = 'middle';
+    labelEl.appendChild(logoCanvas);
+  }
+
+  const mapKey = String(mapObj.id || areaName);
+  const isNewMap = forceResetTimer || _lastBannerMapId !== mapKey;
+  _lastBannerMapId = mapKey;
+
+  if (isNewMap) {
+    wholeLabel.style.transition = 'opacity 0.6s ease, transform 0.6s ease';
+    wholeLabel.style.opacity = '1';
+    wholeLabel.style.transform = 'translateX(0px)';
+    wholeLabel.style.visibility = 'visible';
+
+    if (_locationBannerHideTimer) {
+      clearTimeout(_locationBannerHideTimer);
+    }
+    // Slide and fade the whole location label away to the left after 5 seconds
+    _locationBannerHideTimer = setTimeout(() => {
+      wholeLabel.style.opacity = '0';
+      wholeLabel.style.transform = 'translateX(-120%)';
+    }, 5000);
+  }
+}
+
+// Keep the 8-bit weather logo attached after updateOverworldHUD() refreshes the existing location label
+(function attachWeatherHudHook() {
+  if (typeof window === 'undefined' || window._weatherHudHookInstalled) return;
+  window._weatherHudHookInstalled = true;
+
+  const install = () => {
+    if (typeof window.updateOverworldHUD === 'function' && !window.updateOverworldHUD._weatherWrapped) {
+      const origHud = window.updateOverworldHUD;
+      const wrappedHud = function (...args) {
+        const res = origHud.apply(this, args);
+        if (typeof getCurrentMap === 'function' && typeof state !== 'undefined') {
+          const mapObj = getCurrentMap();
+          if (mapObj) {
+            showLocationBannerWithWeather(mapObj, state.activeSpecialWeather || null, false);
+          }
+        }
+        return res;
+      };
+      wrappedHud._weatherWrapped = true;
+      window.updateOverworldHUD = wrappedHud;
+    }
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', install);
+  } else {
+    install();
+  }
+  window.addEventListener('load', install);
+})();
+
+function drawSpecialWeatherOverlayOnCanvas(ctx, animTick) {
+  if (typeof state === 'undefined' || !state.activeSpecialWeather) return;
+  const wType = state.activeSpecialWeather;
+  const mapW = (typeof MAP_COLS !== 'undefined' && typeof TILE_SIZE !== 'undefined') ? (MAP_COLS * TILE_SIZE) : 896;
+  const mapH = (typeof MAP_ROWS !== 'undefined' && typeof TILE_SIZE !== 'undefined') ? (MAP_ROWS * TILE_SIZE) : 640;
+
+  ctx.save();
+  // Reset any camera translation/zoom so the weather overlay covers 100% of the canvas edge-to-edge
+  if (typeof ctx.setTransform === 'function' && ctx.canvas) {
+    ctx.setTransform(1, 0, 0, 1, 0, 0);
+  }
+  const W = (ctx.canvas && ctx.canvas.width) ? ctx.canvas.width : mapW;
+  const H = (ctx.canvas && ctx.canvas.height) ? ctx.canvas.height : mapH;
+
+  if (wType === 'SUNNY') {
+    const pulse = 0.12 + Math.sin(animTick / 450) * 0.04;
+    ctx.fillStyle = `rgba(250, 204, 21, ${pulse.toFixed(3)})`;
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 18; i++) {
+      const px = Math.floor(((i * 97 + animTick * 0.02) % W));
+      const py = Math.floor(((i * 53 - animTick * 0.03) % H + H) % H);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(254, 240, 138, 0.75)' : 'rgba(251, 146, 60, 0.65)';
+      ctx.fillRect(px, py, 3, 3);
+    }
+  } else if (wType === 'SANDSTORM') {
+    ctx.fillStyle = 'rgba(180, 83, 9, 0.18)';
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 52; i++) {
+      const speed = 0.28 + (i % 4) * 0.07;
+      const px = Math.floor(((i * 67 + animTick * speed) % (W + 32)) - 16);
+      const py = Math.floor(((i * 41 + Math.sin(animTick / 260 + i) * 14) % H + H) % H);
+      ctx.fillStyle = i % 3 === 0 ? 'rgba(253, 230, 138, 0.7)' : 'rgba(217, 119, 6, 0.65)';
+      ctx.fillRect(px, py, 6 + (i % 3) * 3, 2);
+    }
+  } else if (wType === 'RAINY') {
+    ctx.fillStyle = 'rgba(2, 132, 199, 0.14)';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(125, 211, 252, 0.78)';
+    for (let i = 0; i < 60; i++) {
+      const px = Math.floor(((i * 59 - animTick * 0.12) % W + W) % W);
+      const py = Math.floor(((i * 37 + animTick * 0.42) % H));
+      ctx.fillRect(px, py, 2, 7);
+    }
+  } else if (wType === 'SNOWY') {
+    ctx.fillStyle = 'rgba(186, 230, 253, 0.12)';
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 50; i++) {
+      const drift = Math.sin(animTick / 420 + i) * 12;
+      const px = Math.floor(((i * 71 + drift) % W + W) % W);
+      const py = Math.floor(((i * 43 + animTick * 0.08) % H));
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(255, 255, 255, 0.9)' : 'rgba(186, 230, 253, 0.85)';
+      ctx.fillRect(px, py, 3, 3);
+    }
+  } else if (wType === 'THUNDERSTORM_ELECTRIC') {
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.24)';
+    ctx.fillRect(0, 0, W, H);
+    // Rain streaks
+    ctx.fillStyle = 'rgba(147, 197, 253, 0.65)';
+    for (let i = 0; i < 48; i++) {
+      const px = Math.floor(((i * 61 - animTick * 0.18) % W + W) % W);
+      const py = Math.floor(((i * 29 + animTick * 0.48) % H));
+      ctx.fillRect(px, py, 2, 8);
+    }
+    // Electric terrain sparks
+    for (let i = 0; i < 16; i++) {
+      if (Math.floor(animTick / 120 + i) % 3 !== 0) continue;
+      const px = Math.floor((i * 83 + animTick * 0.05) % W);
+      const py = Math.floor((i * 57) % H);
+      ctx.fillStyle = '#facc15';
+      ctx.fillRect(px, py, 4, 2);
+      ctx.fillRect(px + 2, py + 2, 4, 2);
+    }
+    // Periodic brief lightning flash
+    const flashPhase = animTick % 4200;
+    if (flashPhase < 90 || (flashPhase > 150 && flashPhase < 210)) {
+      ctx.fillStyle = 'rgba(254, 249, 195, 0.32)';
+      ctx.fillRect(0, 0, W, H);
+    }
+  } else if (wType === 'CLEAR_SKY_GRASSY') {
+    ctx.fillStyle = 'rgba(34, 197, 94, 0.08)';
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 28; i++) {
+      const sway = Math.sin(animTick / 360 + i) * 16;
+      const px = Math.floor(((i * 79 + animTick * 0.05 + sway) % W + W) % W);
+      const py = Math.floor(((i * 47 + animTick * 0.04) % H));
+      ctx.fillStyle = i % 3 === 0 ? '#86efac' : (i % 3 === 1 ? '#22c55e' : '#fef08a');
+      ctx.fillRect(px, py, 4, 2);
+      ctx.fillRect(px + 1, py + 2, 2, 2);
+    }
+  } else if (wType === 'CLOUDY_PSYCHIC') {
+    const pulse = 0.14 + Math.sin(animTick / 520) * 0.04;
+    ctx.fillStyle = `rgba(192, 132, 252, ${pulse.toFixed(3)})`;
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 24; i++) {
+      const px = Math.floor(((i * 89 + Math.sin(animTick / 480 + i) * 18) % W + W) % W);
+      const py = Math.floor(((i * 61 - animTick * 0.04) % H + H) % H);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(236, 72, 153, 0.72)' : 'rgba(243, 232, 255, 0.75)';
+      ctx.fillRect(px, py, 4, 4);
+    }
+  } else if (wType === 'FOGGY_MISTY') {
+    ctx.fillStyle = 'rgba(233, 213, 255, 0.20)';
+    ctx.fillRect(0, 0, W, H);
+    for (let i = 0; i < 6; i++) {
+      const bandX = Math.floor(((animTick * 0.03 * (i % 2 === 0 ? 1 : -1) + i * 140) % (W + 180) + (W + 180)) % (W + 180) - 180);
+      const bandY = Math.floor((i * (H / 6)) + 8);
+      ctx.fillStyle = i % 2 === 0 ? 'rgba(248, 250, 252, 0.22)' : 'rgba(216, 180, 254, 0.20)';
+      ctx.fillRect(bandX, bandY, 180, 26);
+    }
+  }
+  ctx.restore();
 }

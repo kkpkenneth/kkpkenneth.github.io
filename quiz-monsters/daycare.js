@@ -1,8 +1,7 @@
 /********************************************************************
  * daycare.js
- * Module 2/5: Localized Floor Items (Berries & Evolutionary Stones),
- * Daycare Ditto Breeding, Following Mystery Egg & 100-Step Overworld
- * Hatch Animation
+ * Module 2/5: Daycare Ditto Breeding, Following Mystery Egg,
+ * 100-Step Overworld Hatch Animation & Animated Overworld Tiles
  ********************************************************************/
 
 const OVERWORLD_EGG_STEPS_TO_HATCH = 100;
@@ -72,171 +71,6 @@ const OVERWORLD_EGG_CRACK2_GRID = [
   "................",
   "................"
 ];
-
-function getMapBiomeType(mapObj) {
-  if (!mapObj) return 'NONE';
-  const mapId = String(mapObj.id || (typeof state !== 'undefined' ? state.currentMapId : '') || '').toUpperCase();
-  const region = String(mapObj.region || '').toUpperCase();
-  const gridStr = Array.isArray(mapObj.rows) ? mapObj.rows.join('') : '';
-  const isAntarctica = region === 'ANTARCTICA' ||
-    (typeof ANTARCTICA_MAP_IDS !== 'undefined' && ANTARCTICA_MAP_IDS.has(mapId));
-
-  if (mapId === 'VILLAGE') return 'NONE';
-
-  // Specific Antarctic area overrides
-  if (isAntarctica) {
-    if (/EREBUS|VOLCANO/.test(mapId)) return 'SUNNY';
-    if (/DRAKE/.test(mapId)) return 'RAINY';
-    if (/WEDDELL/.test(mapId)) return 'FOGGY_MISTY';
-    if (/VOSTOK/.test(mapId)) return 'CLOUDY_PSYCHIC';
-    if (/MCMURDO|STATION|BASE/.test(mapId)) return 'THUNDERSTORM_ELECTRIC';
-    return 'SNOWY'; // PARADISE_BAY, ROSS, and all other Antarctic maps
-  }
-
-  // Check all explicit map IDs first so tile fallbacks (like water W or sand ~) never override them
-  if (/VOLCANO|CALDERA|VANUATU|SAVANNA|SPAIN|MEXICO|CUBA|JAMAICA|DOMINICAN_REPUBLIC/.test(mapId)) return 'SUNNY';
-  if (/DESERT|BADLANDS|NAMIBIA|AUSTRALIA|CHILE|MONGOLIA|SOUTH_AFRICA/.test(mapId)) return 'SANDSTORM';
-  if (/COAST|ABYSS|OCEAN|REEF|PORTUGAL|BAHAMAS|MOZAMBIQUE|ZAMBIA|TUVALU|SAMOA|FIJI|TONGA|SOLOMON|ECUADOR|URUGUAY/.test(mapId)) return 'RAINY';
-  if (/CLIFF|TUNDRA|TAIGA|CANADA|LESOTHO|NEW_ZEALAND|BOLIVIA|ARGENTINA/.test(mapId)) return 'SNOWY';
-  if (/TOWN|ZONE|HONG_KONG|NORTH_KOREA|BELGIUM|GERMANY|USA|SOUTH_KOREA|MACAU/.test(mapId)) return 'THUNDERSTORM_ELECTRIC';
-  if (/FOREST|PINES|JUNGLE|WOODS|SWAMP|IRELAND|NETHERLANDS|BOTSWANA|ESWATINI|PARAGUAY|TAIWAN|UK|FRANCE/.test(mapId)) return 'CLEAR_SKY_GRASSY';
-  if (/CAVE|SHRUBLAND|DISTRICT|PERU|HAITI/.test(mapId)) return 'CLOUDY_PSYCHIC';
-  if (/MOUNTAIN|LAKE|GEYSER|CHINA|ZIMBABWE|JAPAN/.test(mapId)) return 'FOGGY_MISTY';
-
-  // Tile-based fallback only if no explicit map ID matched
-  if (/[~]/.test(gridStr)) return 'SANDSTORM';
-  if (/[W9]/.test(gridStr)) return 'RAINY';
-  if (/I/.test(gridStr)) return 'SNOWY';
-  if (/L/.test(gridStr)) return 'CLEAR_SKY_GRASSY';
-
-  return 'NONE';
-}
-
-function getLocalizedStoneIdsForMap(mapObj) {
-  if (!mapObj || !Array.isArray(mapObj.rows)) return [];
-  const biomeType = getMapBiomeType(mapObj);
-
-  switch (biomeType) {
-    case 'SUNNY':
-      return ['fire_stone', 'magmarizer', 'auspicious_armor'];
-    case 'SANDSTORM':
-      return ['sun_stone', 'protector', 'razor_fang','dragon_scale'];
-    case 'RAINY':
-      return ['water_stone', 'deep_sea_tooth', 'deep_sea_scale', 'prism_scale', 'kings_rock', 'scroll_of_waters'];
-    case 'SNOWY':
-      return ['ice_stone', 'dawn_stone', 'razor_claw'];
-    case 'THUNDERSTORM_ELECTRIC':
-      return ['thunder_stone', 'metal_coat', 'electirizer', 'metal_alloy', 'gimmighoul_coin', 'linking_cord','leaders_crest'];
-    case 'CLEAR_SKY_GRASSY':
-      return ['leaf_stone', 'tart_apple', 'sweet_apple', 'syrupy_apple', 'strawberry_sweet', 'unremarkable_cup', 'peat_block'];
-    case 'CLOUDY_PSYCHIC':
-      return ['shiny_stone', 'whipped_dream', 'sachet','oval_stone', 'razor_fang', 'up_grade', 'dubious_disc'];
-    case 'FOGGY_MISTY':
-      return ['moon_stone', 'dusk_stone', 'reaper_cloth', 'black_augurite', 'cracked_pot', 'malicious_armor'];
-    default:
-      return [];
-  }
-}
-
-function spawnFloorItemsForCurrentMap() {
-  state.floorItems = [];
-  const mapObj = getCurrentMap();
-  if (!mapObj || typeof FLOOR_ITEM_TYPES === 'undefined') return;
-
-  // Relocate any Ultra Beast or Paradox Pokemon in this map to a fresh random walkable spot first
-  randomizeRespawningBossLocationsForCurrentMap();
-
-  const numItems = 3 + Math.floor(Math.random() * 3);
-  const preferredCoords = [];
-  const fallbackCoords = [];
-  const localStoneIds = getLocalizedStoneIdsForMap(mapObj);
-
-  const isAdjacentToTerrainFeature = (x, y) => {
-    const dirs = [[0,1],[0,-1],[1,0],[-1,0]];
-    return dirs.some(([dx, dy]) => {
-      const t = getTileAt(x + dx, y + dy);
-      return t !== '.' && t !== 'P' && t !== 'E';
-    });
-  };
-
-  for (let r = 2; r < MAP_ROWS - 2; r++) {
-    for (let c = 2; c < MAP_COLS - 2; c++) {
-      if ((c === 13 || c === 14) && (r === 9 || r === 10)) continue;
-      const tile = getTileAt(c, r);
-      if ((tile === '.' || tile === 'G' || tile === 'F' || tile === 'M' || tile === '~') && !isTileBlocked(c, r)) {
-        if (state.playerWorld && state.playerWorld.gridX === c && state.playerWorld.gridY === r) continue;
-        if (tile === 'G' || tile === 'F' || tile === 'M' || tile === '~' || isAdjacentToTerrainFeature(c, r)) {
-          preferredCoords.push({ x: c, y: r });
-        } else {
-          fallbackCoords.push({ x: c, y: r });
-        }
-      }
-    }
-  }
-
-  const candidatePool = preferredCoords.length >= numItems
-    ? preferredCoords
-    : preferredCoords.concat(fallbackCoords);
-
-  const stonePool = localStoneIds.length > 0
-    ? FLOOR_ITEM_TYPES.filter(it => it.category === 'STONE' && localStoneIds.includes(it.id))
-    : [];
-  const berryPool = FLOOR_ITEM_TYPES.filter(it => it.category === 'BERRY');
-
-  for (let i = 0; i < numItems && candidatePool.length > 0; i++) {
-    const randIdx = Math.floor(Math.random() * candidatePool.length);
-    const coord = candidatePool.splice(randIdx, 1)[0];
-    const isStone = stonePool.length > 0 && berryPool.length > 0 ? (Math.random() < 0.48) : (stonePool.length > 0);
-    const pool = isStone ? stonePool : (berryPool.length > 0 ? berryPool : stonePool);
-    if (!pool || pool.length === 0) continue;
-    const chosenItem = pool[Math.floor(Math.random() * pool.length)];
-
-    state.floorItems.push({
-      x: coord.x,
-      y: coord.y,
-      ...chosenItem
-    });
-  }
-}
-
-function interactWithFloorItem(item) {
-  if (!item) return;
-  const partner = typeof getActivePlayer === 'function' ? getActivePlayer() : null;
-  if (!partner) return;
-
-  if (item.category === 'BERRY') {
-    state.floorItems = (state.floorItems || []).filter(it => !(it.x === item.x && it.y === item.y));
-    sfx.heal();
-    if (item.id === 'oran_berry') {
-      partner.hp = Math.min(partner.maxHp, partner.hp + 50);
-      setOverworldDialogue(`Collected ${item.name}! ${partner.name} recovered +50 HP! (${partner.hp}/${partner.maxHp})`, item.name, 'BERRY COLLECTED');
-    } else if (item.id === 'sitrus_berry') {
-      partner.hp = partner.maxHp;
-      setOverworldDialogue(`Collected ${item.name}! ${partner.name}'s HP was fully restored!`, item.name, 'BERRY COLLECTED');
-    }
-  } else if (item.category === 'STONE') {
-    const oldName = partner.name;
-    const evolvedMsg = (typeof tryStoneEvolution === 'function') ? tryStoneEvolution(partner, item) : null;
-    if (evolvedMsg) {
-      if (typeof deduplicateDexKeepNewest === 'function') deduplicateDexKeepNewest();
-      state.floorItems = (state.floorItems || []).filter(it => !(it.x === item.x && it.y === item.y));
-      setOverworldDialogue(`Used ${item.name} with ${oldName}! ${evolvedMsg}`, 'STONE EVOLUTION!', item.name);
-      const playerWrapper = document.getElementById('playerSpriteWrapper');
-      if (playerWrapper && typeof renderMonsterSVG === 'function') {
-        playerWrapper.innerHTML = renderMonsterSVG(getActivePlayer());
-      }
-      checkMilestoneUnlocks();
-    } else {
-      state.floorItems = (state.floorItems || []).filter(it => !(it.x === item.x && it.y === item.y));
-      sfx.wrongBuzzer();
-      setOverworldDialogue(`The ${item.name} shattered and nothing happened. (${partner.name} cannot evolve with ${item.name}!)`, 'STONE SHATTERED', item.name);
-    }
-  }
-
-  syncAllUI();
-  updateOverworldHUD();
-  if (typeof saveGameProgress === 'function') saveGameProgress();
-}
 
 function getBabySpeciesForPartner(partnerMon) {
   if (!partnerMon || !partnerMon.id) return { ok: false, reason: 'NONE' };
@@ -806,29 +640,7 @@ function drawFloorItemsOnCanvas(ctx, animTick) {
   drawAnimatedCampfiresOnCanvas(ctx, animTick);
   drawPortalOnCanvas(ctx, animTick);
   drawFollowingEggOnCanvas(ctx, animTick);
-
-  if (!Array.isArray(state.floorItems) || state.floorItems.length === 0) return;
-  const bob = Math.floor(animTick / 350) % 2 === 0 ? 0 : -2;
-
-  state.floorItems.forEach(item => {
-    const dx = item.x * TILE_SIZE;
-    const dy = item.y * TILE_SIZE + bob;
-    const tileKey = item.tileKey || (item.category === 'STONE' ? 'STONE' : 'BERRY');
-    const obsDef = (typeof OBSTACLE_DEFS !== 'undefined') ? OBSTACLE_DEFS[tileKey] : null;
-
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.35)';
-    ctx.fillRect(dx + 11, item.y * TILE_SIZE + 22, 10, 3);
-
-    if (obsDef && typeof drawBitmap16 === 'function') {
-      const itemPalette = {
-        ...obsDef.palette,
-        t: item.color || obsDef.palette.t,
-        s: item.highlight || obsDef.palette.s
-      };
-      drawBitmap16(ctx, obsDef.grid, itemPalette, dx, dy, TILE_SIZE, false);
-    } else {
-      ctx.fillStyle = item.color || '#3b82f6';
-      ctx.fillRect(dx + 12, dy + 12, 8, 8);
-    }
-  });
+  if (typeof drawFloorItemSpritesOnCanvas === 'function') {
+    drawFloorItemSpritesOnCanvas(ctx, animTick);
+  }
 }

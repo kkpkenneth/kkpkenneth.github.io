@@ -160,73 +160,32 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
     { monsterId: 'arceus',       name: 'ALPHA ARCEUS',          x: 13, y: 11, fact: "(Arceus shaped the cosmos with 1,000 arms at the dawn of spacetime!)" }
   ],
   TAIGA: [
-    { monsterId: 'tornadus',     name: 'CYCLONE TORNADUS',      x: 10, y: 8,  fact: "(Tornadus whips up 200 mph jet-stream gales across the upper troposphere!)" },
     { monsterId: 'enamorus',     name: 'HERALD ENAMORUS',       x: 17, y: 8,  fact: "(Enamorus brings the spring thaw across the northern taiga!)" }
   ],
-  CLIFF: [
-    { monsterId: 'kyurem',       name: 'BOUNDARY KYUREM',       x: 10, y: 11, fact: "(Kyurem generates ultracold cryo-energy near Absolute Zero!)" }
-  ],
   LAKE: [
-    { monsterId: 'azelf',        name: 'WILLPOWER AZELF',       x: 10, y: 8,  fact: "(Azelf sleeps at the bottom of Indigo Lake to maintain the world's willpower!)" },
-    { monsterId: 'jirachi',      name: 'WISH JIRACHI',          x: 17, y: 8,  fact: "(Jirachi awakens for seven days every thousand years when a comet passes!)" }
+    { monsterId: 'azelf',        name: 'WILLPOWER AZELF',       x: 10, y: 8,  fact: "(Azelf sleeps at the bottom of Indigo Lake to maintain the world's willpower!)" }
   ],
   ZONE: [
-    { monsterId: 'genesect',     name: 'PALEO GENESECT',        x: 10, y: 8,  fact: "(Genesect is a 300-million-year-old Paleozoic insect upgraded with a cybernetic cannon!)" },
     { monsterId: 'miraidon',     name: 'IRON SERPENT MIRAIDON', x: 17, y: 8,  fact: "(Miraidon propels itself with quark-drive plasma thrusters from the future!)" }
   ],
   CAVE: [
-    { monsterId: 'giratina',     name: 'RENEGADE GIRATINA',     x: 13, y: 14, fact: "(Giratina gazes from the Distortion World where antimatter and gravity invert!)" },
-    { monsterId: 'lunala',       name: 'MOONE LUNALA',          x: 15, y: 8,  fact: "(Lunala absorbs ambient photons like a nocturnal solar sail!)" }
-  ],
-  PINES: [
-    { monsterId: 'thundurus',    name: 'BOLT THUNDURUS',        x: 13, y: 5,  fact: "(Thundurus discharges megavolt lightning bolts from cumulonimbus storm clouds!)" }
-  ],
-  MOUNTAIN: [
-    { monsterId: 'regigigas',    name: 'COLOSSAL REGIGIGAS',    x: 9,  y: 9,  fact: "(Regigigas towed the continents into place using immense tectonic force!)" },
-    { monsterId: 'terrakion',    name: 'CAVERN TERRAKION',      x: 18, y: 9,  fact: "(Terrakion's charge can shatter the thickest reinforced castle ramparts!)" }
+    { monsterId: 'giratina',     name: 'RENEGADE GIRATINA',     x: 13, y: 14, fact: "(Giratina gazes from the Distortion World where antimatter and gravity invert!)" }
   ],
   DESERT: [
     { monsterId: 'landorus',     name: 'ABUNDANCE LANDORUS',    x: 13, y: 11, fact: "(Landorus enriches arid desert soil with nitrogen and phosphorus nutrients!)" }
-  ],
-  TOWN: [
-    { monsterId: 'cobalion',     name: 'IRON WILL COBALION',    x: 13, y: 8,  fact: "(Cobalion has a body and heart of tempered cobalt-steel alloy!)" },
-    { monsterId: 'magearna',     name: 'CLOCKWORK MAGEARNA',    x: 13, y: 11, fact: "(Magearna's Soul-Heart is an artificial mechanical life-core built 500 years ago!)" }
   ],
   SHRUBLAND: [
     { monsterId: 'cresselia',    name: 'LUNAR CRESSELIA',       x: 13, y: 4,  fact: "(Cresselia's veil releases glowing particles that dispel nightmares!)" },
     { monsterId: 'mesprit',      name: 'EMOTION MESPRIT',       x: 13, y: 8,  fact: "(Mesprit taught humankind the nobility of sorrow, pain, and joy!)" }
   ],
-  FOREST: [
-    { monsterId: 'virizion',     name: 'MEADOW VIRIZION',       x: 13, y: 4,  fact: "(Virizion darts through dense canopy forests faster than the eye can follow!)" },
-    { monsterId: 'zarude',       name: 'JUNGLE ZARUDE',         x: 9,  y: 9,  fact: "(Zarude swings from liana vines and heals wounded trees with its bark!)" }
-  ],
-  SAVANNA: [
-    { monsterId: 'solgaleo',     name: 'SUNNE SOLGALEO',        x: 13, y: 4,  fact: "(Solgaleo's body shines like a miniature main-sequence star undergoing nuclear fusion!)" }
-  ],
-  GEYSER: [
-    { monsterId: 'volcanion',    name: 'STEAM VOLCANION',       x: 13, y: 8,  fact: "(Volcanion flash-vaporizes water into superheated high-pressure steam jets!)" }
-  ],
   JUNGLE: [
     { monsterId: 'xerneas',      name: 'LIFE XERNEAS',          x: 13, y: 11, spawnOnGreenGrass: true, fact: "(When Xerneas's horns shine in seven colors, it shares eternal life energy!)" }
   ],
-  SWAMP: [
-    { monsterId: 'wo_chien',     name: 'RUIN WO-CHIEN',         x: 13, y: 8,  fact: "(Wo-Chien's ancient wooden tablets drain surrounding vegetation to sprout dark moss!)" }
-  ],
-  COAST: [
-    { monsterId: 'keldeo',       name: 'COLT KELDEO',           x: 13, y: 9,  fact: "(Keldeo jets water from its hooves to gallop across ocean waves via hydro-propulsion!)" }
-  ],
-  REEF: [
-    { monsterId: 'tapu_fini',    name: 'GUARDIAN TAPU FINI',    x: 13, y: 9,  fact: "(Tapu Fini cloaks Bronze Reef in purifying sea mist and ocean currents!)" }
-  ],
   VOLCANO: [
-    { monsterId: 'reshiram',     name: 'VAST WHITE RESHIRAM',   x: 13, y: 10, fact: "(Reshiram's turbo-jet tail flares with thermal energy that shifts global weather!)" },
-    { monsterId: 'chi_yu',       name: 'RUIN CHI-YU',           x: 11, y: 11, fact: "(Chi-Yu swims through pools of 3,000°F molten basaltic lava!)" }
+    { monsterId: 'reshiram',     name: 'VAST WHITE RESHIRAM',   x: 13, y: 10, fact: "(Reshiram's turbo-jet tail flares with thermal energy that shifts global weather!)" }
   ],
   OCEAN: [
     { monsterId: 'walking_wake', name: 'PARADOX WALKING WAKE',  x: 13, y: 11, fact: "(Walking Wake bipedal hydro-strider from a prehistoric aquatic era!)" }
-  ],
-  WOODS: [
-    { monsterId: 'pecharunt',    name: 'SUBJUGATION PECHARUNT', x: 13, y: 11, fact: "(Pecharunt's toxic purple shell conceals a mythical binding power!)" }
   ],
   ABYSS: [
     { monsterId: 'darkrai',      name: 'PITCH-BLACK DARKRAI',   x: 16, y: 7,  fact: "(Darkrai casts protective shadows on moonless nights above the abyss!)" }
@@ -234,10 +193,6 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   DISTRICT: [
     { monsterId: 'yveltal',      name: 'DESTRUCTION YVELTAL',   x: 13, y: 8,  fact: "(Yveltal spreads its crimson wings in the dark urban night!)" },
     { monsterId: 'marshadow',    name: 'GLOOMDWEL MARSHADOW',   x: 13, y: 11, fact: "(Marshadow slips into shadows to copy the martial arts of any challenger!)" }
-  ],
-  BADLANDS: [
-    { monsterId: 'necrozma',     name: 'PRISM NECROZMA',        x: 13, y: 11, fact: "(Necrozma refracts laser light through its crystalline prism armor!)" },
-    { monsterId: 'cosmog',       name: 'NEBULA COSMOG',         x: 11, y: 8,  fact: "(Cosmog's gaseous body collects interstellar dust to grow like a protostar!)" }
   ],
 
   // --- EAST ASIA REGION ---
@@ -334,20 +289,35 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
 
   // --- SOUTHERN AFRICA ---
   SOUTH_AFRICA: [
+    { monsterId: 'solgaleo',     name: 'SUNNE SOLGALEO',        x: 16, y: 11, fact: "(Solgaleo's body shines like a miniature main-sequence star undergoing nuclear fusion above the southern mesa!)" },
     { monsterId: 'great_tusk',   name: 'PARADOX GREAT TUSK',    x: 20, y: 8,  fact: "(Great Tusk is a prehistoric mammoth-donphan with colossal armored tusks!)" }
   ],
   LESOTHO: [
+    { monsterId: 'tornadus',     name: 'CYCLONE TORNADUS',      x: 16, y: 11, fact: "(Tornadus whips up 200 mph jet-stream gales across the high-altitude highland plateau!)" },
     { monsterId: 'raging_bolt',  name: 'PARADOX RAGING BOLT',   x: 10, y: 8,  fact: "(Raging Bolt stretches its towering neck into the thunderclouds of the sky kingdom!)" }
   ],
   ESWATINI: [
+    { monsterId: 'regigigas',    name: 'COLOSSAL REGIGIGAS',    x: 16, y: 11, fact: "(Regigigas towed the continents into place using immense tectonic force near the ancient granite monolith!)" },
     { monsterId: 'brute_bonnet', name: 'PARADOX BRUTE BONNET',  x: 10, y: 8,  fact: "(Brute Bonnet combines dinosaurian ferocity with ancient spore caps!)" }
+  ],
+  BOTSWANA: [
+    { monsterId: 'keldeo',       name: 'COLT KELDEO',           x: 10, y: 8,  fact: "(Keldeo jets water from its hooves to gallop across the Okavango floodplains via hydro-propulsion!)" },
+    { monsterId: 'virizion',     name: 'MEADOW VIRIZION',       x: 16, y: 11, fact: "(Virizion darts across lush delta grasslands faster than the eye can follow!)" }
   ],
   NAMIBIA: [
     { monsterId: 'hoopa',        name: 'DJINN HOOPA',           x: 10, y: 8,  fact: "(Hoopa's golden rings warp spacetime to teleport objects across desert dunes!)" },
     { monsterId: 'sandy_shocks', name: 'PARADOX SANDY SHOCKS',  x: 16, y: 12, fact: "(Sandy Shocks walks on magnetic iron-filings legs across the ancient red dunes!)" }
   ],
   ZIMBABWE: [
+    { monsterId: 'terrakion',    name: 'CAVERN TERRAKION',      x: 16, y: 11, fact: "(Terrakion's charge can shatter the thickest granite ramparts among the ancient ruins!)" },
     { monsterId: 'iron_boulder', name: 'PARADOX IRON BOULDER',  x: 10, y: 8,  fact: "(Iron Boulder charges with solar-charged chrome horns through granite ruins!)" }
+  ],
+  ZAMBIA: [
+    { monsterId: 'volcanion',    name: 'STEAM VOLCANION',       x: 10, y: 8,  fact: "(Volcanion flash-vaporizes river mist into superheated high-pressure steam jets above the thundering falls!)" },
+    { monsterId: 'thundurus',    name: 'BOLT THUNDURUS',        x: 16, y: 11, fact: "(Thundurus discharges megavolt lightning bolts from towering storm clouds over the gorge!)" }
+  ],
+  MOZAMBIQUE: [
+    { monsterId: 'tapu_fini',    name: 'GUARDIAN TAPU FINI',    x: 10, y: 8,  fact: "(Tapu Fini cloaks Lapis Shoal in purifying sea mist and warm Indian Ocean currents!)" }
   ],
 
   // --- OCEANIA ---
@@ -372,6 +342,30 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   // --- SOUTH AMERICA & ANTARCTICA ---
   ECUADOR: [
     { monsterId: 'terapagos',    name: 'TERA TERAPAGOS',        x: 16, y: 8,  fact: "(Terapagos crystallizes Terastal energy into a prism shell of all 18 elemental types!)" }
+  ],
+  PERU: [
+    { monsterId: 'zarude',       name: 'JUNGLE ZARUDE',         x: 10, y: 8,  fact: "(Zarude swings from Amazonian liana vines and heals wounded cloud-forest trees with its bark!)" },
+    { monsterId: 'lunala',       name: 'MOONE LUNALA',          x: 16, y: 11, fact: "(Lunala absorbs ambient photons like a nocturnal solar sail high above the Andean sanctuary!)" }
+  ],
+  BOLIVIA: [
+    { monsterId: 'necrozma',     name: 'PRISM NECROZMA',        x: 10, y: 8,  fact: "(Necrozma refracts blinding prism light across the mirror-like Salar de Uyuni salt flats!)" },
+    { monsterId: 'jirachi',      name: 'WISH JIRACHI',          x: 16, y: 11, fact: "(Jirachi awakens beneath the starry mirror of the salt flats when a millennium comet passes!)" }
+  ],
+  PARAGUAY: [
+    { monsterId: 'wo_chien',     name: 'RUIN WO-CHIEN',         x: 10, y: 8,  fact: "(Wo-Chien's ancient wooden tablets drain surrounding wetland vegetation to sprout dark moss!)" },
+    { monsterId: 'pecharunt',    name: 'SUBJUGATION PECHARUNT', x: 16, y: 11, fact: "(Pecharunt's toxic purple shell conceals a mythical binding power deep in the misty wetlands!)" }
+  ],
+  CHILE: [
+    { monsterId: 'cosmog',       name: 'NEBULA COSMOG',         x: 10, y: 8,  fact: "(Cosmog's gaseous body collects interstellar dust beneath the crystal-clear Atacama starlight!)" },
+    { monsterId: 'chi_yu',       name: 'RUIN CHI-YU',           x: 16, y: 11, fact: "(Chi-Yu swims through pools of 3,000°F molten basaltic lava along the volcanic Andes!)" }
+  ],
+  ARGENTINA: [
+    { monsterId: 'genesect',     name: 'PALEO GENESECT',        x: 10, y: 8,  fact: "(Genesect is a 300-million-year-old Paleozoic insect revived near Patagonia's fossil beds!)" },
+    { monsterId: 'kyurem',       name: 'BOUNDARY KYUREM',       x: 16, y: 11, fact: "(Kyurem generates ultracold cryo-energy near Absolute Zero over the Patagonian glaciers!)" }
+  ],
+  URUGUAY: [
+    { monsterId: 'cobalion',     name: 'IRON WILL COBALION',    x: 10, y: 8,  fact: "(Cobalion has a body and heart of tempered cobalt-steel alloy watching over the coastal estuary!)" },
+    { monsterId: 'magearna',     name: 'CLOCKWORK MAGEARNA',    x: 16, y: 11, fact: "(Magearna's Soul-Heart is an artificial mechanical life-core drawn to clean renewable turbines!)" }
   ],
   VOSTOK_DOME: [
     { monsterId: 'iron_bundle',  name: 'PARADOX IRON BUNDLE',   x: 10, y: 8,  fact: "(Iron Bundle skis across subglacial ice domes on cryogenic hydro-jets!)" },

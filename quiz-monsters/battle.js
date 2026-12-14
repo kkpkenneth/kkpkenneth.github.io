@@ -55,259 +55,6 @@ function getEffectiveness(atkType, defType) {
   return 1.0;
 }
 
-
-function getBattleWeatherAttackMultiplier(atkType, weatherKey) {
-  if (!weatherKey || !atkType) return 1.0;
-  switch (weatherKey) {
-    case 'SUNNY':
-      if (atkType === 'FIRE') return 1.5;
-      if (atkType === 'WATER') return 0.5;
-      return 1.0;
-    case 'RAINY':
-      if (atkType === 'WATER') return 1.5;
-      if (atkType === 'FIRE') return 0.5;
-      return 1.0;
-    case 'SNOWY':
-      if (atkType === 'ICE') return 1.3;
-      return 1.0;
-    case 'SANDSTORM':
-      if (atkType === 'ROCK' || atkType === 'GROUND' || atkType === 'STEEL') return 1.3;
-      return 1.0;
-    case 'THUNDERSTORM_ELECTRIC':
-      if (atkType === 'ELECTRIC') return 1.3;
-      return 1.0;
-    case 'CLEAR_SKY_GRASSY':
-      if (atkType === 'GRASS') return 1.3;
-      return 1.0;
-    case 'CLOUDY_PSYCHIC':
-      if (atkType === 'PSYCHIC') return 1.3;
-      return 1.0;
-    case 'FOGGY_MISTY':
-      if (atkType === 'FAIRY') return 1.3;
-      if (atkType === 'DRAGON') return 0.5;
-      return 1.0;
-    default:
-      return 1.0;
-  }
-}
-
-function getBattleWeatherDefenseMultiplier(defType, weatherKey) {
-  if (!weatherKey || !defType) return 1.0;
-  if (weatherKey === 'SNOWY' && defType === 'ICE') return 0.75;
-  if (weatherKey === 'SANDSTORM' && defType === 'ROCK') return 0.85;
-  return 1.0;
-}
-
-function getActiveWeatherLabel(weatherKey) {
-  if (!weatherKey) return '';
-  if (typeof WEATHER_META !== 'undefined' && WEATHER_META[weatherKey] && WEATHER_META[weatherKey].label) {
-    return WEATHER_META[weatherKey].label;
-  }
-  return String(weatherKey).replace(/_/g, ' ');
-}
-
-const BATTLE_WEATHER_TONES = {
-  SUNNY: {
-    overlay: 'linear-gradient(180deg, rgba(251, 191, 36, 0.28) 0%, rgba(249, 115, 22, 0.16) 100%)',
-    filter: 'saturate(1.22) brightness(1.08) sepia(0.14)'
-  },
-  SANDSTORM: {
-    overlay: 'linear-gradient(180deg, rgba(180, 83, 9, 0.34) 0%, rgba(217, 119, 6, 0.24) 100%)',
-    filter: 'sepia(0.38) contrast(1.06) brightness(0.95)'
-  },
-  RAINY: {
-    overlay: 'linear-gradient(180deg, rgba(15, 23, 42, 0.32) 0%, rgba(2, 132, 199, 0.24) 100%)',
-    filter: 'saturate(0.85) brightness(0.88) hue-rotate(8deg)'
-  },
-  SNOWY: {
-    overlay: 'linear-gradient(180deg, rgba(224, 242, 254, 0.30) 0%, rgba(125, 211, 252, 0.18) 100%)',
-    filter: 'brightness(1.08) saturate(0.82) contrast(0.96)'
-  },
-  THUNDERSTORM_ELECTRIC: {
-    overlay: 'linear-gradient(180deg, rgba(15, 23, 42, 0.48) 0%, rgba(30, 58, 138, 0.28) 100%)',
-    filter: 'brightness(0.78) contrast(1.16) saturate(1.1)'
-  },
-  CLEAR_SKY_GRASSY: {
-    overlay: 'linear-gradient(180deg, rgba(34, 197, 94, 0.18) 0%, rgba(16, 185, 129, 0.14) 100%)',
-    filter: 'saturate(1.2) brightness(1.04)'
-  },
-  CLOUDY_PSYCHIC: {
-    overlay: 'linear-gradient(180deg, rgba(168, 85, 247, 0.28) 0%, rgba(236, 72, 153, 0.20) 100%)',
-    filter: 'saturate(1.15) hue-rotate(-10deg) brightness(0.96)'
-  },
-  FOGGY_MISTY: {
-    overlay: 'linear-gradient(180deg, rgba(243, 232, 255, 0.34) 0%, rgba(192, 132, 252, 0.22) 100%)',
-    filter: 'contrast(0.88) brightness(1.06) saturate(0.88)'
-  }
-};
-
-let _battleWeatherRafId = null;
-
-function getBattleArenaContainer() {
-  const enemyWrap = document.getElementById('enemySpriteWrapper');
-  const playerWrap = document.getElementById('playerSpriteWrapper');
-  if (!enemyWrap) return null;
-
-  let cur = enemyWrap.parentElement;
-  while (cur && cur !== document.body) {
-    if (!playerWrap || cur.contains(playerWrap)) {
-      return cur;
-    }
-    cur = cur.parentElement;
-  }
-  return enemyWrap.parentElement;
-}
-
-function applyBattleWeatherTone(weatherKey) {
-  const arena = getBattleArenaContainer();
-  if (!arena) return;
-
-  if (getComputedStyle(arena).position === 'static') {
-    arena.style.position = 'relative';
-  }
-
-  let toneEl = document.getElementById('battleWeatherToneOverlay');
-  const tone = weatherKey ? BATTLE_WEATHER_TONES[weatherKey] : null;
-
-  if (!tone) {
-    arena.style.filter = '';
-    if (toneEl) toneEl.classList.add('hidden');
-    return;
-  }
-
-  arena.style.transition = 'filter 0.45s ease';
-  arena.style.filter = tone.filter;
-
-  if (!toneEl) {
-    toneEl = document.createElement('div');
-    toneEl.id = 'battleWeatherToneOverlay';
-    toneEl.style.position = 'absolute';
-    toneEl.style.inset = '0';
-    toneEl.style.pointerEvents = 'none';
-    toneEl.style.zIndex = '5';
-    toneEl.style.transition = 'background 0.45s ease, opacity 0.45s ease';
-    arena.insertBefore(toneEl, arena.firstChild);
-  } else if (toneEl.parentElement !== arena) {
-    arena.insertBefore(toneEl, arena.firstChild);
-  }
-
-  toneEl.style.background = tone.overlay;
-  toneEl.classList.remove('hidden');
-}
-
-function stopBattleWeatherAnimation() {
-  if (_battleWeatherRafId !== null) {
-    cancelAnimationFrame(_battleWeatherRafId);
-    _battleWeatherRafId = null;
-  }
-  const cvs = document.getElementById('battleWeatherCanvas');
-  if (cvs) {
-    cvs.classList.add('hidden');
-    const ctx = cvs.getContext('2d');
-    if (ctx) ctx.clearRect(0, 0, cvs.width, cvs.height);
-  }
-}
-
-function startBattleWeatherAnimation() {
-  const weatherKey = (typeof state !== 'undefined' && state) ? state.activeSpecialWeather : null;
-  if (!weatherKey || typeof drawSpecialWeatherOverlayOnCanvas !== 'function') {
-    stopBattleWeatherAnimation();
-    return;
-  }
-
-  const arena = getBattleArenaContainer();
-  if (!arena) return;
-
-  if (getComputedStyle(arena).position === 'static') {
-    arena.style.position = 'relative';
-  }
-
-  let cvs = document.getElementById('battleWeatherCanvas');
-  if (!cvs) {
-    cvs = document.createElement('canvas');
-    cvs.id = 'battleWeatherCanvas';
-    cvs.style.position = 'absolute';
-    cvs.style.inset = '0';
-    cvs.style.width = '100%';
-    cvs.style.height = '100%';
-    cvs.style.pointerEvents = 'none';
-    cvs.style.zIndex = '25';
-    cvs.style.imageRendering = 'pixelated';
-    arena.appendChild(cvs);
-  } else if (cvs.parentElement !== arena) {
-    arena.appendChild(cvs);
-  }
-
-  cvs.classList.remove('hidden');
-
-  if (_battleWeatherRafId !== null) return;
-
-  const renderLoop = (ts) => {
-    const activeW = (typeof state !== 'undefined' && state) ? state.activeSpecialWeather : null;
-    const isHidden = !arena.offsetParent || arena.clientWidth === 0 || arena.clientHeight === 0;
-    if (!activeW || isHidden) {
-      stopBattleWeatherAnimation();
-      return;
-    }
-
-    const targetW = Math.max(1, Math.floor(arena.clientWidth));
-    const targetH = Math.max(1, Math.floor(arena.clientHeight));
-    if (cvs.width !== targetW || cvs.height !== targetH) {
-      cvs.width = targetW;
-      cvs.height = targetH;
-    }
-
-    const ctx = cvs.getContext('2d');
-    if (ctx) {
-      ctx.clearRect(0, 0, cvs.width, cvs.height);
-      drawSpecialWeatherOverlayOnCanvas(ctx, ts);
-    }
-
-    _battleWeatherRafId = requestAnimationFrame(renderLoop);
-  };
-
-  _battleWeatherRafId = requestAnimationFrame(renderLoop);
-}
-
-function syncBattleWeatherUI() {
-  const weatherKey = (typeof state !== 'undefined' && state) ? state.activeSpecialWeather : null;
-  const hintBadge = document.getElementById('battleHintBadge');
-  let weatherBadge = document.getElementById('battleWeatherBadge');
-
-  applyBattleWeatherTone(weatherKey);
-
-  if (!weatherKey) {
-    if (weatherBadge) weatherBadge.classList.add('hidden');
-    stopBattleWeatherAnimation();
-    return;
-  }
-
-  if (!weatherBadge && hintBadge && hintBadge.parentElement) {
-    weatherBadge = document.createElement('span');
-    weatherBadge.id = 'battleWeatherBadge';
-    weatherBadge.className = 'inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-slate-900 border border-amber-400 text-[8px] sm:text-[9px] text-amber-200 font-bold ml-1.5';
-    hintBadge.parentElement.appendChild(weatherBadge);
-  }
-
-  if (weatherBadge) {
-    weatherBadge.classList.remove('hidden');
-    const meta = (typeof WEATHER_META !== 'undefined' && WEATHER_META[weatherKey]) ? WEATHER_META[weatherKey] : null;
-    if (meta && meta.accent) {
-      weatherBadge.style.borderColor = meta.accent;
-    }
-    weatherBadge.innerHTML = '';
-    const txt = document.createElement('span');
-    txt.textContent = getActiveWeatherLabel(weatherKey);
-    weatherBadge.appendChild(txt);
-    if (typeof renderWeatherLogoCanvas === 'function') {
-      const icon = renderWeatherLogoCanvas(weatherKey, 14);
-      if (icon) weatherBadge.appendChild(icon);
-    }
-  }
-
-  startBattleWeatherAnimation();
-}
-
 function createMonsterInstance(template) {
   const liveSpecies = (typeof MONSTER_SPECIES !== 'undefined' ? MONSTER_SPECIES.find(m => m.id === template.id) : null) || template;
   const allTypes = Object.keys(ELEMENT_TYPES);
@@ -1197,6 +944,8 @@ function startCaptureBallSequence() {
           setTimeout(() => {
             if (player.hp <= 0) {
               handleActivePartnerFainted();
+            } else if (typeof applyBattleWeatherEndOfTurnEffects === 'function') {
+              applyBattleWeatherEndOfTurnEffects(() => { state.busy = false; });
             } else {
               state.busy = false;
             }
@@ -1355,6 +1104,8 @@ function resolveAttackOutcome(isCorrect, speedMult, isTimeout) {
         setTimeout(() => {
           returnToOverworldFromBattle(victoryLog);
         }, 1900);
+      } else if (typeof applyBattleWeatherEndOfTurnEffects === 'function') {
+        applyBattleWeatherEndOfTurnEffects(() => { state.busy = false; });
       } else {
         state.busy = false;
       }
@@ -1399,6 +1150,8 @@ function resolveAttackOutcome(isCorrect, speedMult, isTimeout) {
     setTimeout(() => {
       if (player.hp <= 0) {
         handleActivePartnerFainted();
+      } else if (typeof applyBattleWeatherEndOfTurnEffects === 'function') {
+        applyBattleWeatherEndOfTurnEffects(() => { state.busy = false; });
       } else {
         state.busy = false;
       }
@@ -1897,3 +1650,11 @@ function launchGrandCelebrationModal() {
   modal.classList.remove('hidden');
   modal.classList.add('flex');
 }
+
+(function ensureBattlePlayerFacingRightStyle() {
+  if (typeof document === 'undefined' || document.getElementById('battlePlayerFaceRightStyle')) return;
+  const st = document.createElement('style');
+  st.id = 'battlePlayerFaceRightStyle';
+  st.textContent = '#playerSpriteWrapper > * { transform: scaleX(-1); transform-origin: center; }';
+  (document.head || document.documentElement).appendChild(st);
+})();

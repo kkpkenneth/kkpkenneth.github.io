@@ -169,7 +169,7 @@ registerWorldMaps({
         fact: "HERBALIST LI: Tea leaves (Camellia sinensis) contain caffeine and polyphenols! Boiling water also sterilized drinking water throughout ancient history!"
       },
       {
-        id: 'overworld_rayquaza', name: 'JADE RAYQUAZA', topic: 'LEGENDARY POKéMON • CELESTIAL DRAGON', x: 13, y: 8,
+        id: 'overworld_rayquaza', name: 'JADE RAYQUAZA', topic: 'LEGENDARY POKéMON • CELESTIAL DRAGON', x: 1, y: 1,
         isMonster: true, monsterId: 'rayquaza', isLegendary: true,
         fact: "RAYQUAZA: Kyuraaaah! (Rayquaza soars above Vermilion Wall! The Chinese character for Dragon is 龍 [lóng]!)"
       }

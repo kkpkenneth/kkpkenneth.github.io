@@ -178,6 +178,16 @@ function interactWithFacingNPC() {
     return;
   }
 
+  if (
+    typeof openChristmasTreeModal === 'function' &&
+    typeof isPlayerAtChristmasTreeEntrance === 'function' &&
+    isPlayerAtChristmasTreeEntrance()
+  ) {
+    state.pendingLegendaryChallengeId = null;
+    openChristmasTreeModal();
+    return;
+  }
+
   const facingItem = getFloorItemAt(tx, ty);
   if (facingItem) {
     state.pendingLegendaryChallengeId = null;
@@ -372,6 +382,11 @@ function updateOverworldHUD() {
     ) {
       promptEl.textContent = 'PRESS [SPACE] OR [A] TO ENTER IVORY INSTITUTE';
       promptEl.classList.remove('hidden');
+    } else if (
+      typeof isPlayerAtChristmasTreeEntrance === 'function' && isPlayerAtChristmasTreeEntrance()
+    ) {
+      promptEl.textContent = 'PRESS [SPACE] OR [A] TO DECORATE CHRISTMAS TREE';
+      promptEl.classList.remove('hidden');
     } else if (isPortalTileOnCurrentMap(tx, ty)) {
       promptEl.textContent = 'STEP ONTO 2x2 PORTAL TO WARP TO NEXT UNLOCKED REGION';
       promptEl.classList.remove('hidden');
@@ -484,6 +499,20 @@ function onSingleBlockStepLanded() {
   if (typeof isIvoryInstituteEntranceTile === 'function' && isIvoryInstituteEntranceTile(p.gridX, p.gridY)) {
     if (typeof openIvoryInstituteModal === 'function') {
       openIvoryInstituteModal();
+      return;
+    }
+  }
+
+  if (typeof isChristmasTreeEntranceTile === 'function' && isChristmasTreeEntranceTile(p.gridX, p.gridY)) {
+    if (typeof openChristmasTreeModal === 'function') {
+      openChristmasTreeModal();
+      return;
+    }
+  }
+
+  if (typeof isBurjKhalifaEntranceTile === 'function' && isBurjKhalifaEntranceTile(p.gridX, p.gridY)) {
+    if (typeof openBurjTowerDefenseModal === 'function') {
+      openBurjTowerDefenseModal();
       return;
     }
   }

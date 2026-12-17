@@ -1,6 +1,6 @@
 /********************************************************************
  * map-ui.js
- * Module 3/5: Grand Region Map Thumbnails & Modal (8 Regions),
+ * Module 3/5: Grand Region Map Thumbnails & Modal (10 Regions),
  * Feature Unlock Popups, 40-Dex Daycare Ditto Cutscene & Milestones
  ********************************************************************/
 
@@ -43,7 +43,12 @@ function renderMapThumbnailDataURL(mapObj) {
       else if (ch === 'J' || ch === 'O' || ch === 'n' || ch === 'q') color = '#f472b6';
       else if (ch === 'g' || ch === 'c' || ch === 'w' || ch === 'o') color = '#f8fafc';
       else if (ch === 'k' || ch === 'm' || ch === 'a' || ch === 't' || ch === 'y') color = '#b45309';
-      else if (ch === 'T' || ch === 'C' || ch === 'j' || ch === 'l' || ch === 'p') color = th.treeTop || th.tree || '#14532d';
+      else if (ch === '¤' || ch === '«' || ch === 'ö') color = '#e11d48';
+      else if (ch === '§' || ch === '¥' || ch === 'ø') color = '#38bdf8';
+      else if (ch === '£' || ch === '»' || ch === 'ā' || ch === 'ž') color = '#f59e0b';
+      else if (ch === '¢' || ch === 'ä' || ch === 'õ') color = '#f8fafc';
+      else if (ch === 'æ' || ch === 'å') color = '#92400e';
+      else if (ch === 'T' || ch === 'C' || ch === 'j' || ch === 'l' || ch === 'p' || ch === '¶') color = th.treeTop || th.tree || '#14532d';
       else color = th.rockLight || th.rock || '#94a3b8';
 
       ctx.fillStyle = color;
@@ -125,7 +130,8 @@ function markMilestoneSeen(key) {
   if (!state.unlockedMilestones) {
     state.unlockedMilestones = {
       map20: false, fly30: false, ditto40: false, portal50: false, portal60: false,
-      portal70: false, portal80: false, portal90: false, portal100: false, portal110: false
+      portal70: false, portal80: false, portal90: false, portal100: false, portal110: false,
+      portal120: false, portal130: false
     };
   }
   state.unlockedMilestones[key] = true;
@@ -846,6 +852,46 @@ const MILESTONE_CUTSCENE_CONFIGS = {
     pathColor: '#f8fafc',
     borderClass: 'border-indigo-400',
     badgeClass: 'bg-indigo-500 text-white'
+  },
+  portal120: {
+    key: 'portal120',
+    badgeText: '120 POKEMON MILESTONE CUTSCENE',
+    title: 'WEST ASIA PORTAL UNLOCKED!',
+    description: 'Your Dimensional Portal now links to Champagne Spire (UAE) in West Asia! Explore Jordan, Kuwait, Bahrain, Saudi Arabia, Qatar, UAE, Yemen, and Oman!',
+    beat1Speaker: 'DESERT HORIZON',
+    beat1Text: '120 Pokemon registered! Golden desert winds swirl around the Dimensional Portal!',
+    beat2Speaker: 'WEST ASIA LINK',
+    beat2Text: 'Sigilyph glides out of the rift — all 8 Arabian Peninsula habitats are now open to explore!',
+    pokemonId: 'sigilyph',
+    flyMotion: true,
+    isPortal: true,
+    portalColor: '#f59e0b',
+    obstacles: ['¤', '§', '£', '¶'],
+    skyColor: '#d97706',
+    groundColor: '#b45309',
+    pathColor: '#fde68a',
+    borderClass: 'border-amber-400',
+    badgeClass: 'bg-amber-500 text-slate-950'
+  },
+  portal130: {
+    key: 'portal130',
+    badgeText: '130 POKEMON MILESTONE CUTSCENE',
+    title: 'NORTH EUROPE & CHRISTMAS TREE UNLOCKED!',
+    description: 'Your Dimensional Portal now links to Coral Pier (Denmark) in North Europe! Explore Iceland, Denmark, Norway, Sweden, Estonia, Latvia, Lithuania, and decorate the giant 4x4 Christmas Tree in Finland!',
+    beat1Speaker: 'ARCTIC AURORA',
+    beat1Text: '130 Pokemon registered! Shimmering Nordic auroras illuminate the Dimensional Portal!',
+    beat2Speaker: 'NORTH EUROPE LINK',
+    beat2Text: 'Delibird swoops in with festive cheer — all 8 Nordic & Baltic lands and Finland\'s Christmas Tree await!',
+    pokemonId: 'delibird',
+    flyMotion: true,
+    isPortal: true,
+    portalColor: '#38bdf8',
+    obstacles: ['ø', 'æ', 'å', 'ä'],
+    skyColor: '#0f172a',
+    groundColor: '#bae6fd',
+    pathColor: '#f8fafc',
+    borderClass: 'border-sky-400',
+    badgeClass: 'bg-sky-400 text-slate-950'
   }
 };
 
@@ -854,7 +900,8 @@ function checkMilestoneUnlocks() {
   if (!state.unlockedMilestones) {
     state.unlockedMilestones = {
       map20: false, fly30: false, ditto40: false, portal50: false, portal60: false,
-      portal70: false, portal80: false, portal90: false, portal100: false, portal110: false
+      portal70: false, portal80: false, portal90: false, portal100: false, portal110: false,
+      portal120: false, portal130: false
     };
   }
 
@@ -892,6 +939,10 @@ function checkMilestoneUnlocks() {
     launchMilestoneCutscene(MILESTONE_CUTSCENE_CONFIGS.portal100);
   } else if (count >= 110 && !hasSeenMilestone('portal110')) {
     launchMilestoneCutscene(MILESTONE_CUTSCENE_CONFIGS.portal110);
+  } else if (count >= 120 && !hasSeenMilestone('portal120')) {
+    launchMilestoneCutscene(MILESTONE_CUTSCENE_CONFIGS.portal120);
+  } else if (count >= 130 && !hasSeenMilestone('portal130')) {
+    launchMilestoneCutscene(MILESTONE_CUTSCENE_CONFIGS.portal130);
   }
 }
 function syncWorldMapButtonState() {
@@ -907,6 +958,18 @@ function syncWorldMapButtonState() {
     mapBtn.innerHTML = `MAP${worldComp.html}`;
   }
 }
+
+const WEST_ASIA_MAP_GRID = [
+  ['JORDAN', 'KUWAIT', 'BAHRAIN'],
+  ['SAUDI_ARABIA', 'QATAR', 'UAE'],
+  ['YEMEN', 'OMAN', null]
+];
+
+const NORTH_EUROPE_MAP_GRID = [
+  ['ICELAND', 'NORWAY', 'FINLAND'],
+  ['DENMARK', 'SWEDEN', 'ESTONIA'],
+  [null, 'LITHUANIA', 'LATVIA']
+];
 
 function renderGrandMapGridRegion(regionMode, mapModal) {
   applyOriginalRegionAreaNames();
@@ -940,6 +1003,12 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
   } else if (regionMode === 'ANTARCTICA') {
     matrix = ANTARCTICA_MAP_GRID;
     colsCount = 3;
+  } else if (regionMode === 'WEST_ASIA') {
+    matrix = WEST_ASIA_MAP_GRID;
+    colsCount = 3;
+  } else if (regionMode === 'NORTH_EUROPE') {
+    matrix = NORTH_EUROPE_MAP_GRID;
+    colsCount = 3;
   }
 
   grid.className = `grid grid-cols-${colsCount} gap-2 bg-slate-900 p-2.5 sm:p-3 rounded-lg border-2 border-slate-950 min-w-[520px]`;
@@ -964,12 +1033,14 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
         mapKey === 'VILLAGE' || mapKey === 'HONG_KONG' ||
         mapKey === 'UK' || mapKey === 'CANADA' ||
         mapKey === 'SOUTH_AFRICA' || mapKey === 'AUSTRALIA' ||
-        mapKey === 'ECUADOR' || mapKey === 'PARADISE_BAY'
+        mapKey === 'ECUADOR' || mapKey === 'PARADISE_BAY' ||
+        mapKey === 'UAE' || mapKey === 'DENMARK'
       );
       const isLockedPortalRegion = !isRegionUnlocked(targetRegion);
-      const isIslandNation = (typeof ISLAND_NATION_MAP_IDS !== 'undefined')
-        ? ISLAND_NATION_MAP_IDS.has(mapKey)
-        : OCEANIA_MAP_IDS.has(mapKey);
+      const isIslandNation = (
+        ((typeof ISLAND_NATION_MAP_IDS !== 'undefined') ? ISLAND_NATION_MAP_IDS.has(mapKey) : OCEANIA_MAP_IDS.has(mapKey)) ||
+        mapKey === 'BAHRAIN' || mapKey === 'ICELAND'
+      );
       const isLockedIsland = Boolean(isIslandNation && !isHubPortal && !isSurfUnlocked());
       const isLockedCard = isLockedPortalRegion || isLockedIsland;
       const allowFastTravelHere = Boolean(mapObj && canFly && !isCurrent && sameRegionAsPlayer && !isLockedCard);
@@ -1008,6 +1079,8 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
           ${mapKey === 'NORTH_KOREA' ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-red-800 text-white px-1 rounded border border-white">FLY ONLY</span>' : ''}
           ${isIslandNation ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-sky-700 text-white px-1 rounded border border-white">SWIM EXITS</span>' : ''}
           ${ANTARCTICA_MAP_IDS.has(mapKey) ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-indigo-700 text-white px-1 rounded border border-white">ULTRA BEAST</span>' : ''}
+          ${mapKey === 'FINLAND' ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-emerald-700 text-amber-200 px-1 rounded border border-white">4x4 TREE</span>' : ''}
+          ${mapKey === 'UAE' ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-amber-600 text-white px-1 rounded border border-white">BURJ TD</span>' : ''}
         </div>
         <div class="flex items-center justify-between gap-1 mt-auto">
           <span class="text-[6px] text-slate-200 drop-shadow-[1px_1px_0_#000]">${
@@ -1037,6 +1110,7 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
             state.currentMapId = mapKey;
             const respawnedLegendaries = rollLegendaryRespawnsForMap(state.currentMapId);
             if (isHubPortal) placePlayerAndPartnerBelowPortal();
+            else if (mapKey === 'FINLAND') teleportPlayerToGrid(13, 13);
             else teleportPlayerToGrid(13, 12);
             sfx.startBGM(state.currentMapId);
             updateOverworldHUD();
@@ -1067,7 +1141,7 @@ function openWorldMapModal() {
 
   sfx.blip();
   let mapModal = document.getElementById('worldMapModal');
-  if (mapModal && !document.getElementById('tabAntarcticaMapBtn')) {
+  if (mapModal && (!document.getElementById('tabWestAsiaMapBtn') || !document.getElementById('tabNorthEuropeMapBtn'))) {
     mapModal.remove();
     mapModal = null;
   }
@@ -1080,17 +1154,19 @@ function openWorldMapModal() {
       <div class="w-full max-w-4xl retro-box p-3 sm:p-5 flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between border-b-2 border-slate-300 pb-2 gap-2">
           <div>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-900">GRAND REGION MAP (8 WORLD REGIONS)</h2>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900">GRAND REGION MAP (10 WORLD REGIONS)</h2>
             <p id="mapModalStatusSubtitle" class="text-[8px] sm:text-[9px] text-slate-600 mt-0.5"></p>
           </div>
           <div class="flex flex-wrap items-center gap-1">
-            <button id="tabHabitatMapBtn" type="button" class="pixel-btn bg-indigo-600 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">${OG_REGION_FULL_NAME} (25)</button>
-            <button id="tabEastAsiaMapBtn" type="button" class="pixel-btn bg-rose-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">ASIA (8)</button>
-            <button id="tabWestEuropeMapBtn" type="button" class="pixel-btn bg-emerald-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">EUROPE (8)</button>
-            <button id="tabNorthAmericaMapBtn" type="button" class="pixel-btn bg-sky-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">NORTH AMERICA (8)</button>
-            <button id="tabSouthernAfricaMapBtn" type="button" class="pixel-btn bg-amber-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">AFRICA (8)</button>
+            <button id="tabHabitatMapBtn" type="button" class="pixel-btn bg-violet-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">${OG_REGION_FULL_NAME} (25)</button>
+            <button id="tabEastAsiaMapBtn" type="button" class="pixel-btn bg-rose-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">EAST ASIA (8)</button>
+            <button id="tabWestAsiaMapBtn" type="button" class="pixel-btn bg-orange-600 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">WEST ASIA (8)</button>
+            <button id="tabWestEuropeMapBtn" type="button" class="pixel-btn bg-emerald-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">WEST EUROPE (8)</button>
+            <button id="tabNorthEuropeMapBtn" type="button" class="pixel-btn bg-blue-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">NORTH EUROPE (8)</button>
+            <button id="tabNorthAmericaMapBtn" type="button" class="pixel-btn bg-red-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">NORTH AMERICA (8)</button>
+            <button id="tabSouthernAfricaMapBtn" type="button" class="pixel-btn bg-amber-600 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">AFRICA (8)</button>
             <button id="tabOceaniaMapBtn" type="button" class="pixel-btn bg-cyan-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">OCEANIA (8)</button>
-            <button id="tabSouthAmericaMapBtn" type="button" class="pixel-btn bg-teal-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">SOUTH AMERICA (7)</button>
+            <button id="tabSouthAmericaMapBtn" type="button" class="pixel-btn bg-lime-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">SOUTH AMERICA (7)</button>
             <button id="tabAntarcticaMapBtn" type="button" class="pixel-btn bg-slate-700 text-sky-200 text-[7px] sm:text-[8px] px-2 py-1 font-bold">ANTARCTICA (5)</button>
             <button id="closeWorldMapBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
           </div>
@@ -1127,6 +1203,10 @@ function openWorldMapModal() {
       isRegionUnlocked('SOUTH_AMERICA') ? 'OPEN' : `${state.dex.length}/100`
     } | ANTARCTICA: ${
       isRegionUnlocked('ANTARCTICA') ? 'OPEN' : `${state.dex.length}/110`
+    } | W.ASIA: ${
+      isRegionUnlocked('WEST_ASIA') ? 'OPEN' : `${state.dex.length}/120`
+    } | N.EUR: ${
+      isRegionUnlocked('NORTH_EUROPE') ? 'OPEN' : `${state.dex.length}/130`
     }`;
   }
 
@@ -1137,17 +1217,21 @@ function openWorldMapModal() {
   const tabAfri = document.getElementById('tabSouthernAfricaMapBtn');
   const tabOcea = document.getElementById('tabOceaniaMapBtn');
   const tabSAm  = document.getElementById('tabSouthAmericaMapBtn');
-  const tabAnt  = document.getElementById('tabAntarcticaMapBtn');
+  const tabAnt   = document.getElementById('tabAntarcticaMapBtn');
+  const tabWAsia = document.getElementById('tabWestAsiaMapBtn');
+  const tabNEuro = document.getElementById('tabNorthEuropeMapBtn');
   const startTab = getRegionOfMapId(state.currentMapId);
 
-  if (tabHab)  tabHab.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('HABITAT', mapModal); };
-  if (tabAsia) tabAsia.onclick = () => { sfx.blip(); renderGrandMapGridRegion('EAST_ASIA', mapModal); };
-  if (tabEuro) tabEuro.onclick = () => { sfx.blip(); renderGrandMapGridRegion('WEST_EUROPE', mapModal); };
-  if (tabAmer) tabAmer.onclick = () => { sfx.blip(); renderGrandMapGridRegion('NORTH_AMERICA', mapModal); };
-  if (tabAfri) tabAfri.onclick = () => { sfx.blip(); renderGrandMapGridRegion('SOUTHERN_AFRICA', mapModal); };
-  if (tabOcea) tabOcea.onclick = () => { sfx.blip(); renderGrandMapGridRegion('OCEANIA', mapModal); };
-  if (tabSAm)  tabSAm.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('SOUTH_AMERICA', mapModal); };
-  if (tabAnt)  tabAnt.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('ANTARCTICA', mapModal); };
+  if (tabHab)   tabHab.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('HABITAT', mapModal); };
+  if (tabAsia)  tabAsia.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('EAST_ASIA', mapModal); };
+  if (tabWAsia) tabWAsia.onclick = () => { sfx.blip(); renderGrandMapGridRegion('WEST_ASIA', mapModal); };
+  if (tabEuro)  tabEuro.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('WEST_EUROPE', mapModal); };
+  if (tabNEuro) tabNEuro.onclick = () => { sfx.blip(); renderGrandMapGridRegion('NORTH_EUROPE', mapModal); };
+  if (tabAmer)  tabAmer.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('NORTH_AMERICA', mapModal); };
+  if (tabAfri)  tabAfri.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('SOUTHERN_AFRICA', mapModal); };
+  if (tabOcea)  tabOcea.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('OCEANIA', mapModal); };
+  if (tabSAm)   tabSAm.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('SOUTH_AMERICA', mapModal); };
+  if (tabAnt)   tabAnt.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('ANTARCTICA', mapModal); };
 
   renderGrandMapGridRegion(startTab, mapModal);
 

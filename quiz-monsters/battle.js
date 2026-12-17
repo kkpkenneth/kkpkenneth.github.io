@@ -596,6 +596,7 @@ function pickRandomQuestion(elementType = null, difficulty = null) {
       case 'SOUTHERN_AFRICA_QUESTIONS': arr = typeof SOUTHERN_AFRICA_QUESTIONS !== 'undefined' ? SOUTHERN_AFRICA_QUESTIONS : undefined; break;
       case 'OCEANIA_QUESTIONS': arr = typeof OCEANIA_QUESTIONS !== 'undefined' ? OCEANIA_QUESTIONS : undefined; break;
       case 'ANTARCTICA_QUESTIONS': arr = typeof ANTARCTICA_QUESTIONS !== 'undefined' ? ANTARCTICA_QUESTIONS : undefined; break;
+      case 'WEST_ASIA_QUESTIONS': arr = typeof WEST_ASIA_QUESTIONS !== 'undefined' ? WEST_ASIA_QUESTIONS : undefined; break;
       case 'DEFAULT_QUESTIONS': arr = typeof DEFAULT_QUESTIONS !== 'undefined' ? DEFAULT_QUESTIONS : undefined; break;
       default:
         arr = (typeof globalThis !== 'undefined' && globalThis[bankName]) ||
@@ -617,6 +618,7 @@ function pickRandomQuestion(elementType = null, difficulty = null) {
     inMapSet('SOUTHERN_AFRICA_MAP_IDS') || inMapSet('AFRICA_MAP_IDS');
   const isOceania = resolvedRegion === 'OCEANIA' || inMapSet('OCEANIA_MAP_IDS');
   const isAntarctica = resolvedRegion === 'ANTARCTICA' || inMapSet('ANTARCTICA_MAP_IDS');
+  const isWestAsia = resolvedRegion === 'WEST_ASIA' || inMapSet('WEST_ASIA_MAP_IDS');
 
   let pool = null;
   if (isEastAsia) {
@@ -633,6 +635,8 @@ function pickRandomQuestion(elementType = null, difficulty = null) {
     pool = getBank('OCEANIA_QUESTIONS');
   } else if (isAntarctica) {
     pool = getBank('ANTARCTICA_QUESTIONS');
+  } else if (isWestAsia) {
+    pool = getBank('WEST_ASIA_QUESTIONS');
   }
 
   if (!pool) {
@@ -1481,7 +1485,8 @@ function renderOverworldDexCards(filterQuery = '', maxRenderLimit = 80) {
   state.dex.forEach((p, idx) => caughtByIdMap.set(p.id, { mon: p, idx }));
 
   let statusRight = `NEED ${Math.max(0, 20 - caughtCount)} FOR MAP`;
-  if (caughtCount >= 110) statusRight = 'ALL 8 REGIONS OPEN!';
+  if (caughtCount >= 120) statusRight = 'ALL 9 REGIONS OPEN!';
+  else if (caughtCount >= 110) statusRight = `ANTARCTICA OPEN (${120 - caughtCount} TO WEST ASIA)`;
   else if (caughtCount >= 100) statusRight = `S. AMERICA OPEN (${110 - caughtCount} TO ANTARCTICA)`;
   else if (caughtCount >= 90) statusRight = `OCEANIA OPEN (${100 - caughtCount} TO S. AMERICA)`;
   else if (caughtCount >= 80) statusRight = `AFRICA OPEN (${90 - caughtCount} TO OCEANIA)`;

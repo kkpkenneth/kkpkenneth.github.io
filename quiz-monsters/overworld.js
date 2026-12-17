@@ -133,6 +133,8 @@ function getRegionOfMapId(mapId) {
   if (OCEANIA_MAP_IDS.has(mapId)) return 'OCEANIA';
   if (SOUTH_AMERICA_MAP_IDS.has(mapId)) return 'SOUTH_AMERICA';
   if (ANTARCTICA_MAP_IDS.has(mapId)) return 'ANTARCTICA';
+  if (typeof WEST_ASIA_MAP_IDS !== 'undefined' && WEST_ASIA_MAP_IDS.has(mapId)) return 'WEST_ASIA';
+  if (typeof NORTH_EUROPE_MAP_IDS !== 'undefined' && NORTH_EUROPE_MAP_IDS.has(mapId)) return 'NORTH_EUROPE';
   return 'HABITAT';
 }
 
@@ -145,6 +147,8 @@ function getNextUnlockedPortalHub(currentMapId) {
   if (isRegionUnlocked('OCEANIA')) hubs.push('AUSTRALIA');
   if (isRegionUnlocked('SOUTH_AMERICA')) hubs.push('ECUADOR');
   if (isRegionUnlocked('ANTARCTICA')) hubs.push('PARADISE_BAY');
+  if (isRegionUnlocked('WEST_ASIA')) hubs.push('UAE');
+  if (isRegionUnlocked('NORTH_EUROPE')) hubs.push('DENMARK');
   const idx = hubs.indexOf(currentMapId);
   if (idx === -1) return 'VILLAGE';
   return hubs[(idx + 1) % hubs.length];
@@ -152,7 +156,7 @@ function getNextUnlockedPortalHub(currentMapId) {
 
 function injectSandPatchesIntoDesertyMaps() {
   if (typeof WORLD_MAPS === 'undefined') return;
-  const desertyIds = ['DESERT', 'BADLANDS', 'MONGOLIA', 'SPAIN', 'MEXICO', 'NAMIBIA', 'AUSTRALIA', 'CHILE'];
+  const desertyIds = ['DESERT', 'BADLANDS', 'MONGOLIA', 'SPAIN', 'MEXICO', 'NAMIBIA', 'AUSTRALIA', 'CHILE', 'JORDAN', 'SAUDI_ARABIA', 'QATAR', 'KUWAIT', 'UAE'];
   desertyIds.forEach(mapKey => {
     const m = WORLD_MAPS[mapKey];
     if (!m || !Array.isArray(m.rows) || m._sandInjected) return;
@@ -305,6 +309,8 @@ function isTileBlocked(col, row) {
   if (typeof isIvoryInstituteBlockedTile === 'function' && isIvoryInstituteBlockedTile(col, row)) return true;
   if (typeof isNonInteractiveMonumentBlockedTile === 'function' && isNonInteractiveMonumentBlockedTile(col, row)) return true;
   if (typeof isTaiwanStallBlockedTile === 'function' && isTaiwanStallBlockedTile(col, row)) return true;
+  if (typeof isChristmasTreeBlockedTile === 'function' && isChristmasTreeBlockedTile(col, row)) return true;
+  if (typeof isBurjKhalifaBlockedTile === 'function' && isBurjKhalifaBlockedTile(col, row)) return true;
   if (getFloorItemAt(col, row)) return true;
 
   const tile = getTileAt(col, row);
@@ -331,14 +337,16 @@ let _portalPickerWasOnTile = false;
 
 function getUnlockedPortalDestinations() {
   const hubs = [
-    { mapId: 'VILLAGE',      label: 'Beige Village (Chroma Archipelago)', color: 'bg-amber-600' },
+    { mapId: 'VILLAGE',      label: 'Beige Village (Chroma Archipelago)', color: 'bg-violet-700' },
     { mapId: 'HONG_KONG',    label: 'Ivory Metro (East Asia)',            region: 'EAST_ASIA',       color: 'bg-rose-700' },
+    { mapId: 'UAE',          label: 'Champagne Spire (West Asia)',        region: 'WEST_ASIA',       color: 'bg-orange-600' },
     { mapId: 'UK',           label: 'Royal Wharf (West Europe)',          region: 'WEST_EUROPE',     color: 'bg-emerald-700' },
-    { mapId: 'CANADA',       label: 'Maple Boreal (North America)',       region: 'NORTH_AMERICA',   color: 'bg-sky-700' },
-    { mapId: 'SOUTH_AFRICA', label: 'Terracotta Mesa (Southern Africa)',  region: 'SOUTHERN_AFRICA', color: 'bg-amber-700' },
+    { mapId: 'DENMARK',      label: 'Coral Pier (North Europe)',          region: 'NORTH_EUROPE',    color: 'bg-blue-700' },
+    { mapId: 'CANADA',       label: 'Maple Boreal (North America)',       region: 'NORTH_AMERICA',   color: 'bg-red-700' },
+    { mapId: 'SOUTH_AFRICA', label: 'Terracotta Mesa (Southern Africa)',  region: 'SOUTHERN_AFRICA', color: 'bg-amber-600' },
     { mapId: 'AUSTRALIA',    label: 'Cinnabar Outback (Oceania)',         region: 'OCEANIA',         color: 'bg-cyan-700' },
-    { mapId: 'ECUADOR',      label: 'Chartreuse Haven (South America)',   region: 'SOUTH_AMERICA',   color: 'bg-teal-700' },
-    { mapId: 'PARADISE_BAY', label: 'Paradise Bay (Antarctica)',          region: 'ANTARCTICA',      color: 'bg-indigo-700' }
+    { mapId: 'ECUADOR',      label: 'Chartreuse Haven (South America)',   region: 'SOUTH_AMERICA',   color: 'bg-lime-700' },
+    { mapId: 'PARADISE_BAY', label: 'Paradise Bay (Antarctica)',          region: 'ANTARCTICA',      color: 'bg-slate-700 text-sky-200' }
   ];
   return hubs.filter(h => !h.region || isRegionUnlocked(h.region));
 }
@@ -425,7 +433,7 @@ window.openPortalDestinationModal = function() {
 
 function isPortalTileOnCurrentMap(col, row) {
   if (!state) return false;
-  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY']);
+  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY', 'UAE', 'DENMARK']);
   if (!portalHubs.has(state.currentMapId)) {
     _portalPickerWasOnTile = false;
     return false;
@@ -450,7 +458,7 @@ function isPortalTileOnCurrentMap(col, row) {
 
 function drawPortalOnCanvas(ctx, animTick) {
   if (!state) return;
-  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY']);
+  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY', 'UAE', 'DENMARK']);
   const showPortal = portalHubs.has(state.currentMapId) && !(state.currentMapId === 'VILLAGE' && !isPortalUnlocked());
 
   if (showPortal) {

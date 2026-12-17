@@ -531,7 +531,11 @@ const FUN_FACT_OVERWORLD_POKEMON_BY_MAP = {
   NEW_ZEALAND:  [{ monsterId: 'wooloo',     name: 'FJORD WOOLOO',       x: 11, y: 12, fact: "WOOLOO: (New Zealand has roughly five sheep for every human resident, and wool fibers trap air pockets for natural insulation!)" }],
   ECUADOR:      [{ monsterId: 'chatot',     name: 'MIMIC CHATOT',       x: 10, y: 11, fact: "CHATOT: (Parrots mimic human speech using a specialized vocal organ called the syrinx instead of human vocal cords!)" }],
   PERU:         [{ monsterId: 'natu',       name: 'ANDEAN NATU',        x: 10, y: 11, fact: "NATU: (High in the Peruvian Andes, thinner air has lower oxygen pressure, so Andean birds evolved extra-efficient hemoglobin!)" }],
-  PARADISE_BAY: [{ monsterId: 'piplup',     name: 'EXPLORER PIPLUP',    x: 10, y: 11, fact: "PIPLUP: (Antarctic penguins huddle in rotating rings to cut heat loss in half during -50C blizzards!)" }]
+  PARADISE_BAY: [{ monsterId: 'piplup',     name: 'EXPLORER PIPLUP',    x: 10, y: 11, fact: "PIPLUP: (Antarctic penguins huddle in rotating rings to cut heat loss in half during -50C blizzards!)" }],
+  JORDAN:       [{ monsterId: 'sigilyph',   name: 'PETRA SIGILYPH',     x: 10, y: 11, fact: "SIGILYPH: (Petra's rose-red cliffs get their crimson hue from iron oxide minerals bonded inside ancient Nubian sandstone!)" }],
+  UAE:          [{ monsterId: 'flittle',    name: 'MIRAGE FLITTLE',     x: 16, y: 11, fact: "FLITTLE: (Desert mirages bend sky light upward through hot air layers near the ground by atmospheric refraction!)" }],
+  YEMEN:        [{ monsterId: 'tropius',    name: 'SOCOTRA TROPIUS',    x: 10, y: 11, fact: "TROPIUS: (Socotra's Dragon's Blood Trees funnel coastal fog droplets down their dense umbrella branches directly to their shaded roots!)" }],
+  OMAN:         [{ monsterId: 'torkoal',    name: 'INCENSE TORKOAL',    x: 10, y: 11, fact: "TORKOAL: (Boswellia sacra trees in Oman's Dhofar hills produce aromatic Frankincense resin prized for over 5,000 years!)" }]
 };
 
 (function registerFunFactOverworldPokemon() {

@@ -387,6 +387,13 @@ function updateOverworldHUD() {
     ) {
       promptEl.textContent = 'PRESS [SPACE] OR [A] TO DECORATE CHRISTMAS TREE';
       promptEl.classList.remove('hidden');
+    } else if (
+      typeof isPlayerAtFishingYachtEntrance === 'function' && isPlayerAtFishingYachtEntrance()
+    ) {
+      promptEl.textContent = (typeof isSurfUnlocked === 'function' && !isSurfUnlocked())
+        ? 'OCEAN FISHING YACHT (REQUIRES SURF TO BOARD)'
+        : 'PRESS [SPACE] OR [A] TO BOARD FISHING YACHT';
+      promptEl.classList.remove('hidden');
     } else if (isPortalTileOnCurrentMap(tx, ty)) {
       promptEl.textContent = 'STEP ONTO 2x2 PORTAL TO WARP TO NEXT UNLOCKED REGION';
       promptEl.classList.remove('hidden');
@@ -513,6 +520,13 @@ function onSingleBlockStepLanded() {
   if (typeof isBurjKhalifaEntranceTile === 'function' && isBurjKhalifaEntranceTile(p.gridX, p.gridY)) {
     if (typeof openBurjTowerDefenseModal === 'function') {
       openBurjTowerDefenseModal();
+      return;
+    }
+  }
+
+  if (typeof isFishingYachtEntranceTile === 'function' && isFishingYachtEntranceTile(p.gridX, p.gridY)) {
+    if (typeof openFishingYachtModal === 'function') {
+      openFishingYachtModal();
       return;
     }
   }

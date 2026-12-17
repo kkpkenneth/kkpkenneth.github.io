@@ -1013,6 +1013,29 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
 
   grid.className = `grid grid-cols-${colsCount} gap-2 bg-slate-900 p-2.5 sm:p-3 rounded-lg border-2 border-slate-950 min-w-[520px]`;
 
+  // Highlight the active region tab consistently across all 10 regions
+  const tabIdByRegion = {
+    HABITAT: 'tabHabitatMapBtn',
+    EAST_ASIA: 'tabEastAsiaMapBtn',
+    WEST_ASIA: 'tabWestAsiaMapBtn',
+    WEST_EUROPE: 'tabWestEuropeMapBtn',
+    NORTH_EUROPE: 'tabNorthEuropeMapBtn',
+    NORTH_AMERICA: 'tabNorthAmericaMapBtn',
+    SOUTHERN_AFRICA: 'tabSouthernAfricaMapBtn',
+    OCEANIA: 'tabOceaniaMapBtn',
+    SOUTH_AMERICA: 'tabSouthAmericaMapBtn',
+    ANTARCTICA: 'tabAntarcticaMapBtn'
+  };
+  Object.entries(tabIdByRegion).forEach(([rKey, btnId]) => {
+    const b = document.getElementById(btnId);
+    if (!b) return;
+    if (rKey === regionMode) {
+      b.classList.add('ring-2', 'ring-amber-300', 'brightness-110');
+    } else {
+      b.classList.remove('ring-2', 'ring-amber-300', 'brightness-110');
+    }
+  });
+
   matrix.forEach((rowKeys, rIdx) => {
     rowKeys.forEach((mapKey, cIdx) => {
       if (!mapKey) {
@@ -1048,7 +1071,9 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
 
       const bgHex = mapKey === 'VILLAGE'
         ? '#d6b37c'
-        : (mapObj?.theme?.groundA || fallbackMeta.bg);
+        : (mapKey === 'FINLAND'
+          ? '#0369a1'
+          : (mapObj?.theme?.groundA || fallbackMeta.bg));
 
       const areaTitle = OG_REGION_AREA_NAMES[mapKey] || (mapObj ? mapObj.name.replace(/\s*\([^)]*\)\s*/g, '') : fallbackMeta.name);
       const cardTitle = regionMode === 'HABITAT'
@@ -1081,6 +1106,7 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
           ${ANTARCTICA_MAP_IDS.has(mapKey) ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-indigo-700 text-white px-1 rounded border border-white">ULTRA BEAST</span>' : ''}
           ${mapKey === 'FINLAND' ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-emerald-700 text-amber-200 px-1 rounded border border-white">4x4 TREE</span>' : ''}
           ${mapKey === 'UAE' ? '<span class="absolute top-0.5 left-0.5 text-[6px] bg-amber-600 text-white px-1 rounded border border-white">BURJ TD</span>' : ''}
+          ${(mapKey === 'TUVALU' || (areaTitle && areaTitle.toLowerCase().includes('celadon atoll'))) ? '<span class="absolute bottom-0.5 left-0.5 text-[6px] bg-cyan-700 text-amber-200 px-1 rounded border border-white">YACHT</span>' : ''}
         </div>
         <div class="flex items-center justify-between gap-1 mt-auto">
           <span class="text-[6px] text-slate-200 drop-shadow-[1px_1px_0_#000]">${
@@ -1140,6 +1166,12 @@ function openWorldMapModal() {
   }
 
   sfx.blip();
+  // Remove any legacy standalone West Asia / North Europe popups or duplicate tab buttons
+  ['westAsiaWorldMapTabBtn', 'northEuropeWorldMapTabBtn', 'westAsiaMapModal', 'northEuropeMapModal'].forEach(oldId => {
+    const stray = document.getElementById(oldId);
+    if (stray) stray.remove();
+  });
+
   let mapModal = document.getElementById('worldMapModal');
   if (mapModal && (!document.getElementById('tabWestAsiaMapBtn') || !document.getElementById('tabNorthEuropeMapBtn'))) {
     mapModal.remove();
@@ -1157,7 +1189,7 @@ function openWorldMapModal() {
             <h2 class="text-xs sm:text-sm font-bold text-slate-900">GRAND REGION MAP (10 WORLD REGIONS)</h2>
             <p id="mapModalStatusSubtitle" class="text-[8px] sm:text-[9px] text-slate-600 mt-0.5"></p>
           </div>
-          <div class="flex flex-wrap items-center gap-1">
+          <div id="worldMapTabsBar" class="flex flex-wrap items-center gap-1">
             <button id="tabHabitatMapBtn" type="button" class="pixel-btn bg-violet-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">${OG_REGION_FULL_NAME} (25)</button>
             <button id="tabEastAsiaMapBtn" type="button" class="pixel-btn bg-rose-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">EAST ASIA (8)</button>
             <button id="tabWestAsiaMapBtn" type="button" class="pixel-btn bg-orange-600 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">WEST ASIA (8)</button>
@@ -1233,10 +1265,42 @@ function openWorldMapModal() {
   if (tabSAm)   tabSAm.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('SOUTH_AMERICA', mapModal); };
   if (tabAnt)   tabAnt.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('ANTARCTICA', mapModal); };
 
+  const ALLOWED_WORLD_MAP_TAB_IDS = new Set([
+    'tabHabitatMapBtn', 'tabEastAsiaMapBtn', 'tabWestAsiaMapBtn', 'tabWestEuropeMapBtn',
+    'tabNorthEuropeMapBtn', 'tabNorthAmericaMapBtn', 'tabSouthernAfricaMapBtn',
+    'tabOceaniaMapBtn', 'tabSouthAmericaMapBtn', 'tabAntarcticaMapBtn', 'closeWorldMapBtn'
+  ]);
+
+  const purgeDuplicateWorldMapTabs = () => {
+    const tabsBar = document.getElementById('worldMapTabsBar') || mapModal.querySelector('.flex.flex-wrap.items-center.gap-1');
+    if (tabsBar) {
+      Array.from(tabsBar.querySelectorAll('button')).forEach(btn => {
+        if (!ALLOWED_WORLD_MAP_TAB_IDS.has(btn.id)) {
+          btn.remove();
+        }
+      });
+    }
+    ['westAsiaWorldMapTabBtn', 'northEuropeWorldMapTabBtn', 'westAsiaMapModal', 'northEuropeMapModal'].forEach(oldId => {
+      const stray = document.getElementById(oldId);
+      if (stray) stray.remove();
+    });
+  };
+
+  purgeDuplicateWorldMapTabs();
+
+  const tabsBarEl = document.getElementById('worldMapTabsBar');
+  if (tabsBarEl && !tabsBarEl._dedupeObserved && typeof MutationObserver !== 'undefined') {
+    tabsBarEl._dedupeObserved = true;
+    const tabGuard = new MutationObserver(() => purgeDuplicateWorldMapTabs());
+    tabGuard.observe(tabsBarEl, { childList: true });
+  }
+
   renderGrandMapGridRegion(startTab, mapModal);
 
   mapModal.classList.remove('hidden');
   mapModal.classList.add('flex');
+  setTimeout(purgeDuplicateWorldMapTabs, 0);
+  setTimeout(purgeDuplicateWorldMapTabs, 120);
 }
 /********************************************************************
  * DEX / PARTNER REGION TABS (KANTO -> PALDEA) + COMPLETION ASTERISKS
@@ -1614,3 +1678,15 @@ window.applyDexRegionTabFilter = applyDexRegionTabFilter;
   }
   window.addEventListener('load', installWrappers);
 })();
+
+// Ensure legacy region-specific popup hooks always route to the unified Grand Region Map UI
+window.openWestAsiaFlyModal = function() {
+  openWorldMapModal();
+  const mm = document.getElementById('worldMapModal');
+  if (mm) renderGrandMapGridRegion('WEST_ASIA', mm);
+};
+window.openNorthEuropeFlyModal = function() {
+  openWorldMapModal();
+  const mm = document.getElementById('worldMapModal');
+  if (mm) renderGrandMapGridRegion('NORTH_EUROPE', mm);
+};

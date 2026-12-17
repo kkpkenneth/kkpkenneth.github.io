@@ -40,7 +40,8 @@ const OVERWORLD_MONUMENT_DRAWERS = [
   'drawNetherlandsWindmillOnCanvas',
   'drawBotswanaMeerkatOnCanvas',
   'drawChristmasTreeMonumentOnCanvas',
-  'drawBurjKhalifaMonumentOnCanvas'
+  'drawBurjKhalifaMonumentOnCanvas',
+  'drawFishingYachtMonumentOnCanvas'
 ];
 
 function drawOutfitOverlay16(ctx, outfitId, dirKey, dx, dy, size = TILE_SIZE, flipX = false, isSurfing = false) {

@@ -1,11 +1,14 @@
 /********************************************************************
  * burj-khalifa.js
- * UAE 4x4 Burj Khalifa Monument & Interactive Pokémon Tower Defense
+ * UAE 4x4 Burj Khalifa Monument & Interactive Ground-vs-Dark
+ * Pokémon Tower Defense
  * - 4x4 Overworld Burj Khalifa Spire + Glowing Entrance Mat in UAE
- * - Deploy your caught Pokémon (state.dex) on 12 Golden Tower Pads
- * - Element-typed tower abilities: Splash, Slow, Chain, Poison,
- *   Sniper & Rapid Striker — Upgrade Lv1->Lv3, Sell, 1x/2x Speed
- * - 10+ Escalating Desert & Boss Waves with Persistent Best Record
+ * - Caught 1st-Stage Ground-Type Towers sorted lowest level -> Legendaries
+ * - Wide Tiered Pricing (40G-240G regular, 480G-680G Legendaries)
+ * - 8 Abilities incl. TELEPORT (warp back) & ELIMINATE (Fissure KO)
+ * - Evolution-Locked Upgrades (only if evolvable & evolved form caught)
+ * - Slow, High-HP Dark-Type Waves on a 2,000px Serpentine Winding Map
+ * - BGM: audio/tower-defense.mp3 • 10s Auto-Wave Countdown
  ********************************************************************/
 
 const BURJ_KHALIFA_PLACEMENT = {
@@ -21,77 +24,163 @@ const BURJ_KHALIFA_PLACEMENT = {
 const BURJ_TD_BEST_KEY = 'qm_burj_td_best_wave_v1';
 const BURJ_CANVAS_W = 560;
 const BURJ_CANVAS_H = 360;
+const BURJ_WAVE_COUNTDOWN_SEC = 10;
 
-// Winding desert-to-downtown Dubai road leading to the Burj Khalifa spire
+const BURJ_BGM_SOURCES = [
+  'audio/tower-defense.mp3',
+  'audios/tower-defense.mp3',
+  'tower-defense.mp3'
+];
+
+// Long 2,002px multi-switchback serpentine winding road across the canyon to Burj Khalifa
 const BURJ_TD_PATH = [
-  { x: -16, y: 78 },
-  { x: 112, y: 78 },
-  { x: 112, y: 278 },
-  { x: 256, y: 278 },
-  { x: 256, y: 88 },
-  { x: 404, y: 88 },
-  { x: 404, y: 258 },
-  { x: 516, y: 258 },
+  { x: -16, y: 46  },
+  { x: 52,  y: 46  },
+  { x: 52,  y: 314 },
+  { x: 144, y: 314 },
+  { x: 144, y: 46  },
+  { x: 236, y: 46  },
+  { x: 236, y: 314 },
+  { x: 328, y: 314 },
+  { x: 328, y: 46  },
+  { x: 420, y: 46  },
+  { x: 420, y: 314 },
+  { x: 516, y: 314 },
   { x: 516, y: 184 }
 ];
 
-// 12 strategic build pads flanking every corner of the road
+// Precompute cumulative distances along BURJ_TD_PATH for exact TELEPORT path-rewinding
+const BURJ_TD_PATH_CUM = (() => {
+  const cum = [0];
+  for (let i = 1; i < BURJ_TD_PATH.length; i++) {
+    const dx = BURJ_TD_PATH[i].x - BURJ_TD_PATH[i - 1].x;
+    const dy = BURJ_TD_PATH[i].y - BURJ_TD_PATH[i - 1].y;
+    cum.push(cum[i - 1] + Math.hypot(dx, dy));
+  }
+  return cum;
+})();
+
+function getBurjPointAtDistance(targetDist) {
+  const maxDist = BURJ_TD_PATH_CUM[BURJ_TD_PATH_CUM.length - 1];
+  const d = Math.max(0, Math.min(maxDist, targetDist));
+  for (let i = 1; i < BURJ_TD_PATH_CUM.length; i++) {
+    if (d <= BURJ_TD_PATH_CUM[i] || i === BURJ_TD_PATH_CUM.length - 1) {
+      const segStart = BURJ_TD_PATH_CUM[i - 1];
+      const segLen = Math.max(0.001, BURJ_TD_PATH_CUM[i] - segStart);
+      const t = Math.max(0, Math.min(1, (d - segStart) / segLen));
+      const p0 = BURJ_TD_PATH[i - 1];
+      const p1 = BURJ_TD_PATH[i];
+      return {
+        x: p0.x + (p1.x - p0.x) * t,
+        y: p0.y + (p1.y - p0.y) * t,
+        pathIdx: i,
+        progress: d
+      };
+    }
+  }
+  return { x: BURJ_TD_PATH[0].x, y: BURJ_TD_PATH[0].y, pathIdx: 1, progress: 0 };
+}
+
+// 14 strategic build pads nestled cleanly between every winding switchback (covering dual lanes!)
 const BURJ_TD_PADS = [
-  { id: 0,  x: 64,  y: 136 },
-  { id: 1,  x: 168, y: 66  },
-  { id: 2,  x: 168, y: 152 },
-  { id: 3,  x: 168, y: 222 },
-  { id: 4,  x: 64,  y: 248 },
-  { id: 5,  x: 200, y: 326 },
-  { id: 6,  x: 312, y: 222 },
-  { id: 7,  x: 312, y: 144 },
-  { id: 8,  x: 330, y: 40  },
-  { id: 9,  x: 344, y: 316 },
-  { id: 10, x: 460, y: 144 },
-  { id: 11, x: 460, y: 212 }
+  { id: 0,  x: 98,  y: 106 },
+  { id: 1,  x: 98,  y: 180 },
+  { id: 2,  x: 98,  y: 254 },
+  { id: 3,  x: 190, y: 106 },
+  { id: 4,  x: 190, y: 180 },
+  { id: 5,  x: 190, y: 254 },
+  { id: 6,  x: 282, y: 106 },
+  { id: 7,  x: 282, y: 180 },
+  { id: 8,  x: 282, y: 254 },
+  { id: 9,  x: 374, y: 106 },
+  { id: 10, x: 374, y: 180 },
+  { id: 11, x: 374, y: 254 },
+  { id: 12, x: 468, y: 128 },
+  { id: 13, x: 468, y: 248 }
 ];
 
-const BURJ_TYPE_TOWER_ROLES = {
-  FIRE:     { role: 'SPLASH', cost: 55, dmg: 22, range: 102, rate: 0.95, color: '#f97316', label: 'Fire Splash (AoE)' },
-  DRAGON:   { role: 'SPLASH', cost: 60, dmg: 26, range: 108, rate: 0.90, color: '#a855f7', label: 'Dragon Meteor (AoE)' },
-  ICE:      { role: 'SLOW',   cost: 50, dmg: 14, range: 108, rate: 1.05, color: '#38bdf8', label: 'Frost Ray (Slow)' },
-  WATER:    { role: 'SLOW',   cost: 50, dmg: 15, range: 108, rate: 1.10, color: '#0ea5e9', label: 'Hydro Pulse (Slow)' },
-  ELECTRIC: { role: 'CHAIN',  cost: 60, dmg: 16, range: 114, rate: 1.25, color: '#facc15', label: 'Volt Chain (3x)' },
-  STEEL:    { role: 'CHAIN',  cost: 60, dmg: 18, range: 110, rate: 1.10, color: '#94a3b8', label: 'Ricochet Beam (3x)' },
-  GRASS:    { role: 'POISON', cost: 45, dmg: 13, range: 106, rate: 1.15, color: '#22c55e', label: 'Leech Spore (DoT)' },
-  POISON:   { role: 'POISON', cost: 45, dmg: 14, range: 104, rate: 1.15, color: '#c084fc', label: 'Toxic Sludge (DoT)' },
-  BUG:      { role: 'POISON', cost: 45, dmg: 13, range: 104, rate: 1.25, color: '#84cc16', label: 'Venom Sting (DoT)' },
-  PSYCHIC:  { role: 'SNIPER', cost: 65, dmg: 38, range: 156, rate: 0.65, color: '#ec4899', label: 'Psybeam Sniper' },
-  GHOST:    { role: 'SNIPER', cost: 65, dmg: 36, range: 150, rate: 0.70, color: '#818cf8', label: 'Shadow Sniper' },
-  FAIRY:    { role: 'SNIPER', cost: 65, dmg: 34, range: 148, rate: 0.75, color: '#f472b6', label: 'Moonblast Sniper' },
-  DARK:     { role: 'SNIPER', cost: 60, dmg: 32, range: 142, rate: 0.78, color: '#64748b', label: 'Dark Pulse Sniper' },
-  ROCK:     { role: 'RAPID',  cost: 40, dmg: 13, range: 96,  rate: 1.55, color: '#d97706', label: 'Rock Barrage' },
-  GROUND:   { role: 'RAPID',  cost: 40, dmg: 14, range: 98,  rate: 1.45, color: '#b45309', label: 'Sand Volley' },
-  FIGHTING: { role: 'RAPID',  cost: 45, dmg: 16, range: 92,  rate: 1.60, color: '#ef4444', label: 'Mach Strikes' },
-  FLYING:   { role: 'RAPID',  cost: 40, dmg: 12, range: 118, rate: 1.55, color: '#7dd3fc', label: 'Air Cutter' },
-  NORMAL:   { role: 'RAPID',  cost: 40, dmg: 13, range: 102, rate: 1.55, color: '#e2e8f0', label: 'Swift Barrage' }
+// 8 Ground-Type Tactical Specialties — includes TELEPORT & ELIMINATE (Fissure KO)
+const BURJ_GROUND_ROLES = [
+  { role: 'POISON',    costAdj: 0,  dmgMul: 0.92, range: 104, rate: 1.12, color: '#a855f7', label: 'Venom Sand (Poison)' },
+  { role: 'SLOW',      costAdj: 0,  dmgMul: 0.95, range: 106, rate: 1.08, color: '#38bdf8', label: 'Quicksand (Slow)' },
+  { role: 'BURN',      costAdj: 10, dmgMul: 1.15, range: 100, rate: 0.92, color: '#f97316', label: 'Magma Quake (AoE Burn)' },
+  { role: 'STUN',      costAdj: 10, dmgMul: 1.00, range: 110, rate: 1.02, color: '#facc15', label: 'Tremor Shock (3x Stun)' },
+  { role: 'TELEPORT',  costAdj: 15, dmgMul: 0.88, range: 112, rate: 0.88, color: '#d946ef', label: 'Mirage Warp (Teleport Back)' },
+  { role: 'ELIMINATE', costAdj: 20, dmgMul: 1.10, range: 108, rate: 0.72, color: '#dc2626', label: 'Fissure (Instant Eliminate)' },
+  { role: 'SNIPER',    costAdj: 15, dmgMul: 1.75, range: 156, rate: 0.65, color: '#f43f5e', label: 'Sand Lance (Sniper)' },
+  { role: 'RAPID',     costAdj: -5, dmgMul: 0.82, range: 98,  rate: 1.55, color: '#d97706', label: 'Sand Volley (Rapid)' }
+];
+
+// Themed role assignments for iconic first-stage & legendary Ground-type Pokémon
+const BURJ_GROUND_ROLE_OVERRIDES = {
+  // POISON (0)
+  wooper: 0, nidoran_f: 0, nidoran_m: 0, gligar: 0, skorupi: 0, toedscool: 0,
+  // SLOW (1)
+  barboach: 1, mudkip: 1, swinub: 1, shellos: 1, hippopotas: 1,
+  // BURN (2)
+  numel: 2, larvitar: 2, iron_treads: 2,
+  // STUN (3)
+  stunfisk: 3, phanpy: 3, mudbray: 3, landorus: 3,
+  // TELEPORT (4)
+  baltoy: 4, golett: 4, sandygast: 4, yamask: 4, sandy_shocks: 4, zygarde: 4,
+  // ELIMINATE (5 - Fissure KO!)
+  diglett: 5, trapinch: 5, cubone: 5, groudon: 5, ting_lu: 5, great_tusk: 5,
+  // SNIPER (6)
+  gible: 6, drilbur: 6, rhyhorn: 6,
+  // RAPID (7)
+  sandshrew: 7, sandile: 7, silicobra: 7, geodude: 7, onix: 7
 };
 
+// All Dark-type enemies — slower speeds (18-31 px/s) & high HP for tactical serpentine defense!
 const BURJ_WAVE_ENEMY_POOLS = [
-  { monId: 'sandile',     name: 'SANDILE',     hp: 46,  spd: 46, reward: 10 },
-  { monId: 'trapinch',    name: 'TRAPINCH',    hp: 62,  spd: 42, reward: 12 },
-  { monId: 'yamask',      name: 'YAMASK',      hp: 74,  spd: 52, reward: 13 },
-  { monId: 'sigilyph',    name: 'SIGILYPH',    hp: 92,  spd: 62, reward: 15 },
-  { monId: 'iron_thorns', name: 'BOSS THORNS', hp: 360, spd: 34, reward: 65, isBoss: true },
-  { monId: 'bronzor',     name: 'BRONZOR',     hp: 125, spd: 44, reward: 16 },
-  { monId: 'larvesta',    name: 'LARVESTA',    hp: 138, spd: 58, reward: 18 },
-  { monId: 'orthworm',    name: 'ORTHWORM',    hp: 190, spd: 42, reward: 22 },
-  { monId: 'gimmighoul',  name: 'GIMMIGHOUL',  hp: 160, spd: 68, reward: 26 },
-  { monId: 'solgaleo',    name: 'BOSS SOLGALEO', hp: 820, spd: 38, reward: 120, isBoss: true }
+  { monId: 'poochyena',  name: 'POOCHYENA',  hp: 120,  spd: 23, reward: 14 },
+  { monId: 'purrloin',   name: 'PURRLOIN',   hp: 165,  spd: 25, reward: 16 },
+  { monId: 'murkrow',    name: 'MURKROW',    hp: 210,  spd: 27, reward: 18 },
+  { monId: 'sneasel',    name: 'SNEASEL',    hp: 265,  spd: 30, reward: 21 },
+  { monId: 'darkrai',    name: 'DARKRAI',    hp: 1150, spd: 18, reward: 95,  isBoss: true },
+  { monId: 'zorua',      name: 'ZORUA',      hp: 340,  spd: 26, reward: 24 },
+  { monId: 'houndour',   name: 'HOUNDOUR',   hp: 410,  spd: 28, reward: 27 },
+  { monId: 'absol',      name: 'ABSOL',      hp: 510,  spd: 27, reward: 32 },
+  { monId: 'zoroark',    name: 'ZOROARK',    hp: 620,  spd: 31, reward: 38 },
+  { monId: 'yveltal',    name: 'YVELTAL',    hp: 2650, spd: 19, reward: 180, isBoss: true }
 ];
+
+let _burjResolvedDarkPools = null;
+
+function getBurjDarkWavePools() {
+  if (_burjResolvedDarkPools) return _burjResolvedDarkPools;
+  if (typeof MONSTER_SPECIES === 'undefined' || !Array.isArray(MONSTER_SPECIES)) {
+    return BURJ_WAVE_ENEMY_POOLS;
+  }
+  const allDark = MONSTER_SPECIES.filter(m => m && String(m.type || '').toUpperCase() === 'DARK');
+  if (allDark.length === 0) return BURJ_WAVE_ENEMY_POOLS;
+
+  const darkById = new Map(allDark.map(m => [String(m.id || '').toLowerCase(), m]));
+  const regularDark = allDark.filter(m => !(typeof isLegendarySpeciesId === 'function' && isLegendarySpeciesId(m.id)));
+  const bossDark = allDark.filter(m => (typeof isLegendarySpeciesId === 'function' && isLegendarySpeciesId(m.id)));
+  const regPool = regularDark.length > 0 ? regularDark : allDark;
+  const bPool = bossDark.length > 0 ? bossDark : allDark;
+
+  _burjResolvedDarkPools = BURJ_WAVE_ENEMY_POOLS.map((slot, idx) => {
+    const exact = darkById.get(slot.monId);
+    if (exact) {
+      return { ...slot, monId: String(exact.id).toLowerCase(), name: String(exact.name || slot.name).toUpperCase() };
+    }
+    const fallback = slot.isBoss ? bPool[idx % bPool.length] : regPool[idx % regPool.length];
+    return { ...slot, monId: String(fallback.id).toLowerCase(), name: String(fallback.name || slot.name).toUpperCase() };
+  });
+  return _burjResolvedDarkPools;
+}
 
 let _burjModalOpen = false;
 let _burjWasOnMat = false;
 let _burjRafId = null;
 let _burjLastTs = 0;
 let _burjAudio = null;
+let _burjLastCountdownInt = -1;
 
 const _burjSpriteCache = new Map();
+let _burjTintScratchCanvas = null;
 
 // Game state
 let _burjState = null;
@@ -112,7 +201,7 @@ function saveBurjBestWave(wave) {
 }
 
 function getBurjSpriteCanvas(monId) {
-  const cleanId = String(monId || 'pikachu').toLowerCase();
+  const cleanId = String(monId || 'diglett').toLowerCase();
   if (_burjSpriteCache.has(cleanId)) return _burjSpriteCache.get(cleanId);
 
   let art = null;
@@ -140,36 +229,230 @@ function getBurjSpriteCanvas(monId) {
   return cvs;
 }
 
-function getBurjTowerConfigForSpecies(sp) {
-  const t = String((sp && sp.type) || 'NORMAL').toUpperCase();
-  return BURJ_TYPE_TOWER_ROLES[t] || BURJ_TYPE_TOWER_ROLES.NORMAL;
+function drawTintedBurjSprite(ctx, spr, dx, dy, sz, tintRgba) {
+  if (!spr) return;
+  if (!tintRgba) {
+    ctx.drawImage(spr, dx, dy, sz, sz);
+    return;
+  }
+  if (!_burjTintScratchCanvas) {
+    _burjTintScratchCanvas = document.createElement('canvas');
+    _burjTintScratchCanvas.width = 16;
+    _burjTintScratchCanvas.height = 16;
+  }
+  const sctx = _burjTintScratchCanvas.getContext('2d');
+  sctx.clearRect(0, 0, 16, 16);
+  sctx.globalCompositeOperation = 'source-over';
+  sctx.drawImage(spr, 0, 0, 16, 16);
+  sctx.globalCompositeOperation = 'source-atop';
+  sctx.fillStyle = tintRgba;
+  sctx.fillRect(0, 0, 16, 16);
+  sctx.globalCompositeOperation = 'source-over';
+
+  ctx.drawImage(_burjTintScratchCanvas, dx, dy, sz, sz);
 }
 
-function getBurjCaughtRoster() {
+/********************************************************************
+ * EVOLUTION, TIERED PRICING & FIRST-STAGE GROUND-TYPE HELPERS
+ ********************************************************************/
+function getCaughtDexIdSet() {
+  const set = new Set();
+  if (typeof state !== 'undefined' && Array.isArray(state.dex)) {
+    state.dex.forEach(m => {
+      if (m && m.id) set.add(String(m.id).toLowerCase());
+    });
+  }
+  return set;
+}
+
+function isBurjLegendary(speciesId) {
+  if (!speciesId) return false;
+  const clean = String(speciesId).toLowerCase();
+  if (typeof isLegendarySpeciesId === 'function' && isLegendarySpeciesId(clean)) return true;
+  if (typeof LEGENDARY_MONSTER_IDS !== 'undefined' && LEGENDARY_MONSTER_IDS && LEGENDARY_MONSTER_IDS.has(clean)) return true;
+  if (typeof PARADOX_MONSTER_IDS !== 'undefined' && PARADOX_MONSTER_IDS && PARADOX_MONSTER_IDS.has(clean)) return true;
+  if (typeof ULTRA_BEAST_IDS !== 'undefined' && ULTRA_BEAST_IDS && ULTRA_BEAST_IDS.has(clean)) return true;
+  return false;
+}
+
+function isBurjEvolvedSpecies(speciesId) {
+  if (!speciesId) return false;
+  const clean = String(speciesId).toLowerCase();
+  if (typeof isEvolvedSpeciesId === 'function') {
+    return isEvolvedSpeciesId(clean);
+  }
+  if (typeof EVOLUTION_CHAINS === 'undefined' || !EVOLUTION_CHAINS) return false;
+  return Object.entries(EVOLUTION_CHAINS).some(([fromId, chain]) => {
+    if (typeof BABY_PRE_EVOLUTION_IDS !== 'undefined' && BABY_PRE_EVOLUTION_IDS.has(fromId.toLowerCase())) {
+      return false;
+    }
+    const list = Array.isArray(chain) ? chain : [chain];
+    return list.some(c => {
+      if (Array.isArray(c.to)) return c.to.some(t => String(t).toLowerCase() === clean);
+      return c.to && String(c.to).toLowerCase() === clean;
+    });
+  });
+}
+
+function getBurjEvolutionsForSpecies(speciesId) {
+  if (!speciesId || typeof EVOLUTION_CHAINS === 'undefined' || !EVOLUTION_CHAINS) return [];
+  const clean = String(speciesId).toLowerCase();
+  const entry = EVOLUTION_CHAINS[clean];
+  if (!entry) return [];
+
+  const list = Array.isArray(entry) ? entry : [entry];
+  const targetIds = [];
+  list.forEach(c => {
+    if (!c || !c.to) return;
+    if (Array.isArray(c.to)) {
+      c.to.forEach(t => {
+        const tid = String(t).toLowerCase();
+        if (tid && !targetIds.includes(tid)) targetIds.push(tid);
+      });
+    } else {
+      const tid = String(c.to).toLowerCase();
+      if (tid && !targetIds.includes(tid)) targetIds.push(tid);
+    }
+  });
+
+  const allSpecies = (typeof MONSTER_SPECIES !== 'undefined' && Array.isArray(MONSTER_SPECIES)) ? MONSTER_SPECIES : [];
+  return targetIds.map(tid => {
+    const sp = allSpecies.find(m => String(m.id || '').toLowerCase() === tid);
+    return {
+      id: tid,
+      name: sp ? sp.name : tid.toUpperCase(),
+      type: sp ? String(sp.type || 'GROUND').toUpperCase() : 'GROUND',
+      level: sp ? (sp.level || 20) : 20,
+      baseHp: sp ? (sp.baseHp || 120) : 120,
+      pokedexNo: sp ? (sp.pokedexNo || 0) : 0
+    };
+  });
+}
+
+function getBurjRoleDefForSpecies(sp) {
+  const id = String((sp && sp.id) || 'diglett').toLowerCase();
+  if (BURJ_GROUND_ROLE_OVERRIDES[id] !== undefined) {
+    return BURJ_GROUND_ROLES[BURJ_GROUND_ROLE_OVERRIDES[id]];
+  }
+  let hash = 0;
+  for (let i = 0; i < id.length; i++) hash = (hash * 31 + id.charCodeAt(i)) % 997;
+  return BURJ_GROUND_ROLES[hash % BURJ_GROUND_ROLES.length];
+}
+
+// Wide dynamic pricing & stat scaling:
+// - Low-level first-stage Ground-types: ~40G-80G (affordable immediately at Wave 1)
+// - Mid/high-level regular Ground-types: ~90G-240G
+// - Legendary/Paradox Ground-types: 480G-680G (only purchasable later after saving!)
+function getBurjTowerConfigForSpecies(sp) {
+  const roleDef = getBurjRoleDefForSpecies(sp);
+  const id = String((sp && sp.id) || 'diglett').toLowerCase();
+  const level = Number(sp && sp.level) || 10;
+  const baseHp = Number(sp && (sp.baseHp || sp.maxHp)) || 100;
+  const isLeg = Boolean((sp && sp.isLegendary) || isBurjLegendary(id));
+
+  let cost;
+  let baseDmg;
+  let range = roleDef.range;
+  let rate = roleDef.rate;
+
+  if (isLeg) {
+    const legRatio = Math.max(0, Math.min(1, ((level - 35) / 35) * 0.55 + ((baseHp - 180) / 140) * 0.45));
+    cost = Math.round((480 + legRatio * 180 + roleDef.costAdj) / 10) * 10;
+    cost = Math.max(480, Math.min(680, cost));
+    baseDmg = Math.round((78 + legRatio * 42) * roleDef.dmgMul);
+    range = Math.round(roleDef.range + 26);
+    rate = +(roleDef.rate * 1.18).toFixed(2);
+  } else {
+    const lvlRatio = Math.max(0, Math.min(1, (level - 5) / 38));
+    const hpRatio = Math.max(0, Math.min(1, (baseHp - 65) / 150));
+    const powerRatio = lvlRatio * 0.72 + hpRatio * 0.28;
+    cost = Math.round((40 + powerRatio * 185 + roleDef.costAdj) / 5) * 5;
+    cost = Math.max(40, Math.min(245, cost));
+    baseDmg = Math.round((18 + powerRatio * 34) * roleDef.dmgMul);
+    range = Math.round(roleDef.range + powerRatio * 14);
+  }
+
+  return {
+    role: roleDef.role,
+    label: roleDef.label,
+    color: roleDef.color,
+    cost,
+    dmg: baseDmg,
+    range,
+    rate,
+    isLegendary: isLeg
+  };
+}
+
+// STRICTLY first-stage GROUND-type Pokémon caught in state.dex,
+// sorted from LOWEST level first -> highest regular -> LEGENDARIES at the very end!
+function getBurjCaughtFirstStageGroundRoster() {
   const list = [];
   const seen = new Set();
+  const speciesLookup = new Map();
+  if (typeof MONSTER_SPECIES !== 'undefined' && Array.isArray(MONSTER_SPECIES)) {
+    MONSTER_SPECIES.forEach(s => {
+      if (s && s.id) speciesLookup.set(String(s.id).toLowerCase(), s);
+    });
+  }
+
   if (typeof state !== 'undefined' && Array.isArray(state.dex)) {
     state.dex.forEach(mon => {
       const id = String(mon.id || '').toLowerCase();
       if (!id || seen.has(id)) return;
+      const liveSp = speciesLookup.get(id) || mon;
+      const monType = String(liveSp.type || mon.type || '').toUpperCase();
+      if (monType !== 'GROUND') return;
+      if (isBurjEvolvedSpecies(id)) return;
       seen.add(id);
+
+      const level = Number(mon.level || liveSp.level) || 10;
+      const baseHp = Number(liveSp.baseHp || mon.maxHp || mon.baseHp) || 100;
+      const isLeg = isBurjLegendary(id);
+
       list.push({
         id,
-        name: mon.name || id.toUpperCase(),
-        type: String(mon.type || 'NORMAL').toUpperCase(),
-        pokedexNo: mon.pokedexNo || 0
+        name: liveSp.name || mon.name || id.toUpperCase(),
+        type: 'GROUND',
+        level,
+        baseHp,
+        pokedexNo: liveSp.pokedexNo || mon.pokedexNo || 0,
+        isLegendary: isLeg
       });
     });
   }
-  if (list.length === 0) {
-    return [
-      { id: 'pikachu',    name: 'Pikachu',    type: 'ELECTRIC', pokedexNo: 25 },
-      { id: 'charmander', name: 'Charmander', type: 'FIRE',     pokedexNo: 4  },
-      { id: 'squirtle',   name: 'Squirtle',   type: 'WATER',    pokedexNo: 7  },
-      { id: 'bulbasaur',  name: 'Bulbasaur',  type: 'GRASS',    pokedexNo: 1  }
-    ];
-  }
+
+  // Sort: regular lowest-level first, Legendaries strictly at the very end!
+  list.sort((a, b) => {
+    if (a.isLegendary !== b.isLegendary) return a.isLegendary ? 1 : -1;
+    if (a.level !== b.level) return a.level - b.level;
+    if (a.baseHp !== b.baseHp) return a.baseHp - b.baseHp;
+    return (a.pokedexNo || 0) - (b.pokedexNo || 0);
+  });
+
   return list;
+}
+
+function getBurjWaveMeta(waveNum) {
+  const pools = getBurjDarkWavePools();
+  const w = Math.max(1, waveNum);
+  const baseIdx = Math.min(pools.length - 1, (w - 1) % pools.length);
+  const template = pools[baseIdx];
+  if (template.isBoss || w % 5 === 0) {
+    const escortPool = pools[(w - 2 + pools.length) % pools.length];
+    const bossTpl = (w % 10 === 0) ? pools[9] : pools[4];
+    return {
+      isBossWave: true,
+      escort: escortPool,
+      boss: bossTpl,
+      mobLabel: `BOSS ${bossTpl.name} + ${escortPool.name}`
+    };
+  }
+  return {
+    isBossWave: false,
+    template,
+    mobLabel: template.name
+  };
 }
 
 /********************************************************************
@@ -212,7 +495,7 @@ function pollBurjKhalifaEntranceStep() {
   }
   const pw = state.playerWorld;
   const onMat = !pw.isStepping && isBurjKhalifaEntranceTile(pw.gridX, pw.gridY);
-  if (onMat && !_burjWasOnMat && !state.busy) {
+  if (onMat && !_burjWasOnMat && !state.busy && !_burjModalOpen) {
     _burjWasOnMat = true;
     if (typeof sfx !== 'undefined') sfx.blip();
     window.openBurjTowerDefenseModal();
@@ -269,16 +552,12 @@ function drawBurjKhalifaMonumentOnCanvas(ctx) {
 
   tiers.forEach((t, idx) => {
     const th = t.bot - t.top;
-    // Left sunlit glass wing
     ctx.fillStyle = '#bae6fd';
     ctx.fillRect(cx - t.hw, t.top, Math.max(2, Math.floor(t.hw * 0.55)), th);
-    // Center silver-cyan glass core
     ctx.fillStyle = '#38bdf8';
     ctx.fillRect(cx - Math.floor(t.hw * 0.45), t.top, Math.max(2, Math.floor(t.hw * 0.95)), th);
-    // Right shadowed navy-glass wing
     ctx.fillStyle = '#0369a1';
     ctx.fillRect(cx + Math.floor(t.hw * 0.45), t.top, Math.max(2, Math.ceil(t.hw * 0.55)), th);
-    // Horizontal champagne-gold structural ribs
     ctx.fillStyle = '#fde047';
     ctx.fillRect(cx - t.hw, t.top, t.hw * 2, 2);
     if (th >= 14 && idx < 5) {
@@ -287,7 +566,7 @@ function drawBurjKhalifaMonumentOnCanvas(ctx) {
     }
   });
 
-  // Ground doorway arch on the bottom tier
+  // Ground doorway arch
   ctx.fillStyle = '#0f172a';
   ctx.fillRect(cx - 10, y + 100, 20, 14);
   ctx.fillStyle = '#facc15';
@@ -295,7 +574,7 @@ function drawBurjKhalifaMonumentOnCanvas(ctx) {
   ctx.fillStyle = '#fef08a';
   ctx.fillRect(cx - 6, y + 103, 12, 8);
 
-  // Needle spire + blinking aviation beacon at top
+  // Needle spire + blinking aviation beacon
   ctx.fillStyle = '#f8fafc';
   ctx.fillRect(cx - 1, y - 4, 2, 12);
   const blink = Math.floor(nowMs / 350) % 2 === 0;
@@ -313,20 +592,64 @@ function drawBurjKhalifaMonumentOnCanvas(ctx) {
 }
 
 /********************************************************************
+ * AUDIO MANAGEMENT (audio/tower-defense.mp3)
+ ********************************************************************/
+function stopBurjBgm() {
+  if (_burjAudio) {
+    try {
+      _burjAudio.pause();
+      _burjAudio.currentTime = 0;
+    } catch (e) {}
+  }
+}
+
+function playBurjBgm() {
+  if (!_burjModalOpen) return;
+  if (typeof sfx !== 'undefined' && sfx.bgmMuted) return;
+  stopBurjBgm();
+
+  const trySource = (idx) => {
+    if (!_burjModalOpen) return;
+    if (idx >= BURJ_BGM_SOURCES.length) {
+      if (typeof sfx !== 'undefined' && !sfx.bgmMuted && typeof sfx.startBGM === 'function') {
+        sfx.startBGM('BATTLE_WEST_ASIA');
+      }
+      return;
+    }
+    try {
+      const audio = new Audio(BURJ_BGM_SOURCES[idx]);
+      audio.loop = true;
+      audio.volume = 0.5;
+      _burjAudio = audio;
+      const p = audio.play();
+      if (p && typeof p.catch === 'function') {
+        p.catch(() => {
+          if (_burjAudio === audio && _burjModalOpen) trySource(idx + 1);
+        });
+      }
+    } catch (e) {
+      trySource(idx + 1);
+    }
+  };
+  trySource(0);
+}
+
+/********************************************************************
  * TOWER DEFENSE CORE ENGINE
  ********************************************************************/
 function createFreshBurjState() {
-  const roster = getBurjCaughtRoster();
+  const roster = getBurjCaughtFirstStageGroundRoster();
   return {
     gold: 135,
     lives: 20,
     maxLives: 20,
     wave: 0,
+    currentWaveMobLabel: '',
+    nextWaveCountdown: BURJ_WAVE_COUNTDOWN_SEC,
     score: 0,
     speedMult: 1,
     waveActive: false,
     gameOver: false,
-    victoryReached: false,
     spawnQueue: [],
     spawnTimer: 0,
     towers: [],
@@ -334,71 +657,88 @@ function createFreshBurjState() {
     projectiles: [],
     effects: [],
     floatingTexts: [],
-    selectedSpeciesId: roster[0] ? roster[0].id : 'pikachu',
+    purchasedSpeciesIds: new Set(),
+    selectedSpeciesId: roster[0] ? roster[0].id : null,
     selectedPadId: null,
     nextId: 1
   };
 }
 
 function getBurjSelectedSpecies() {
-  const roster = getBurjCaughtRoster();
-  if (!_burjState) return roster[0];
-  return roster.find(m => m.id === _burjState.selectedSpeciesId) || roster[0];
+  const roster = getBurjCaughtFirstStageGroundRoster();
+  if (!_burjState || roster.length === 0) return null;
+  const purchased = _burjState.purchasedSpeciesIds || new Set();
+  const chosen = roster.find(m => m.id === _burjState.selectedSpeciesId);
+  if (chosen && !purchased.has(chosen.id)) return chosen;
+  const nextAvail = roster.find(m => !purchased.has(m.id));
+  if (nextAvail) {
+    _burjState.selectedSpeciesId = nextAvail.id;
+    return nextAvail;
+  }
+  return null;
 }
 
-function startNextBurjWave() {
+function startNextBurjWave(triggeredEarly = false) {
   if (!_burjState || _burjState.waveActive || _burjState.gameOver) return;
+
+  if (triggeredEarly && _burjState.wave > 0 && _burjState.nextWaveCountdown > 1) {
+    const earlyBonus = Math.min(10, Math.ceil(_burjState.nextWaveCountdown));
+    _burjState.gold += earlyBonus;
+    _burjState.floatingTexts.push({
+      x: BURJ_CANVAS_W / 2, y: 120, text: `EARLY +${earlyBonus}G`, color: '#fde047', life: 1.0
+    });
+  }
+
   _burjState.wave++;
   _burjState.waveActive = true;
+  _burjState.nextWaveCountdown = BURJ_WAVE_COUNTDOWN_SEC;
 
   const w = _burjState.wave;
-  const queue = [];
-  const baseIdx = Math.min(BURJ_WAVE_ENEMY_POOLS.length - 1, (w - 1) % BURJ_WAVE_ENEMY_POOLS.length);
-  const scale = 1 + Math.max(0, w - 1) * 0.24 + (w > 10 ? (w - 10) * 0.38 : 0);
-  const template = BURJ_WAVE_ENEMY_POOLS[baseIdx];
+  const meta = getBurjWaveMeta(w);
+  _burjState.currentWaveMobLabel = meta.mobLabel;
 
-  if (template.isBoss || w % 5 === 0) {
-    // Escort minions + Boss!
-    const escortPool = BURJ_WAVE_ENEMY_POOLS[(w - 2 + BURJ_WAVE_ENEMY_POOLS.length) % BURJ_WAVE_ENEMY_POOLS.length];
+  const queue = [];
+  const scale = 1 + Math.max(0, w - 1) * 0.28 + (w > 10 ? (w - 10) * 0.42 : 0);
+
+  if (meta.isBossWave) {
     for (let i = 0; i < 6; i++) {
       queue.push({
-        monId: escortPool.monId,
-        name: escortPool.name,
-        maxHp: Math.round(escortPool.hp * scale * 0.85),
-        speed: escortPool.spd * (1 + Math.min(0.4, w * 0.02)),
-        reward: escortPool.reward,
+        monId: meta.escort.monId,
+        name: meta.escort.name,
+        maxHp: Math.round(meta.escort.hp * scale * 0.9),
+        speed: meta.escort.spd * (1 + Math.min(0.28, w * 0.015)),
+        reward: meta.escort.reward,
         isBoss: false,
-        delay: 0.72
+        delay: 1.05
       });
     }
-    const bossTpl = (w % 10 === 0) ? BURJ_WAVE_ENEMY_POOLS[9] : BURJ_WAVE_ENEMY_POOLS[4];
     queue.push({
-      monId: bossTpl.monId,
-      name: bossTpl.name,
-      maxHp: Math.round(bossTpl.hp * scale),
-      speed: bossTpl.spd,
-      reward: bossTpl.reward,
+      monId: meta.boss.monId,
+      name: meta.boss.name,
+      maxHp: Math.round(meta.boss.hp * scale),
+      speed: meta.boss.spd,
+      reward: meta.boss.reward,
       isBoss: true,
-      delay: 1.4
+      delay: 1.8
     });
   } else {
-    const count = 7 + Math.min(14, w * 2);
+    const count = 8 + Math.min(14, w * 2);
     for (let i = 0; i < count; i++) {
       queue.push({
-        monId: template.monId,
-        name: template.name,
-        maxHp: Math.round(template.hp * scale),
-        speed: template.spd * (1 + Math.min(0.45, w * 0.025)),
-        reward: template.reward,
+        monId: meta.template.monId,
+        name: meta.template.name,
+        maxHp: Math.round(meta.template.hp * scale),
+        speed: meta.template.spd * (1 + Math.min(0.32, w * 0.018)),
+        reward: meta.template.reward,
         isBoss: false,
-        delay: Math.max(0.38, 0.88 - w * 0.03)
+        delay: Math.max(0.65, 1.15 - w * 0.03)
       });
     }
   }
 
   _burjState.spawnQueue = queue;
-  _burjState.spawnTimer = 0.1;
-  if (typeof sfx !== 'undefined') sfx.encounterSiren ? sfx.blip() : null;
+  _burjState.spawnTimer = 0.12;
+  if (typeof sfx !== 'undefined') sfx.blip();
   updateBurjHudUI();
 }
 
@@ -415,8 +755,34 @@ function placeOrSelectBurjPad(padId) {
     return;
   }
 
+  const fullRoster = getBurjCaughtFirstStageGroundRoster();
+  if (fullRoster.length === 0) {
+    if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
+    _burjState.floatingTexts.push({
+      x: pad.x, y: pad.y - 12, text: 'NO GROUND MONS!', color: '#f87171', life: 1.0
+    });
+    return;
+  }
+
+  if (!_burjState.purchasedSpeciesIds) _burjState.purchasedSpeciesIds = new Set();
+  const explicitChoice = fullRoster.find(m => m.id === _burjState.selectedSpeciesId);
+  if (explicitChoice && _burjState.purchasedSpeciesIds.has(explicitChoice.id)) {
+    if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
+    _burjState.floatingTexts.push({
+      x: pad.x, y: pad.y - 12, text: '1 PER SPECIES!', color: '#fbbf24', life: 0.95
+    });
+    return;
+  }
+
   const sp = getBurjSelectedSpecies();
-  if (!sp) return;
+  if (!sp) {
+    if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
+    _burjState.floatingTexts.push({
+      x: pad.x, y: pad.y - 12, text: 'ALL BOUGHT!', color: '#fbbf24', life: 1.0
+    });
+    return;
+  }
+
   const cfg = getBurjTowerConfigForSpecies(sp);
   if (_burjState.gold < cfg.cost) {
     if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
@@ -427,17 +793,21 @@ function placeOrSelectBurjPad(padId) {
   }
 
   _burjState.gold -= cfg.cost;
+  _burjState.purchasedSpeciesIds.add(sp.id);
   _burjState.towers.push({
     id: _burjState.nextId++,
     padId: pad.id,
     x: pad.x,
     y: pad.y,
+    baseSpeciesId: sp.id,
     monId: sp.id,
     name: sp.name,
     type: sp.type,
+    level: sp.level,
+    isLegendary: cfg.isLegendary,
     role: cfg.role,
     color: cfg.color,
-    level: 1,
+    stage: 1,
     totalInvested: cfg.cost,
     damage: cfg.dmg,
     range: cfg.range,
@@ -445,33 +815,58 @@ function placeOrSelectBurjPad(padId) {
     cooldown: 0
   });
   _burjState.selectedPadId = pad.id;
+  // Auto-advance selection to next unpurchased Ground-type tower
+  const nextAvail = fullRoster.find(m => !_burjState.purchasedSpeciesIds.has(m.id));
+  _burjState.selectedSpeciesId = nextAvail ? nextAvail.id : null;
   if (typeof sfx !== 'undefined') sfx.npcChime();
   _burjState.floatingTexts.push({
-    x: pad.x, y: pad.y - 14, text: `${sp.name.toUpperCase()} READY!`, color: '#fde047', life: 0.85
+    x: pad.x, y: pad.y - 14, text: `${sp.name.toUpperCase()} READY!`, color: cfg.isLegendary ? '#facc15' : '#fde047', life: 0.85
   });
+  renderBurjRosterPicker();
   updateBurjHudUI();
 }
 
-function upgradeSelectedBurjTower() {
+function evolveSelectedBurjTower(targetSpeciesId) {
   if (!_burjState || _burjState.selectedPadId === null) return;
   const tower = _burjState.towers.find(t => t.padId === _burjState.selectedPadId);
-  if (!tower || tower.level >= 3) return;
+  if (!tower) return;
 
-  const upgCost = Math.round(tower.totalInvested * 0.75 + 25);
+  const evos = getBurjEvolutionsForSpecies(tower.monId);
+  const caughtIds = getCaughtDexIdSet();
+  const target = evos.find(e => e.id === String(targetSpeciesId || '').toLowerCase() && caughtIds.has(e.id));
+  if (!target) {
+    if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
+    return;
+  }
+
+  const upgCost = Math.round((tower.totalInvested * 0.78 + 30) / 5) * 5;
   if (_burjState.gold < upgCost) {
     if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
+    _burjState.floatingTexts.push({
+      x: tower.x, y: tower.y - 14, text: `NEED ${upgCost}G!`, color: '#f87171', life: 0.9
+    });
     return;
   }
 
   _burjState.gold -= upgCost;
   tower.totalInvested += upgCost;
-  tower.level++;
-  tower.damage = Math.round(tower.damage * 1.55);
+  tower.stage++;
+  tower.monId = target.id;
+  tower.name = target.name;
+  tower.type = target.type;
+  tower.damage = Math.round(tower.damage * 1.65);
   tower.range = Math.round(tower.range + 16);
   tower.fireRate = +(tower.fireRate * 1.18).toFixed(2);
-  if (typeof sfx !== 'undefined') sfx.heal();
+
+  if (typeof sfx !== 'undefined') {
+    if (typeof sfx.transformEffect === 'function') sfx.transformEffect();
+    else sfx.heal();
+  }
+  _burjState.effects.push({
+    kind: 'BURST', x: tower.x, y: tower.y, color: '#fde047', life: 0.45, maxLife: 0.45, r: 34
+  });
   _burjState.floatingTexts.push({
-    x: tower.x, y: tower.y - 16, text: `LV ${tower.level}!`, color: '#4ade80', life: 0.95
+    x: tower.x, y: tower.y - 18, text: `EVO -> ${target.name.toUpperCase()}!`, color: '#4ade80', life: 1.2
   });
   updateBurjHudUI();
 }
@@ -491,25 +886,113 @@ function sellSelectedBurjTower() {
   updateBurjHudUI();
 }
 
-function damageBurjEnemy(enemy, amount, sourceColor) {
+function spawnBurjHpDeductionText(enemy, amount, color = '#ffffff', prefix = '') {
+  if (!_burjState || !enemy) return;
+  const shown = Math.max(1, Math.round(amount));
+  const jitterX = (Math.random() - 0.5) * 16;
+  const jitterY = (Math.random() - 0.5) * 6;
+  _burjState.floatingTexts.push({
+    x: enemy.x + jitterX,
+    y: enemy.y - 14 + jitterY,
+    text: `${prefix}-${shown}`,
+    color: color || '#ffffff',
+    life: 0.68,
+    isDmg: true
+  });
+  if (_burjState.floatingTexts.length > 48) {
+    _burjState.floatingTexts.shift();
+  }
+}
+
+function damageBurjEnemy(enemy, amount, sourceColor, customKillText = null, showDmgFloat = true, dmgPrefix = '') {
   if (!enemy || enemy.dead) return;
-  enemy.hp -= amount;
+  const actualDmg = Math.max(0, amount);
+  enemy.hp -= actualDmg;
+  if (showDmgFloat && actualDmg >= 0.5 && !customKillText) {
+    spawnBurjHpDeductionText(enemy, actualDmg, sourceColor || '#ffffff', dmgPrefix);
+  }
   if (enemy.hp <= 0) {
     enemy.dead = true;
     _burjState.gold += enemy.reward;
     _burjState.score += enemy.isBoss ? 250 : 25;
     _burjState.floatingTexts.push({
-      x: enemy.x, y: enemy.y - 10, text: `+${enemy.reward}G`, color: '#fde047', life: 0.75
+      x: enemy.x, y: enemy.y - 22, text: customKillText || `+${enemy.reward}G`, color: customKillText ? '#f87171' : '#fde047', life: 0.9
     });
     _burjState.effects.push({
-      kind: 'BURST', x: enemy.x, y: enemy.y, color: sourceColor || '#facc15', life: 0.25, maxLife: 0.25, r: enemy.isBoss ? 24 : 14
+      kind: 'BURST', x: enemy.x, y: enemy.y, color: sourceColor || '#facc15', life: 0.28, maxLife: 0.28, r: enemy.isBoss ? 26 : 16
     });
   }
 }
 
+function tryTriggerBurjTeleport(enemy, towerStage, isLegendary) {
+  if (!enemy || enemy.dead || enemy.teleportImmuneTimer > 0) return false;
+  const chance = Math.min(0.45, (isLegendary ? 0.36 : 0.22) + (towerStage - 1) * 0.07);
+  if (Math.random() > chance) return false;
+
+  const oldX = enemy.x;
+  const oldY = enemy.y;
+  const rewindDist = enemy.isBoss
+    ? (85 + towerStage * 18)
+    : (135 + towerStage * 35 + (isLegendary ? 45 : 0));
+  const newDist = Math.max(18, enemy.progress - rewindDist);
+  const pt = getBurjPointAtDistance(newDist);
+
+  enemy.x = pt.x;
+  enemy.y = pt.y;
+  enemy.pathIdx = pt.pathIdx;
+  enemy.progress = pt.progress;
+  enemy.teleportFlashTimer = 1.6;
+  enemy.teleportImmuneTimer = enemy.isBoss ? 5.0 : 2.8;
+
+  _burjState.effects.push({ kind: 'WARP', x: oldX, y: oldY, color: '#d946ef', life: 0.38, maxLife: 0.38, r: 22 });
+  _burjState.effects.push({ kind: 'WARP', x: pt.x, y: pt.y, color: '#38bdf8', life: 0.38, maxLife: 0.38, r: 22 });
+  _burjState.effects.push({ kind: 'BEAM', x1: oldX, y1: oldY, x2: pt.x, y2: pt.y, color: '#e879f9', life: 0.22, maxLife: 0.22 });
+  _burjState.floatingTexts.push({ x: pt.x, y: pt.y - 14, text: 'TELEPORT!', color: '#e879f9', life: 0.95 });
+  if (typeof sfx !== 'undefined' && typeof sfx.transformEffect === 'function') sfx.blip();
+  return true;
+}
+
+function tryTriggerBurjEliminate(enemy, towerStage, isLegendary) {
+  if (!enemy || enemy.dead) return false;
+  const chance = Math.min(0.32, (isLegendary ? 0.24 : 0.13) + (towerStage - 1) * 0.05);
+  if (Math.random() > chance) return false;
+
+  _burjState.effects.push({
+    kind: 'FISSURE', x: enemy.x, y: enemy.y, color: '#dc2626', life: 0.45, maxLife: 0.45, r: enemy.isBoss ? 30 : 22
+  });
+
+  if (enemy.isBoss) {
+    // Devastating Fissure Execute chunk on Bosses (22% Max HP!)
+    const chunk = Math.max(80, Math.round(enemy.maxHp * 0.22));
+    enemy.eliminateFlashTimer = 1.4;
+    damageBurjEnemy(enemy, chunk, '#dc2626', `FISSURE KO +${enemy.reward}G`);
+    if (!enemy.dead) {
+      _burjState.floatingTexts.push({ x: enemy.x, y: enemy.y - 16, text: `FISSURE -${chunk}!`, color: '#f87171', life: 1.0 });
+    }
+  } else {
+    // True 1-Hit KO Elimination on regular Dark-type mobs!
+    damageBurjEnemy(enemy, enemy.hp + 9999, '#dc2626', `ELIMINATED! +${enemy.reward}G`);
+  }
+  return true;
+}
+
 function stepBurjSimulation(rawDt) {
   if (!_burjState || _burjState.gameOver) return;
-  const dt = Math.min(0.05, rawDt) * _burjState.speedMult;
+  const realDt = Math.min(0.05, rawDt);
+  const dt = realDt * _burjState.speedMult;
+
+  // 0. 10-second auto-start countdown between waves
+  if (!_burjState.waveActive && !_burjState.gameOver) {
+    _burjState.nextWaveCountdown = Math.max(0, _burjState.nextWaveCountdown - realDt);
+    const curSec = Math.ceil(_burjState.nextWaveCountdown);
+    if (curSec !== _burjLastCountdownInt) {
+      _burjLastCountdownInt = curSec;
+      updateBurjHudUI();
+    }
+    if (_burjState.nextWaveCountdown <= 0) {
+      startNextBurjWave(false);
+    }
+  }
 
   // 1. Spawn queue
   if (_burjState.waveActive && _burjState.spawnQueue.length > 0) {
@@ -532,23 +1015,69 @@ function stepBurjSimulation(rawDt) {
         slowTimer: 0,
         poisonTimer: 0,
         poisonDps: 0,
+        poisonTickAccum: 0,
+        poisonTickTimer: 0,
+        burnTimer: 0,
+        burnDps: 0,
+        burnTickAccum: 0,
+        burnTickTimer: 0,
+        stunTimer: 0,
+        teleportFlashTimer: 0,
+        teleportImmuneTimer: 0,
+        eliminateFlashTimer: 0,
         dead: false
       });
       _burjState.spawnTimer = next.delay;
     }
   }
 
-  // 2. Move enemies & tick status effects
+  // 2. Move enemies & tick special status effects
   _burjState.enemies.forEach(en => {
     if (en.dead) return;
     if (en.slowTimer > 0) en.slowTimer = Math.max(0, en.slowTimer - dt);
+    if (en.stunTimer > 0) en.stunTimer = Math.max(0, en.stunTimer - dt);
+    if (en.teleportFlashTimer > 0) en.teleportFlashTimer = Math.max(0, en.teleportFlashTimer - dt);
+    if (en.teleportImmuneTimer > 0) en.teleportImmuneTimer = Math.max(0, en.teleportImmuneTimer - dt);
+    if (en.eliminateFlashTimer > 0) en.eliminateFlashTimer = Math.max(0, en.eliminateFlashTimer - dt);
+
     if (en.poisonTimer > 0) {
       en.poisonTimer = Math.max(0, en.poisonTimer - dt);
-      damageBurjEnemy(en, en.poisonDps * dt, '#4ade80');
+      const pDmg = en.poisonDps * dt;
+      en.poisonTickAccum = (en.poisonTickAccum || 0) + pDmg;
+      en.poisonTickTimer = (en.poisonTickTimer || 0) + dt;
+      damageBurjEnemy(en, pDmg, '#c084fc', null, false);
+      if (en.poisonTickTimer >= 0.45 || en.poisonTimer <= 0 || en.dead) {
+        if (en.poisonTickAccum >= 0.5) {
+          spawnBurjHpDeductionText(en, en.poisonTickAccum, '#d8b4fe', 'PSN ');
+        }
+        en.poisonTickAccum = 0;
+        en.poisonTickTimer = 0;
+      }
+      if (en.dead) return;
+    }
+    if (en.burnTimer > 0) {
+      en.burnTimer = Math.max(0, en.burnTimer - dt);
+      const bDmg = en.burnDps * dt;
+      en.burnTickAccum = (en.burnTickAccum || 0) + bDmg;
+      en.burnTickTimer = (en.burnTickTimer || 0) + dt;
+      damageBurjEnemy(en, bDmg, '#fb923c', null, false);
+      if (en.burnTickTimer >= 0.45 || en.burnTimer <= 0 || en.dead) {
+        if (en.burnTickAccum >= 0.5) {
+          spawnBurjHpDeductionText(en, en.burnTickAccum, '#fb923c', 'BRN ');
+        }
+        en.burnTickAccum = 0;
+        en.burnTickTimer = 0;
+      }
       if (en.dead) return;
     }
 
-    const effSpd = en.speed * (en.slowTimer > 0 ? 0.55 : 1);
+    if (en.stunTimer > 0 && !en.isBoss) return;
+
+    let speedFactor = 1;
+    if (en.stunTimer > 0 && en.isBoss) speedFactor = 0.25;
+    else if (en.slowTimer > 0) speedFactor = 0.5;
+
+    const effSpd = en.speed * speedFactor;
     const target = BURJ_TD_PATH[en.pathIdx];
     if (!target) {
       en.dead = true;
@@ -598,19 +1127,19 @@ function stepBurjSimulation(rawDt) {
     if (!best) return;
 
     tw.cooldown = 1 / tw.fireRate;
-    if (tw.role === 'CHAIN') {
-      // Instant electric chain hit up to 3 nearby enemies
+    if (tw.role === 'STUN') {
       const hits = [best];
       _burjState.enemies.forEach(other => {
         if (hits.length >= 3 || other.dead || other.id === best.id) return;
-        if (Math.hypot(other.x - best.x, other.y - best.y) <= 78) hits.push(other);
+        if (Math.hypot(other.x - best.x, other.y - best.y) <= 84) hits.push(other);
       });
       let prevX = tw.x, prevY = tw.y;
       hits.forEach((h, idx) => {
         _burjState.effects.push({
-          kind: 'BEAM', x1: prevX, y1: prevY, x2: h.x, y2: h.y, color: tw.color, life: 0.14, maxLife: 0.14
+          kind: 'BEAM', x1: prevX, y1: prevY, x2: h.x, y2: h.y, color: tw.color, life: 0.16, maxLife: 0.16
         });
         damageBurjEnemy(h, Math.round(tw.damage * (idx === 0 ? 1 : 0.72)), tw.color);
+        if (!h.dead) h.stunTimer = Math.max(h.stunTimer, idx === 0 ? 0.65 : 0.40);
         prevX = h.x; prevY = h.y;
       });
     } else {
@@ -620,16 +1149,18 @@ function stepBurjSimulation(rawDt) {
         targetId: best.id,
         tx: best.x,
         ty: best.y,
-        speed: tw.role === 'SNIPER' ? 420 : 280,
+        speed: tw.role === 'SNIPER' ? 430 : 290,
         damage: tw.damage,
         role: tw.role,
+        stage: tw.stage,
+        isLegendary: tw.isLegendary,
         color: tw.color,
         done: false
       });
     }
   });
 
-  // 4. Advance projectiles
+  // 4. Advance projectiles & apply special abilities/statuses
   _burjState.projectiles.forEach(pr => {
     const target = _burjState.enemies.find(e => e.id === pr.targetId && !e.dead);
     if (target) { pr.tx = target.x; pr.ty = target.y; }
@@ -639,23 +1170,35 @@ function stepBurjSimulation(rawDt) {
     const step = pr.speed * dt;
     if (dist <= step + 4) {
       pr.done = true;
-      if (pr.role === 'SPLASH') {
+      if (pr.role === 'BURN') {
         _burjState.effects.push({
-          kind: 'BURST', x: pr.tx, y: pr.ty, color: pr.color, life: 0.22, maxLife: 0.22, r: 44
+          kind: 'BURST', x: pr.tx, y: pr.ty, color: pr.color, life: 0.24, maxLife: 0.24, r: 46
         });
         _burjState.enemies.forEach(e => {
-          if (!e.dead && Math.hypot(e.x - pr.tx, e.y - pr.ty) <= 46) {
+          if (!e.dead && Math.hypot(e.x - pr.tx, e.y - pr.ty) <= 48) {
             damageBurjEnemy(e, pr.damage, pr.color);
+            if (!e.dead) {
+              e.burnTimer = Math.max(e.burnTimer, 3.2);
+              e.burnDps = Math.max(e.burnDps, pr.damage * 0.38);
+            }
           }
         });
       } else if (target && !target.dead) {
-        damageBurjEnemy(target, pr.damage, pr.color);
-        if (!target.dead && pr.role === 'SLOW') {
-          target.slowTimer = Math.max(target.slowTimer, 2.2);
-        }
-        if (!target.dead && pr.role === 'POISON') {
-          target.poisonTimer = Math.max(target.poisonTimer, 3.0);
-          target.poisonDps = Math.max(target.poisonDps, pr.damage * 0.48);
+        if (pr.role === 'ELIMINATE') {
+          const eliminated = tryTriggerBurjEliminate(target, pr.stage || 1, pr.isLegendary);
+          if (!eliminated && !target.dead) {
+            damageBurjEnemy(target, pr.damage, pr.color);
+          }
+        } else {
+          damageBurjEnemy(target, pr.damage, pr.color);
+          if (!target.dead && pr.role === 'SLOW') {
+            target.slowTimer = Math.max(target.slowTimer, 3.0);
+          } else if (!target.dead && pr.role === 'POISON') {
+            target.poisonTimer = Math.max(target.poisonTimer, 4.0);
+            target.poisonDps = Math.max(target.poisonDps, pr.damage * 0.58);
+          } else if (!target.dead && pr.role === 'TELEPORT') {
+            tryTriggerBurjTeleport(target, pr.stage || 1, pr.isLegendary);
+          }
         }
       }
     } else {
@@ -672,20 +1215,31 @@ function stepBurjSimulation(rawDt) {
   _burjState.floatingTexts.forEach(ft => { ft.y -= 18 * dt; ft.life -= dt; });
   _burjState.floatingTexts = _burjState.floatingTexts.filter(ft => ft.life > 0);
 
-  // 6. Wave completion check
+  // 6. Wave completion check -> start 10-second countdown to next wave
   if (_burjState.waveActive && _burjState.spawnQueue.length === 0 && _burjState.enemies.length === 0) {
     _burjState.waveActive = false;
-    const clearBonus = 25 + _burjState.wave * 8;
+    _burjState.nextWaveCountdown = BURJ_WAVE_COUNTDOWN_SEC;
+    _burjLastCountdownInt = BURJ_WAVE_COUNTDOWN_SEC;
+    const clearBonus = 35 + _burjState.wave * 12;
     _burjState.gold += clearBonus;
     _burjState.score += 100 * _burjState.wave;
     saveBurjBestWave(_burjState.wave);
-    if (_burjState.wave === 10) _burjState.victoryReached = true;
     if (typeof sfx !== 'undefined' && typeof sfx.captureFanfare === 'function') sfx.captureFanfare();
     _burjState.floatingTexts.push({
       x: BURJ_CANVAS_W / 2, y: 150, text: `WAVE ${_burjState.wave} CLEARED! +${clearBonus}G`, color: '#4ade80', life: 1.5
     });
     updateBurjHudUI();
   }
+}
+
+function getEnemyStatusVisualTint(en) {
+  if (en.eliminateFlashTimer > 0) return { tint: 'rgba(220, 38, 38, 0.72)',  dot: '#f87171' }; // Fissure hit -> Crimson
+  if (en.teleportFlashTimer > 0)  return { tint: 'rgba(217, 70, 239, 0.62)', dot: '#f0abfc' }; // Teleported  -> Magenta
+  if (en.stunTimer > 0)           return { tint: 'rgba(250, 204, 21, 0.62)', dot: '#fde047' }; // Stunned     -> Yellow/Gold
+  if (en.poisonTimer > 0)         return { tint: 'rgba(168, 85, 247, 0.62)', dot: '#c084fc' }; // Poisoned    -> Purple
+  if (en.burnTimer > 0)           return { tint: 'rgba(249, 115, 22, 0.60)', dot: '#fb923c' }; // Burned      -> Orange-Red
+  if (en.slowTimer > 0)           return { tint: 'rgba(56, 189, 248, 0.58)', dot: '#7dd3fc' }; // Slowed      -> Cyan/Blue
+  return null;
 }
 
 function drawBurjArenaCanvas(ctx, nowMs) {
@@ -702,7 +1256,6 @@ function drawBurjArenaCanvas(ctx, nowMs) {
   ctx.fillStyle = bg;
   ctx.fillRect(0, 0, BURJ_CANVAS_W, BURJ_CANVAS_H);
 
-  // Subtle desert grid tiles
   ctx.fillStyle = 'rgba(253, 224, 71, 0.05)';
   for (let r = 0; r < BURJ_CANVAS_H; r += 24) {
     for (let c = 0; c < BURJ_CANVAS_W; c += 24) {
@@ -710,17 +1263,17 @@ function drawBurjArenaCanvas(ctx, nowMs) {
     }
   }
 
-  // 2. Paved desert road
+  // 2. Winding serpentine canyon road
   ctx.lineCap = 'round';
   ctx.lineJoin = 'round';
   ctx.strokeStyle = '#451a03';
-  ctx.lineWidth = 34;
+  ctx.lineWidth = 30;
   ctx.beginPath();
   BURJ_TD_PATH.forEach((pt, idx) => idx === 0 ? ctx.moveTo(pt.x, pt.y) : ctx.lineTo(pt.x, pt.y));
   ctx.stroke();
 
   ctx.strokeStyle = '#fde68a';
-  ctx.lineWidth = 26;
+  ctx.lineWidth = 22;
   ctx.stroke();
 
   ctx.strokeStyle = 'rgba(180, 83, 9, 0.45)';
@@ -733,14 +1286,14 @@ function drawBurjArenaCanvas(ctx, nowMs) {
   const bx = 516, by = 184;
   ctx.fillStyle = '#0284c7';
   ctx.beginPath();
-  ctx.ellipse(bx, by + 10, 32, 14, 0, 0, Math.PI * 2);
+  ctx.ellipse(bx, by + 10, 30, 13, 0, 0, Math.PI * 2);
   ctx.fill();
   const spireTiers = [
-    { dy: -10, h: 20, hw: 20 },
-    { dy: -28, h: 18, hw: 14 },
-    { dy: -46, h: 18, hw: 9 },
-    { dy: -66, h: 20, hw: 5 },
-    { dy: -90, h: 24, hw: 2 }
+    { dy: -10, h: 20, hw: 18 },
+    { dy: -28, h: 18, hw: 13 },
+    { dy: -46, h: 18, hw: 9  },
+    { dy: -66, h: 20, hw: 5  },
+    { dy: -90, h: 24, hw: 2  }
   ];
   spireTiers.forEach(t => {
     ctx.fillStyle = '#38bdf8';
@@ -754,7 +1307,7 @@ function drawBurjArenaCanvas(ctx, nowMs) {
   ctx.fillStyle = beaconOn ? '#ef4444' : '#fde047';
   ctx.fillRect(bx - 2, by - 94, 4, 4);
 
-  // 4. 12 Golden Tower Build Pads
+  // 4. 14 Golden Tower Build Pads
   BURJ_TD_PADS.forEach(pad => {
     const tower = _burjState.towers.find(t => t.padId === pad.id);
     const isSel = _burjState.selectedPadId === pad.id;
@@ -771,11 +1324,11 @@ function drawBurjArenaCanvas(ctx, nowMs) {
       ctx.setLineDash([]);
     }
 
-    ctx.fillStyle = tower ? '#0f172a' : 'rgba(15, 23, 42, 0.72)';
-    ctx.fillRect(pad.x - 16, pad.y - 16, 32, 32);
+    ctx.fillStyle = tower ? (tower.isLegendary ? '#3b0764' : '#0f172a') : 'rgba(15, 23, 42, 0.72)';
+    ctx.fillRect(pad.x - 15, pad.y - 15, 30, 30);
     ctx.strokeStyle = isSel ? '#fde047' : (tower ? tower.color : '#f59e0b');
-    ctx.lineWidth = isSel ? 2.5 : 1.5;
-    ctx.strokeRect(pad.x - 16, pad.y - 16, 32, 32);
+    ctx.lineWidth = isSel ? 2.5 : (tower && tower.isLegendary ? 2 : 1.5);
+    ctx.strokeRect(pad.x - 15, pad.y - 15, 30, 30);
 
     if (!tower) {
       ctx.fillStyle = 'rgba(250, 204, 21, 0.55)';
@@ -784,54 +1337,53 @@ function drawBurjArenaCanvas(ctx, nowMs) {
     } else {
       const spr = getBurjSpriteCanvas(tower.monId);
       if (spr) {
-        ctx.drawImage(spr, pad.x - 14, pad.y - 14, 28, 28);
+        ctx.drawImage(spr, pad.x - 13, pad.y - 13, 26, 26);
       }
-      // Level pips
-      for (let lv = 0; lv < tower.level; lv++) {
-        ctx.fillStyle = '#fde047';
-        ctx.fillRect(pad.x - 12 + lv * 7, pad.y + 11, 5, 4);
+      for (let st = 0; st < tower.stage; st++) {
+        ctx.fillStyle = tower.isLegendary ? '#f472b6' : '#fde047';
+        ctx.fillRect(pad.x - 11 + st * 7, pad.y + 10, 5, 4);
       }
     }
   });
 
-  // 5. Enemies
+  // 5. Enemies (with status-tinted pixel tone!)
   _burjState.enemies.forEach(en => {
-    const sz = en.isBoss ? 36 : 26;
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
-    ctx.fillRect(en.x - sz / 2 + 4, en.y + sz / 2 - 4, sz - 8, 4);
+    const sz = en.isBoss ? 34 : 24;
+    const drawX = Math.round(en.x - sz / 2);
+    const drawY = Math.round(en.y - sz / 2);
 
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.38)';
+    ctx.fillRect(drawX + 4, drawY + sz - 4, sz - 8, 4);
+
+    const statusVis = getEnemyStatusVisualTint(en);
     const spr = getBurjSpriteCanvas(en.monId);
     if (spr) {
-      ctx.drawImage(spr, Math.round(en.x - sz / 2), Math.round(en.y - sz / 2), sz, sz);
+      drawTintedBurjSprite(ctx, spr, drawX, drawY, sz, statusVis ? statusVis.tint : null);
     } else {
-      ctx.fillStyle = en.isBoss ? '#ef4444' : '#f97316';
+      ctx.fillStyle = statusVis ? statusVis.dot : (en.isBoss ? '#ef4444' : '#f97316');
       ctx.fillRect(en.x - 8, en.y - 8, 16, 16);
     }
 
-    if (en.slowTimer > 0) {
-      ctx.strokeStyle = '#38bdf8';
-      ctx.lineWidth = 2;
-      ctx.strokeRect(en.x - sz / 2, en.y - sz / 2, sz, sz);
-    }
-    if (en.poisonTimer > 0) {
-      ctx.fillStyle = '#4ade80';
-      ctx.fillRect(en.x + sz / 2 - 4, en.y - sz / 2, 4, 4);
+    if (statusVis) {
+      const tickOff = Math.floor((nowMs / 180 + en.id) % 4);
+      ctx.fillStyle = statusVis.dot;
+      ctx.fillRect(drawX + 2 + tickOff * 4, drawY - 2 - (tickOff % 2) * 3, 3, 3);
+      ctx.fillRect(drawX + sz - 6 - tickOff * 3, drawY + 2 + (tickOff % 2) * 3, 3, 3);
     }
 
-    // HP bar
-    const bw = en.isBoss ? 38 : 24;
+    const bw = en.isBoss ? 36 : 22;
     const ratio = Math.max(0, en.hp / en.maxHp);
     ctx.fillStyle = '#0f172a';
-    ctx.fillRect(en.x - bw / 2, en.y - sz / 2 - 6, bw, 4);
+    ctx.fillRect(en.x - bw / 2, drawY - 6, bw, 4);
     ctx.fillStyle = ratio > 0.5 ? '#22c55e' : (ratio > 0.25 ? '#facc15' : '#ef4444');
-    ctx.fillRect(en.x - bw / 2, en.y - sz / 2 - 6, Math.round(bw * ratio), 4);
+    ctx.fillRect(en.x - bw / 2, drawY - 6, Math.round(bw * ratio), 4);
   });
 
-  // 6. Projectiles & VFX
+  // 6. Projectiles & VFX (including WARP rings & FISSURE cracks!)
   _burjState.projectiles.forEach(pr => {
     ctx.fillStyle = pr.color;
     ctx.beginPath();
-    ctx.arc(pr.x, pr.y, pr.role === 'SPLASH' ? 5 : 3.5, 0, Math.PI * 2);
+    ctx.arc(pr.x, pr.y, (pr.role === 'BURN' || pr.role === 'ELIMINATE') ? 4.5 : 3.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = '#ffffff';
     ctx.fillRect(pr.x - 1, pr.y - 1, 2, 2);
@@ -839,51 +1391,78 @@ function drawBurjArenaCanvas(ctx, nowMs) {
 
   _burjState.effects.forEach(ef => {
     const alpha = Math.max(0, ef.life / ef.maxLife);
+    ctx.save();
+    ctx.globalAlpha = alpha;
     if (ef.kind === 'BEAM') {
       ctx.strokeStyle = ef.color;
       ctx.lineWidth = 3;
-      ctx.globalAlpha = alpha;
       ctx.beginPath();
       ctx.moveTo(ef.x1, ef.y1);
       ctx.lineTo(ef.x2, ef.y2);
       ctx.stroke();
-      ctx.globalAlpha = 1;
     } else if (ef.kind === 'BURST') {
       ctx.strokeStyle = ef.color;
       ctx.lineWidth = 2.5;
-      ctx.globalAlpha = alpha;
       ctx.beginPath();
       ctx.arc(ef.x, ef.y, ef.r * (1.15 - alpha * 0.65), 0, Math.PI * 2);
       ctx.stroke();
-      ctx.globalAlpha = 1;
+    } else if (ef.kind === 'WARP') {
+      ctx.strokeStyle = ef.color;
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, ef.r * (1.2 - alpha * 0.5), 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.arc(ef.x, ef.y, ef.r * 0.55 * alpha, 0, Math.PI * 2);
+      ctx.stroke();
+    } else if (ef.kind === 'FISSURE') {
+      // Jagged crimson-and-black ground fissure X + shockwave!
+      const rad = ef.r;
+      ctx.strokeStyle = '#0f172a';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(ef.x - rad, ef.y - rad * 0.5);
+      ctx.lineTo(ef.x - 4, ef.y + 3);
+      ctx.lineTo(ef.x + rad, ef.y + rad * 0.5);
+      ctx.moveTo(ef.x + rad * 0.7, ef.y - rad * 0.7);
+      ctx.lineTo(ef.x - 2, ef.y - 2);
+      ctx.lineTo(ef.x - rad * 0.7, ef.y + rad * 0.7);
+      ctx.stroke();
+      ctx.strokeStyle = ef.color;
+      ctx.lineWidth = 2.5;
+      ctx.stroke();
     }
+    ctx.restore();
   });
 
-  // 7. Floating texts
-  ctx.font = 'bold 9px "Press Start 2P", monospace';
+  // 7. Floating texts (HP deductions & status/gold popups)
   ctx.textAlign = 'center';
   _burjState.floatingTexts.forEach(ft => {
-    ctx.fillStyle = '#0f172a';
+    ctx.font = ft.isDmg ? 'bold 8px "Press Start 2P", monospace' : 'bold 9px "Press Start 2P", monospace';
+    ctx.fillStyle = '#020617';
     ctx.fillText(ft.text, ft.x + 1, ft.y + 1);
+    ctx.fillText(ft.text, ft.x - 1, ft.y);
     ctx.fillStyle = ft.color;
     ctx.fillText(ft.text, ft.x, ft.y);
   });
 
   // 8. Game Over Banner
   if (_burjState.gameOver) {
-    ctx.fillStyle = 'rgba(15, 23, 42, 0.80)';
-    ctx.fillRect(70, 120, BURJ_CANVAS_W - 140, 118);
+    ctx.fillStyle = 'rgba(15, 23, 42, 0.84)';
+    ctx.fillRect(60, 118, BURJ_CANVAS_W - 120, 120);
     ctx.strokeStyle = '#ef4444';
     ctx.lineWidth = 3;
-    ctx.strokeRect(70, 120, BURJ_CANVAS_W - 140, 118);
+    ctx.strokeRect(60, 118, BURJ_CANVAS_W - 120, 120);
     ctx.fillStyle = '#f87171';
     ctx.font = 'bold 14px "Press Start 2P", monospace';
-    ctx.fillText('SPIRE BREACHED!', BURJ_CANVAS_W / 2, 158);
+    ctx.fillText('SPIRE BREACHED!', BURJ_CANVAS_W / 2, 156);
     ctx.fillStyle = '#fde047';
     ctx.font = 'bold 9px "Press Start 2P", monospace';
-    ctx.fillText(`REACHED WAVE ${_burjState.wave} • SCORE ${_burjState.score}`, BURJ_CANVAS_W / 2, 190);
+    ctx.fillText(`WAVE ${_burjState.wave} (${_burjState.currentWaveMobLabel}) • SCORE ${_burjState.score}`, BURJ_CANVAS_W / 2, 188);
     ctx.fillStyle = '#e2e8f0';
-    ctx.fillText('PRESS RESTART TO DEFEND AGAIN', BURJ_CANVAS_W / 2, 218);
+    ctx.fillText('PRESS RESET TO DEFEND AGAIN', BURJ_CANVAS_W / 2, 216);
   }
 
   ctx.restore();
@@ -902,49 +1481,99 @@ function updateBurjHudUI() {
   const speedBtn = document.getElementById('burjTdSpeedBtn');
   const selBox = document.getElementById('burjTdTowerInspector');
 
+  const nextMeta = getBurjWaveMeta(_burjState.wave + 1);
+  const secsLeft = Math.max(0, Math.ceil(_burjState.nextWaveCountdown));
+
   if (goldEl) goldEl.textContent = `${_burjState.gold}G`;
   if (livesEl) livesEl.textContent = `${_burjState.lives}/${_burjState.maxLives}`;
-  if (waveEl) waveEl.textContent = `WAVE ${_burjState.wave}`;
-  if (bestEl) bestEl.textContent = `BEST: W${Math.max(getBurjBestWave(), _burjState.waveActive ? _burjState.wave - 1 : _burjState.wave)}`;
-  if (speedBtn) speedBtn.textContent = `SPEED: ${_burjState.speedMult}x`;
+  if (waveEl) {
+    if (_burjState.waveActive || _burjState.gameOver) {
+      waveEl.textContent = `W${_burjState.wave} (${_burjState.currentWaveMobLabel})`;
+    } else {
+      waveEl.textContent = `W${_burjState.wave + 1} (${nextMeta.mobLabel})`;
+    }
+    waveEl.title = waveEl.textContent;
+  }
+  if (bestEl) bestEl.textContent = `BEST:W${Math.max(getBurjBestWave(), _burjState.waveActive ? _burjState.wave - 1 : _burjState.wave)}`;
+  if (speedBtn) speedBtn.textContent = `${_burjState.speedMult}x`;
 
   if (startBtn) {
     startBtn.disabled = _burjState.waveActive || _burjState.gameOver;
-    startBtn.textContent = _burjState.gameOver
-      ? 'GAME OVER'
-      : (_burjState.waveActive ? `WAVE ${_burjState.wave} IN PROGRESS` : `SEND WAVE ${_burjState.wave + 1}`);
+    if (_burjState.gameOver) {
+      startBtn.textContent = 'OVER';
+    } else if (_burjState.waveActive) {
+      startBtn.textContent = `W${_burjState.wave} LIVE`;
+    } else {
+      startBtn.textContent = `SEND W${_burjState.wave + 1} (${secsLeft}s)`;
+    }
   }
 
   if (selBox) {
     const tower = _burjState.selectedPadId !== null
       ? _burjState.towers.find(t => t.padId === _burjState.selectedPadId)
       : null;
+
     if (!tower) {
       const sp = getBurjSelectedSpecies();
-      const cfg = getBurjTowerConfigForSpecies(sp);
-      selBox.innerHTML = `
-        <div class="text-[8px] font-bold text-amber-200">BUILD READY: ${sp ? sp.name.toUpperCase() : 'PIKACHU'} (${cfg.cost}G)</div>
-        <div class="text-[7px] text-sky-200 mt-0.5">${cfg.label} • DMG ${cfg.dmg} • RNG ${cfg.range} • Click any golden + pad!</div>
-      `;
+      const totalCaughtGround = getBurjCaughtFirstStageGroundRoster().length;
+      if (!sp) {
+        if (totalCaughtGround > 0) {
+          selBox.innerHTML = `
+            <div class="text-[8px] font-bold text-amber-300">ALL ${totalCaughtGround} GROUND TOWERS PURCHASED!</div>
+            <div class="text-[7px] text-slate-300 mt-0.5">Each species can only be purchased once per run — click placed towers to Evolve!</div>
+          `;
+        } else {
+          selBox.innerHTML = `
+            <div class="text-[8px] font-bold text-rose-300">NO FIRST-STAGE GROUND-TYPE POKÉMON CAUGHT!</div>
+            <div class="text-[7px] text-slate-300 mt-0.5">Catch first-stage Ground-types (Diglett, Sandshrew, Trapinch, Sandile, Baltoy, Hippopotas) to deploy!</div>
+          `;
+        }
+      } else {
+        const cfg = getBurjTowerConfigForSpecies(sp);
+        const legTag = cfg.isLegendary ? ' • LEGENDARY' : '';
+        selBox.innerHTML = `
+          <div class="text-[8px] font-bold text-amber-200 truncate">BUILD: ${sp.name.toUpperCase()} Lv${sp.level} (${cfg.cost}G${legTag})</div>
+          <div class="text-[7px] text-sky-200 mt-0.5 truncate">${cfg.label} • DMG ${cfg.dmg} • RNG ${cfg.range} • Click any golden + pad!</div>
+        `;
+      }
     } else {
-      const upgCost = Math.round(tower.totalInvested * 0.75 + 25);
+      const evos = getBurjEvolutionsForSpecies(tower.monId);
+      const caughtIds = getCaughtDexIdSet();
+      const caughtEvos = evos.filter(e => caughtIds.has(e.id));
+      const upgCost = Math.round((tower.totalInvested * 0.78 + 30) / 5) * 5;
       const refund = Math.round(tower.totalInvested * 0.7);
+
+      let upgradeControlsHtml = '';
+      if (evos.length === 0) {
+        upgradeControlsHtml = `<span class="text-[7px] bg-slate-700 text-amber-200 px-2 py-1 rounded font-bold whitespace-nowrap shrink-0">FINAL</span>`;
+      } else if (caughtEvos.length === 0) {
+        const neededNames = evos.map(e => e.name.toUpperCase()).join('/');
+        upgradeControlsHtml = `<span class="text-[7px] bg-rose-900/80 text-rose-200 border border-rose-500 px-2 py-1 rounded font-bold whitespace-nowrap shrink-0" title="Catch ${neededNames} in Dex to evolve">NEED ${neededNames}</span>`;
+      } else {
+        upgradeControlsHtml = caughtEvos.map(evo => `
+          <button
+            type="button"
+            data-burj-evolve-to="${evo.id}"
+            class="pixel-btn bg-emerald-600 hover:bg-emerald-500 text-white text-[7px] px-2 py-1 font-bold whitespace-nowrap shrink-0"
+          >EVO &rarr; ${evo.name.toUpperCase()} (${upgCost}G)</button>
+        `).join('');
+      }
+
       selBox.innerHTML = `
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <div class="text-[8px] font-bold text-amber-300">${tower.name.toUpperCase()} (LV ${tower.level}/3 • ${tower.type})</div>
-            <div class="text-[7px] text-slate-200 mt-0.5">DMG ${tower.damage} • RNG ${tower.range} • RATE ${tower.fireRate}/s</div>
+        <div class="flex flex-nowrap items-center justify-between gap-2 overflow-x-auto">
+          <div class="min-w-0 flex-1">
+            <div class="text-[8px] font-bold text-amber-300 truncate">${tower.name.toUpperCase()} (STG ${tower.stage} • ${tower.role})</div>
+            <div class="text-[7px] text-slate-200 mt-0.5 truncate">DMG ${tower.damage} • RNG ${tower.range} • ${tower.fireRate}/s</div>
           </div>
-          <div class="flex items-center gap-1.5">
-            ${tower.level < 3
-              ? `<button id="burjTdUpgradeBtn" type="button" class="pixel-btn bg-emerald-600 hover:bg-emerald-500 text-white text-[7px] px-2.5 py-1 font-bold">UPGRADE (${upgCost}G)</button>`
-              : `<span class="text-[7px] bg-amber-400 text-slate-950 px-2 py-1 rounded font-bold">MAX LV</span>`
-            }
-            <button id="burjTdSellBtn" type="button" class="pixel-btn bg-rose-700 hover:bg-rose-600 text-white text-[7px] px-2.5 py-1 font-bold">SELL (+${refund}G)</button>
+          <div class="flex flex-nowrap items-center gap-1.5 shrink-0">
+            ${upgradeControlsHtml}
+            <button id="burjTdSellBtn" type="button" class="pixel-btn bg-rose-700 hover:bg-rose-600 text-white text-[7px] px-2 py-1 font-bold whitespace-nowrap shrink-0">SELL +${refund}G</button>
           </div>
         </div>
       `;
-      document.getElementById('burjTdUpgradeBtn')?.addEventListener('click', upgradeSelectedBurjTower);
+      selBox.querySelectorAll('button[data-burj-evolve-to]').forEach(btn => {
+        btn.addEventListener('click', () => evolveSelectedBurjTower(btn.dataset.burjEvolveTo));
+      });
       document.getElementById('burjTdSellBtn')?.addEventListener('click', sellSelectedBurjTower);
     }
   }
@@ -954,28 +1583,72 @@ function renderBurjRosterPicker() {
   const grid = document.getElementById('burjTdRosterGrid');
   if (!grid || !_burjState) return;
   const search = (document.getElementById('burjTdSearchInput')?.value || '').trim().toLowerCase();
-  const roster = getBurjCaughtRoster().filter(sp => {
+  const fullRoster = getBurjCaughtFirstStageGroundRoster();
+  const roster = fullRoster.filter(sp => {
     if (!search) return true;
-    return sp.name.toLowerCase().includes(search) || sp.type.toLowerCase().includes(search);
+    const cfg = getBurjTowerConfigForSpecies(sp);
+    return sp.name.toLowerCase().includes(search) || sp.id.toLowerCase().includes(search) || cfg.role.toLowerCase().includes(search);
   });
 
   grid.innerHTML = '';
+  if (fullRoster.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'col-span-full bg-amber-100 border-2 border-amber-500 text-amber-950 rounded p-2.5 text-center text-[7px] font-bold leading-relaxed';
+    empty.textContent = 'No first-stage Ground-type Pokémon caught yet! Catch Ground-types (Diglett, Sandshrew, Trapinch, Sandile, Baltoy, Hippopotas, etc.) to unlock towers!';
+    grid.appendChild(empty);
+    return;
+  }
+  if (roster.length === 0) {
+    const empty = document.createElement('div');
+    empty.className = 'col-span-full text-center text-[7px] text-slate-600 py-3 font-bold';
+    empty.textContent = 'No caught Ground-type towers matched.';
+    grid.appendChild(empty);
+    return;
+  }
+
+  const caughtIds = getCaughtDexIdSet();
+  const purchasedIds = _burjState.purchasedSpeciesIds || new Set();
+  const availCount = fullRoster.filter(m => !purchasedIds.has(m.id)).length;
+  const headerEl = document.getElementById('burjTdRosterHeader');
+  if (headerEl) headerEl.textContent = `GROUND TOWERS (${availCount}/${fullRoster.length} LEFT)`;
+
   const frag = document.createDocumentFragment();
   roster.slice(0, 60).forEach(sp => {
     const cfg = getBurjTowerConfigForSpecies(sp);
-    const active = _burjState.selectedSpeciesId === sp.id;
+    const isPurchased = purchasedIds.has(sp.id);
+    const active = !isPurchased && _burjState.selectedSpeciesId === sp.id;
+    const evos = getBurjEvolutionsForSpecies(sp.id);
+    const canEvoNow = evos.some(e => caughtIds.has(e.id));
+
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.className = `pixel-btn p-1.5 flex flex-col items-center gap-0.5 text-white ${
-      active ? 'bg-indigo-700 ring-2 ring-amber-300' : 'bg-slate-800 hover:bg-slate-700'
+    btn.disabled = isPurchased;
+    btn.className = `pixel-btn p-1.5 flex flex-col items-center gap-0.5 text-white relative ${
+      isPurchased
+        ? 'bg-slate-900 opacity-45 grayscale cursor-not-allowed'
+        : (active
+          ? 'bg-indigo-700 ring-2 ring-amber-300'
+          : (cfg.isLegendary ? 'bg-purple-950 hover:bg-purple-900 border-amber-400' : 'bg-slate-800 hover:bg-slate-700'))
     }`;
     const svgHtml = (typeof renderMonsterSVG === 'function') ? renderMonsterSVG(sp, false) : '';
+    const topRightBadge = isPurchased
+      ? '<span class="absolute top-0.5 right-0.5 text-[5px] bg-rose-600 text-white px-1 rounded font-bold">USED</span>'
+      : (cfg.isLegendary
+        ? '<span class="absolute top-0.5 right-0.5 text-[5px] bg-amber-400 text-slate-950 px-1 rounded font-bold">LEG</span>'
+        : (canEvoNow ? '<span class="absolute top-0.5 right-0.5 text-[5px] bg-emerald-500 text-slate-950 px-1 rounded font-bold">EVO</span>' : ''));
     btn.innerHTML = `
-      <div class="w-9 h-9 flex items-center justify-center">${svgHtml}</div>
+      <span class="absolute top-0.5 left-0.5 text-[5px] bg-slate-950/80 text-slate-200 px-1 rounded font-bold">L${sp.level}</span>
+      ${topRightBadge}
+      <div class="w-9 h-9 flex items-center justify-center mt-1">${svgHtml}</div>
       <span class="text-[6px] font-bold truncate w-full text-center text-sky-100">${sp.name}</span>
-      <span class="text-[6px] font-bold text-amber-300">${cfg.cost}G • ${cfg.role}</span>
+      <span class="text-[6px] font-bold ${isPurchased ? 'text-slate-400 line-through' : (cfg.isLegendary ? 'text-fuchsia-300' : 'text-amber-300')}">${cfg.cost}G</span>
+      <span class="text-[5px] font-bold text-slate-300">${isPurchased ? 'BOUGHT' : cfg.role}</span>
     `;
     btn.addEventListener('click', () => {
+      if (isPurchased) {
+        if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
+        return;
+      }
       if (typeof sfx !== 'undefined') sfx.blip();
       _burjState.selectedSpeciesId = sp.id;
       _burjState.selectedPadId = null;
@@ -996,26 +1669,26 @@ function ensureBurjModalInDOM() {
   modal.className = 'fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 hidden items-center justify-center p-2 sm:p-4';
   modal.innerHTML = `
     <div class="w-full max-w-4xl retro-box p-3 sm:p-4 max-h-[92vh] flex flex-col gap-2.5 overflow-y-auto border-4 border-amber-400">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b-2 border-slate-300 pb-2">
-        <div>
-          <h2 class="text-xs sm:text-sm font-bold text-indigo-950">BURJ KHALIFA — POKÉMON TOWER DEFENSE</h2>
-          <p class="text-[8px] text-slate-600 mt-0.5">Deploy Caught Pokémon on Golden Pads • Each Type Has a Unique Elemental Power!</p>
+      <div class="flex flex-nowrap items-center justify-between gap-2 border-b-2 border-slate-300 pb-2">
+        <div class="min-w-0">
+          <h2 class="text-xs sm:text-sm font-bold text-indigo-950 truncate">BURJ KHALIFA — GROUND vs DARK TOWER DEFENSE</h2>
+          <p class="text-[8px] text-slate-600 mt-0.5 truncate">Lowest Lv &rarr; Legendaries • Teleport &amp; Eliminate Abilities • Winding Canyon!</p>
         </div>
-        <button id="closeBurjTdModalBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
+        <button id="closeBurjTdModalBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1 shrink-0">X</button>
       </div>
 
-      <!-- TOP HUD -->
-      <div class="flex flex-wrap items-center justify-between gap-2 bg-slate-900 text-white p-2 rounded border-2 border-slate-950 text-[8px] sm:text-[9px] font-bold">
-        <div class="flex items-center gap-3 flex-wrap">
-          <span class="text-amber-300">GOLD: <strong id="burjTdGoldText">135G</strong></span>
-          <span class="text-rose-400">SPIRE HP: <strong id="burjTdLivesText">20/20</strong></span>
-          <span class="text-sky-300" id="burjTdWaveText">WAVE 0</span>
-          <span class="text-emerald-300" id="burjTdBestText">BEST: W0</span>
+      <!-- TOP HUD (SINGLE-ROW NO-WRAP LAYOUT) -->
+      <div class="flex flex-nowrap items-center justify-between gap-2 bg-slate-900 text-white px-2.5 py-2 rounded border-2 border-slate-950 text-[7px] sm:text-[8px] font-bold overflow-x-auto">
+        <div class="flex flex-nowrap items-center gap-2.5 min-w-0 flex-1">
+          <span class="text-amber-300 whitespace-nowrap shrink-0">GOLD:<strong id="burjTdGoldText">135G</strong></span>
+          <span class="text-rose-400 whitespace-nowrap shrink-0">HP:<strong id="burjTdLivesText">20/20</strong></span>
+          <span class="text-sky-300 truncate min-w-0" id="burjTdWaveText">W1 (POOCHYENA)</span>
+          <span class="text-emerald-300 whitespace-nowrap shrink-0" id="burjTdBestText">BEST:W0</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <button id="burjTdStartWaveBtn" type="button" class="pixel-btn bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[8px] px-3 py-1.5 font-bold">SEND WAVE 1</button>
-          <button id="burjTdSpeedBtn" type="button" class="pixel-btn bg-sky-600 hover:bg-sky-500 text-white text-[8px] px-2.5 py-1.5 font-bold">SPEED: 1x</button>
-          <button id="burjTdRestartBtn" type="button" class="pixel-btn bg-rose-700 hover:bg-rose-600 text-white text-[8px] px-2.5 py-1.5 font-bold">RESTART</button>
+        <div class="flex flex-nowrap items-center gap-1.5 shrink-0">
+          <button id="burjTdStartWaveBtn" type="button" class="pixel-btn bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold whitespace-nowrap shrink-0">SEND W1 (10s)</button>
+          <button id="burjTdSpeedBtn" type="button" class="pixel-btn bg-sky-600 hover:bg-sky-500 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold whitespace-nowrap shrink-0">1x</button>
+          <button id="burjTdRestartBtn" type="button" class="pixel-btn bg-rose-700 hover:bg-rose-600 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold whitespace-nowrap shrink-0">RESET</button>
         </div>
       </div>
 
@@ -1028,15 +1701,15 @@ function ensureBurjModalInDOM() {
           <div id="burjTdTowerInspector" class="bg-slate-900 text-white border-2 border-amber-400/70 rounded p-2.5 min-h-[44px]"></div>
         </div>
 
-        <!-- CAUGHT POKÉMON TOWER PICKER -->
+        <!-- FIRST-STAGE CAUGHT GROUND POKÉMON TOWER PICKER -->
         <div class="lg:col-span-4 bg-slate-100 border-2 border-slate-300 rounded p-2.5 flex flex-col gap-2">
-          <div class="text-[8px] font-bold text-slate-900">CAUGHT POKÉMON TOWERS</div>
-          <input id="burjTdSearchInput" type="text" autocomplete="off" placeholder="Filter caught Pokémon..." class="w-full border-2 border-slate-700 rounded px-2 py-1 text-[8px] bg-white text-slate-900 font-bold" />
-          <div id="burjTdRosterGrid" class="grid grid-cols-3 gap-1.5 max-h-[260px] overflow-y-auto pr-0.5 content-start"></div>
+          <div id="burjTdRosterHeader" class="text-[8px] font-bold text-slate-900">GROUND TOWERS (LOW LV &rarr; LEGEND)</div>
+          <input id="burjTdSearchInput" type="text" autocomplete="off" placeholder="Filter name or ability..." class="w-full border-2 border-slate-700 rounded px-2 py-1 text-[8px] bg-white text-slate-900 font-bold" />
+          <div id="burjTdRosterGrid" class="grid grid-cols-3 gap-1.5 max-h-[245px] overflow-y-auto pr-0.5 content-start"></div>
           <div class="text-[7px] text-slate-700 leading-snug border-t border-slate-300 pt-1.5">
-            <strong>FIRE/DRAGON:</strong> Splash AoE • <strong>ICE/WATER:</strong> Slow<br>
-            <strong>ELEC/STEEL:</strong> 3x Chain • <strong>GRASS/PSN/BUG:</strong> Poison<br>
-            <strong>PSY/GHO/FAI/DRK:</strong> Sniper • <strong>OTHER:</strong> Rapid
+            <strong class="text-fuchsia-700">TELEPORT:</strong> Warp Back • <strong class="text-red-700">ELIMINATE:</strong> Fissure KO<br>
+            <strong class="text-purple-700">POISON:</strong> Purple • <strong class="text-sky-700">SLOW:</strong> Cyan • <strong class="text-orange-700">BURN:</strong> AoE<br>
+            <strong class="text-amber-700">STUN:</strong> 3x Chain • Save 480G+ for Legendaries!
           </div>
         </div>
       </div>
@@ -1045,7 +1718,7 @@ function ensureBurjModalInDOM() {
   document.body.appendChild(modal);
 
   document.getElementById('closeBurjTdModalBtn')?.addEventListener('click', () => window.closeBurjTowerDefenseModal());
-  document.getElementById('burjTdStartWaveBtn')?.addEventListener('click', startNextBurjWave);
+  document.getElementById('burjTdStartWaveBtn')?.addEventListener('click', () => startNextBurjWave(true));
   document.getElementById('burjTdSpeedBtn')?.addEventListener('click', () => {
     if (!_burjState) return;
     if (typeof sfx !== 'undefined') sfx.blip();
@@ -1055,6 +1728,7 @@ function ensureBurjModalInDOM() {
   document.getElementById('burjTdRestartBtn')?.addEventListener('click', () => {
     if (typeof sfx !== 'undefined') sfx.blip();
     _burjState = createFreshBurjState();
+    _burjLastCountdownInt = BURJ_WAVE_COUNTDOWN_SEC;
     renderBurjRosterPicker();
     updateBurjHudUI();
   });
@@ -1069,7 +1743,7 @@ function ensureBurjModalInDOM() {
     let clickedPad = null;
     for (let i = 0; i < BURJ_TD_PADS.length; i++) {
       const p = BURJ_TD_PADS[i];
-      if (Math.hypot(x - p.x, y - p.y) <= 22) {
+      if (Math.hypot(x - p.x, y - p.y) <= 20) {
         clickedPad = p;
         break;
       }
@@ -1104,29 +1778,18 @@ function startBurjRenderLoop() {
 }
 
 window.openBurjTowerDefenseModal = function() {
+  if (_burjModalOpen) return;
   const modal = ensureBurjModalInDOM();
   if (!_burjState || _burjState.gameOver) {
     _burjState = createFreshBurjState();
   }
+  _burjLastCountdownInt = Math.ceil(_burjState.nextWaveCountdown);
   _burjModalOpen = true;
+  _burjWasOnMat = true;
   if (window.state) { window.state.busy = true; window.state.keysHeld = {}; }
 
   if (typeof sfx !== 'undefined' && typeof sfx.stopBGM === 'function') sfx.stopBGM();
-  try {
-    if (!_burjAudio) {
-      _burjAudio = new Audio('audios/burj.mp3');
-      _burjAudio.loop = true;
-      _burjAudio.volume = 0.45;
-    }
-    if (typeof sfx === 'undefined' || !sfx.bgmMuted) {
-      _burjAudio.currentTime = 0;
-      _burjAudio.play().catch(() => {
-        if (typeof sfx !== 'undefined' && !sfx.bgmMuted && typeof sfx.startBGM === 'function') {
-          sfx.startBGM('BATTLE_WEST_ASIA');
-        }
-      });
-    }
-  } catch (e) {}
+  playBurjBgm();
 
   renderBurjRosterPicker();
   updateBurjHudUI();
@@ -1138,13 +1801,12 @@ window.openBurjTowerDefenseModal = function() {
 window.closeBurjTowerDefenseModal = function() {
   if (!_burjModalOpen) return;
   _burjModalOpen = false;
+  _burjWasOnMat = true;
   if (_burjRafId !== null) {
     cancelAnimationFrame(_burjRafId);
     _burjRafId = null;
   }
-  if (_burjAudio) {
-    try { _burjAudio.pause(); } catch (e) {}
-  }
+  stopBurjBgm();
   const modal = document.getElementById('burjTowerDefenseModal');
   if (modal) {
     modal.classList.add('hidden');

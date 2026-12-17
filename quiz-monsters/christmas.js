@@ -158,7 +158,70 @@ const XMAS_ORNAMENT_SPRITES = {
   }
 };
 
+const XMAS_BGM_TRACKS = [
+  { label: 'FESTIVE TRACK 1', sources: ['audio/christams1.mp3', 'audio/christmas1.mp3', 'audios/christams1.mp3', 'audios/christmas1.mp3', 'christams1.mp3', 'christmas1.mp3'] },
+  { label: 'FESTIVE TRACK 2', sources: ['audio/christmas2.mp3', 'audios/christmas2.mp3', 'christmas2.mp3'] },
+  { label: 'FESTIVE TRACK 3', sources: ['audio/christmas3.mp3', 'audios/christmas3.mp3', 'christmas3.mp3'] }
+];
+
 let _xmasAudio = null;
+let _xmasCurrentTrackIdx = -1;
+
+function pickRandomChristmasTrackIndex() {
+  if (XMAS_BGM_TRACKS.length <= 1) return 0;
+  let nextIdx = Math.floor(Math.random() * XMAS_BGM_TRACKS.length);
+  if (nextIdx === _xmasCurrentTrackIdx) {
+    nextIdx = (nextIdx + 1 + Math.floor(Math.random() * (XMAS_BGM_TRACKS.length - 1))) % XMAS_BGM_TRACKS.length;
+  }
+  return nextIdx;
+}
+
+function stopChristmasBgm() {
+  if (_xmasAudio) {
+    try {
+      _xmasAudio.onended = null;
+      _xmasAudio.pause();
+      _xmasAudio.currentTime = 0;
+    } catch (e) {}
+  }
+}
+
+function playRandomChristmasBgm() {
+  if (!_xmasModalOpen) return;
+  if (typeof sfx !== 'undefined' && sfx.bgmMuted) return;
+
+  stopChristmasBgm();
+  const trackIdx = pickRandomChristmasTrackIndex();
+  _xmasCurrentTrackIdx = trackIdx;
+  const track = XMAS_BGM_TRACKS[trackIdx];
+  const songBtn = document.getElementById('xmasNextSongBtn');
+  if (songBtn) songBtn.title = `Now playing: ${track.label} (Click to shuffle)`;
+
+  const trySource = (srcIdx) => {
+    if (!_xmasModalOpen || srcIdx >= track.sources.length) return;
+    try {
+      const audio = new Audio(track.sources[srcIdx]);
+      audio.loop = false;
+      audio.volume = 0.5;
+      audio.onended = () => {
+        if (_xmasModalOpen) playRandomChristmasBgm();
+      };
+      _xmasAudio = audio;
+      const playPromise = audio.play();
+      if (playPromise && typeof playPromise.catch === 'function') {
+        playPromise.catch(() => {
+          if (_xmasAudio === audio && _xmasModalOpen) {
+            trySource(srcIdx + 1);
+          }
+        });
+      }
+    } catch (e) {
+      trySource(srcIdx + 1);
+    }
+  };
+
+  trySource(0);
+}
 let _xmasModalOpen = false;
 let _xmasWasOnMat = false;
 let _xmasRafId = null;
@@ -342,7 +405,7 @@ function pollChristmasTreeEntranceStep() {
   }
   const pw = state.playerWorld;
   const onMat = !pw.isStepping && isChristmasTreeEntranceTile(pw.gridX, pw.gridY);
-  if (onMat && !_xmasWasOnMat && !state.busy) {
+  if (onMat && !_xmasWasOnMat && !state.busy && !_xmasModalOpen) {
     _xmasWasOnMat = true;
     if (typeof sfx !== 'undefined') sfx.blip();
     window.openChristmasTreeModal();
@@ -351,8 +414,9 @@ function pollChristmasTreeEntranceStep() {
   }
 }
 
-function drawChristmasTreeMonumentOnCanvas(ctx, animTick) {
+function drawChristmasTreeMonumentOnCanvas(ctx) {
   if (!isFinlandChristmasMap()) return;
+  const nowMs = performance.now();
   const p = FINLAND_TREE_PLACEMENT;
   const ts = (typeof TILE_SIZE !== 'undefined') ? TILE_SIZE : 32;
   const x = p.x * ts;
@@ -366,16 +430,19 @@ function drawChristmasTreeMonumentOnCanvas(ctx, animTick) {
 
   ctx.save();
 
-  // 1. Pulsing festive twin-tile entrance mat right below the 4x4 tree
-  const pulse = Math.sin(performance.now() / 240) * 0.25 + 0.75;
-  ctx.fillStyle = '#991b1b';
-  ctx.fillRect(dx + 2, dy + 2, dw - 4, ts - 4);
+  // 1. Pulsing festive twin-tile entrance doorway mat at (13..14, 11)
+  const pulse = Math.sin(nowMs / 240) * 0.25 + 0.75;
+  ctx.fillStyle = '#7f1d1d';
+  ctx.fillRect(dx + 1, dy + 1, dw - 2, ts - 2);
   ctx.fillStyle = `rgba(250, 204, 21, ${pulse.toFixed(2)})`;
-  ctx.fillRect(dx + 5, dy + 5, dw - 10, ts - 10);
+  ctx.fillRect(dx + 4, dy + 4, dw - 8, ts - 8);
   ctx.fillStyle = '#15803d';
-  ctx.fillRect(dx + 9, dy + 9, dw - 18, ts - 18);
+  ctx.fillRect(dx + 8, dy + 8, dw - 16, ts - 16);
+  // Glowing festive threshold arrow/star on the door mat
   ctx.fillStyle = '#fef08a';
-  ctx.fillRect(dx + Math.floor(dw / 2) - 5, dy + 13, 10, 6);
+  ctx.fillRect(dx + Math.floor(dw / 2) - 6, dy + 12, 12, 8);
+  ctx.fillStyle = '#dc2626';
+  ctx.fillRect(dx + Math.floor(dw / 2) - 3, dy + 14, 6, 4);
 
   // 2. Soft snowy plaza base & shadow under the 4x4 tree
   ctx.fillStyle = 'rgba(15, 23, 42, 0.26)';
@@ -437,7 +504,7 @@ function drawChristmasTreeMonumentOnCanvas(ctx, animTick) {
 
   // 6. Twinkling fairy lights across the tree
   const lightColors = ['#ef4444', '#facc15', '#38bdf8', '#f472b6', '#4ade80'];
-  const phase = Math.floor(animTick / 320);
+  const phase = Math.floor(nowMs / 320);
   const bulbs = [
     [0, 30], [-10, 42], [10, 44], [-20, 56], [0, 54], [20, 58],
     [-28, 72], [-8, 70], [12, 72], [30, 74],
@@ -469,7 +536,7 @@ function drawChristmasTreeMonumentOnCanvas(ctx, animTick) {
   }
 
   // 8. Glowing 5-point pixel Star Topper
-  const starGlow = 0.25 + Math.sin(animTick / 220) * 0.14;
+  const starGlow = 0.25 + Math.sin(nowMs / 220) * 0.14;
   ctx.fillStyle = `rgba(250, 204, 21, ${starGlow.toFixed(2)})`;
   ctx.beginPath();
   ctx.arc(cx, y + 10, 12, 0, Math.PI * 2);
@@ -1120,6 +1187,7 @@ function ensureChristmasTreeModalInDOM() {
         <div class="flex items-center gap-1.5">
           <span id="xmasStickerCountBadge" class="text-[8px] bg-emerald-100 text-emerald-900 border border-emerald-600 px-2 py-1 rounded font-bold">0 STICKERS</span>
           <span id="xmasExportStatus" class="hidden text-[8px] bg-amber-300 text-slate-950 border border-amber-600 px-2 py-1 rounded font-bold">EXPORTED PNG!</span>
+          <button id="xmasNextSongBtn" type="button" class="pixel-btn bg-amber-500 hover:bg-amber-400 text-slate-950 text-[8px] sm:text-[9px] px-2.5 py-1.5 font-bold">NEXT BGM</button>
           <button id="xmasExportPngBtn" type="button" class="pixel-btn bg-emerald-600 hover:bg-emerald-500 text-white text-[8px] sm:text-[9px] px-3 py-1.5 font-bold">EXPORT PNG</button>
           <button id="closeChristmasTreeModalBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
         </div>
@@ -1267,6 +1335,10 @@ function ensureChristmasTreeModalInDOM() {
 
   // Bind UI events
   document.getElementById('closeChristmasTreeModalBtn')?.addEventListener('click', () => window.closeChristmasTreeModal());
+  document.getElementById('xmasNextSongBtn')?.addEventListener('click', () => {
+    if (typeof sfx !== 'undefined') sfx.blip();
+    playRandomChristmasBgm();
+  });
   document.getElementById('xmasExportPngBtn')?.addEventListener('click', exportChristmasTreePNG);
 
   document.getElementById('xmasBgSelect')?.addEventListener('change', (e) => {
@@ -1530,9 +1602,11 @@ function startChristmasRenderLoop() {
 }
 
 window.openChristmasTreeModal = function() {
+  if (_xmasModalOpen) return;
   loadChristmasTreeState();
   const modal = ensureChristmasTreeModalInDOM();
   _xmasModalOpen = true;
+  _xmasWasOnMat = true;
   if (window.state) { window.state.busy = true; window.state.keysHeld = {}; }
 
   // Sync saved controls into DOM
@@ -1550,21 +1624,9 @@ window.openChristmasTreeModal = function() {
   if (lightsBtn) lightsBtn.textContent = `LIGHTS: ${_xmasShowLights ? 'ON' : 'OFF'}`;
   if (snowBtn) snowBtn.textContent = `SNOW: ${_xmasShowSnow ? 'ON' : 'OFF'}`;
 
-  // Optional festive BGM
+  // Randomized festive BGM across christams1/christmas1, christmas2 & christmas3
   if (typeof sfx !== 'undefined' && typeof sfx.stopBGM === 'function') sfx.stopBGM();
-  try {
-    if (!_xmasAudio) {
-      _xmasAudio = new Audio('audios/christmas.mp3');
-      _xmasAudio.loop = true;
-      _xmasAudio.volume = 0.5;
-    }
-    if (typeof sfx === 'undefined' || !sfx.bgmMuted) {
-      _xmasAudio.currentTime = 0;
-      _xmasAudio.play().catch(() => {
-        try { _xmasAudio.src = 'christmas.mp3'; _xmasAudio.play().catch(() => {}); } catch (e) {}
-      });
-    }
-  } catch (e) {}
+  playRandomChristmasBgm();
 
   renderChristmasStickerPicker();
   updateChristmasInspectorUI();
@@ -1577,14 +1639,13 @@ window.openChristmasTreeModal = function() {
 window.closeChristmasTreeModal = function() {
   if (!_xmasModalOpen) return;
   _xmasModalOpen = false;
+  _xmasWasOnMat = true; // Stay true until player steps OFF the mat — guarantees 1-click close!
   _xmasDragState = null;
   if (_xmasRafId !== null) {
     cancelAnimationFrame(_xmasRafId);
     _xmasRafId = null;
   }
-  if (_xmasAudio) {
-    try { _xmasAudio.pause(); } catch (e) {}
-  }
+  stopChristmasBgm();
   const modal = document.getElementById('christmasTreeModal');
   if (modal) {
     modal.classList.add('hidden');

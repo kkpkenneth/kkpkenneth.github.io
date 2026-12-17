@@ -1,11 +1,11 @@
 /********************************************************************
- * asia2.js
+ * asia2.js (v=5 — unified native map-ui.js integration)
  * Module 3B/10: West Asia / Arabian Peninsula Region (8 Areas)
- * - Jordan, United Arab Emirates (Hub), Qatar, Kuwait,
- *   Bahrain, Saudi Arabia, Yemen & Oman
- * - 8 New 16x16 Outline-Free Regional Obstacles
- * - Regional NPCs, Country Chefs, West Asia Trivia Bank &
- *   Automatic Region Tier / World Map Tab Registration
+ * - Jordan, Kuwait, Bahrain, Saudi Arabia, Qatar,
+ *   United Arab Emirates (Hub + 4x4 Burj Khalifa Tower Defense),
+ *   Yemen & Oman
+ * - 8 Unique Color-Themed Areas, 8 16x16 Outline-Free Obstacles,
+ *   Country Chefs (Cooks), Overworld Pokémon in Every Area & Trivia
  ********************************************************************/
 
 const WEST_ASIA_MAP_IDS = new Set([
@@ -19,7 +19,6 @@ const WEST_ASIA_MAP_IDS = new Set([
   'OMAN'
 ]);
 
-// Register WEST_ASIA into REGION_PORTAL_TIERS (120 Dex unlock tier)
 (function registerWestAsiaRegionTier() {
   if (typeof REGION_PORTAL_TIERS !== 'undefined' && Array.isArray(REGION_PORTAL_TIERS)) {
     if (!REGION_PORTAL_TIERS.some(r => r && r.id === 'WEST_ASIA')) {
@@ -39,11 +38,10 @@ const WEST_ASIA_MAP_IDS = new Set([
 })();
 
 /********************************************************************
- * 8 NEW WEST ASIA 16x16 PIXEL-ART OBSTACLES (OUTLINE-FREE)
+ * 8 WEST ASIA 16x16 PIXEL-ART OBSTACLES (OUTLINE-FREE)
  ********************************************************************/
 if (typeof registerObstacles === 'function') {
   registerObstacles({
-    // Jordan: Petra Rose-Red Carved Sandstone Temple Pillar
     '¤': {
       id: '¤', name: 'PETRA ROSE PILLAR', walkable: false,
       palette: { p: '#e11d48', d: '#9f1239', l: '#fda4af', b: '#4c0519', s: '#f59e0b', t: '#fde68a' },
@@ -66,9 +64,8 @@ if (typeof registerObstacles === 'function') {
         "................"
       ]
     },
-    // UAE: Futuristic Burj Glass & Gold Spire
     '§': {
-      id: '§', name: 'MIRAGE SKYTOWER', walkable: false,
+      id: '§', name: 'CHAMPAGNE SKYTOWER', walkable: false,
       palette: { p: '#38bdf8', d: '#0369a1', l: '#e0f2fe', b: '#1e293b', s: '#facc15', t: '#f8fafc' },
       grid: [
         ".......tt.......",
@@ -89,7 +86,6 @@ if (typeof registerObstacles === 'function') {
         "................"
       ]
     },
-    // Qatar: Desert Rose Gypsum Crystal Rosette
     '£': {
       id: '£', name: 'DESERT ROSE CRYSTAL', walkable: false,
       palette: { p: '#f59e0b', d: '#b45309', l: '#fef3c7', b: '#78350f', s: '#fb7185', t: '#fde68a' },
@@ -112,10 +108,9 @@ if (typeof registerObstacles === 'function') {
         "................"
       ]
     },
-    // Kuwait: Iconic Twin-Sphere Azure Water Tower
     '¥': {
-      id: '¥', name: 'AZURE WATER TOWER', walkable: false,
-      palette: { p: '#0284c7', d: '#0c4a6e', l: '#7dd3fc', b: '#cbd5e1', s: '#38bdf8', t: '#f8fafc' },
+      id: '¥', name: 'TURQUOISE WATER TOWER', walkable: false,
+      palette: { p: '#0d9488', d: '#115e59', l: '#5eead4', b: '#cbd5e1', s: '#2dd4bf', t: '#f8fafc' },
       grid: [
         ".......tt.......",
         ".......tt.......",
@@ -135,9 +130,8 @@ if (typeof registerObstacles === 'function') {
         "................"
       ]
     },
-    // Bahrain: Dilmun Pearl Oyster Shell Monument
     '¢': {
-      id: '¢', name: 'DILMUN PEARL SHELL', walkable: false,
+      id: '¢', name: 'OPAL PEARL SHELL', walkable: false,
       palette: { p: '#f8fafc', d: '#94a3b8', l: '#ffffff', b: '#334155', s: '#38bdf8', t: '#fef08a' },
       grid: [
         "................",
@@ -158,7 +152,6 @@ if (typeof registerObstacles === 'function') {
         "................"
       ]
     },
-    // Saudi Arabia: Al-Ahsa Oasis Date Palm Tree
     '¶': {
       id: '¶', name: 'OASIS DATE PALM', walkable: false,
       palette: { p: '#16a34a', d: '#14532d', l: '#86efac', b: '#92400e', s: '#f59e0b', t: '#fde047' },
@@ -181,7 +174,6 @@ if (typeof registerObstacles === 'function') {
         "................"
       ]
     },
-    // Yemen: Socotra Umbrella Dragon's Blood Tree
     '«': {
       id: '«', name: 'DRAGON BLOOD TREE', walkable: false,
       palette: { p: '#15803d', d: '#14532d', l: '#4ade80', b: '#78350f', s: '#dc2626', t: '#991b1b' },
@@ -204,7 +196,6 @@ if (typeof registerObstacles === 'function') {
         "................"
       ]
     },
-    // Oman: Dhofar Golden Frankincense Censer (Majmar)
     '»': {
       id: '»', name: 'FRANKINCENSE BURNER', walkable: false,
       palette: { p: '#d97706', d: '#78350f', l: '#fde047', b: '#ef4444', s: '#f8fafc', t: '#cbd5e1' },
@@ -232,10 +223,10 @@ if (typeof registerObstacles === 'function') {
 
 if (typeof OBSTACLE_FACTS_MAP !== 'undefined' && OBSTACLE_FACTS_MAP) {
   OBSTACLE_FACTS_MAP['¤'] = "PETRA ROSE PILLAR: The Nabataeans carved Petra's rose-red temples directly into iron-oxide-rich sandstone cliffs in Jordan over 2,000 years ago!";
-  OBSTACLE_FACTS_MAP['§'] = "MIRAGE SKYTOWER: Modern desert skyscrapers in the UAE use stepped aerodynamic profiles to confuse wind vortices and double-glazed glass to block solar heat!";
+  OBSTACLE_FACTS_MAP['§'] = "CHAMPAGNE SKYTOWER: Modern desert skyscrapers in the UAE use stepped aerodynamic profiles to confuse wind vortices and double-glazed glass to block solar heat!";
   OBSTACLE_FACTS_MAP['£'] = "DESERT ROSE CRYSTAL: Formed when gypsum minerals crystallize around windblown desert sand grains, Desert Roses inspired the architecture of Qatar's National Museum!";
-  OBSTACLE_FACTS_MAP['¥'] = "AZURE WATER TOWER: Kuwait's iconic twin-sphere towers store millions of liters of desalinated water while glazed blue steel panels reflect the Gulf sun!";
-  OBSTACLE_FACTS_MAP['¢'] = "DILMUN PEARL SHELL: Bahrain's natural Gulf oyster beds produced prized lustrous pearls for 4,000 years where freshwater springs rise beneath salty seas!";
+  OBSTACLE_FACTS_MAP['¥'] = "TURQUOISE WATER TOWER: Kuwait's iconic twin-sphere towers store millions of liters of desalinated water while glazed blue-green panels reflect the Gulf sun!";
+  OBSTACLE_FACTS_MAP['¢'] = "OPAL PEARL SHELL: Bahrain's natural Gulf oyster beds produced prized lustrous pearls for 4,000 years where freshwater springs rise beneath salty seas!";
   OBSTACLE_FACTS_MAP['¶'] = "OASIS DATE PALM: Saudi Arabia's Al-Ahsa is the world's largest oasis, sustaining over 2.5 million date palms fed by deep underground artesian aquifers!";
   OBSTACLE_FACTS_MAP['«'] = "DRAGON BLOOD TREE: Endemic to Yemen's Socotra Island, this umbrella-shaped tree shades its own roots, harvests ocean mist, and produces crimson medicinal resin!";
   OBSTACLE_FACTS_MAP['»'] = "FRANKINCENSE BURNER: Oman's Dhofar region harvests aromatic Boswellia sacra tree resin—once traded across ancient spice routes as prized Frankincense!";
@@ -243,20 +234,20 @@ if (typeof OBSTACLE_FACTS_MAP !== 'undefined' && OBSTACLE_FACTS_MAP) {
 
 /********************************************************************
  * 8 WEST ASIA / ARABIAN PENINSULA MAPS (28x20 GRID EACH)
- * Grid Layout:
+ * Contiguous 3x3 Grid Layout (matches WEST_ASIA_MAP_GRID 1:1):
  *   Row 0: JORDAN (0,0)        <-> KUWAIT (1,0)   <->(SWIM) BAHRAIN (2,0)
  *             |                       |                        | (SWIM)
- *   Row 1: SAUDI_ARABIA (0,1)  <-> QATAR (1,1)    <->       UAE [HUB] (2,1)
- *             |                                                |
- *   Row 2: YEMEN (0,2)         <--------------------------> OMAN (2,2)
+ *   Row 1: SAUDI_ARABIA (0,1)  <-> QATAR (1,1)    <->       UAE [HUB + BURJ] (2,1)
+ *             |                       |
+ *   Row 2: YEMEN (0,2)         <-> OMAN (1,2)     [empty]
  ********************************************************************/
 registerWorldMaps({
   JORDAN: {
     id: 'JORDAN',
-    name: 'Rose Canyon',
-    subtitle: 'E: Towers • S: Sands • PETRA SANDSTONE & DEAD SEA',
+    name: 'Carmine Canyon',
+    subtitle: 'E: Towers • S: Dunes • PETRA SANDSTONE & DEAD SEA',
     region: 'WEST_ASIA',
-    theme: { groundA: '#9f1239', groundB: '#be123c', path: '#fde68a', grass: '#b45309', grassTip: '#fbbf24', tree: '#881337', treeTop: '#fb7185', rock: '#9f1239', rockLight: '#fda4af', rockDark: '#4c0519' },
+    theme: { groundA: '#9d174d', groundB: '#831843', path: '#fcd34d', grass: '#b45309', grassTip: '#fbbf24', tree: '#500724', treeTop: '#fb7185', rock: '#9f1239', rockLight: '#fda4af', rockDark: '#4c0519' },
     encounters: ['sigilyph', 'baltoy', 'yamask', 'glimmet', 'nacli', 'rockruff'],
     waterEncounters: ['staryu', 'corsola', 'wingull'],
     rows: [
@@ -300,16 +291,21 @@ registerWorldMaps({
         id: 'chef_country_jo', name: 'CHEF FADI (JORDAN)', topic: 'COUNTRY CHEF • MANSAF & KNAFEH', x: 16, y: 8,
         skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
         fact: "CHEF FADI: Jordan's national feast is Mansaf! Tender lamb is slow-simmered in Jameed (rehydrated sun-dried fermented goat yogurt), served over aromatic turmeric rice and paper-thin Shrak flatbread, topped with toasted pine nuts and almonds!"
+      },
+      {
+        id: 'overworld_sigilyph_jo', name: 'PETRA SIGILYPH', topic: 'OVERWORLD POKéMON • DESERT GUARDIAN', x: 16, y: 11,
+        isMonster: true, monsterId: 'sigilyph',
+        fact: "SIGILYPH: (Petra's rose-red cliffs get their crimson hue from iron oxide minerals bonded inside ancient Nubian sandstone!)"
       }
     ]
   },
 
   KUWAIT: {
     id: 'KUWAIT',
-    name: 'Azure Towers',
-    subtitle: 'W: Canyon • E(SWIM): Atoll • S: Peninsula • GULF DESALINATION',
+    name: 'Turquoise Towers',
+    subtitle: 'W: Canyon • E(SWIM): Cay • S: Peninsula • GULF DESALINATION',
     region: 'WEST_ASIA',
-    theme: { groundA: '#0369a1', groundB: '#0284c7', path: '#fef08a', grass: '#0f766e', grassTip: '#5eead4', tree: '#0c4a6e', treeTop: '#38bdf8', rock: '#334155', rockLight: '#cbd5e1', rockDark: '#0f172a' },
+    theme: { groundA: '#0d9488', groundB: '#0f766e', path: '#fef08a', grass: '#047857', grassTip: '#5eead4', tree: '#115e59', treeTop: '#2dd4bf', rock: '#334155', rockLight: '#cbd5e1', rockDark: '#0f172a' },
     encounters: ['helioptile', 'magnemite', 'sandygast', 'wattrel', 'finizen', 'voltorb'],
     waterEncounters: ['wingull', 'tentacool', 'finizen', 'arrokuda'],
     rows: [
@@ -342,7 +338,7 @@ registerWorldMaps({
     npcs: [
       {
         id: 'kw_engineer_towers', name: 'ENGINEER NASSER (KUWAIT CITY)', topic: 'CIVIL ENGINEER • DESALINATION & WATER PRESSURE', x: 10, y: 8,
-        skinColor: '#e59866', hatColor: '#0284c7', shirtColor: '#f8fafc',
+        skinColor: '#e59866', hatColor: '#0d9488', shirtColor: '#f8fafc',
         fact: "ENGINEER NASSER: Kuwait's iconic water towers store millions of liters of freshwater purified from Persian Gulf seawater via multi-stage flash distillation and reverse osmosis membranes!"
       },
       {
@@ -354,16 +350,21 @@ registerWorldMaps({
         id: 'chef_country_kw', name: 'CHEF DALAL (KUWAIT)', topic: 'COUNTRY CHEF • MUTABBAQ SAMAK & GERS OGAILI', x: 16, y: 8,
         skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
         fact: "CHEF DALAL: Kuwait's beloved dish is Mutabbaq Samak! Fresh Gulf Zobaidy (silver pomfret) is rubbed with Baharat spices, turmeric, and dried black lime (Loomi), pan-seared golden, and served over fragrant basmati rice cooked in fish broth with caramelized onions!"
+      },
+      {
+        id: 'overworld_helioptile_kw', name: 'SOLAR HELIOPTILE', topic: 'OVERWORLD POKéMON • GULF SUNSHINE', x: 16, y: 11,
+        isMonster: true, monsterId: 'helioptile',
+        fact: "HELIOPTILE: (Helioptile spreads its frills to soak up Kuwait's bright sunlight and generate clean electricity!)"
       }
     ]
   },
 
   BAHRAIN: {
     id: 'BAHRAIN',
-    name: 'Dilmun Atoll',
+    name: 'Opal Cay',
     subtitle: 'SWIM EXITS: W-Towers • S-Spire • NATURAL PEARL BEDS',
     region: 'WEST_ASIA',
-    theme: { groundA: '#0e7490', groundB: '#0891b2', path: '#fef3c7', grass: '#0d9488', grassTip: '#99f6e4', tree: '#155e75', treeTop: '#67e8f9', rock: '#475569', rockLight: '#f8fafc', rockDark: '#0f172a' },
+    theme: { groundA: '#155e75', groundB: '#164e63', path: '#f8fafc', grass: '#0d9488', grassTip: '#99f6e4', tree: '#0e7490', treeTop: '#67e8f9', rock: '#475569', rockLight: '#f8fafc', rockDark: '#0f172a' },
     encounters: ['clamperl', 'shellder', 'corsola', 'mareanie', 'staryu', 'wiglett'],
     waterEncounters: ['clamperl', 'shellder', 'corsola', 'chinchou', 'luvdisc'],
     rows: [
@@ -407,13 +408,18 @@ registerWorldMaps({
         id: 'chef_country_bh', name: 'CHEF HUDA (BAHRAIN)', topic: 'COUNTRY CHEF • MUHAMMAR & BAHRAINI HALWA', x: 16, y: 8,
         skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
         fact: "CHEF HUDA: Bahrain's iconic pairing is Muhammar with spiced grilled Hammour fish! Muhammar caramelizes basmati rice in rich date molasses (Dibs), cardamom, rosewater, and saffron for a sweet-and-savory island classic!"
+      },
+      {
+        id: 'overworld_clamperl_bh', name: 'PEARL CLAMPERL', topic: 'OVERWORLD POKéMON • DILMUN PEARL', x: 16, y: 11,
+        isMonster: true, monsterId: 'clamperl',
+        fact: "CLAMPERL: (Clamperl guards a glowing pearl formed where freshwater springs rise beneath Bahrain's salty Gulf!)"
       }
     ]
   },
 
   SAUDI_ARABIA: {
     id: 'SAUDI_ARABIA',
-    name: 'Crimson Sands',
+    name: 'Ochre Dunes',
     subtitle: 'N: Canyon • E: Peninsula • S: Isle • EMPTY QUARTER & ALULA',
     region: 'WEST_ASIA',
     theme: { groundA: '#b45309', groundB: '#92400e', path: '#fde68a', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#78350f', rockLight: '#fbbf24', rockDark: '#451a03' },
@@ -461,16 +467,21 @@ registerWorldMaps({
         id: 'chef_country_sa', name: 'CHEF SULTAN (SAUDI ARABIA)', topic: 'COUNTRY CHEF • KABSA & JAREESH', x: 16, y: 8,
         skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
         fact: "CHEF SULTAN: Saudi Arabia's signature dish is Kabsa! Long-grain rice and tender spiced chicken or lamb are cooked in one pot with black lime (Loomi), cardamom, cloves, cinnamon, bay leaves, tomatoes, and toasted raisins and almonds!"
+      },
+      {
+        id: 'overworld_trapinch_sa', name: 'DUNE TRAPINCH', topic: 'OVERWORLD POKéMON • EMPTY QUARTER', x: 16, y: 11,
+        isMonster: true, monsterId: 'trapinch',
+        fact: "TRAPINCH: (Trapinch digs funnel-shaped sand pits across the towering ochre star dunes of the Empty Quarter!)"
       }
     ]
   },
 
   QATAR: {
     id: 'QATAR',
-    name: 'Pearl Peninsula',
-    subtitle: 'N: Towers • W: Sands • E: Spire • DESERT ROSE ARCHITECTURE',
+    name: 'Maroon Peninsula',
+    subtitle: 'N: Towers • W: Dunes • E: Spire • S: Cove • DESERT ROSE',
     region: 'WEST_ASIA',
-    theme: { groundA: '#881337', groundB: '#9f1239', path: '#fef3c7', grass: '#0f766e', grassTip: '#5eead4', tree: '#4c0519', treeTop: '#fb7185', rock: '#78350f', rockLight: '#fde68a', rockDark: '#451a03' },
+    theme: { groundA: '#6b1229', groundB: '#4c0519', path: '#fef3c7', grass: '#0f766e', grassTip: '#5eead4', tree: '#4c0519', treeTop: '#fb7185', rock: '#78350f', rockLight: '#fde68a', rockDark: '#451a03' },
     encounters: ['flittle', 'dwebble', 'bronzor', 'elgyem', 'sandshrew', 'orthworm'],
     waterEncounters: ['wingull', 'wimpod', 'binacle', 'veluza'],
     rows: [
@@ -491,14 +502,15 @@ registerWorldMaps({
       "W......PPPPPPPPPPPPPP......W",
       "W..££.......P..P.......££..W",
       "W......GGGG.PPPP.GGGG......W",
-      "W..££..GGGG......GGGG..££..W",
-      "W..........................W",
-      "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
+      "W..££..GGGG..PP..GGGG..££..W",
+      "W............PP............W",
+      "WWWWWWWWWWWWWEEWWWWWWWWWWWWW"
     ],
     exits: {
       north: { targetMap: 'KUWAIT',       spawnX: 13, spawnY: 18 },
       west:  { targetMap: 'SAUDI_ARABIA', spawnX: 26, spawnY: 9 },
-      east:  { targetMap: 'UAE',          spawnX: 1,  spawnY: 9 }
+      east:  { targetMap: 'UAE',          spawnX: 1,  spawnY: 9 },
+      south: { targetMap: 'OMAN',         spawnX: 13, spawnY: 1 }
     },
     npcs: [
       {
@@ -515,26 +527,31 @@ registerWorldMaps({
         id: 'chef_country_qa', name: 'CHEF KHALID (QATAR)', topic: 'COUNTRY CHEF • MAJBOOS & BALALEET', x: 16, y: 8,
         skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fce7f3', healsParty: true,
         fact: "CHEF KHALID: Qatar's classic dishes are Machboos and Balaleet! Balaleet tosses vermicelli noodles in saffron, cardamom, and rosewater and tops them with a savory spiced omelette for a beloved Gulf breakfast!"
+      },
+      {
+        id: 'overworld_flittle_qa', name: 'DESERT ROSE FLITTLE', topic: 'OVERWORLD POKéMON • GYPSUM CRYSTALS', x: 16, y: 11,
+        isMonster: true, monsterId: 'flittle',
+        fact: "FLITTLE: (Flittle hovers above Doha's shimmering Desert Rose crystals—desert mirages bend sky light via atmospheric refraction!)"
       }
     ]
   },
 
   UAE: {
     id: 'UAE',
-    name: 'Mirage Spire',
-    subtitle: 'N(SWIM): Atoll • W: Peninsula • S: Cove • 2x2 PORTAL: Hub',
+    name: 'Champagne Spire',
+    subtitle: 'N(SWIM): Cay • W: Peninsula • 2x2 PORTAL & 4x4 BURJ KHALIFA TD',
     region: 'WEST_ASIA',
-    theme: { groundA: '#0f172a', groundB: '#1e293b', path: '#facc15', grass: '#0d9488', grassTip: '#2dd4bf', tree: '#0f172a', treeTop: '#38bdf8', rock: '#334155', rockLight: '#e0f2fe', rockDark: '#020617' },
+    theme: { groundA: '#1e1b4b', groundB: '#312e81', path: '#facc15', grass: '#0d9488', grassTip: '#2dd4bf', tree: '#0f172a', treeTop: '#38bdf8', rock: '#334155', rockLight: '#e0f2fe', rockDark: '#020617' },
     encounters: ['charcadet', 'larvesta', 'gimmighoul', 'litleo', 'varoom', 'flittle'],
     waterEncounters: ['finizen', 'chewtle', 'wingull', 'cramorant'],
     rows: [
       "HHHHHHHHHHHHHEEHHHHHHHHHHHHH",
       "H..§§..PPPPPPPPPP....§§....H",
-      "H.GGGGGG.P..HHHH..P.GGGGGG.H",
-      "H.GGGGGG.P..HDDH..P.GGGGGG.H",
+      "H.GGGGGG.P........P.GGGGGG.H",
+      "H.GGGGGG.P........P.GGGGGG.H",
       "H........P........P........H",
-      "H..§§§§..PPPPPPPPPP..§§§§..H",
-      "H........P........P........H",
+      "H..§§§§..P........P..§§§§..H",
+      "H........PPPPPPPPPP........H",
       "H.GGGGGG.P.PPPPPP.P.GGGGGG.H",
       "H........P.P....P.P........H",
       "EPPPPPPPPP.P....P.P........H",
@@ -546,24 +563,23 @@ registerWorldMaps({
       "H..§§§§......PP......§§§§..H",
       "H.GGGGGGG.PPPPPPPP.GGGGGGG.H",
       "H.GGGGGGG.P..FF..P.GGGGGGG.H",
-      "H.........P..PP..P.........H",
-      "HHHHHHHHHHHHHEEHHHHHHHHHHHHH"
+      "H.........P......P.........H",
+      "HHHHHHHHHHHHHHHHHHHHHHHHHHHH"
     ],
     exits: {
       north: { targetMap: 'BAHRAIN', spawnX: 13, spawnY: 18 },
-      west:  { targetMap: 'QATAR',   spawnX: 26, spawnY: 9 },
-      south: { targetMap: 'OMAN',    spawnX: 13, spawnY: 1 }
+      west:  { targetMap: 'QATAR',   spawnX: 26, spawnY: 9 }
     },
     npcs: [
       {
-        id: 'ae_nurse_joy', name: 'NURSE JOY (UAE)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4,
+        id: 'ae_nurse_joy', name: 'NURSE JOY (UAE)', topic: 'NURSE • PARTY HEAL', x: 10, y: 8,
         skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true,
-        fact: "NURSE JOY: Welcome to Mirage Spire, the West Asia Portal Hub! Your party is fully healed! Step onto the 2x2 Portal in the center to warp across all unlocked world regions!"
+        fact: "NURSE JOY: Welcome to Champagne Spire, the West Asia Portal Hub! Your party is fully healed! Step onto the glowing mat below the 4x4 Burj Khalifa north of the Portal to play Tower Defense!"
       },
       {
-        id: 'ae_architect_dubai', name: 'ARCHITECT ZAYED (DUBAI)', topic: 'STRUCTURAL ENG. • BUTTRESSED CORE TOWERS', x: 10, y: 5,
+        id: 'ae_architect_dubai', name: 'ARCHITECT ZAYED (DUBAI)', topic: 'STRUCTURAL ENG. • BURJ KHALIFA TOWER DEFENSE', x: 10, y: 6,
         skinColor: '#e59866', hatColor: '#facc15', shirtColor: '#f8fafc',
-        fact: "ARCHITECT ZAYED: Dubai's supertall spires use a Y-shaped buttressed core and spiral setbacks to break up wind vortices over 800 meters above the desert floor!"
+        fact: "ARCHITECT ZAYED: Step onto the glowing golden mat right below the 4x4 Burj Khalifa to defend the world's tallest spire using your caught Pokémon as elemental defense towers!"
       },
       {
         id: 'ae_falconer_rashid', name: 'FALCONER RASHID (ABU DHABI)', topic: 'ORNITHOLOGIST • PEREGRINE AERODYNAMICS', x: 11, y: 11,
@@ -571,19 +587,24 @@ registerWorldMaps({
         fact: "FALCONER RASHID: Falconry has been part of Emirati desert heritage for centuries! A diving Peregrine Falcon folds its wings into a teardrop profile to exceed 320 km/h!"
       },
       {
-        id: 'chef_country_ae', name: 'CHEF AMNA (UAE)', topic: 'COUNTRY CHEF • MACHBOOS & LUQAIMAT', x: 17, y: 5,
+        id: 'chef_country_ae', name: 'CHEF AMNA (UAE)', topic: 'COUNTRY CHEF • MACHBOOS & LUQAIMAT', x: 17, y: 8,
         skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
         fact: "CHEF AMNA: Welcome to the Emirates! Our treasured dishes are Emirati Machboos spiced with Bezarr and dried lime, followed by crispy golden Luqaimat dumplings drizzled with warm date syrup and toasted sesame seeds!"
+      },
+      {
+        id: 'overworld_gimmighoul_ae', name: 'SPIRE GIMMIGHOUL', topic: 'OVERWORLD POKéMON • CHAMPAGNE SPIRE', x: 16, y: 11,
+        isMonster: true, monsterId: 'gimmighoul',
+        fact: "GIMMIGHOUL: (Gimmighoul counts gleaming gold coins in the shadow of the 828-meter Burj Khalifa spire!)"
       }
     ]
   },
 
   YEMEN: {
     id: 'YEMEN',
-    name: 'Cinnabar Isle',
-    subtitle: 'N: Sands • E: Cove • SOCOTRA DRAGON BLOOD TREES',
+    name: 'Garnet Isle',
+    subtitle: 'N: Dunes • E: Cove • SOCOTRA DRAGON BLOOD TREES',
     region: 'WEST_ASIA',
-    theme: { groundA: '#7c2d12', groundB: '#9a3412', path: '#fde68a', grass: '#15803d', grassTip: '#4ade80', tree: '#7f1d1d', treeTop: '#dc2626', rock: '#57534e', rockLight: '#d6d3d1', rockDark: '#1c1917' },
+    theme: { groundA: '#7f1d1d', groundB: '#641212', path: '#fed7aa', grass: '#15803d', grassTip: '#4ade80', tree: '#7f1d1d', treeTop: '#dc2626', rock: '#57534e', rockLight: '#d6d3d1', rockDark: '#1c1917' },
     encounters: ['tropius', 'capsakid', 'sizzlipede', 'torkoal', 'salandit', 'skarmory'],
     waterEncounters: ['qwilfish', 'horsea', 'pyukumuku', 'bruxish'],
     rows: [
@@ -627,16 +648,21 @@ registerWorldMaps({
         id: 'chef_country_ye', name: 'CHEF BILQIS (YEMEN)', topic: 'COUNTRY CHEF • MANDI & SALTAH', x: 16, y: 8,
         skinColor: '#a16236', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
         fact: "CHEF BILQIS: Yemen's famous feast is Mandi and bubbling Saltah! Mandi slow-smokes spiced lamb or chicken suspended inside a deep underground clay Tandoor pit over glowing embers while saffron rice catches every drop beneath!"
+      },
+      {
+        id: 'overworld_tropius_ye', name: 'SOCOTRA TROPIUS', topic: 'OVERWORLD POKéMON • DRAGON BLOOD GROVE', x: 16, y: 11,
+        isMonster: true, monsterId: 'tropius',
+        fact: "TROPIUS: (Socotra's Dragon's Blood Trees funnel coastal fog droplets down their dense umbrella branches directly to their shaded roots!)"
       }
     ]
   },
 
   OMAN: {
     id: 'OMAN',
-    name: 'Frankincense Cove',
-    subtitle: 'N: Spire • W: Isle • AFLAJ SPRINGS & HAJAR OPHIOLITE',
+    name: 'Myrrh Cove',
+    subtitle: 'N: Peninsula • W: Isle • AFLAJ SPRINGS & HAJAR OPHIOLITE',
     region: 'WEST_ASIA',
-    theme: { groundA: '#0f766e', groundB: '#115e59', path: '#fde68a', grass: '#15803d', grassTip: '#86efac', tree: '#78350f', treeTop: '#f59e0b', rock: '#57534e', rockLight: '#e7e5e4', rockDark: '#292524' },
+    theme: { groundA: '#115e59', groundB: '#134e4a', path: '#fcd34d', grass: '#15803d', grassTip: '#86efac', tree: '#78350f', treeTop: '#f59e0b', rock: '#57534e', rockLight: '#e7e5e4', rockDark: '#292524' },
     encounters: ['torkoal', 'numel', 'nosepass', 'aron', 'maractus', 'mudbray'],
     waterEncounters: ['mantine', 'wailmer', 'skrelp', 'relicanth'],
     rows: [
@@ -662,7 +688,7 @@ registerWorldMaps({
       "WWWWWWWWWWWWWWWWWWWWWWWWWWWW"
     ],
     exits: {
-      north: { targetMap: 'UAE',   spawnX: 13, spawnY: 18 },
+      north: { targetMap: 'QATAR', spawnX: 13, spawnY: 18 },
       west:  { targetMap: 'YEMEN', spawnX: 26, spawnY: 9 }
     },
     npcs: [
@@ -680,13 +706,18 @@ registerWorldMaps({
         id: 'chef_country_om', name: 'CHEF KHALFAN (OMAN)', topic: 'COUNTRY CHEF • SHUWA & OMANI HALWA', x: 16, y: 8,
         skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
         fact: "CHEF KHALFAN: Oman's celebratory masterpiece is Shuwa! Marinated goat or lamb wrapped in banana and palm leaves is slow-roasted for up to 48 hours inside a sealed underground sand oven, followed by saffron-cardamom Omani Halwa and Kahwa coffee!"
+      },
+      {
+        id: 'overworld_torkoal_om', name: 'INCENSE TORKOAL', topic: 'OVERWORLD POKéMON • DHOFAR FRANKINCENSE', x: 16, y: 11,
+        isMonster: true, monsterId: 'torkoal',
+        fact: "TORKOAL: (Boswellia sacra trees in Oman's Dhofar hills produce aromatic Frankincense resin prized for over 5,000 years!)"
       }
     ]
   }
 });
 
 /********************************************************************
- * WEST ASIA REGIONAL TRIVIA QUESTION BANK
+ * WEST ASIA REGIONAL TRIVIA QUESTION BANK (38 QUESTIONS)
  ********************************************************************/
 const WEST_ASIA_QUESTIONS = [
   { type: 'NORMAL', difficulty: 1, q: 'Which ancient rose-red city in Jordan is famous for temples carved directly into sandstone cliffs?', options: ['Petra', 'Babylon', 'Palmyra', 'Persepolis'], answer: 0 },
@@ -728,181 +759,3 @@ const WEST_ASIA_QUESTIONS = [
   { type: 'PSYCHIC', difficulty: 1, q: 'In traditional Arabian hospitality (Majlis), what warm spiced drink is commonly offered first to welcome guests?', options: ['Cardamom-spiced Arabic coffee (Kahwa) with dates', 'Iced soda only', 'Plain cold seawater', 'Vinegar broth'], answer: 0 },
   { type: 'PSYCHIC', difficulty: 2, q: 'What practical habit helps travelers stay safe and respectful across diverse desert and coastal countries?', options: ['Stay hydrated, learn local customs, and plan for heat', 'Skip drinking water until night', 'Ignore weather advisories', 'Never ask locals for guidance'], answer: 0 }
 ];
-
-/********************************************************************
- * WORLD MAP MODAL INTEGRATION + 120 DEX UNLOCK NOTIFICATION
- * (Ensures West Asia appears in the World Map / Fly picker seamlessly)
- ********************************************************************/
-(function installWestAsiaMapIntegration() {
-  const WEST_ASIA_GRID_LAYOUT = [
-    { key: 'JORDAN',       col: 1, row: 1, tag: 'JORDAN' },
-    { key: 'KUWAIT',       col: 2, row: 1, tag: 'KUWAIT' },
-    { key: 'BAHRAIN',      col: 3, row: 1, tag: 'BAHRAIN' },
-    { key: 'SAUDI_ARABIA', col: 1, row: 2, tag: 'SAUDI ARABIA' },
-    { key: 'QATAR',        col: 2, row: 2, tag: 'QATAR' },
-    { key: 'UAE',          col: 3, row: 2, tag: 'UAE • HUB' },
-    { key: 'YEMEN',        col: 1, row: 3, tag: 'YEMEN' },
-    { key: 'OMAN',         col: 3, row: 3, tag: 'OMAN' }
-  ];
-
-  window.openWestAsiaFlyModal = function() {
-    let modal = document.getElementById('westAsiaMapModal');
-    if (!modal) {
-      modal = document.createElement('div');
-      modal.id = 'westAsiaMapModal';
-      modal.className = 'fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-[60] hidden items-center justify-center p-3';
-      modal.innerHTML = `
-        <div class="w-full max-w-2xl retro-box p-4 sm:p-5 flex flex-col gap-3 border-4 border-amber-500">
-          <div class="flex items-center justify-between border-b-2 border-slate-300 pb-2">
-            <div>
-              <h2 class="text-xs sm:text-sm font-bold text-amber-900">WEST ASIA REGION MAP (ARABIAN PENINSULA)</h2>
-              <p class="text-[8px] text-slate-600 mt-0.5">Click any area to Fly there directly • Hub: Mirage Spire (UAE)</p>
-            </div>
-            <button id="closeWestAsiaMapModalBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
-          </div>
-          <div id="westAsiaGridCards" class="grid grid-cols-3 gap-2.5"></div>
-        </div>
-      `;
-      document.body.appendChild(modal);
-      document.getElementById('closeWestAsiaMapModalBtn')?.addEventListener('click', () => {
-        if (typeof sfx !== 'undefined') sfx.blip();
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      });
-    }
-
-    const grid = document.getElementById('westAsiaGridCards');
-    if (grid) {
-      grid.innerHTML = '';
-      for (let r = 1; r <= 3; r++) {
-        for (let c = 1; c <= 3; c++) {
-          const slot = WEST_ASIA_GRID_LAYOUT.find(s => s.col === c && s.row === r);
-          if (!slot) {
-            const spacer = document.createElement('div');
-            spacer.className = 'rounded border-2 border-dashed border-amber-300/60 bg-amber-100/30 flex items-center justify-center text-[7px] text-amber-800/70 font-bold p-2 text-center';
-            spacer.textContent = 'ARABIAN DESERT';
-            grid.appendChild(spacer);
-            continue;
-          }
-          const mapObj = (typeof WORLD_MAPS !== 'undefined') ? WORLD_MAPS[slot.key] : null;
-          if (!mapObj) continue;
-          const isHere = (typeof state !== 'undefined' && state.currentMapId === slot.key);
-          const comp = (typeof getAreaCompletionStatus === 'function') ? getAreaCompletionStatus(mapObj) : { html: '', caught: 0, total: 0 };
-
-          const card = document.createElement('button');
-          card.type = 'button';
-          card.className = `pixel-btn ${isHere ? 'bg-amber-300 text-slate-950 border-amber-600' : 'bg-slate-800 hover:bg-slate-700 text-white'} p-2.5 flex flex-col items-start justify-between gap-1 text-left`;
-          card.innerHTML = `
-            <div class="w-full flex items-center justify-between gap-1">
-              <span class="text-[8px] font-bold truncate">${mapObj.name}${comp.html}</span>
-              ${isHere ? '<span class="text-[7px] bg-slate-950 text-amber-300 px-1 rounded">HERE</span>' : ''}
-            </div>
-            <div class="text-[7px] ${isHere ? 'text-amber-950' : 'text-amber-300'} font-bold">${slot.tag}</div>
-            <div class="text-[7px] ${isHere ? 'text-slate-800' : 'text-slate-300'}">${comp.total > 0 ? `DEX ${comp.caught}/${comp.total}` : 'FLY READY'}</div>
-          `;
-          card.addEventListener('click', () => {
-            if (typeof sfx !== 'undefined') sfx.blip();
-            modal.classList.add('hidden');
-            modal.classList.remove('flex');
-            const worldModal = document.getElementById('worldMapModal');
-            if (worldModal) {
-              worldModal.classList.add('hidden');
-              worldModal.classList.remove('flex');
-            }
-            if (isHere) return;
-            const doFly = () => {
-              if (typeof clearAreaLegendaryStateOnTransit === 'function') clearAreaLegendaryStateOnTransit();
-              state.currentMapId = slot.key;
-              if (typeof rollLegendaryRespawnsForMap === 'function') rollLegendaryRespawnsForMap(slot.key);
-              if (slot.key === 'UAE' && typeof placePlayerAndPartnerBelowPortal === 'function') {
-                placePlayerAndPartnerBelowPortal();
-              } else if (typeof teleportPlayerToGrid === 'function') {
-                teleportPlayerToGrid(13, 10);
-              }
-              if (typeof spawnFloorItemsForCurrentMap === 'function') spawnFloorItemsForCurrentMap();
-              if (typeof sfx !== 'undefined') sfx.startBGM(state.currentMapId);
-              if (typeof updateOverworldHUD === 'function') updateOverworldHUD();
-              if (typeof saveGameProgress === 'function') saveGameProgress();
-              if (typeof setOverworldDialogue === 'function') {
-                setOverworldDialogue(`Flew to ${mapObj.name} (${slot.tag})!`, 'FLY FAST-TRAVEL', 'WEST ASIA');
-              }
-            };
-            if (typeof runShutterTransition === 'function') {
-              runShutterTransition(`FLYING TO ${mapObj.name.toUpperCase()}...`, doFly);
-            } else {
-              doFly();
-            }
-          });
-          grid.appendChild(card);
-        }
-      }
-    }
-
-    modal.classList.remove('hidden');
-    modal.classList.add('flex');
-  };
-
-  function injectWestAsiaButtonIntoWorldMap() {
-    const worldModal = document.getElementById('worldMapModal');
-    if (!worldModal || worldModal.classList.contains('hidden')) return;
-    if (document.getElementById('westAsiaWorldMapTabBtn')) {
-      const btn = document.getElementById('westAsiaWorldMapTabBtn');
-      const unlocked = (typeof isRegionUnlocked === 'function') ? isRegionUnlocked('WEST_ASIA') : false;
-      btn.disabled = !unlocked;
-      btn.textContent = unlocked ? 'WEST ASIA (8)' : 'WEST ASIA (120 DEX)';
-      btn.className = `pixel-btn text-[8px] px-2.5 py-1.5 font-bold ${unlocked ? 'bg-amber-600 hover:bg-amber-500 text-white' : 'bg-slate-600 text-slate-300 opacity-70 cursor-not-allowed'}`;
-      return;
-    }
-
-    // Find the tab row inside worldMapModal (looks for Antarctica or East Asia tab button)
-    const buttons = Array.from(worldModal.querySelectorAll('button'));
-    const anchorBtn = buttons.find(b => /ANTARCTICA|SOUTH AMERICA|OCEANIA|EAST ASIA/i.test(b.textContent || ''));
-    if (!anchorBtn || !anchorBtn.parentElement) return;
-
-    const btn = document.createElement('button');
-    btn.id = 'westAsiaWorldMapTabBtn';
-    btn.type = 'button';
-    const unlocked = (typeof isRegionUnlocked === 'function') ? isRegionUnlocked('WEST_ASIA') : false;
-    btn.disabled = !unlocked;
-    btn.textContent = unlocked ? 'WEST ASIA (8)' : 'WEST ASIA (120 DEX)';
-    btn.className = `pixel-btn text-[8px] px-2.5 py-1.5 font-bold ${unlocked ? 'bg-amber-600 hover:bg-amber-500 text-white' : 'bg-slate-600 text-slate-300 opacity-70 cursor-not-allowed'}`;
-    btn.addEventListener('click', () => {
-      if (btn.disabled) return;
-      if (typeof sfx !== 'undefined') sfx.blip();
-      window.openWestAsiaFlyModal();
-    });
-    anchorBtn.parentElement.appendChild(btn);
-  }
-
-  window.addEventListener('load', () => {
-    const mapBtn = document.getElementById('overworldMapBtn');
-    if (mapBtn && !mapBtn._westAsiaBound) {
-      mapBtn._westAsiaBound = true;
-      mapBtn.addEventListener('click', () => setTimeout(injectWestAsiaButtonIntoWorldMap, 30));
-    }
-
-    // Wrap checkMilestoneUnlocks to announce the 120-Dex West Asia region unlock
-    if (typeof window.checkMilestoneUnlocks === 'function' && !window.checkMilestoneUnlocks._westAsiaWrapped) {
-      const origCheck = window.checkMilestoneUnlocks;
-      window.checkMilestoneUnlocks = function(...args) {
-        const res = origCheck.apply(this, args);
-        if (typeof state !== 'undefined' && Array.isArray(state.dex) && state.dex.length >= 120) {
-          const storageKey = 'qm_west_asia_unlocked_announced';
-          if (!state.westAsiaUnlockAnnounced && !localStorage.getItem(storageKey)) {
-            state.westAsiaUnlockAnnounced = true;
-            try { localStorage.setItem(storageKey, '1'); } catch (e) {}
-            if (typeof setOverworldDialogue === 'function') {
-              setOverworldDialogue(
-                'NEW REGION UNLOCKED! West Asia (Jordan, UAE, Qatar, Kuwait, Bahrain, Saudi Arabia, Yemen & Oman) is now open via the 2x2 Dimensional Portal and World Map!',
-                'WEST ASIA UNLOCKED!',
-                '120 DEX MILESTONE'
-              );
-            }
-          }
-        }
-        return res;
-      };
-      window.checkMilestoneUnlocks._westAsiaWrapped = true;
-    }
-  });
-})();

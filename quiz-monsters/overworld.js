@@ -311,6 +311,7 @@ function isTileBlocked(col, row) {
   if (typeof isTaiwanStallBlockedTile === 'function' && isTaiwanStallBlockedTile(col, row)) return true;
   if (typeof isChristmasTreeBlockedTile === 'function' && isChristmasTreeBlockedTile(col, row)) return true;
   if (typeof isBurjKhalifaBlockedTile === 'function' && isBurjKhalifaBlockedTile(col, row)) return true;
+  if (typeof isFishingYachtBlockedTile === 'function' && isFishingYachtBlockedTile(col, row)) return true;
   if (getFloorItemAt(col, row)) return true;
 
   const tile = getTileAt(col, row);

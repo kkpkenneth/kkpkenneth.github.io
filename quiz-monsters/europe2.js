@@ -1,5 +1,5 @@
 /********************************************************************
- * europe2.js
+ * europe2.js (v=4 — unified native map-ui.js integration)
  * Module 4B/10: North Europe Region (Nordic & Baltic — 8 Areas)
  * - Iceland, Denmark (Hub), Norway, Sweden,
  *   Finland (4x4 Christmas Tree Monument), Estonia, Latvia & Lithuania

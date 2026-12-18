@@ -1,153 +1,362 @@
 /********************************************************************
- * world-extras.js
- * Module 6/6: Country Chef NPCs, Overworld Legendaries / Ultra Beasts /
- * Paradox Pokemon Distribution & Regional Water/Deep-Sea Encounters
+ * world-extras.js (v=7)
+ * Module 6/6: Country Chef NPCs (All Country Regions — No Antarctica),
+ * Overworld Legendaries / Ultra Beasts / Paradox Pokémon Distribution,
+ * Regional Water/Deep-Sea Encounters, Friendly Fun-Fact Pokémon &
+ * Global Zero-Overlap Overworld Organizer
  * (Load LAST after all regional map files)
  ********************************************************************/
 
+const ANTARCTICA_NO_CHEF_MAPS = new Set([
+  'PARADISE_BAY',
+  'DRAKE_ICEBERG',
+  'WEDDELL_PACK',
+  'ROSS_SHELF',
+  'VOSTOK_DOME'
+]);
+
+const WORLD_EXTRAS_PORTAL_HUBS = new Set([
+  'VILLAGE', 'HONG_KONG', 'UAE', 'UK', 'DENMARK',
+  'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY'
+]);
+
 /********************************************************************
- * COUNTRY CHEF NPCs (24 COUNTRIES ACROSS EAST ASIA, WEST EUROPE & NORTH AMERICA)
+ * COUNTRY CHEF NPCs (32 COUNTRIES HERE + INLINE CHEFS IN WEST ASIA,
+ * NORTH EUROPE, SOUTHERN AFRICA & SOUTH AMERICA = 63 TOTAL;
+ * ANTARCTICA HAS NO CHEFS!)
  ********************************************************************/
 const COUNTRY_CHEF_NPCS = {
   // --- EAST ASIA (8 COUNTRIES / TERRITORIES) ---
   HONG_KONG: {
     id: 'chef_country_hk', name: 'CHEF MAK (HONG KONG)', topic: 'COUNTRY CHEF • WONTON NOODLES & HAR GOW', x: 16, y: 8,
-    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#f8fafc',
+    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#f8fafc', healsParty: true,
     fact: "CHEF MAK: Hong Kong's signature dishes are Cantonese Har Gow and Wonton Noodles! Har Gow wraps fresh shrimp, bamboo shoots, and pork fat in a translucent wheat-and-tapioca starch skin, while Wonton broth is simmered from roasted flounder, pork bones, yellow chives, and egg noodles!"
   },
   MACAU: {
-    id: 'chef_country_mo', name: 'CHEF AFONSO (MACAU)', topic: 'COUNTRY CHEF • MINCHI & PASTEIS DE NATA', x: 13, y: 8,
-    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef3c7',
+    id: 'chef_country_mo', name: 'CHEF AFONSO (MACAU)', topic: 'COUNTRY CHEF • MINCHI & PASTEIS DE NATA', x: 16, y: 8,
+    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
     fact: "CHEF AFONSO: Macau's iconic Macanese dish is Minchi alongside Pasteis de Nata! Minchi sautes minced beef or pork with cubed fried potatoes, onions, garlic, soy sauce, Worcestershire sauce, and molasses, topped with a sunny-side-up egg over white rice!"
   },
   CHINA: {
     id: 'chef_country_cn', name: 'CHEF DONGPO (CHINA)', topic: 'COUNTRY CHEF • PEKING ROAST DUCK', x: 16, y: 12,
-    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#fee2e2',
+    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
     fact: "CHEF DONGPO: China's imperial signature dish is Peking Roast Duck! A whole duck is glazed with maltose syrup, five-spice, and vinegar, air-dried, and roasted over fruitwood until crispy, then wrapped in thin wheat pancakes with scallions, cucumber, and sweet bean sauce (Tianmianjiang)!"
   },
   TAIWAN: {
     id: 'chef_country_tw', name: 'CHEF LIN (TAIWAN)', topic: 'COUNTRY CHEF • TAIWANESE BEEF NOODLE SOUP', x: 13, y: 11,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe',
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
     fact: "CHEF LIN: Taiwan's national comfort dish is Red-Braised Beef Noodle Soup (Niu Rou Mian)! We slow-simmer beef shank with spicy broad-bean paste (Doubanjiang), soy sauce, star anise, ginger, garlic, and tomatoes, served over chewy wheat noodles with bok choy and pickled mustard greens!"
   },
   JAPAN: {
     id: 'chef_country_jp', name: 'CHEF JIRO (JAPAN)', topic: 'COUNTRY CHEF • TAKOYAKI & KATSUO NO TATAKI', x: 13, y: 11,
-    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#f1f5f9',
+    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#f1f5f9', healsParty: true,
     fact: "CHEF JIRO: In Japan we celebrate Osaka Takoyaki and Kochi Katsuo no Tataki! Takoyaki grills dashi-seasoned wheat batter around diced octopus (tako), pickled red ginger (beni shoga), tenkasu tempura scraps, and green onions; Katsuo no Tataki sears skipjack tuna over straw fire with garlic, ginger, and ponzu!"
   },
   SOUTH_KOREA: {
     id: 'chef_country_kr', name: 'CHEF MIN-JUN (SOUTH KOREA)', topic: 'COUNTRY CHEF • BIBIMBAP & KIMCHI', x: 13, y: 11,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#ffe4e6',
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#ffe4e6', healsParty: true,
     fact: "CHEF MIN-JUN: South Korea's classic dish is Dolsot Bibimbap with Napa Kimchi! Steamed white rice is topped with sauteed fernbrake, spinach, bean sprouts, julienned carrots, shiitake mushrooms, marinated bulgogi beef, a raw egg yolk, toasted sesame oil, and fermented red chili paste (Gochujang)!"
   },
   MONGOLIA: {
     id: 'chef_country_mn', name: 'CHEF TEMUULEN (MONGOLIA)', topic: 'COUNTRY CHEF • KHUUSHUUR & BUUZ', x: 13, y: 11,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a',
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
     fact: "CHEF TEMUULEN: Across the Mongolian steppe, our most famous dishes are Buuz and Khuushuur! We knead wheat flour and water into dough pockets filled with minced mutton or beef, wild steppe onion, garlic, salt, and black pepper, then steam or pan-fry them until golden!"
   },
   NORTH_KOREA: {
-    id: 'chef_country_kp', name: 'UNIFORM CHEF #07 (NORTH KOREA)', topic: 'COUNTRY CHEF • PYONGYANG NAENGMYEON', x: 13, y: 11,
-    skinColor: '#fde68a', hatColor: '#111827', shirtColor: '#dc2626',
+    id: 'chef_country_kp', name: 'UNIFORM CHEF #07 (NORTH KOREA)', topic: 'COUNTRY CHEF • PYONGYANG NAENGMYEON', x: 16, y: 11,
+    skinColor: '#fde68a', hatColor: '#111827', shirtColor: '#dc2626', healsParty: true,
     fact: "UNIFORM CHEF #07: Even the kitchen brigade wears the uniform! Our most famous dish is Pyongyang Raengmyon (Cold Buckwheat Noodles), made from buckwheat and sweet potato starch noodles in an icy beef-and-pheasant broth with dongchimi radish water, sliced Korean pear, cucumber, and half a boiled egg!"
   },
 
   // --- WEST EUROPE (8 COUNTRIES) ---
   UK: {
     id: 'chef_country_uk', name: 'CHEF GORDON (UK)', topic: 'COUNTRY CHEF • FISH AND CHIPS', x: 17, y: 5,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e2e8f0',
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e2e8f0', healsParty: true,
     fact: "CHEF GORDON: Britain's iconic dish is Fish and Chips! Fresh Atlantic cod or haddock fillets are dipped in a cold batter of wheat flour, baking powder, and sparkling beer or water, deep-fried until crisp alongside thick-cut Maris Piper potato chips, crushed marrowfat mushy peas, and malt vinegar!"
   },
   IRELAND: {
     id: 'chef_country_ie', name: 'CHEF SIOBHAN (IRELAND)', topic: 'COUNTRY CHEF • TRADITIONAL IRISH STEW', x: 16, y: 8,
-    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#dcfce7',
+    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
     fact: "CHEF SIOBHAN: Ireland's national dish is Traditional Irish Lamb Stew (Stobhach Gaelach)! We slow-braise pasture-raised lamb shoulder with floury potatoes, carrots, onions, leeks, pearl barley, fresh thyme, and parsley in rich stock until the potatoes naturally thicken the gravy!"
   },
   FRANCE: {
     id: 'chef_country_fr', name: 'CHEF ESCOFFIER (FRANCE)', topic: 'COUNTRY CHEF • BOEUF BOURGUIGNON', x: 13, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#f8fafc',
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#f8fafc', healsParty: true,
     fact: "CHEF ESCOFFIER: France's celebrated classic is Boeuf Bourguignon! Charolais beef is slowly braised in red Burgundy wine and beef stock with smoked lardons (bacon), pearl onions, button mushrooms, carrots, garlic, and a bouquet garni of thyme and bay leaf!"
   },
   GERMANY: {
     id: 'chef_country_de', name: 'CHEF HANS (GERMANY)', topic: 'COUNTRY CHEF • SAUERBRATEN & SPATZLE', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef9c3',
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
     fact: "CHEF HANS: Germany's signature roast is Rheinischer Sauerbraten with Spatzle! Beef is marinated for days in wine vinegar, water, juniper berries, cloves, bay leaves, and onions, then braised and served with egg-and-flour Spatzle noodles and braised red cabbage (Rotkohl)!"
   },
   SPAIN: {
     id: 'chef_country_es', name: 'CHEF FERRAN (SPAIN)', topic: 'COUNTRY CHEF • PAELLA DE ARROZ NEGRO & GAZPACHO', x: 13, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a',
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
     fact: "CHEF FERRAN: In Spain we love Paella de Arroz Negro, Salmorejo, and Andalusian Gazpacho! Arroz Negro simmers short-grain Bomba rice in seafood stock with cuttlefish, squid ink, prawns, garlic, olive oil, and paprika; Gazpacho and Salmorejo blend ripe tomatoes, extra-virgin olive oil, garlic, bread, and sherry vinegar!"
   },
   PORTUGAL: {
     id: 'chef_country_pt', name: 'CHEF AVILLEZ (PORTUGAL)', topic: 'COUNTRY CHEF • BACALHAU A BRAS & FRANCESINHA', x: 16, y: 8,
-    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#dbeafe',
+    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
     fact: "CHEF AVILLEZ: Welcome to Portugal! Our most famous dish is Bacalhau a Bras (and Porto's Francesinha)! We shred desalted Atlantic cod (bacalhau) and bind it over low heat with thinly sliced matchstick potatoes, caramelized onions, garlic, extra-virgin olive oil, lightly scrambled eggs, black olives, and fresh parsley!"
   },
   NETHERLANDS: {
     id: 'chef_country_nl', name: 'CHEF PIETER (NETHERLANDS)', topic: 'COUNTRY CHEF • STAMPPOT & STROOPWAFELS', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#ffedd5',
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
     fact: "CHEF PIETER: The Netherlands' heartiest dish is Boerenkool Stamppot! Floury potatoes are boiled and mashed together with finely chopped curly kale, butter, and milk, served steaming hot with a smoked Rookworst sausage and a pool of savory gravy!"
   },
   BELGIUM: {
     id: 'chef_country_be', name: 'CHEF BENOIT (BELGIUM)', topic: 'COUNTRY CHEF • MOULES-FRITES & CARBONADE', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef3c7',
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
     fact: "CHEF BENOIT: Belgium's national dish is Moules-Frites! Fresh North Sea black mussels are steamed in white wine with shallots, celery, garlic, parsley, and butter, served alongside twice-fried Bintje potatoes cooked first at low heat and crisped at high heat!"
   },
 
   // --- NORTH AMERICA & CARIBBEAN (8 COUNTRIES) ---
   CANADA: {
     id: 'chef_country_ca', name: 'CHEF MARTIN (CANADA)', topic: 'COUNTRY CHEF • QUEBEC POUTINE', x: 17, y: 5,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fee2e2',
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
     fact: "CHEF MARTIN: Canada's iconic dish is Quebecois Poutine! Crispy hand-cut Russet potato fries are topped with fresh, squeaky cheddar cheese curds and smothered in hot brown beef-and-chicken gravy thickened with a toasted wheat flour roux!"
   },
   USA: {
     id: 'chef_country_us', name: 'CHEF TERESSA (USA)', topic: 'COUNTRY CHEF • BUFFALO WINGS', x: 16, y: 8,
-    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#e0f2fe',
+    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
     fact: "CHEF TERESSA: America's favorite game-day dish is crispy Buffalo Wings! Unbreaded chicken wings (flats and drumettes) are deep-fried until the skin renders crisp, then tossed in a glossy emulsion of aged cayenne pepper hot sauce, melted butter, white vinegar, Worcestershire sauce, and garlic powder, served with celery sticks and blue cheese dressing!"
   },
   MEXICO: {
     id: 'chef_country_mx', name: 'CHEF ENRIQUE (MEXICO)', topic: 'COUNTRY CHEF • MOLE POBLANO & TACOS', x: 16, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#dcfce7',
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
     fact: "CHEF ENRIQUE: Mexico's culinary masterpiece is Mole Poblano with corn tortillas! Over 20 ingredients—including mulato, pasilla, and ancho chilies, toasted sesame seeds, pumpkin seeds, almonds, plantains, cinnamon, tomatoes, and dark cacao chocolate—are ground into a rich sauce over turkey or chicken!"
   },
   CUBA: {
     id: 'chef_country_cu', name: 'CHEF PALADAR (CUBA)', topic: 'COUNTRY CHEF • ROPA VIEJA & MOROS', x: 16, y: 8,
-    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef9c3',
+    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
     fact: "CHEF PALADAR: Cuba's national dish is Ropa Vieja! Flank steak is simmered until shreddable in a Criollo sofrito sauce of bell peppers, onions, garlic, plum tomatoes, cumin, oregano, bay leaves, and dry white wine, served with black beans, white rice, and fried sweet plantains (Maduros)!"
   },
   HAITI: {
     id: 'chef_country_ht', name: 'CHEF NADEGE (HAITI)', topic: 'COUNTRY CHEF • GRIOT, PIKLIZ & DIRI DJONDJON', x: 16, y: 8,
-    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffe4e6',
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffe4e6', healsParty: true,
     fact: "CHEF NADEGE: Haiti's beloved feast is Griot with Pikliz and Diri ak Djondjon! Pork shoulder is marinated in sour Seville orange juice, Epis (blended scallions, garlic, peppers, and herbs), boiled, and fried crisp, served with fiery pickled cabbage-carrot-habanero Pikliz and black mushroom rice!"
   },
   JAMAICA: {
     id: 'chef_country_jm', name: 'CHEF RASTA LEVI (JAMAICA)', topic: 'COUNTRY CHEF • ACKEE & SALTFISH & JERK', x: 16, y: 8,
-    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a',
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
     fact: "CHEF RASTA LEVI: Jamaica's national dish is Ackee and Saltfish alongside Jerk Chicken! Sun-ripened Ackee fruit pods are sauteed with flaked salted cod, Scotch bonnet peppers, onions, tomatoes, sweet bell peppers, and thyme; while Jerk seasoning combines allspice (pimento) and Scotch bonnets!"
   },
   BAHAMAS: {
     id: 'chef_country_bs', name: 'CHEF SHERELLE (BAHAMAS)', topic: 'COUNTRY CHEF • CONCH SALAD & BAHAMA MAMA', x: 16, y: 8,
-    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fce7f3',
+    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fce7f3', healsParty: true,
     fact: "CHEF SHERELLE: Right here in Nassau, our signature dish is Tropical Conch Salad paired with a Bahama Mama! We dice fresh raw Queen Conch and marinate it in freshly squeezed lime and sour orange juice with diced green bell peppers, ripe tomatoes, onions, cucumber, and goat pepper!"
   },
   DOMINICAN_REPUBLIC: {
     id: 'chef_country_do', name: 'CHEF ESPERANZA (DOMINICAN REP.)', topic: 'COUNTRY CHEF • LA BANDERA & SANCOCHO', x: 16, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe',
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
     fact: "CHEF ESPERANZA: The Dominican Republic's daily pride is La Bandera Dominicana and Sancocho! La Bandera combines white rice, red kidney beans stewed with pumpkin (auyama), oregano, and cilantro, and braised chicken or beef, served with crispy twice-fried green plantains (Tostones)!"
+  },
+
+  // --- OCEANIA (8 COUNTRIES) ---
+  AUSTRALIA: {
+    id: 'chef_country_au', name: 'CHEF BRUCE (AUSTRALIA)', topic: 'COUNTRY CHEF • MEAT PIE & LAMINGTONS', x: 17, y: 5,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF BRUCE: Australia's beloved classics are flaky Aussie Meat Pies and Lamingtons—airy sponge squares dipped in rich chocolate icing and rolled in desiccated coconut!"
+  },
+  NEW_ZEALAND: {
+    id: 'chef_country_nz', name: 'CHEF AROHA (NEW ZEALAND)', topic: 'COUNTRY CHEF • HĀNGĪ & PAVLOVA', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF AROHA: Aotearoa's famous feasts are traditional Māori Hāngī earth-oven roasts and crisp-shelled Pavlova meringue topped with whipped cream and tangy kiwifruit!"
+  },
+  SAMOA: {
+    id: 'chef_country_ws', name: 'CHEF TUI (SAMOA)', topic: 'COUNTRY CHEF • OKA IʻA & PALUSAMI', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
+    fact: "CHEF TUI: Samoa's signature island dish is Oka Iʻa—fresh raw Pacific tuna marinated in lime juice, creamy coconut milk, diced tomatoes, cucumber, and spring onions!"
+  },
+  FIJI: {
+    id: 'chef_country_fj', name: 'CHEF MERE (FIJI)', topic: 'COUNTRY CHEF • KOKODA & LOVO', x: 16, y: 8,
+    skinColor: '#a16236', hatColor: '#ffffff', shirtColor: '#cffafe', healsParty: true,
+    fact: "CHEF MERE: Fiji's cherished dish is Kokoda—fresh reef fish cured in citrus juice and folded into freshly pressed coconut cream (lolo) with chilies, shallots, and herbs!"
+  },
+  TUVALU: {
+    id: 'chef_country_tv', name: 'CHEF SIONE (TUVALU)', topic: 'COUNTRY CHEF • RAW FISH WITH RICE', x: 10, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF SIONE: Right here on Funafuti Atoll, nothing beats fresh-caught raw Pacific fish served with warm steamed rice, coconut cream, and freshly squeezed lime!"
+  },
+  TONGA: {
+    id: 'chef_country_to', name: 'CHEF MELE (TONGA)', topic: 'COUNTRY CHEF • ʻOTA ʻIKA & LU PULU', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF MELE: Tonga's comfort classic is Lu Pulu—tender corned beef, sweet onions, and rich coconut cream wrapped inside young taro leaves and slow-baked!"
+  },
+  VANUATU: {
+    id: 'chef_country_vu', name: 'CHEF KALO (VANUATU)', topic: 'COUNTRY CHEF • LAP LAP', x: 16, y: 8,
+    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
+    fact: "CHEF KALO: Vanuatu's national dish is Lap Lap—grated yam, taro, or banana paste folded with fresh coconut cream and island cabbage, wrapped in banana leaves and stone-baked!"
+  },
+  SOLOMON_ISLANDS: {
+    id: 'chef_country_sb', name: 'CHEF LINA (SOLOMON ISLANDS)', topic: 'COUNTRY CHEF • POI & CASSAVA PUDDING', x: 16, y: 8,
+    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#d1fae5', healsParty: true,
+    fact: "CHEF LINA: Across the Solomon Islands we serve fresh charcoal-grilled reef fish alongside warm cassava pudding and pounded taro drizzled with coconut cream!"
+  },
+
+  // --- SOUTHERN AFRICA (8 COUNTRIES) ---
+  SOUTH_AFRICA: {
+    id: 'chef_country_za', name: 'CHEF THABO (SOUTH AFRICA)', topic: 'COUNTRY CHEF • BOBOTIE & BILTONG', x: 17, y: 5,
+    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF THABO: South Africa's cherished comfort feast is Bobotie—fragrant Cape Malay spiced minced meat baked under a golden savory egg-and-milk custard with bay leaves and yellow turmeric rice!"
+  },
+  LESOTHO: {
+    id: 'chef_country_ls', name: 'CHEF PALESA (LESOTHO)', topic: 'COUNTRY CHEF • PAPA & MOROHO', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF PALESA: High in the Mountain Kingdom, we serve steaming Papa (stiff maize meal porridge) alongside sautéed wild Moroho greens and slow-braised highland oxtail stew!"
+  },
+  ESWATINI: {
+    id: 'chef_country_sz', name: 'CHEF SIPHO (ESWATINI)', topic: 'COUNTRY CHEF • SISHWALA & INCWANCWA', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
+    fact: "CHEF SIPHO: Eswatini's traditional favorite is Sishwala—thick, hearty cornmeal served with tender stewed beef, roasted pumpkin leaves, and tangy fermented maize porridge (Incwancwa)!"
+  },
+  NAMIBIA: {
+    id: 'chef_country_na', name: 'CHEF SELMA (NAMIBIA)', topic: 'COUNTRY CHEF • KAPANA & OSHIFIMA', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF SELMA: Namibia's lively street-food icon is Kapana—open-flame grilled beef strips dusted in chili-spice salt, served hot with fresh tomato-onion salsa and warm vetkoek!"
+  },
+  BOTSWANA: {
+    id: 'chef_country_bw', name: 'CHEF LORATO (BOTSWANA)', topic: 'COUNTRY CHEF • SESWAA & BOGOBE', x: 17, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF LORATO: Botswana's beloved national dish is Seswaa! Slow-simmered beef is pounded tender in a cast-iron three-legged pot with just salt and served over hearty sorghum Bogobe!"
+  },
+  ZIMBABWE: {
+    id: 'chef_country_zw', name: 'CHEF TENDAI (ZIMBABWE)', topic: 'COUNTRY CHEF • SADZA & NYAMA', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
+    fact: "CHEF TENDAI: Zimbabwe's daily staple is steaming Sadza (thick white cornmeal) paired with savory braised Nyama (beef stew), tomatoes, onions, and crisp covo greens!"
+  },
+  ZAMBIA: {
+    id: 'chef_country_zm', name: 'CHEF CHANDA (ZAMBIA)', topic: 'COUNTRY CHEF • NSHIMA & IFISASHI', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#d1fae5', healsParty: true,
+    fact: "CHEF CHANDA: Along the Zambezi we gather for Nshima and Ifisashi—leafy greens simmered in a velvety roasted peanut sauce with ripe tomatoes and grilled bream!"
+  },
+  MOZAMBIQUE: {
+    id: 'chef_country_mz', name: 'CHEF AMINA (MOZAMBIQUE)', topic: 'COUNTRY CHEF • PERI-PERI PRAWNS & MATAPA', x: 16, y: 8,
+    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
+    fact: "CHEF AMINA: Mozambique's coastal pride is fiery Peri-Peri Grilled Prawns marinated in bird's-eye chili, garlic, and lemon, served alongside creamy cassava-leaf and coconut Matapa!"
+  },
+
+  // --- SOUTH AMERICA (7 COUNTRIES) ---
+  ECUADOR: {
+    id: 'chef_country_ec', name: 'CHEF MATEO (ECUADOR)', topic: 'COUNTRY CHEF • CEVICHE & LOCRO DE PAPA', x: 17, y: 5,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF MATEO: Ecuador celebrates both coastal Shrimp Ceviche with crunchy toasted corn (Canchita) and Andean Locro de Papa—velvety potato-and-cheese soup topped with fresh avocado!"
+  },
+  PERU: {
+    id: 'chef_country_pe', name: 'CHEF GASTON (PERU)', topic: 'COUNTRY CHEF • CEVICHE & LOMO SALTADO', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF GASTON: Peru's iconic dishes are lime-cured Pacific Ceviche with Aji Amarillo chili and sweet potato, alongside wok-seared Lomo Saltado blending Peruvian and Cantonese flavors!"
+  },
+  BOLIVIA: {
+    id: 'chef_country_bo', name: 'CHEF VALERIA (BOLIVIA)', topic: 'COUNTRY CHEF • SALTEÑAS & PIQUE MACHO', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
+    fact: "CHEF VALERIA: Bolivia's beloved morning treat is the golden Salteña—a sweet-crust baked empanada bursting with juicy spiced beef or chicken broth, potatoes, peas, and olives!"
+  },
+  PARAGUAY: {
+    id: 'chef_country_py', name: 'CHEF SOFIA (PARAGUAY)', topic: 'COUNTRY CHEF • SOPA PARAGUAYA & CHIPA', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF SOFIA: Despite its name, Sopa Paraguaya is actually a rich, savory baked cornbread loaded with caramelized onions, eggs, milk, and melted Paraguay cheese alongside warm Chipa rings!"
+  },
+  CHILE: {
+    id: 'chef_country_cl', name: 'CHEF DIEGO (CHILE)', topic: 'COUNTRY CHEF • PASTEL DE CHOCLO & EMPANADA DE PINO', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fce7f3', healsParty: true,
+    fact: "CHEF DIEGO: Chile's classic feast is Pastel de Choclo—a clay-dish casserole layering savory spiced beef, chicken, olives, and raisins under a sweet, golden-baked fresh sweetcorn crust!"
+  },
+  ARGENTINA: {
+    id: 'chef_country_ar', name: 'CHEF LUCAS (ARGENTINA)', topic: 'COUNTRY CHEF • ASADO & CHIMICHURRI', x: 16, y: 8,
+    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
+    fact: "CHEF LUCAS: Argentina's prized gathering is the wood-fired Asado grill served with bright parsley-garlic-oregano Chimichurri, flaky empanadas, and sweet Dulce de Leche alfajores!"
+  },
+  URUGUAY: {
+    id: 'chef_country_uy', name: 'CHEF CAMILA (URUGUAY)', topic: 'COUNTRY CHEF • CHIVITO & CHAJÁ', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF CAMILA: Uruguay's signature sandwich is the mighty Chivito—tender grilled beef steak layered with melted mozzarella, ham, olives, fried egg, lettuce, and tomato on a toasted bun!"
+  },
+
+  // --- WEST ASIA FALLBACKS (SKIPPED AUTOMATICALLY IF INLINE CHEF ALREADY EXISTS IN asia2.js) ---
+  JORDAN: {
+    id: 'chef_country_jo', name: 'CHEF FADI (JORDAN)', topic: 'COUNTRY CHEF • MANSAF & KNAFEH', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
+    fact: "CHEF FADI: Jordan's national feast is Mansaf—tender lamb slow-simmered in tangy Jameed fermented yogurt over saffron rice and flatbread!"
+  },
+  KUWAIT: {
+    id: 'chef_country_kw', name: 'CHEF DALAL (KUWAIT)', topic: 'COUNTRY CHEF • MUTABBAQ SAMAK & GERS OGAILI', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
+    fact: "CHEF DALAL: Kuwait's beloved dish is Mutabbaq Samak—spiced silver pomfret served over aromatic basmati rice cooked in Gulf fish broth!"
+  },
+  BAHRAIN: {
+    id: 'chef_country_bh', name: 'CHEF HUDA (BAHRAIN)', topic: 'COUNTRY CHEF • MUHAMMAR & BAHRAINI HALWA', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
+    fact: "CHEF HUDA: Bahrain's classic pairing is sweet date-molasses Muhammar rice served alongside spiced grilled Hammour fish!"
+  },
+  SAUDI_ARABIA: {
+    id: 'chef_country_sa', name: 'CHEF SULTAN (SAUDI ARABIA)', topic: 'COUNTRY CHEF • KABSA & JAREESH', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF SULTAN: Saudi Arabia's signature dish is Kabsa—fragrant spiced rice simmered with black lime (Loomi), cardamom, cloves, and roasted meat!"
+  },
+  QATAR: {
+    id: 'chef_country_qa', name: 'CHEF KHALID (QATAR)', topic: 'COUNTRY CHEF • MAJBOOS & BALALEET', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fce7f3', healsParty: true,
+    fact: "CHEF KHALID: Qatar's classic dishes are spiced Machboos and saffron-cardamom Balaleet vermicelli topped with a savory omelette!"
+  },
+  UAE: {
+    id: 'chef_country_ae', name: 'CHEF AMNA (UAE)', topic: 'COUNTRY CHEF • MACHBOOS & LUQAIMAT', x: 17, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF AMNA: Welcome to the Emirates! Enjoy Bezarr-spiced Emirati Machboos and crispy golden Luqaimat dumplings drizzled with date syrup!"
+  },
+  YEMEN: {
+    id: 'chef_country_ye', name: 'CHEF BILQIS (YEMEN)', topic: 'COUNTRY CHEF • MANDI & SALTAH', x: 16, y: 8,
+    skinColor: '#a16236', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
+    fact: "CHEF BILQIS: Yemen's famous feast is clay-pit smoked Mandi over saffron rice alongside bubbling fenugreek Saltah!"
+  },
+  OMAN: {
+    id: 'chef_country_om', name: 'CHEF KHALFAN (OMAN)', topic: 'COUNTRY CHEF • SHUWA & OMANI HALWA', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
+    fact: "CHEF KHALFAN: Oman's celebratory masterpiece is Shuwa—spiced lamb wrapped in banana leaves and slow-roasted underground, served with Omani Halwa!"
+  },
+
+  // --- NORTH EUROPE FALLBACKS (SKIPPED AUTOMATICALLY IF INLINE CHEF ALREADY EXISTS IN europe2.js) ---
+  ICELAND: {
+    id: 'chef_country_is', name: 'CHEF SIGRÍÐUR (ICELAND)', topic: 'COUNTRY CHEF • PLOKKFISKUR & SKYR', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF SIGRÍÐUR: Iceland's cozy classics are creamy cod Plokkfiskur with geothermal-baked rye bread and tangy Skyr!"
+  },
+  DENMARK: {
+    id: 'chef_country_dk', name: 'CHEF RENÉ (DENMARK)', topic: 'COUNTRY CHEF • SMØRREBRØD & ÆBLESKIVER', x: 17, y: 5,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF RENÉ: Denmark's beloved classics are open-faced sourdough Smørrebrød with herring or smoked salmon and warm Æbleskiver!"
+  },
+  NORWAY: {
+    id: 'chef_country_no', name: 'CHEF HENRIK (NORWAY)', topic: 'COUNTRY CHEF • FÅRIKÅL & BRUNOST', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF HENRIK: Norway's national dish is peppercorn-simmered Fårikål alongside sweet caramelized brown whey cheese (Brunost)!"
+  },
+  SWEDEN: {
+    id: 'chef_country_se', name: 'CHEF KARIN (SWEDEN)', topic: 'COUNTRY CHEF • KÖTTBULLAR & KANELBULLAR', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
+    fact: "CHEF KARIN: Sweden's cozy Fika & dinner icons are Köttbullar meatballs with lingonberry jam and cardamom Kanelbullar cinnamon buns!"
+  },
+  FINLAND: {
+    id: 'chef_country_fi', name: 'CHEF AINO (FINLAND)', topic: 'COUNTRY CHEF • LOHIKEITTO & KARJALANPIIRAKKA', x: 18, y: 11,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF AINO: Finland's winter comfort classics are creamy dill Lohikeitto salmon soup and crisp Karelian rye rice pies!"
+  },
+  ESTONIA: {
+    id: 'chef_country_ee', name: 'CHEF KADRI (ESTONIA)', topic: 'COUNTRY CHEF • KAMA & VERIVORST', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
+    fact: "CHEF KADRI: Estonia's traditional flavors are roasted-grain Kama with kefir and wild bilberries alongside hearty dark rye bread!"
+  },
+  LATVIA: {
+    id: 'chef_country_lv', name: 'CHEF MĀRTIŅŠ (LATVIA)', topic: 'COUNTRY CHEF • PELĒKIE ZIRŅI & RUPJMAIZE', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
+    fact: "CHEF MĀRTIŅŠ: Latvia's beloved feast is grey peas with smoked bacon and caramelized onions paired with dense Rupjmaize rye bread!"
+  },
+  LITHUANIA: {
+    id: 'chef_country_lt', name: 'CHEF ONA (LITHUANIA)', topic: 'COUNTRY CHEF • CEPELINAI & ŠALTIBARŠČIAI', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF ONA: Lithuania's iconic dishes are Cepelinai potato dumplings and vibrant pink Šaltibarščiai cold beetroot-kefir soup!"
   }
 };
-
-(function registerCountryChefs() {
-  if (typeof WORLD_MAPS === 'undefined') return;
-  Object.keys(COUNTRY_CHEF_NPCS).forEach(mapKey => {
-    const mapObj = WORLD_MAPS[mapKey];
-    if (!mapObj) return;
-    if (!Array.isArray(mapObj.npcs)) mapObj.npcs = [];
-    const chef = COUNTRY_CHEF_NPCS[mapKey];
-    if (!mapObj.npcs.some(n => n.id === chef.id)) {
-      mapObj.npcs.push(chef);
-    }
-  });
-})();
 
 /********************************************************************
  * OVERWORLD DISTRIBUTION FOR ALL REMAINING LEGENDARIES, MYTHICALS,
@@ -373,63 +582,6 @@ const REMAINING_OVERWORLD_LEGENDARIES_BY_MAP = {
   ]
 };
 
-(function registerRemainingOverworldLegendaries() {
-  if (typeof WORLD_MAPS === 'undefined') return;
-  Object.keys(REMAINING_OVERWORLD_LEGENDARIES_BY_MAP).forEach(mapKey => {
-    const mapObj = WORLD_MAPS[mapKey];
-    if (!mapObj) return;
-    if (!Array.isArray(mapObj.npcs)) mapObj.npcs = [];
-
-    REMAINING_OVERWORLD_LEGENDARIES_BY_MAP[mapKey].forEach(leg => {
-      const cleanMonId = leg.monsterId.toLowerCase();
-      const npcId = 'overworld_' + cleanMonId;
-      if (mapObj.npcs.some(n => n.id === npcId || (n.monsterId && n.monsterId.toLowerCase() === cleanMonId))) {
-        return;
-      }
-
-      let tx = leg.x;
-      let ty = leg.y;
-      const rowStr = (mapObj.rows && mapObj.rows[ty]) ? mapObj.rows[ty] : '';
-      const chAtSpot = rowStr.charAt(tx);
-      const isSpotWalkable = (chAtSpot === 'P' || chAtSpot === '.' || chAtSpot === 'G' || chAtSpot === '~');
-
-      if (!isSpotWalkable || mapObj.npcs.some(n => n.x === tx && n.y === ty)) {
-        const offsets = [[1,0],[-1,0],[0,1],[0,-1],[2,0],[-2,0],[0,2],[0,-2],[1,1],[-1,1],[1,-1],[-1,-1]];
-        for (const [dx, dy] of offsets) {
-          const nx = tx + dx, ny = ty + dy;
-          if (ny <= 1 || ny >= MAP_ROWS - 2 || nx <= 1 || nx >= MAP_COLS - 2) continue;
-          const rStr = mapObj.rows && mapObj.rows[ny] ? mapObj.rows[ny] : '';
-          const ch = rStr.charAt(nx);
-          if ((ch === 'P' || ch === '.' || ch === 'G' || ch === '~') && !mapObj.npcs.some(n => n.x === nx && n.y === ny)) {
-            tx = nx;
-            ty = ny;
-            break;
-          }
-        }
-      }
-
-      const isUB = ULTRA_BEAST_IDS.has(cleanMonId);
-      const isParadox = PARADOX_MONSTER_IDS.has(cleanMonId);
-
-      mapObj.npcs.push({
-        id: npcId,
-        name: leg.name,
-        topic: isUB
-          ? 'ULTRA BEAST • RESPAWNS ON RE-ENTRY'
-          : (isParadox ? 'PARADOX POKéMON • RESPAWNS ON RE-ENTRY' : 'LEGENDARY POKéMON • PRESS SPACE TO CHALLENGE'),
-        x: tx,
-        y: ty,
-        isMonster: true,
-        monsterId: cleanMonId,
-        isLegendary: true,
-        isUltraBeast: isUB,
-        isParadox: isParadox,
-        fact: `${leg.name}: ${leg.fact}`
-      });
-    });
-  });
-})();
-
 /********************************************************************
  * REGIONAL WATER & DEEP-SEA ENCOUNTERS (DIVIDED ACROSS ALL 8 WORLDS)
  * - Deep-sea species are strictly assigned to DEEP_SEA_MAP_IDS.
@@ -535,18 +687,252 @@ const FUN_FACT_OVERWORLD_POKEMON_BY_MAP = {
   JORDAN:       [{ monsterId: 'sigilyph',   name: 'PETRA SIGILYPH',     x: 10, y: 11, fact: "SIGILYPH: (Petra's rose-red cliffs get their crimson hue from iron oxide minerals bonded inside ancient Nubian sandstone!)" }],
   UAE:          [{ monsterId: 'flittle',    name: 'MIRAGE FLITTLE',     x: 16, y: 11, fact: "FLITTLE: (Desert mirages bend sky light upward through hot air layers near the ground by atmospheric refraction!)" }],
   YEMEN:        [{ monsterId: 'tropius',    name: 'SOCOTRA TROPIUS',    x: 10, y: 11, fact: "TROPIUS: (Socotra's Dragon's Blood Trees funnel coastal fog droplets down their dense umbrella branches directly to their shaded roots!)" }],
-  OMAN:         [{ monsterId: 'torkoal',    name: 'INCENSE TORKOAL',    x: 10, y: 11, fact: "TORKOAL: (Boswellia sacra trees in Oman's Dhofar hills produce aromatic Frankincense resin prized for over 5,000 years!)" }]
+  OMAN:         [{ monsterId: 'torkoal',    name: 'INCENSE TORKOAL',    x: 10, y: 11, fact: "TORKOAL: (Boswellia sacra trees in Oman's Dhofar hills produce aromatic Frankincense resin prized for over 5,000 years!)" }],
+  ICELAND:      [{ monsterId: 'cetoddle',   name: 'GEYSER CETODDLE',    x: 16, y: 11, fact: "CETODDLE: (Iceland generates nearly 100% of its electricity from renewable geothermal steam and glacial hydropower!)" }],
+  DENMARK:      [{ monsterId: 'mareep',     name: 'WINDMILL MAREEP',    x: 16, y: 11, fact: "MAREEP: (Denmark's offshore North Sea wind turbines generate over half of the nation's clean electricity!)" }],
+  NORWAY:       [{ monsterId: 'perrserker', name: 'VIKING PERRSERKER',  x: 16, y: 11, fact: "PERRSERKER: (Norwegian Viking navigators tracked ocean swells, migrating seabirds, and calcite sunstones to cross the North Atlantic!)" }],
+  SWEDEN:       [{ monsterId: 'stantler',   name: 'LAPLAND STANTLER',   x: 16, y: 11, fact: "STANTLER: (Reindeer eyes shift from gold in summer to deep blue in winter to see ultraviolet light across snowy Arctic twilight!)" }],
+  FINLAND:      [{ monsterId: 'delibird',   name: 'FESTIVE DELIBIRD',   x: 10, y: 14, fact: "DELIBIRD: (Rovaniemi sits right on the Arctic Circle at 66.5°N—step onto the mat below the giant 4x4 Christmas Tree to decorate it with Pokémon stickers!)" }],
+  ESTONIA:      [{ monsterId: 'porygon',    name: 'DIGITAL PORYGON',    x: 16, y: 11, fact: "PORYGON: (Estonia's X-Road digital backbone connects encrypted public services using cryptographic hash chains!)" }],
+  LATVIA:       [{ monsterId: 'chatot',     name: 'CHOIR CHATOT',       x: 16, y: 11, fact: "CHATOT: (Latvia's Song Festival unites over 15,000 choir singers under Riga's acoustic wooden shell!)" }],
+  LITHUANIA:    [{ monsterId: 'trevenant',  name: 'OAK TREVENANT',      x: 16, y: 11, fact: "TREVENANT: (Stelmužė Oak in Lithuania is over 1,500 years old—one of the oldest oak trees in Europe!)" }]
 };
 
-(function registerFunFactOverworldPokemon() {
-  if (typeof WORLD_MAPS === 'undefined') return;
+/********************************************************************
+ * GLOBAL OVERWORLD ENTITY ORGANIZER (ZERO OVERLAPS & NO ANTARCTICA CHEFS)
+ * - Injects Country Chefs (except Antarctica), Legendaries & Fun-Fact Pokémon
+ * - Deduplicates repeated NPC IDs or duplicate overworld species per map
+ * - Protects Portals, Monuments + Entrance Mats, Exits, Fly Spawns & Walls
+ * - Guarantees every NPC/Chef/Pokémon stands on its own clear tile
+ ********************************************************************/
+function isNpcChefEntity(npc) {
+  if (!npc) return false;
+  const id = String(npc.id || '').toLowerCase();
+  const name = String(npc.name || '').toUpperCase();
+  const topic = String(npc.topic || '').toUpperCase();
+  return id.startsWith('chef_') || name.includes('CHEF') || topic.includes('COUNTRY CHEF');
+}
+
+function isTileInsideReservedMonumentOrZone(mapKey, mapObj, col, row) {
+  const keyUp = String(mapKey || '').toUpperCase();
+  const rows = (mapObj && Array.isArray(mapObj.rows)) ? mapObj.rows : [];
+  const maxR = rows.length || (typeof MAP_ROWS !== 'undefined' ? MAP_ROWS : 20);
+  const maxC = (rows[0] ? rows[0].length : (typeof MAP_COLS !== 'undefined' ? MAP_COLS : 28));
+
+  // Border ring
+  if (col <= 0 || col >= maxC - 1 || row <= 0 || row >= maxR - 1) return true;
+
+  // 2x2 Portal + arrival strip right below portal on all 10 portal hub maps
+  if (WORLD_EXTRAS_PORTAL_HUBS.has(keyUp)) {
+    if ((col === 13 || col === 14) && (row === 9 || row === 10 || row === 11)) return true;
+  }
+
+  // Default Fly landing spot
+  if (keyUp === 'FINLAND' && col === 13 && row === 13) return true;
+  if (keyUp !== 'FINLAND' && col === 13 && row === 12) return true;
+
+  // Protect 1-tile arrival step directly inside any 'E' exit tile
+  if (rows[0] && rows[0].charAt(col) === 'E' && row === 1) return true;
+  if (rows[maxR - 1] && rows[maxR - 1].charAt(col) === 'E' && row === maxR - 2) return true;
+  if (rows[row] && rows[row].charAt(0) === 'E' && col === 1) return true;
+  if (rows[row] && rows[row].charAt(maxC - 1) === 'E' && col === maxC - 2) return true;
+
+  // UAE 4x4 Burj Khalifa + entrance mat
+  if (keyUp === 'UAE') {
+    const bp = (typeof BURJ_KHALIFA_PLACEMENT !== 'undefined') ? BURJ_KHALIFA_PLACEMENT : { x: 12, y: 2, w: 4, h: 4, doorX: 13, doorW: 2, doorY: 6 };
+    if (col >= bp.x && col < bp.x + bp.w && row >= bp.y && row < bp.y + bp.h) return true;
+    if (row === bp.doorY && col >= bp.doorX && col < bp.doorX + bp.doorW) return true;
+  }
+
+  // Finland 4x4 Christmas Tree + entrance mat
+  if (keyUp === 'FINLAND') {
+    const fp = (typeof FINLAND_TREE_PLACEMENT !== 'undefined') ? FINLAND_TREE_PLACEMENT : { x: 12, y: 7, w: 4, h: 4, doorX: 13, doorW: 2, doorY: 11 };
+    if (col >= fp.x && col < fp.x + fp.w && row >= fp.y && row < fp.y + fp.h) return true;
+    if (row === fp.doorY && col >= fp.doorX && col < fp.doorX + fp.doorW) return true;
+  }
+
+  // Celadon Atoll (Tuvalu) 4x4 Ocean Fishing Yacht + boarding mat
+  if (keyUp === 'TUVALU' && typeof _fishPlacement !== 'undefined' && _fishPlacement) {
+    const yp = _fishPlacement;
+    if (col >= yp.x && col < yp.x + yp.w && row >= yp.y && row < yp.y + yp.h) return true;
+    if (row === yp.doorY && col >= yp.doorX && col < yp.doorX + yp.doorW) return true;
+  }
+
+  // All registered MONUMENT_DEFS (both raw x/y AND resolved center coords used by monument.js!)
+  if (typeof MONUMENT_DEFS !== 'undefined' && MONUMENT_DEFS) {
+    const isHub = WORLD_EXTRAS_PORTAL_HUBS.has(keyUp);
+    for (const mon of Object.values(MONUMENT_DEFS)) {
+      if (!mon) continue;
+      const matched = String(mon.mapId || '').toUpperCase() === keyUp ||
+        (typeof doesMonumentMatchMap === 'function' && doesMonumentMatchMap(mon, mapKey, mapObj));
+      if (!matched) continue;
+      const mw = mon.tilesW || mon.w || 4;
+      const mh = mon.tilesH || mon.h || 4;
+      // Reserve raw placement
+      if (col >= mon.x && col < mon.x + mw && row >= mon.y && row < mon.y + mh) return true;
+      // Reserve resolved placement for non-interactive monuments (12,4 on hubs; 12,8 on standard maps)
+      if (typeof mon.doorX !== 'number') {
+        const rcx = Math.floor((maxC - mw) / 2);
+        const rcy = isHub ? 4 : Math.floor((maxR - mh) / 2);
+        if (col >= rcx && col < rcx + mw && row >= rcy && row < rcy + mh) return true;
+      }
+      if (typeof mon.doorX === 'number' && typeof mon.doorY === 'number') {
+        const dw = mon.doorW || 2;
+        if (row === mon.doorY && col >= mon.doorX && col < mon.doorX + dw) return true;
+      }
+    }
+  }
+
+  if (typeof NON_INTERACTIVE_MONUMENTS !== 'undefined' && Array.isArray(NON_INTERACTIVE_MONUMENTS)) {
+    for (const mon of NON_INTERACTIVE_MONUMENTS) {
+      if (!mon || String(mon.mapId || '').toUpperCase() !== keyUp) continue;
+      const mw = mon.tilesW || mon.w || 4;
+      const mh = mon.tilesH || mon.h || 4;
+      if (col >= mon.x && col < mon.x + mw && row >= mon.y && row < mon.y + mh) return true;
+    }
+  }
+
+  return false;
+}
+
+function isNpcTileWalkableForEntity(mapObj, npc, col, row) {
+  const rows = (mapObj && Array.isArray(mapObj.rows)) ? mapObj.rows : [];
+  if (row < 1 || row >= rows.length - 1 || col < 1 || col >= (rows[row] ? rows[row].length - 1 : 27)) return false;
+  const ch = rows[row].charAt(col);
+  if (ch === 'P' || ch === '.' || ch === 'G' || ch === '~' || ch === 'M') return true;
+  // Preserve intentional water legendaries (Kyogre / Lugia) and bridge captains on their signature tiles
+  const lowerId = String((npc && (npc.monsterId || npc.id)) || '').toLowerCase();
+  if (ch === 'W' && (lowerId.includes('kyogre') || lowerId.includes('lugia'))) return true;
+  if (ch === 'B' && (lowerId.includes('ferry') || lowerId.includes('captain') || lowerId.includes('videographer'))) return true;
+  return false;
+}
+
+function findOrganizedNonOverlappingTile(mapKey, mapObj, npc, occupiedSet, occupiedCoords) {
+  const rows = (mapObj && Array.isArray(mapObj.rows)) ? mapObj.rows : [];
+  const maxR = rows.length || 20;
+  const maxC = rows[0] ? rows[0].length : 28;
+  const prefX = Number.isFinite(npc.x) ? npc.x : 13;
+  const prefY = Number.isFinite(npc.y) ? npc.y : 8;
+  const preferGreenGrass = Boolean(npc._preferGreenGrass);
+
+  const isValidSpot = (cx, cy, minDist, requireGrass) => {
+    if (cx <= 1 || cx >= maxC - 2 || cy <= 1 || cy >= maxR - 2) return false;
+    if (occupiedSet.has(`${cx},${cy}`)) return false;
+    if (isTileInsideReservedMonumentOrZone(mapKey, mapObj, cx, cy)) return false;
+    const ch = rows[cy] ? rows[cy].charAt(cx) : '';
+    if (requireGrass) {
+      if (ch !== 'G') return false;
+    } else if (!isNpcTileWalkableForEntity(mapObj, npc, cx, cy)) {
+      return false;
+    }
+    if (minDist > 1) {
+      for (let i = 0; i < occupiedCoords.length; i++) {
+        const oc = occupiedCoords[i];
+        if (Math.abs(oc.x - cx) + Math.abs(oc.y - cy) < minDist) return false;
+      }
+    }
+    return true;
+  };
+
+  // Keep current position if already clean, non-overlapping, and outside monuments/portals
+  if (isValidSpot(prefX, prefY, 1, preferGreenGrass)) {
+    return { x: prefX, y: prefY };
+  }
+
+  // Pass 1: Nearest walkable tile with >= 2 Manhattan spacing (clean, uncluttered layout!)
+  // Pass 2: Nearest free walkable tile (if map has tight paths)
+  const passes = preferGreenGrass
+    ? [[2, true], [1, true], [2, false], [1, false]]
+    : [[2, false], [1, false]];
+
+  for (const [minDist, reqGrass] of passes) {
+    let best = null;
+    let bestScore = Infinity;
+    for (let r = 2; r < maxR - 2; r++) {
+      for (let c = 2; c < maxC - 2; c++) {
+        if (!isValidSpot(c, r, minDist, reqGrass)) continue;
+        const dist = Math.hypot(c - prefX, r - prefY);
+        const tileCh = rows[r] ? rows[r].charAt(c) : '.';
+        // Gently favor main paths ('P') & open plazas ('.') for human NPCs/Chefs
+        const tileBonus = (!npc.isMonster && (tileCh === 'P' || tileCh === '.')) ? -0.45 : 0;
+        const score = dist + tileBonus;
+        if (score < bestScore) {
+          bestScore = score;
+          best = { x: c, y: r };
+        }
+      }
+    }
+    if (best) return best;
+  }
+
+  return { x: prefX, y: prefY };
+}
+
+function organizeAllWorldMapEntities() {
+  if (typeof WORLD_MAPS === 'undefined' || !WORLD_MAPS) return;
+
+  // Helper to resolve WORLD_MAPS entry even if key casing differs
+  const mapLookup = {};
+  Object.keys(WORLD_MAPS).forEach(k => { mapLookup[String(k).toUpperCase()] = WORLD_MAPS[k]; });
+
+  // 1. Register Country Chefs for ALL 63 non-Antarctica countries (skips if map already has any chef!)
+  Object.keys(COUNTRY_CHEF_NPCS).forEach(mapKey => {
+    const keyUp = String(mapKey).toUpperCase();
+    if (ANTARCTICA_NO_CHEF_MAPS.has(keyUp)) return;
+    const mapObj = WORLD_MAPS[mapKey] || mapLookup[keyUp];
+    if (!mapObj) return;
+    if (!Array.isArray(mapObj.npcs)) mapObj.npcs = [];
+    const chef = COUNTRY_CHEF_NPCS[mapKey];
+    const hasChefAlready = mapObj.npcs.some(n => n && (n.id === chef.id || isNpcChefEntity(n)));
+    if (!hasChefAlready) {
+      mapObj.npcs.push({ ...chef, healsParty: true });
+    }
+  });
+
+  // 2. Register Remaining Overworld Legendaries, Ultra Beasts & Paradox Pokémon
+  Object.keys(REMAINING_OVERWORLD_LEGENDARIES_BY_MAP).forEach(mapKey => {
+    const mapObj = WORLD_MAPS[mapKey];
+    if (!mapObj) return;
+    if (!Array.isArray(mapObj.npcs)) mapObj.npcs = [];
+    REMAINING_OVERWORLD_LEGENDARIES_BY_MAP[mapKey].forEach(leg => {
+      const cleanMonId = leg.monsterId.toLowerCase();
+      const npcId = 'overworld_' + cleanMonId;
+      if (mapObj.npcs.some(n => n && (n.id === npcId || (n.monsterId && n.monsterId.toLowerCase() === cleanMonId)))) {
+        return;
+      }
+      const isUB = (typeof ULTRA_BEAST_IDS !== 'undefined') && ULTRA_BEAST_IDS.has(cleanMonId);
+      const isParadox = (typeof PARADOX_MONSTER_IDS !== 'undefined') && PARADOX_MONSTER_IDS.has(cleanMonId);
+      mapObj.npcs.push({
+        id: npcId,
+        name: leg.name,
+        topic: isUB
+          ? 'ULTRA BEAST • RESPAWNS ON RE-ENTRY'
+          : (isParadox ? 'PARADOX POKéMON • RESPAWNS ON RE-ENTRY' : 'LEGENDARY POKéMON • PRESS SPACE TO CHALLENGE'),
+        x: leg.x,
+        y: leg.y,
+        isMonster: true,
+        monsterId: cleanMonId,
+        isLegendary: true,
+        isUltraBeast: isUB,
+        isParadox: isParadox,
+        _preferGreenGrass: Boolean(leg.spawnOnGreenGrass),
+        fact: `${leg.name}: ${leg.fact}`
+      });
+    });
+  });
+
+  // 3. Register Friendly Fun-Fact Overworld Pokémon (skip if same species already exists on map)
   Object.keys(FUN_FACT_OVERWORLD_POKEMON_BY_MAP).forEach(mapKey => {
     const mapObj = WORLD_MAPS[mapKey];
     if (!mapObj) return;
     if (!Array.isArray(mapObj.npcs)) mapObj.npcs = [];
     FUN_FACT_OVERWORLD_POKEMON_BY_MAP[mapKey].forEach(item => {
-      const npcId = 'funfact_' + mapKey.toLowerCase() + '_' + item.monsterId;
-      if (mapObj.npcs.some(n => n.id === npcId)) return;
+      const cleanMon = String(item.monsterId || '').toLowerCase();
+      const npcId = 'funfact_' + mapKey.toLowerCase() + '_' + cleanMon;
+      const alreadyHas = mapObj.npcs.some(n =>
+        n && (n.id === npcId || (n.monsterId && String(n.monsterId).toLowerCase() === cleanMon))
+      );
+      if (alreadyHas) return;
       mapObj.npcs.push({
         id: npcId,
         name: item.name,
@@ -554,47 +940,79 @@ const FUN_FACT_OVERWORLD_POKEMON_BY_MAP = {
         x: item.x,
         y: item.y,
         isMonster: true,
-        monsterId: item.monsterId,
+        monsterId: cleanMon,
         isLegendary: false,
         canRoam: true,
         fact: item.fact
       });
     });
   });
-})();
-(function placeXerneasOnGreenGrass() {
-  if (typeof WORLD_MAPS === 'undefined' || !WORLD_MAPS.JUNGLE) return;
-  const jungle = WORLD_MAPS.JUNGLE;
-  const xEntry = REMAINING_OVERWORLD_LEGENDARIES_BY_MAP.JUNGLE &&
-    REMAINING_OVERWORLD_LEGENDARIES_BY_MAP.JUNGLE.find(item => item.monsterId === 'xerneas');
-  if (!xEntry || !Array.isArray(jungle.rows)) return;
 
-  let foundX = null, foundY = null;
-  for (let r = 2; r < jungle.rows.length - 2 && foundX === null; r++) {
-    const row = jungle.rows[r] || '';
-    for (let c = 2; c < row.length - 2; c++) {
-      if (row.charAt(c) === 'G' && !(jungle.npcs || []).some(n => n.x === c && n.y === r)) {
-        foundX = c;
-        foundY = r;
-        break;
-      }
-    }
-  }
+  // 4. Clean pass across ALL maps:
+  //    - Enforce ZERO chefs in Antarctica
+  //    - Deduplicate duplicate NPC IDs or duplicate monsterId entries
+  //    - Guarantee ZERO coordinate overlaps & clear of all monuments, portals, exits, and walls!
+  Object.keys(WORLD_MAPS).forEach(mapKey => {
+    const mapObj = WORLD_MAPS[mapKey];
+    if (!mapObj) return;
+    const keyUp = String(mapKey).toUpperCase();
 
-  if (foundX !== null && foundY !== null) {
-    xEntry.x = foundX;
-    xEntry.y = foundY;
-    if (Array.isArray(jungle.npcs)) {
-      const npc = jungle.npcs.find(n => n.id === 'overworld_xerneas' || n.monsterId === 'xerneas');
-      if (npc) { npc.x = foundX; npc.y = foundY; }
+    if (Array.isArray(mapObj.npcs)) {
+      const seenIds = new Set();
+      const seenMonsters = new Set();
+      mapObj.npcs = mapObj.npcs.filter(npc => {
+        if (!npc) return false;
+        // Rule 1: Antarctica will NOT have chefs!
+        if (ANTARCTICA_NO_CHEF_MAPS.has(keyUp) && isNpcChefEntity(npc)) return false;
+        const nid = String(npc.id || '').toLowerCase();
+        if (nid && seenIds.has(nid)) return false;
+        if (nid) seenIds.add(nid);
+        if (npc.isMonster && npc.monsterId) {
+          const mid = String(npc.monsterId).toLowerCase();
+          if (seenMonsters.has(mid)) return false;
+          seenMonsters.add(mid);
+        }
+        return true;
+      });
     }
-  } else {
-    const rIdx = xEntry.y;
-    const cIdx = xEntry.x;
-    if (jungle.rows[rIdx] && cIdx >= 0 && cIdx < jungle.rows[rIdx].length) {
-      const chars = jungle.rows[rIdx].split('');
-      chars[cIdx] = 'G';
-      jungle.rows[rIdx] = chars.join('');
-    }
-  }
-})();
+
+    const occupiedSet = new Set();
+    const occupiedCoords = [];
+
+    const placeEntityList = (arr) => {
+      if (!Array.isArray(arr)) return;
+      arr.forEach(npc => {
+        if (!npc) return;
+        if (isNpcChefEntity(npc)) npc.healsParty = true;
+        const spot = findOrganizedNonOverlappingTile(keyUp, mapObj, npc, occupiedSet, occupiedCoords);
+        if (spot.x !== npc.x || spot.y !== npc.y) {
+          npc.x = spot.x;
+          npc.y = spot.y;
+          if (npc.homeX !== undefined) npc.homeX = spot.x;
+          if (npc.homeY !== undefined) npc.homeY = spot.y;
+          if (typeof TILE_SIZE !== 'undefined') {
+            if (npc.pixelX !== undefined) npc.pixelX = spot.x * TILE_SIZE;
+            if (npc.pixelY !== undefined) npc.pixelY = spot.y * TILE_SIZE;
+          }
+        }
+        occupiedSet.add(`${npc.x},${npc.y}`);
+        occupiedCoords.push({ x: npc.x, y: npc.y });
+      });
+    };
+
+    placeEntityList(mapObj.npcs);
+    placeEntityList(mapObj.pokeNpcs);
+  });
+}
+
+// Expose globally & run at script parse, DOMContentLoaded, and window load (once all monument files are ready!)
+if (typeof window !== 'undefined') window.organizeAllWorldMapEntities = organizeAllWorldMapEntities;
+try { organizeAllWorldMapEntities(); } catch (e) { console.warn('[world-extras] early organize:', e); }
+if (typeof window !== 'undefined' && typeof window.addEventListener === 'function') {
+  window.addEventListener('DOMContentLoaded', () => {
+    try { organizeAllWorldMapEntities(); } catch (e) {}
+  });
+  window.addEventListener('load', () => {
+    setTimeout(() => { try { organizeAllWorldMapEntities(); } catch (e) {} }, 180);
+  });
+}

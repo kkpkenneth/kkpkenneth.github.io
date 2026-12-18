@@ -295,11 +295,6 @@ registerWorldMaps({
         id: 'is_glaciologist_bjorn', name: 'GLACIOLOGIST BJÖRN (VATNAJÖKULL)', topic: 'GLACIOLOGIST • SUBGLACIAL VOLCANOES', x: 13, y: 11,
         skinColor: '#fde68a', hatColor: '#0284c7', shirtColor: '#f8fafc',
         fact: "GLACIOLOGIST BJÖRN: Vatnajökull is Europe's largest glacier by volume! Beneath its blue ice sit active volcanic calderas whose meltwater carves shimmering glacial ice caves!"
-      },
-      {
-        id: 'chef_country_is', name: 'CHEF SIGRÍÐUR (ICELAND)', topic: 'COUNTRY CHEF • PLOKKFISKUR & SKYR', x: 16, y: 8,
-        skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-        fact: "CHEF SIGRÍÐUR: Iceland's cozy national dishes are Plokkfiskur and creamy Skyr! Plokkfiskur folds flaky North Atlantic cod and boiled potatoes into a warm nutmeg-onion white sauce served with sweet geothermal-baked rye bread (Rúgbrauð)!"
       }
     ]
   },
@@ -353,11 +348,6 @@ registerWorldMaps({
         id: 'dk_designer_ole', name: 'DESIGNER OLE (BILLUND)', topic: 'INDUSTRIAL DESIGNER • INTERLOCKING BRICKS', x: 11, y: 11,
         skinColor: '#fde68a', hatColor: '#eab308', shirtColor: '#2563eb',
         fact: "DESIGNER OLE: In Billund, Denmark, precision ABS plastic molds accurate to 0.002 mm create interlocking toy bricks—just 6 standard 2x4 bricks can combine in over 915 million ways!"
-      },
-      {
-        id: 'chef_country_dk', name: 'CHEF RENÉ (DENMARK)', topic: 'COUNTRY CHEF • SMØRREBRØD & ÆBLESKIVER', x: 17, y: 5,
-        skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
-        fact: "CHEF RENÉ: Denmark's beloved classics are Smørrebrød and warm Æbleskiver! Smørrebrød layers dense sourdough rye bread with butter, pickled herring, smoked salmon, crisp radishes, dill, and remoulade!"
       }
     ]
   },
@@ -407,11 +397,6 @@ registerWorldMaps({
         id: 'no_explorer_roald', name: 'EXPLORER ROALD (TROMSØ)', topic: 'POLAR NAVIGATOR • MIDNIGHT SUN', x: 13, y: 11,
         skinColor: '#f5cba7', hatColor: '#dc2626', shirtColor: '#dbeafe',
         fact: "EXPLORER ROALD: Above the Arctic Circle in northern Norway, Earth's 23.5° axial tilt produces the Midnight Sun in summer and glowing Polar Night auroras in winter!"
-      },
-      {
-        id: 'chef_country_no', name: 'CHEF HENRIK (NORWAY)', topic: 'COUNTRY CHEF • FÅRIKÅL & BRUNOST', x: 16, y: 8,
-        skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-        fact: "CHEF HENRIK: Norway's national dish is Fårikål alongside sweet caramelized Brunost (brown whey cheese)! Fårikål slow-simmers bone-in mutton and crisp green cabbage with whole black peppercorns and boiled potatoes!"
       }
     ]
   },
@@ -461,11 +446,6 @@ registerWorldMaps({
         id: 'se_physicist_astrid', name: 'PHYSICIST ASTRID (KIRUNA)', topic: 'SPACE PHYSICIST • AURORA BOREALIS', x: 13, y: 11,
         skinColor: '#fde68a', hatColor: '#0284c7', shirtColor: '#fef08a',
         fact: "PHYSICIST ASTRID: Up in Kiruna, green auroras shine when solar wind electrons excite atmospheric oxygen atoms ~100 km high, while crimson glows come from higher-altitude oxygen!"
-      },
-      {
-        id: 'chef_country_se', name: 'CHEF KARIN (SWEDEN)', topic: 'COUNTRY CHEF • KÖTTBULLAR & KANELBULLAR', x: 16, y: 8,
-        skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
-        fact: "CHEF KARIN: Sweden's cozy Fika & dinner icons are Köttbullar (Swedish meatballs with creamy gravy, mashed potatoes, and tart lingonberry jam) and cardamom-spiced Kanelbullar cinnamon buns!"
       }
     ]
   },
@@ -514,11 +494,6 @@ registerWorldMaps({
         id: 'fi_physicist_mikko', name: 'SAUNA MASTER MIKKO (HELSINKI)', topic: 'THERMODYNAMICS • LÖYLY STEAM', x: 18, y: 8,
         skinColor: '#fde68a', hatColor: '#0284c7', shirtColor: '#f8fafc',
         fact: "SAUNA MASTER MIKKO: Finland has over 187,000 lakes and 3 million saunas! Throwing water onto hot sauna rocks creates Löyly—latent heat of condensation warms you gently without scorching!"
-      },
-      {
-        id: 'chef_country_fi', name: 'CHEF AINO (FINLAND)', topic: 'COUNTRY CHEF • LOHIKEITTO & KARJALANPIIRAKKA', x: 18, y: 11,
-        skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-        fact: "CHEF AINO: Finland's winter comfort classics are Lohikeitto (creamy Nordic salmon soup with potatoes, leeks, allspice, and fresh dill) and crisp Karelian rye rice pies (Karjalanpiirakka) topped with egg butter!"
       }
     ]
   },
@@ -568,11 +543,6 @@ registerWorldMaps({
         id: 'ee_botanist_mart', name: 'ECOLOGIST MART (SOOMAA BOGS)', topic: 'WETLAND ECOLOGIST • PEATLAND CARBON SINKS', x: 13, y: 11,
         skinColor: '#f5cba7', hatColor: '#15803d', shirtColor: '#dcfce7',
         fact: "ECOLOGIST MART: Over 20% of Estonia is covered by raised Sphagnum peat bogs! Acidic, waterlogged peat slows decomposition and locks away vast amounts of atmospheric carbon!"
-      },
-      {
-        id: 'chef_country_ee', name: 'CHEF KADRI (ESTONIA)', topic: 'COUNTRY CHEF • KAMA & VERIVORST', x: 16, y: 8,
-        skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
-        fact: "CHEF KADRI: Estonia's traditional flavors are roasted-grain Kama whipped into tangy kefir with wild bilberries, hearty dark rye bread (Leib), and winter barley-and-marjoram sausages with lingonberries!"
       }
     ]
   },
@@ -621,11 +591,6 @@ registerWorldMaps({
         id: 'lv_conductor_janis', name: 'CONDUCTOR JĀNIS (RIGA)', topic: 'ACOUSTICIAN • CHORAL HARMONY', x: 13, y: 11,
         skinColor: '#fde68a', hatColor: '#9f1239', shirtColor: '#f8fafc',
         fact: "CONDUCTOR JĀNIS: Latvia's Song and Dance Festival gathers over 15,000 choir singers under a single acoustic shell in Riga—constructive wave interference makes their folk harmonies soar!"
-      },
-      {
-        id: 'chef_country_lv', name: 'CHEF MĀRTIŅŠ (LATVIA)', topic: 'COUNTRY CHEF • PELĒKIE ZIRŅI & RUPJMAIZE', x: 16, y: 8,
-        skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
-        fact: "CHEF MĀRTIŅŠ: Latvia's beloved traditional feast is Pelēkie Zirņi ar Speķi (hearty grey peas simmered with smoked bacon and caramelized onions) paired with dense scalded rye bread (Rupjmaize)!"
       }
     ]
   },
@@ -673,11 +638,6 @@ registerWorldMaps({
         id: 'lt_coach_arvydas', name: 'COACH ARVYDAS (VILNIUS)', topic: 'BASKETBALL COACH • PARABOLIC ARCS', x: 13, y: 11,
         skinColor: '#f5cba7', hatColor: '#dc2626', shirtColor: '#16a34a',
         fact: "COACH ARVYDAS: Basketball is Lithuania's national passion! Launching a free throw at roughly a 45°–52° angle with backspin softens its rebound off the rim!"
-      },
-      {
-        id: 'chef_country_lt', name: 'CHEF ONA (LITHUANIA)', topic: 'COUNTRY CHEF • CEPELINAI & ŠALTIBARŠČIAI', x: 16, y: 8,
-        skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
-        fact: "CHEF ONA: Lithuania's iconic dishes are Cepelinai (zeppelin-shaped grated potato dumplings stuffed with savory minced meat or curd cheese and topped with sour cream) and vibrant pink Šaltibarščiai cold beetroot-kefir soup!"
       }
     ]
   }

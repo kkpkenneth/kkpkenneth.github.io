@@ -39,8 +39,7 @@ registerWorldMaps({
     },
     npcs: [
       { id: 'za_surgeon_barnard', name: 'DR. BARNARD (CAPE TOWN)', topic: 'CARDIAC SURGEON • HEART TRANSPLANT', x: 10, y: 5, skinColor: '#fed7aa', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "DR. BARNARD: At Groote Schuur Hospital in Cape Town, our team performed the world's first successful human-to-human heart transplant in 1967!" },
-      { id: 'za_nurse_joy', name: 'NURSE JOY (SOUTH AFRICA)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to Terracotta Mesa! Your party is fully healed! Step onto the 2x2 Portal in the center to warp between regions!" },
-      { id: 'chef_country_za', name: 'CHEF ZANELE (SOUTH AFRICA)', topic: 'COUNTRY CHEF • BOBOTIE & BILTONG', x: 17, y: 5, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF ZANELE: South Africa's national dish is Cape Malay Bobotie! Spiced minced beef or lamb is simmered with curry powder, turmeric, ginger, garlic, onions, chutney, and raisins, topped with a savory custard of egg and milk and baked with bay leaves, served over yellow turmeric rice!" }
+      { id: 'za_nurse_joy', name: 'NURSE JOY (SOUTH AFRICA)', topic: 'NURSE • PARTY HEAL', x: 14, y: 4, skinColor: '#fed7aa', hatColor: '#f43f5e', shirtColor: '#fda4af', healsParty: true, fact: "NURSE JOY: Welcome to Terracotta Mesa! Your party is fully healed! Step onto the 2x2 Portal in the center to warp between regions!" }
     ]
   },
 
@@ -79,8 +78,7 @@ registerWorldMaps({
       east:  { targetMap: 'ESWATINI',     spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'ls_hydrologist_katse', name: 'ENGINEER LETSIE', topic: 'HYDROELECTRIC ENG. • HIGHLAND DAMS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#1d4ed8', shirtColor: '#f8fafc', fact: "ENGINEER LETSIE: Lesotho is the only country on Earth that lies entirely above 1,000 meters elevation! Our high-altitude Katse Dam converts gravitational potential energy into hydroelectric power!" },
-      { id: 'chef_country_ls', name: 'CHEF MPHO (LESOTHO)', topic: 'COUNTRY CHEF • PAPA LE MOROHO & OXTAIL', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dbeafe', fact: "CHEF MPHO: Lesotho's mountain staple is Papa le Moroho with braised Oxtail! We cook white maize meal (Papa) until fluffy and serve it with braised leafy spinach/chard greens (Moroho) sautéed with onions, tomatoes, and garlic alongside slow-simmered oxtail stew!" }
+      { id: 'ls_hydrologist_katse', name: 'ENGINEER LETSIE', topic: 'HYDROELECTRIC ENG. • HIGHLAND DAMS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#1d4ed8', shirtColor: '#f8fafc', fact: "ENGINEER LETSIE: Lesotho is the only country on Earth that lies entirely above 1,000 meters elevation! Our high-altitude Katse Dam converts gravitational potential energy into hydroelectric power!" }
     ]
   },
 
@@ -118,8 +116,7 @@ registerWorldMaps({
       west:  { targetMap: 'LESOTHO',  spawnX: 26, spawnY: 9 }
     },
     npcs: [
-      { id: 'sz_geologist_sibebe', name: 'GEOLOGIST THANDI', topic: 'GEOLOGIST • PLUTONIC GRANITE DOME', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#ca8a04', shirtColor: '#fef08a', fact: "GEOLOGIST THANDI: Eswatini's Sibebe Rock is a 3-billion-year-old Archean granite batholith—the second-largest exposed monolith in the world!" },
-      { id: 'chef_country_sz', name: 'CHEF SIPHO (ESWATINI)', topic: 'COUNTRY CHEF • SISHWALA & UMBIDVO', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef3c7', fact: "CHEF SIPHO: Eswatini's traditional dish is Sishwala with Umbidvo weMaswati! Sishwala is a thick porridge of maize meal and slow-simmered beef or goat, paired with pumpkin leaves (Umbidvo) cooked with finely ground roasted peanuts!" }
+      { id: 'sz_geologist_sibebe', name: 'GEOLOGIST THANDI', topic: 'GEOLOGIST • PLUTONIC GRANITE DOME', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#ca8a04', shirtColor: '#fef08a', fact: "GEOLOGIST THANDI: Eswatini's Sibebe Rock is a 3-billion-year-old Archean granite batholith—the second-largest exposed monolith in the world!" }
     ]
   },
 
@@ -159,8 +156,7 @@ registerWorldMaps({
       north: { targetMap: 'ZAMBIA',   spawnX: 13, spawnY: 18 }
     },
     npcs: [
-      { id: 'bw_ecologist_okavango', name: 'ECOLOGIST KABELO', topic: 'WETLAND ECOLOGIST • ENDORHEIC DELTA', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#e0f2fe', fact: "ECOLOGIST KABELO: The Okavango Delta is one of the world's largest inland endorheic deltas—instead of flowing into the ocean, seasonal floodwaters fan out across the Kalahari Desert sands!" },
-      { id: 'chef_country_bw', name: 'CHEF LORATO (BOTSWANA)', topic: 'COUNTRY CHEF • SESWAA & SORGHUM BOGOBE', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#e0f2fe', fact: "CHEF LORATO: Botswana's national dish is Seswaa! Beef or goat meat on the bone is boiled in a three-legged cast-iron pot with just water, onion, bay leaf, and salt until tender, then pounded with a wooden pestle until shredded and served over fermented sorghum porridge (Ting)!" }
+      { id: 'bw_ecologist_okavango', name: 'ECOLOGIST KABELO', topic: 'WETLAND ECOLOGIST • ENDORHEIC DELTA', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#e0f2fe', fact: "ECOLOGIST KABELO: The Okavango Delta is one of the world's largest inland endorheic deltas—instead of flowing into the ocean, seasonal floodwaters fan out across the Kalahari Desert sands!" }
     ]
   },
 
@@ -198,8 +194,7 @@ registerWorldMaps({
       south: { targetMap: 'SOUTH_AFRICA', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'na_botanist_welwitschia', name: 'BOTANIST LUKAS', topic: 'BOTANIST • WELWITSCHIA MIRABILIS', x: 13, y: 8, skinColor: '#e59866', hatColor: '#ea580c', shirtColor: '#ffedd5', fact: "BOTANIST LUKAS: In the Namib Desert, Welwitschia mirabilis plants live over 1,500 years with only two continuously growing strap-like leaves that harvest coastal fog moisture!" },
-      { id: 'chef_country_na', name: 'CHEF TJENGO (NAMIBIA)', topic: 'COUNTRY CHEF • KAPANA & OSHIFIMA', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', fact: "CHEF TJENGO: Namibia's famous street dish is Kapana! Freshly cut strips of beef are grilled over hot open coals, dipped into spicy chili-onion-salt seasoning powder, and served with a salsa of diced tomatoes, onions, chili, and vinegar alongside pearl millet porridge (Oshifima)!" }
+      { id: 'na_botanist_welwitschia', name: 'BOTANIST LUKAS', topic: 'BOTANIST • WELWITSCHIA MIRABILIS', x: 13, y: 8, skinColor: '#e59866', hatColor: '#ea580c', shirtColor: '#ffedd5', fact: "BOTANIST LUKAS: In the Namib Desert, Welwitschia mirabilis plants live over 1,500 years with only two continuously growing strap-like leaves that harvest coastal fog moisture!" }
     ]
   },
 
@@ -238,8 +233,7 @@ registerWorldMaps({
       south: { targetMap: 'ESWATINI',   spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'zw_archaeologist_munhumutapa', name: 'ARCHAEOLOGIST TENDAI', topic: 'ARCHAEOLOGIST • MORTARLESS GRANITE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#78350f', shirtColor: '#fef08a', fact: "ARCHAEOLOGIST TENDAI: The Great Enclosure of Great Zimbabwe was constructed in the 11th-15th centuries using interlocking exfoliated granite blocks with zero mortar!" },
-      { id: 'chef_country_zw', name: 'CHEF RUVIMBO (ZIMBABWE)', topic: 'COUNTRY CHEF • SADZA NE NYAMA & DOVI', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef9c3', fact: "CHEF RUVIMBO: Zimbabwe's beloved dish is Sadza ne Nyama with Peanut Butter Stew (Dovi)! White cornmeal Sadza is served with chicken or beef braised in roasted peanut butter paste, tomatoes, onions, garlic, and collard greens (Covo)!" }
+      { id: 'zw_archaeologist_munhumutapa', name: 'ARCHAEOLOGIST TENDAI', topic: 'ARCHAEOLOGIST • MORTARLESS GRANITE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#78350f', shirtColor: '#fef08a', fact: "ARCHAEOLOGIST TENDAI: The Great Enclosure of Great Zimbabwe was constructed in the 11th-15th centuries using interlocking exfoliated granite blocks with zero mortar!" }
     ]
   },
 
@@ -277,8 +271,7 @@ registerWorldMaps({
       east:  { targetMap: 'MOZAMBIQUE', spawnX: 1,  spawnY: 9 }
     },
     npcs: [
-      { id: 'zm_geologist_zambezi', name: 'HYDROLOGIST CHANDA', topic: 'HYDROLOGIST • VICTORIA FALLS GORGE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0d9488', shirtColor: '#ccfbf1', fact: "HYDROLOGIST CHANDA: Mosi-oa-Tunya ('The Smoke That Thunders') plunges 108 meters into a basalt gorge along the Zambezi River, creating permanent updraft mist rainbows!" },
-      { id: 'chef_country_zm', name: 'CHEF MUTALE (ZAMBIA)', topic: 'COUNTRY CHEF • NSHIMA & IFISASHI', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ccfbf1', fact: "CHEF MUTALE: Zambia's essential meal is Nshima with Ifisashi and Kapenta! Nshima (pounded white maize meal) is eaten with Ifisashi—pumpkin leaves and spinach simmered in pounded raw peanuts, tomatoes, and onions—alongside crispy pan-fried Lake Tanganyika sardines (Kapenta)!" }
+      { id: 'zm_geologist_zambezi', name: 'HYDROLOGIST CHANDA', topic: 'HYDROLOGIST • VICTORIA FALLS GORGE', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0d9488', shirtColor: '#ccfbf1', fact: "HYDROLOGIST CHANDA: Mosi-oa-Tunya ('The Smoke That Thunders') plunges 108 meters into a basalt gorge along the Zambezi River, creating permanent updraft mist rainbows!" }
     ]
   },
 
@@ -316,8 +309,7 @@ registerWorldMaps({
       south: { targetMap: 'ZIMBABWE', spawnX: 13, spawnY: 1 }
     },
     npcs: [
-      { id: 'mz_marine_biologist_dugong', name: 'BIOLOGIST SAMORA', topic: 'MARINE BIOLOGIST • SEAGRASS & DUGONGS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "BIOLOGIST SAMORA: The Bazaruto Archipelago protects the last viable population of Dugongs in East Africa, which graze exclusively on shallow subtidal seagrass meadows!" },
-      { id: 'chef_country_mz', name: 'CHEF FATIMA (MOZAMBIQUE)', topic: 'COUNTRY CHEF • MATAPA & PERI-PERI PRAWNS', x: 16, y: 8, skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', fact: "CHEF FATIMA: Mozambique's signature dishes are Matapa and Grilled Peri-Peri Prawns! Matapa slow-cooks young cassava leaves with garlic, onion, fresh coconut milk, cashew nuts, and crab or shrimp; while Queen Prawns are basted in bird's-eye chili (Peri-Peri), lemon juice, garlic, and olive oil!" }
+      { id: 'mz_marine_biologist_dugong', name: 'BIOLOGIST SAMORA', topic: 'MARINE BIOLOGIST • SEAGRASS & DUGONGS', x: 13, y: 8, skinColor: '#5c3317', hatColor: '#0284c7', shirtColor: '#bae6fd', fact: "BIOLOGIST SAMORA: The Bazaruto Archipelago protects the last viable population of Dugongs in East Africa, which graze exclusively on shallow subtidal seagrass meadows!" }
     ]
   }
 });

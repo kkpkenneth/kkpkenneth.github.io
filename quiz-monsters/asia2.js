@@ -288,11 +288,6 @@ registerWorldMaps({
         fact: "CHEMIST RANIA: At 430 meters below sea level, the Dead Sea is nearly 34% salt—almost ten times saltier than the ocean! That high water density increases buoyant force so swimmers float effortlessly!"
       },
       {
-        id: 'chef_country_jo', name: 'CHEF FADI (JORDAN)', topic: 'COUNTRY CHEF • MANSAF & KNAFEH', x: 16, y: 8,
-        skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
-        fact: "CHEF FADI: Jordan's national feast is Mansaf! Tender lamb is slow-simmered in Jameed (rehydrated sun-dried fermented goat yogurt), served over aromatic turmeric rice and paper-thin Shrak flatbread, topped with toasted pine nuts and almonds!"
-      },
-      {
         id: 'overworld_sigilyph_jo', name: 'PETRA SIGILYPH', topic: 'OVERWORLD POKéMON • DESERT GUARDIAN', x: 16, y: 11,
         isMonster: true, monsterId: 'sigilyph',
         fact: "SIGILYPH: (Petra's rose-red cliffs get their crimson hue from iron oxide minerals bonded inside ancient Nubian sandstone!)"
@@ -347,11 +342,6 @@ registerWorldMaps({
         fact: "SHIPWRIGHT JASSIM: Kuwaiti master boatbuilders crafted double-ended teakwood Boom dhows with triangular lateen sails that tacked against Indian Ocean monsoon winds!"
       },
       {
-        id: 'chef_country_kw', name: 'CHEF DALAL (KUWAIT)', topic: 'COUNTRY CHEF • MUTABBAQ SAMAK & GERS OGAILI', x: 16, y: 8,
-        skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
-        fact: "CHEF DALAL: Kuwait's beloved dish is Mutabbaq Samak! Fresh Gulf Zobaidy (silver pomfret) is rubbed with Baharat spices, turmeric, and dried black lime (Loomi), pan-seared golden, and served over fragrant basmati rice cooked in fish broth with caramelized onions!"
-      },
-      {
         id: 'overworld_helioptile_kw', name: 'SOLAR HELIOPTILE', topic: 'OVERWORLD POKéMON • GULF SUNSHINE', x: 16, y: 11,
         isMonster: true, monsterId: 'helioptile',
         fact: "HELIOPTILE: (Helioptile spreads its frills to soak up Kuwait's bright sunlight and generate clean electricity!)"
@@ -403,11 +393,6 @@ registerWorldMaps({
         id: 'bh_archaeologist_dilmun', name: 'ARCHAEOLOGIST MARIAM (DILMUN)', topic: 'ARCHAEOLOGIST • DILMUN TRADE HUB', x: 13, y: 11,
         skinColor: '#e59866', hatColor: '#be123c', shirtColor: '#ffe4e6',
         fact: "ARCHAEOLOGIST MARIAM: Over 4,000 years ago, the Dilmun civilization connected ancient Mesopotamia and the Indus Valley through Bahrain's harbors, trading copper ingots, dates, and pearls!"
-      },
-      {
-        id: 'chef_country_bh', name: 'CHEF HUDA (BAHRAIN)', topic: 'COUNTRY CHEF • MUHAMMAR & BAHRAINI HALWA', x: 16, y: 8,
-        skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
-        fact: "CHEF HUDA: Bahrain's iconic pairing is Muhammar with spiced grilled Hammour fish! Muhammar caramelizes basmati rice in rich date molasses (Dibs), cardamom, rosewater, and saffron for a sweet-and-savory island classic!"
       },
       {
         id: 'overworld_clamperl_bh', name: 'PEARL CLAMPERL', topic: 'OVERWORLD POKéMON • DILMUN PEARL', x: 16, y: 11,
@@ -464,11 +449,6 @@ registerWorldMaps({
         fact: "ASTRONOMER LAYLA: In AlUla's sandstone desert, dry air and vast horizons made medieval Arabian astronomers pioneers of astrolabes, star catalogs, and algebra!"
       },
       {
-        id: 'chef_country_sa', name: 'CHEF SULTAN (SAUDI ARABIA)', topic: 'COUNTRY CHEF • KABSA & JAREESH', x: 16, y: 8,
-        skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
-        fact: "CHEF SULTAN: Saudi Arabia's signature dish is Kabsa! Long-grain rice and tender spiced chicken or lamb are cooked in one pot with black lime (Loomi), cardamom, cloves, cinnamon, bay leaves, tomatoes, and toasted raisins and almonds!"
-      },
-      {
         id: 'overworld_trapinch_sa', name: 'DUNE TRAPINCH', topic: 'OVERWORLD POKéMON • EMPTY QUARTER', x: 16, y: 11,
         isMonster: true, monsterId: 'trapinch',
         fact: "TRAPINCH: (Trapinch digs funnel-shaped sand pits across the towering ochre star dunes of the Empty Quarter!)"
@@ -522,11 +502,6 @@ registerWorldMaps({
         id: 'qa_marine_biologist', name: 'BIOLOGIST HAMAD (AL SHAHEEN)', topic: 'MARINE BIOLOGIST • WHALE SHARK AGGREGATION', x: 13, y: 11,
         skinColor: '#ca8a5b', hatColor: '#0284c7', shirtColor: '#bae6fd',
         fact: "BIOLOGIST HAMAD: Every summer off Qatar's northern coast, hundreds of gentle Whale Sharks—Earth's largest fish—gather to filter-feed on nutrient-rich tuna spawn!"
-      },
-      {
-        id: 'chef_country_qa', name: 'CHEF KHALID (QATAR)', topic: 'COUNTRY CHEF • MAJBOOS & BALALEET', x: 16, y: 8,
-        skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fce7f3', healsParty: true,
-        fact: "CHEF KHALID: Qatar's classic dishes are Machboos and Balaleet! Balaleet tosses vermicelli noodles in saffron, cardamom, and rosewater and tops them with a savory spiced omelette for a beloved Gulf breakfast!"
       },
       {
         id: 'overworld_flittle_qa', name: 'DESERT ROSE FLITTLE', topic: 'OVERWORLD POKéMON • GYPSUM CRYSTALS', x: 16, y: 11,
@@ -587,11 +562,6 @@ registerWorldMaps({
         fact: "FALCONER RASHID: Falconry has been part of Emirati desert heritage for centuries! A diving Peregrine Falcon folds its wings into a teardrop profile to exceed 320 km/h!"
       },
       {
-        id: 'chef_country_ae', name: 'CHEF AMNA (UAE)', topic: 'COUNTRY CHEF • MACHBOOS & LUQAIMAT', x: 17, y: 8,
-        skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
-        fact: "CHEF AMNA: Welcome to the Emirates! Our treasured dishes are Emirati Machboos spiced with Bezarr and dried lime, followed by crispy golden Luqaimat dumplings drizzled with warm date syrup and toasted sesame seeds!"
-      },
-      {
         id: 'overworld_gimmighoul_ae', name: 'SPIRE GIMMIGHOUL', topic: 'OVERWORLD POKéMON • CHAMPAGNE SPIRE', x: 16, y: 11,
         isMonster: true, monsterId: 'gimmighoul',
         fact: "GIMMIGHOUL: (Gimmighoul counts gleaming gold coins in the shadow of the 828-meter Burj Khalifa spire!)"
@@ -645,11 +615,6 @@ registerWorldMaps({
         fact: "ROASTER YAHYA: The word 'Mocha' comes from Yemen's historic Red Sea port of Al-Mokha! Highland stone terraces grew some of the world's earliest cultivated Coffea arabica!"
       },
       {
-        id: 'chef_country_ye', name: 'CHEF BILQIS (YEMEN)', topic: 'COUNTRY CHEF • MANDI & SALTAH', x: 16, y: 8,
-        skinColor: '#a16236', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
-        fact: "CHEF BILQIS: Yemen's famous feast is Mandi and bubbling Saltah! Mandi slow-smokes spiced lamb or chicken suspended inside a deep underground clay Tandoor pit over glowing embers while saffron rice catches every drop beneath!"
-      },
-      {
         id: 'overworld_tropius_ye', name: 'SOCOTRA TROPIUS', topic: 'OVERWORLD POKéMON • DRAGON BLOOD GROVE', x: 16, y: 11,
         isMonster: true, monsterId: 'tropius',
         fact: "TROPIUS: (Socotra's Dragon's Blood Trees funnel coastal fog droplets down their dense umbrella branches directly to their shaded roots!)"
@@ -701,11 +666,6 @@ registerWorldMaps({
         id: 'om_geologist_ophiolite', name: 'GEOLOGIST MAHA (HAJAR MOUNTAINS)', topic: 'GEOLOGIST • SEMAIL OPHIOLITE MANTLE ROCK', x: 13, y: 11,
         skinColor: '#e59866', hatColor: '#0f766e', shirtColor: '#ccfbf1',
         fact: "GEOLOGIST MAHA: Oman's Hajar Mountains expose the Semail Ophiolite—a giant slice of ancient oceanic crust and Earth's upper mantle thrust onto dry land by tectonic plate collision!"
-      },
-      {
-        id: 'chef_country_om', name: 'CHEF KHALFAN (OMAN)', topic: 'COUNTRY CHEF • SHUWA & OMANI HALWA', x: 16, y: 8,
-        skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
-        fact: "CHEF KHALFAN: Oman's celebratory masterpiece is Shuwa! Marinated goat or lamb wrapped in banana and palm leaves is slow-roasted for up to 48 hours inside a sealed underground sand oven, followed by saffron-cardamom Omani Halwa and Kahwa coffee!"
       },
       {
         id: 'overworld_torkoal_om', name: 'INCENSE TORKOAL', topic: 'OVERWORLD POKéMON • DHOFAR FRANKINCENSE', x: 16, y: 11,

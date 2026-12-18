@@ -1,5 +1,5 @@
 /********************************************************************
- * world-extras.js (v=7)
+ * world-extras.js (v=8)
  * Module 6/6: Country Chef NPCs (All Country Regions — No Antarctica),
  * Overworld Legendaries / Ultra Beasts / Paradox Pokémon Distribution,
  * Regional Water/Deep-Sea Encounters, Friendly Fun-Fact Pokémon &
@@ -21,9 +21,10 @@ const WORLD_EXTRAS_PORTAL_HUBS = new Set([
 ]);
 
 /********************************************************************
- * COUNTRY CHEF NPCs (32 COUNTRIES HERE + INLINE CHEFS IN WEST ASIA,
- * NORTH EUROPE, SOUTHERN AFRICA & SOUTH AMERICA = 63 TOTAL;
- * ANTARCTICA HAS NO CHEFS!)
+ * COUNTRY CHEF NPCs — SINGLE SOURCE OF TRUTH (ALL 63 COUNTRIES)
+ * - Consistent Schema: id, name, topic, x, y, skinColor, hatColor,
+ *   shirtColor, healsParty: true, fact
+ * - Covers all 8 populated regions; ANTARCTICA HAS ZERO CHEFS!
  ********************************************************************/
 const COUNTRY_CHEF_NPCS = {
   // --- EAST ASIA (8 COUNTRIES / TERRITORIES) ---
@@ -68,6 +69,48 @@ const COUNTRY_CHEF_NPCS = {
     fact: "UNIFORM CHEF #07: Even the kitchen brigade wears the uniform! Our most famous dish is Pyongyang Raengmyon (Cold Buckwheat Noodles), made from buckwheat and sweet potato starch noodles in an icy beef-and-pheasant broth with dongchimi radish water, sliced Korean pear, cucumber, and half a boiled egg!"
   },
 
+  // --- WEST ASIA (8 COUNTRIES) ---
+  JORDAN: {
+    id: 'chef_country_jo', name: 'CHEF FADI (JORDAN)', topic: 'COUNTRY CHEF • MANSAF & KNAFEH', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
+    fact: "CHEF FADI: Jordan's national feast is Mansaf! Tender lamb is slow-simmered in Jameed (rehydrated sun-dried fermented goat yogurt), served over aromatic turmeric rice and paper-thin Shrak flatbread, topped with toasted pine nuts and almonds!"
+  },
+  KUWAIT: {
+    id: 'chef_country_kw', name: 'CHEF DALAL (KUWAIT)', topic: 'COUNTRY CHEF • MUTABBAQ SAMAK & GERS OGAILI', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
+    fact: "CHEF DALAL: Kuwait's beloved dish is Mutabbaq Samak! Fresh Gulf Zobaidy (silver pomfret) is rubbed with Baharat spices, turmeric, and dried black lime (Loomi), pan-seared golden, and served over fragrant basmati rice cooked in fish broth with caramelized onions!"
+  },
+  BAHRAIN: {
+    id: 'chef_country_bh', name: 'CHEF HUDA (BAHRAIN)', topic: 'COUNTRY CHEF • MUHAMMAR & BAHRAINI HALWA', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
+    fact: "CHEF HUDA: Bahrain's iconic pairing is Muhammar with spiced grilled Hammour fish! Muhammar caramelizes basmati rice in rich date molasses (Dibs), cardamom, rosewater, and saffron for a sweet-and-savory island classic!"
+  },
+  SAUDI_ARABIA: {
+    id: 'chef_country_sa', name: 'CHEF SULTAN (SAUDI ARABIA)', topic: 'COUNTRY CHEF • KABSA & JAREESH', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF SULTAN: Saudi Arabia's signature dish is Kabsa! Long-grain rice and tender spiced chicken or lamb are cooked in one pot with black lime (Loomi), cardamom, cloves, cinnamon, bay leaves, tomatoes, and toasted raisins and almonds!"
+  },
+  QATAR: {
+    id: 'chef_country_qa', name: 'CHEF KHALID (QATAR)', topic: 'COUNTRY CHEF • MAJBOOS & BALALEET', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fce7f3', healsParty: true,
+    fact: "CHEF KHALID: Qatar's classic dishes are Machboos and Balaleet! Balaleet tosses vermicelli noodles in saffron, cardamom, and rosewater and tops them with a savory spiced omelette for a beloved Gulf breakfast!"
+  },
+  UAE: {
+    id: 'chef_country_ae', name: 'CHEF AMNA (UAE)', topic: 'COUNTRY CHEF • MACHBOOS & LUQAIMAT', x: 17, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF AMNA: Welcome to the Emirates! Our treasured dishes are Emirati Machboos spiced with Bezarr and dried lime, followed by crispy golden Luqaimat dumplings drizzled with warm date syrup and toasted sesame seeds!"
+  },
+  YEMEN: {
+    id: 'chef_country_ye', name: 'CHEF BILQIS (YEMEN)', topic: 'COUNTRY CHEF • MANDI & SALTAH', x: 16, y: 8,
+    skinColor: '#a16236', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
+    fact: "CHEF BILQIS: Yemen's famous feast is Mandi and bubbling Saltah! Mandi slow-smokes spiced lamb or chicken suspended inside a deep underground clay Tandoor pit over glowing embers while saffron rice catches every drop beneath!"
+  },
+  OMAN: {
+    id: 'chef_country_om', name: 'CHEF KHALFAN (OMAN)', topic: 'COUNTRY CHEF • SHUWA & OMANI HALWA', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
+    fact: "CHEF KHALFAN: Oman's celebratory masterpiece is Shuwa! Marinated goat or lamb wrapped in banana and palm leaves is slow-roasted for up to 48 hours inside a sealed underground sand oven, followed by saffron-cardamom Omani Halwa and Kahwa coffee!"
+  },
+
   // --- WEST EUROPE (8 COUNTRIES) ---
   UK: {
     id: 'chef_country_uk', name: 'CHEF GORDON (UK)', topic: 'COUNTRY CHEF • FISH AND CHIPS', x: 17, y: 5,
@@ -108,6 +151,48 @@ const COUNTRY_CHEF_NPCS = {
     id: 'chef_country_be', name: 'CHEF BENOIT (BELGIUM)', topic: 'COUNTRY CHEF • MOULES-FRITES & CARBONADE', x: 16, y: 8,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
     fact: "CHEF BENOIT: Belgium's national dish is Moules-Frites! Fresh North Sea black mussels are steamed in white wine with shallots, celery, garlic, parsley, and butter, served alongside twice-fried Bintje potatoes cooked first at low heat and crisped at high heat!"
+  },
+
+  // --- NORTH EUROPE (8 COUNTRIES) ---
+  ICELAND: {
+    id: 'chef_country_is', name: 'CHEF SIGRÍÐUR (ICELAND)', topic: 'COUNTRY CHEF • PLOKKFISKUR & SKYR', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF SIGRÍÐUR: Iceland's cozy national dishes are Plokkfiskur and creamy Skyr! Plokkfiskur folds flaky North Atlantic cod and boiled potatoes into a warm nutmeg-onion white sauce served with sweet geothermal-baked rye bread (Rúgbrauð)!"
+  },
+  DENMARK: {
+    id: 'chef_country_dk', name: 'CHEF RENÉ (DENMARK)', topic: 'COUNTRY CHEF • SMØRREBRØD & ÆBLESKIVER', x: 17, y: 5,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF RENÉ: Denmark's beloved classics are Smørrebrød and warm Æbleskiver! Smørrebrød layers dense sourdough rye bread with butter, pickled herring, smoked salmon, crisp radishes, dill, and remoulade!"
+  },
+  NORWAY: {
+    id: 'chef_country_no', name: 'CHEF HENRIK (NORWAY)', topic: 'COUNTRY CHEF • FÅRIKÅL & BRUNOST', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF HENRIK: Norway's national dish is Fårikål alongside sweet caramelized Brunost (brown whey cheese)! Fårikål slow-simmers bone-in mutton and crisp green cabbage with whole black peppercorns and boiled potatoes!"
+  },
+  SWEDEN: {
+    id: 'chef_country_se', name: 'CHEF KARIN (SWEDEN)', topic: 'COUNTRY CHEF • KÖTTBULLAR & KANELBULLAR', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
+    fact: "CHEF KARIN: Sweden's cozy Fika & dinner icons are Köttbullar (Swedish meatballs with creamy gravy, mashed potatoes, and tart lingonberry jam) and cardamom-spiced Kanelbullar cinnamon buns!"
+  },
+  FINLAND: {
+    id: 'chef_country_fi', name: 'CHEF AINO (FINLAND)', topic: 'COUNTRY CHEF • LOHIKEITTO & KARJALANPIIRAKKA', x: 18, y: 11,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF AINO: Finland's winter comfort classics are Lohikeitto (creamy Nordic salmon soup with potatoes, leeks, allspice, and fresh dill) and crisp Karelian rye rice pies (Karjalanpiirakka) topped with egg butter!"
+  },
+  ESTONIA: {
+    id: 'chef_country_ee', name: 'CHEF KADRI (ESTONIA)', topic: 'COUNTRY CHEF • KAMA & VERIVORST', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
+    fact: "CHEF KADRI: Estonia's traditional flavors are roasted-grain Kama whipped into tangy kefir with wild bilberries, hearty dark rye bread (Leib), and winter barley-and-marjoram sausages with lingonberries!"
+  },
+  LATVIA: {
+    id: 'chef_country_lv', name: 'CHEF MĀRTIŅŠ (LATVIA)', topic: 'COUNTRY CHEF • PELĒKIE ZIRŅI & RUPJMAIZE', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
+    fact: "CHEF MĀRTIŅŠ: Latvia's beloved traditional feast is Pelēkie Zirņi ar Speķi (hearty grey peas simmered with smoked bacon and caramelized onions) paired with dense scalded rye bread (Rupjmaize)!"
+  },
+  LITHUANIA: {
+    id: 'chef_country_lt', name: 'CHEF ONA (LITHUANIA)', topic: 'COUNTRY CHEF • CEPELINAI & ŠALTIBARŠČIAI', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF ONA: Lithuania's iconic dishes are Cepelinai (zeppelin-shaped grated potato dumplings stuffed with savory minced meat or curd cheese and topped with sour cream) and vibrant pink Šaltibarščiai cold beetroot-kefir soup!"
   },
 
   // --- NORTH AMERICA & CARIBBEAN (8 COUNTRIES) ---
@@ -152,209 +237,125 @@ const COUNTRY_CHEF_NPCS = {
     fact: "CHEF ESPERANZA: The Dominican Republic's daily pride is La Bandera Dominicana and Sancocho! La Bandera combines white rice, red kidney beans stewed with pumpkin (auyama), oregano, and cilantro, and braised chicken or beef, served with crispy twice-fried green plantains (Tostones)!"
   },
 
-  // --- OCEANIA (8 COUNTRIES) ---
-  AUSTRALIA: {
-    id: 'chef_country_au', name: 'CHEF BRUCE (AUSTRALIA)', topic: 'COUNTRY CHEF • MEAT PIE & LAMINGTONS', x: 17, y: 5,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
-    fact: "CHEF BRUCE: Australia's beloved classics are flaky Aussie Meat Pies and Lamingtons—airy sponge squares dipped in rich chocolate icing and rolled in desiccated coconut!"
-  },
-  NEW_ZEALAND: {
-    id: 'chef_country_nz', name: 'CHEF AROHA (NEW ZEALAND)', topic: 'COUNTRY CHEF • HĀNGĪ & PAVLOVA', x: 16, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
-    fact: "CHEF AROHA: Aotearoa's famous feasts are traditional Māori Hāngī earth-oven roasts and crisp-shelled Pavlova meringue topped with whipped cream and tangy kiwifruit!"
-  },
-  SAMOA: {
-    id: 'chef_country_ws', name: 'CHEF TUI (SAMOA)', topic: 'COUNTRY CHEF • OKA IʻA & PALUSAMI', x: 16, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
-    fact: "CHEF TUI: Samoa's signature island dish is Oka Iʻa—fresh raw Pacific tuna marinated in lime juice, creamy coconut milk, diced tomatoes, cucumber, and spring onions!"
-  },
-  FIJI: {
-    id: 'chef_country_fj', name: 'CHEF MERE (FIJI)', topic: 'COUNTRY CHEF • KOKODA & LOVO', x: 16, y: 8,
-    skinColor: '#a16236', hatColor: '#ffffff', shirtColor: '#cffafe', healsParty: true,
-    fact: "CHEF MERE: Fiji's cherished dish is Kokoda—fresh reef fish cured in citrus juice and folded into freshly pressed coconut cream (lolo) with chilies, shallots, and herbs!"
-  },
-  TUVALU: {
-    id: 'chef_country_tv', name: 'CHEF SIONE (TUVALU)', topic: 'COUNTRY CHEF • RAW FISH WITH RICE', x: 10, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-    fact: "CHEF SIONE: Right here on Funafuti Atoll, nothing beats fresh-caught raw Pacific fish served with warm steamed rice, coconut cream, and freshly squeezed lime!"
-  },
-  TONGA: {
-    id: 'chef_country_to', name: 'CHEF MELE (TONGA)', topic: 'COUNTRY CHEF • ʻOTA ʻIKA & LU PULU', x: 16, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
-    fact: "CHEF MELE: Tonga's comfort classic is Lu Pulu—tender corned beef, sweet onions, and rich coconut cream wrapped inside young taro leaves and slow-baked!"
-  },
-  VANUATU: {
-    id: 'chef_country_vu', name: 'CHEF KALO (VANUATU)', topic: 'COUNTRY CHEF • LAP LAP', x: 16, y: 8,
-    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
-    fact: "CHEF KALO: Vanuatu's national dish is Lap Lap—grated yam, taro, or banana paste folded with fresh coconut cream and island cabbage, wrapped in banana leaves and stone-baked!"
-  },
-  SOLOMON_ISLANDS: {
-    id: 'chef_country_sb', name: 'CHEF LINA (SOLOMON ISLANDS)', topic: 'COUNTRY CHEF • POI & CASSAVA PUDDING', x: 16, y: 8,
-    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#d1fae5', healsParty: true,
-    fact: "CHEF LINA: Across the Solomon Islands we serve fresh charcoal-grilled reef fish alongside warm cassava pudding and pounded taro drizzled with coconut cream!"
-  },
-
   // --- SOUTHERN AFRICA (8 COUNTRIES) ---
   SOUTH_AFRICA: {
-    id: 'chef_country_za', name: 'CHEF THABO (SOUTH AFRICA)', topic: 'COUNTRY CHEF • BOBOTIE & BILTONG', x: 17, y: 5,
-    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
-    fact: "CHEF THABO: South Africa's cherished comfort feast is Bobotie—fragrant Cape Malay spiced minced meat baked under a golden savory egg-and-milk custard with bay leaves and yellow turmeric rice!"
+    id: 'chef_country_za', name: 'CHEF ZANELE (SOUTH AFRICA)', topic: 'COUNTRY CHEF • BOBOTIE & BILTONG', x: 17, y: 5,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF ZANELE: South Africa's national dish is Cape Malay Bobotie! Spiced minced beef or lamb is simmered with curry powder, turmeric, ginger, garlic, onions, chutney, and raisins, topped with a savory custard of egg and milk and baked with bay leaves, served over yellow turmeric rice!"
   },
   LESOTHO: {
-    id: 'chef_country_ls', name: 'CHEF PALESA (LESOTHO)', topic: 'COUNTRY CHEF • PAPA & MOROHO', x: 16, y: 8,
-    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
-    fact: "CHEF PALESA: High in the Mountain Kingdom, we serve steaming Papa (stiff maize meal porridge) alongside sautéed wild Moroho greens and slow-braised highland oxtail stew!"
+    id: 'chef_country_ls', name: 'CHEF MPHO (LESOTHO)', topic: 'COUNTRY CHEF • PAPA LE MOROHO & OXTAIL', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
+    fact: "CHEF MPHO: Lesotho's mountain staple is Papa le Moroho with braised Oxtail! We cook white maize meal (Papa) until fluffy and serve it with braised leafy spinach/chard greens (Moroho) sautéed with onions, tomatoes, and garlic alongside slow-simmered oxtail stew!"
   },
   ESWATINI: {
-    id: 'chef_country_sz', name: 'CHEF SIPHO (ESWATINI)', topic: 'COUNTRY CHEF • SISHWALA & INCWANCWA', x: 16, y: 8,
-    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
-    fact: "CHEF SIPHO: Eswatini's traditional favorite is Sishwala—thick, hearty cornmeal served with tender stewed beef, roasted pumpkin leaves, and tangy fermented maize porridge (Incwancwa)!"
-  },
-  NAMIBIA: {
-    id: 'chef_country_na', name: 'CHEF SELMA (NAMIBIA)', topic: 'COUNTRY CHEF • KAPANA & OSHIFIMA', x: 16, y: 8,
-    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
-    fact: "CHEF SELMA: Namibia's lively street-food icon is Kapana—open-flame grilled beef strips dusted in chili-spice salt, served hot with fresh tomato-onion salsa and warm vetkoek!"
+    id: 'chef_country_sz', name: 'CHEF SIPHO (ESWATINI)', topic: 'COUNTRY CHEF • SISHWALA & UMBIDVO', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
+    fact: "CHEF SIPHO: Eswatini's traditional dish is Sishwala with Umbidvo weMaswati! Sishwala is a thick porridge of maize meal and slow-simmered beef or goat, paired with pumpkin leaves (Umbidvo) cooked with finely ground roasted peanuts!"
   },
   BOTSWANA: {
-    id: 'chef_country_bw', name: 'CHEF LORATO (BOTSWANA)', topic: 'COUNTRY CHEF • SESWAA & BOGOBE', x: 17, y: 8,
+    id: 'chef_country_bw', name: 'CHEF LORATO (BOTSWANA)', topic: 'COUNTRY CHEF • SESWAA & SORGHUM BOGOBE', x: 16, y: 8,
     skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-    fact: "CHEF LORATO: Botswana's beloved national dish is Seswaa! Slow-simmered beef is pounded tender in a cast-iron three-legged pot with just salt and served over hearty sorghum Bogobe!"
+    fact: "CHEF LORATO: Botswana's national dish is Seswaa! Beef or goat meat on the bone is boiled in a three-legged cast-iron pot with just water, onion, bay leaf, and salt until tender, then pounded with a wooden pestle until shredded and served over fermented sorghum porridge (Ting)!"
+  },
+  NAMIBIA: {
+    id: 'chef_country_na', name: 'CHEF TJENGO (NAMIBIA)', topic: 'COUNTRY CHEF • KAPANA & OSHIFIMA', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
+    fact: "CHEF TJENGO: Namibia's famous street dish is Kapana! Freshly cut strips of beef are grilled over hot open coals, dipped into spicy chili-onion-salt seasoning powder, and served with a salsa of diced tomatoes, onions, chili, and vinegar alongside pearl millet porridge (Oshifima)!"
   },
   ZIMBABWE: {
-    id: 'chef_country_zw', name: 'CHEF TENDAI (ZIMBABWE)', topic: 'COUNTRY CHEF • SADZA & NYAMA', x: 16, y: 8,
+    id: 'chef_country_zw', name: 'CHEF RUVIMBO (ZIMBABWE)', topic: 'COUNTRY CHEF • SADZA NE NYAMA & DOVI', x: 16, y: 8,
     skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
-    fact: "CHEF TENDAI: Zimbabwe's daily staple is steaming Sadza (thick white cornmeal) paired with savory braised Nyama (beef stew), tomatoes, onions, and crisp covo greens!"
+    fact: "CHEF RUVIMBO: Zimbabwe's beloved dish is Sadza ne Nyama with Peanut Butter Stew (Dovi)! White cornmeal Sadza is served with chicken or beef braised in roasted peanut butter paste, tomatoes, onions, garlic, and collard greens (Covo)!"
   },
   ZAMBIA: {
-    id: 'chef_country_zm', name: 'CHEF CHANDA (ZAMBIA)', topic: 'COUNTRY CHEF • NSHIMA & IFISASHI', x: 16, y: 8,
-    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#d1fae5', healsParty: true,
-    fact: "CHEF CHANDA: Along the Zambezi we gather for Nshima and Ifisashi—leafy greens simmered in a velvety roasted peanut sauce with ripe tomatoes and grilled bream!"
+    id: 'chef_country_zm', name: 'CHEF MUTALE (ZAMBIA)', topic: 'COUNTRY CHEF • NSHIMA & IFISASHI', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ccfbf1', healsParty: true,
+    fact: "CHEF MUTALE: Zambia's essential meal is Nshima with Ifisashi and Kapenta! Nshima (pounded white maize meal) is eaten with Ifisashi—pumpkin leaves and spinach simmered in pounded raw peanuts, tomatoes, and onions—alongside crispy pan-fried Lake Tanganyika sardines (Kapenta)!"
   },
   MOZAMBIQUE: {
-    id: 'chef_country_mz', name: 'CHEF AMINA (MOZAMBIQUE)', topic: 'COUNTRY CHEF • PERI-PERI PRAWNS & MATAPA', x: 16, y: 8,
-    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
-    fact: "CHEF AMINA: Mozambique's coastal pride is fiery Peri-Peri Grilled Prawns marinated in bird's-eye chili, garlic, and lemon, served alongside creamy cassava-leaf and coconut Matapa!"
+    id: 'chef_country_mz', name: 'CHEF FATIMA (MOZAMBIQUE)', topic: 'COUNTRY CHEF • MATAPA & PERI-PERI PRAWNS', x: 16, y: 8,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF FATIMA: Mozambique's signature dishes are Matapa and Grilled Peri-Peri Prawns! Matapa slow-cooks young cassava leaves with garlic, onion, fresh coconut milk, cashew nuts, and crab or shrimp; while Queen Prawns are basted in bird's-eye chili (Peri-Peri), lemon juice, garlic, and olive oil!"
+  },
+
+  // --- OCEANIA (8 COUNTRIES) ---
+  AUSTRALIA: {
+    id: 'chef_country_au', name: 'CHEF KYLIE (AUSTRALIA)', topic: 'COUNTRY CHEF • MEAT PIE & LAMINGTON', x: 11, y: 7,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF KYLIE: Australia's iconic dishes are the Aussie Meat Pie and Lamington! Our flaky shortcrust and puff pastry pie is filled with minced beef, rich onion-and-beef gravy, Worcestershire sauce, and black pepper; Lamingtons dip sponge cake in chocolate icing and desiccated coconut!"
+  },
+  NEW_ZEALAND: {
+    id: 'chef_country_nz', name: 'CHEF HEMI (NEW ZEALAND)', topic: 'COUNTRY CHEF • MAORI HANGI & PAVLOVA', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF HEMI: New Zealand's traditional feast is the Maori Hangi and Pavlova! In a Hangi earth oven, baskets of lamb, pork, chicken, kumara (sweet potato), taro, and pumpkin are steamed underground over volcanic stones; Pavlova bakes whipped egg-white meringue topped with whipped cream and kiwifruit!"
+  },
+  TUVALU: {
+    id: 'chef_country_tv', name: 'CHEF MELE (TUVALU)', topic: 'COUNTRY CHEF • RAW FISH WITH RICE & TUNA PALUSAMI', x: 14, y: 11,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF MELE: Right here on Funafuti Atoll, our island favorites are fresh Raw Fish with Rice, Pulaka (swamp taro), and Tuna Palusami! We serve fresh-caught Pacific fish over warm rice with coconut cream and lime, or bake yellowfin tuna and giant swamp taro corms wrapped in taro leaves with thick pressed coconut cream and sea salt!"
+  },
+  SAMOA: {
+    id: 'chef_country_ws', name: 'CHEF TAVITA (SAMOA)', topic: 'COUNTRY CHEF • OKA I\'A & PALUSAMI', x: 15, y: 11,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#ccfbf1', healsParty: true,
+    fact: "CHEF TAVITA: Samoa's signature dish is Oka I'a with Umu-baked Palusami! Fresh cubed yellowfin tuna is marinated in lime juice and tossed with fresh coconut cream, diced cucumber, tomatoes, onions, and chili!"
+  },
+  FIJI: {
+    id: 'chef_country_fj', name: 'CHEF SERU (FIJI)', topic: 'COUNTRY CHEF • FIJIAN KOKODA & LOVO', x: 15, y: 11,
+    skinColor: '#784212', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF SERU: Fiji's national dish is Kokoda served in a half coconut shell! We cure diced Mahi-Mahi or Spanish Mackerel (Walu) in fresh lime and lemon juice, then fold in rich miti (thick coconut cream), diced tomatoes, spring onions, red chilies, and sea salt!"
+  },
+  TONGA: {
+    id: 'chef_country_to', name: 'CHEF SALOTE (TONGA)', topic: 'COUNTRY CHEF • LU PULU & OTA IKA', x: 15, y: 11,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF SALOTE: Tonga's beloved feast is Lu Pulu baked in an Umu! Corned beef, diced onions, tomatoes, and rich coconut cream are wrapped inside tender young taro leaves (Lu) and banana leaves, then slow-baked over hot volcanic rocks!"
+  },
+  VANUATU: {
+    id: 'chef_country_vu', name: 'CHEF KALTACK (VANUATU)', topic: 'COUNTRY CHEF • VANUATU LAP LAP', x: 15, y: 11,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
+    fact: "CHEF KALTACK: Vanuatu's national dish is Lap Lap! We grate fresh yam, taro, or manioc (cassava) into a paste, layer it with island cabbage (bele), fresh coconut cream, and pork, beef, or flying fox, wrap it in heliconia leaves, and bake it under hot volcanic stones!"
+  },
+  SOLOMON_ISLANDS: {
+    id: 'chef_country_sb', name: 'CHEF JOYCE (SOLOMON ISLANDS)', topic: 'COUNTRY CHEF • CASSAVA PUDDING & POI', x: 15, y: 11,
+    skinColor: '#5c3317', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF JOYCE: In the Solomon Islands, our signature dish is Cassava Pudding (Kakake) and Fish in Coconut Milk! Grated cassava root, taro, and ripe bananas are mixed with rich coconut cream and ngali nuts, wrapped in banana leaves, and baked in a stone Motu oven!"
   },
 
   // --- SOUTH AMERICA (7 COUNTRIES) ---
   ECUADOR: {
-    id: 'chef_country_ec', name: 'CHEF MATEO (ECUADOR)', topic: 'COUNTRY CHEF • CEVICHE & LOCRO DE PAPA', x: 17, y: 5,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
-    fact: "CHEF MATEO: Ecuador celebrates both coastal Shrimp Ceviche with crunchy toasted corn (Canchita) and Andean Locro de Papa—velvety potato-and-cheese soup topped with fresh avocado!"
+    id: 'chef_country_ec', name: 'CHEF RODRIGO (ECUADOR)', topic: 'COUNTRY CHEF • ENCEBOLLADO & LLAPINGACHOS', x: 17, y: 5,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
+    fact: "CHEF RODRIGO: Ecuador's national dish is Encebollado! We poach fresh albacore tuna in a broth of cassava root (yuca), tomatoes, cumin, and chili pepper, topped with lime-pickled red onions, cilantro, and crispy plantain chifles!"
   },
   PERU: {
-    id: 'chef_country_pe', name: 'CHEF GASTON (PERU)', topic: 'COUNTRY CHEF • CEVICHE & LOMO SALTADO', x: 16, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
-    fact: "CHEF GASTON: Peru's iconic dishes are lime-cured Pacific Ceviche with Aji Amarillo chili and sweet potato, alongside wok-seared Lomo Saltado blending Peruvian and Cantonese flavors!"
+    id: 'chef_country_pe', name: 'CHEF GASTON (PERU)', topic: 'COUNTRY CHEF • CEVICHE PERUANO & LOMO SALTADO', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF GASTON: Peru's world-famous dish is Ceviche Clasico! Cubes of fresh sea bass (Corvina) are cured in Leche de Tigre—freshly squeezed key lime juice, aji limo chili, garlic, and fish stock—tossed with julienned red onion and cilantro, and served with giant Andean corn (Choclo) and sweet potato (Camote)!"
   },
   BOLIVIA: {
-    id: 'chef_country_bo', name: 'CHEF VALERIA (BOLIVIA)', topic: 'COUNTRY CHEF • SALTEÑAS & PIQUE MACHO', x: 16, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
-    fact: "CHEF VALERIA: Bolivia's beloved morning treat is the golden Salteña—a sweet-crust baked empanada bursting with juicy spiced beef or chicken broth, potatoes, peas, and olives!"
+    id: 'chef_country_bo', name: 'CHEF KAMILA (BOLIVIA)', topic: 'COUNTRY CHEF • SALTENAS BOLIVIANAS', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF KAMILA: Bolivia's signature morning pastry is the Saltena! We fill braided sweet-savory dough with diced beef or chicken, potatoes, peas, hard-boiled egg, olives, raisins, and spicy aji sauce set in chilled gelatin—which melts into steaming juicy broth inside the oven!"
   },
   PARAGUAY: {
-    id: 'chef_country_py', name: 'CHEF SOFIA (PARAGUAY)', topic: 'COUNTRY CHEF • SOPA PARAGUAYA & CHIPA', x: 16, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-    fact: "CHEF SOFIA: Despite its name, Sopa Paraguaya is actually a rich, savory baked cornbread loaded with caramelized onions, eggs, milk, and melted Paraguay cheese alongside warm Chipa rings!"
+    id: 'chef_country_py', name: 'CHEF SOLEDAD (PARAGUAY)', topic: 'COUNTRY CHEF • SOPA PARAGUAYA & CHIPA', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF SOLEDAD: Paraguay's national dish is Sopa Paraguaya—the only 'soup' in the world that is a solid cornbread! We bake fine yellow cornmeal, sauteed onions, milk, eggs, butter, and generous chunks of Paraguayan cheese into a rich, savory cake alongside cassava-starch Chipa!"
   },
   CHILE: {
-    id: 'chef_country_cl', name: 'CHEF DIEGO (CHILE)', topic: 'COUNTRY CHEF • PASTEL DE CHOCLO & EMPANADA DE PINO', x: 16, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fce7f3', healsParty: true,
-    fact: "CHEF DIEGO: Chile's classic feast is Pastel de Choclo—a clay-dish casserole layering savory spiced beef, chicken, olives, and raisins under a sweet, golden-baked fresh sweetcorn crust!"
+    id: 'chef_country_cl', name: 'CHEF MATIAS (CHILE)', topic: 'COUNTRY CHEF • PASTEL DE CHOCLO & EMPANADAS', x: 16, y: 8,
+    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
+    fact: "CHEF MATIAS: Chile's signature comfort dish is Pastel de Choclo baked in a clay Paila bowl! A savory base of minced beef (Pino), onions, cumin, smoked paprika (Merquen), black olives, raisins, and hard-boiled egg is topped with sweet basil-infused ground corn puree and baked golden!"
   },
   ARGENTINA: {
-    id: 'chef_country_ar', name: 'CHEF LUCAS (ARGENTINA)', topic: 'COUNTRY CHEF • ASADO & CHIMICHURRI', x: 16, y: 8,
-    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
-    fact: "CHEF LUCAS: Argentina's prized gathering is the wood-fired Asado grill served with bright parsley-garlic-oregano Chimichurri, flaky empanadas, and sweet Dulce de Leche alfajores!"
+    id: 'chef_country_ar', name: 'CHEF FRANCIS (ARGENTINA)', topic: 'COUNTRY CHEF • ASADO CRIOLLO & CHIMICHURRI', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF FRANCIS: Argentina's culinary heart is the Asado Criollo! Grass-fed Pampas beef short ribs (Tira de Asado) and flank steak (Vacio) are slow-grilled over quebracho wood embers and served with Chimichurri—finely chopped flat-leaf parsley, garlic, oregano, chili flakes, olive oil, and red wine vinegar!"
   },
   URUGUAY: {
-    id: 'chef_country_uy', name: 'CHEF CAMILA (URUGUAY)', topic: 'COUNTRY CHEF • CHIVITO & CHAJÁ', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
-    fact: "CHEF CAMILA: Uruguay's signature sandwich is the mighty Chivito—tender grilled beef steak layered with melted mozzarella, ham, olives, fried egg, lettuce, and tomato on a toasted bun!"
-  },
-
-  // --- WEST ASIA FALLBACKS (SKIPPED AUTOMATICALLY IF INLINE CHEF ALREADY EXISTS IN asia2.js) ---
-  JORDAN: {
-    id: 'chef_country_jo', name: 'CHEF FADI (JORDAN)', topic: 'COUNTRY CHEF • MANSAF & KNAFEH', x: 16, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
-    fact: "CHEF FADI: Jordan's national feast is Mansaf—tender lamb slow-simmered in tangy Jameed fermented yogurt over saffron rice and flatbread!"
-  },
-  KUWAIT: {
-    id: 'chef_country_kw', name: 'CHEF DALAL (KUWAIT)', topic: 'COUNTRY CHEF • MUTABBAQ SAMAK & GERS OGAILI', x: 16, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#bae6fd', healsParty: true,
-    fact: "CHEF DALAL: Kuwait's beloved dish is Mutabbaq Samak—spiced silver pomfret served over aromatic basmati rice cooked in Gulf fish broth!"
-  },
-  BAHRAIN: {
-    id: 'chef_country_bh', name: 'CHEF HUDA (BAHRAIN)', topic: 'COUNTRY CHEF • MUHAMMAR & BAHRAINI HALWA', x: 16, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
-    fact: "CHEF HUDA: Bahrain's classic pairing is sweet date-molasses Muhammar rice served alongside spiced grilled Hammour fish!"
-  },
-  SAUDI_ARABIA: {
-    id: 'chef_country_sa', name: 'CHEF SULTAN (SAUDI ARABIA)', topic: 'COUNTRY CHEF • KABSA & JAREESH', x: 16, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
-    fact: "CHEF SULTAN: Saudi Arabia's signature dish is Kabsa—fragrant spiced rice simmered with black lime (Loomi), cardamom, cloves, and roasted meat!"
-  },
-  QATAR: {
-    id: 'chef_country_qa', name: 'CHEF KHALID (QATAR)', topic: 'COUNTRY CHEF • MAJBOOS & BALALEET', x: 16, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fce7f3', healsParty: true,
-    fact: "CHEF KHALID: Qatar's classic dishes are spiced Machboos and saffron-cardamom Balaleet vermicelli topped with a savory omelette!"
-  },
-  UAE: {
-    id: 'chef_country_ae', name: 'CHEF AMNA (UAE)', topic: 'COUNTRY CHEF • MACHBOOS & LUQAIMAT', x: 17, y: 8,
-    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
-    fact: "CHEF AMNA: Welcome to the Emirates! Enjoy Bezarr-spiced Emirati Machboos and crispy golden Luqaimat dumplings drizzled with date syrup!"
-  },
-  YEMEN: {
-    id: 'chef_country_ye', name: 'CHEF BILQIS (YEMEN)', topic: 'COUNTRY CHEF • MANDI & SALTAH', x: 16, y: 8,
-    skinColor: '#a16236', hatColor: '#ffffff', shirtColor: '#ffedd5', healsParty: true,
-    fact: "CHEF BILQIS: Yemen's famous feast is clay-pit smoked Mandi over saffron rice alongside bubbling fenugreek Saltah!"
-  },
-  OMAN: {
-    id: 'chef_country_om', name: 'CHEF KHALFAN (OMAN)', topic: 'COUNTRY CHEF • SHUWA & OMANI HALWA', x: 16, y: 8,
-    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
-    fact: "CHEF KHALFAN: Oman's celebratory masterpiece is Shuwa—spiced lamb wrapped in banana leaves and slow-roasted underground, served with Omani Halwa!"
-  },
-
-  // --- NORTH EUROPE FALLBACKS (SKIPPED AUTOMATICALLY IF INLINE CHEF ALREADY EXISTS IN europe2.js) ---
-  ICELAND: {
-    id: 'chef_country_is', name: 'CHEF SIGRÍÐUR (ICELAND)', topic: 'COUNTRY CHEF • PLOKKFISKUR & SKYR', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-    fact: "CHEF SIGRÍÐUR: Iceland's cozy classics are creamy cod Plokkfiskur with geothermal-baked rye bread and tangy Skyr!"
-  },
-  DENMARK: {
-    id: 'chef_country_dk', name: 'CHEF RENÉ (DENMARK)', topic: 'COUNTRY CHEF • SMØRREBRØD & ÆBLESKIVER', x: 17, y: 5,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
-    fact: "CHEF RENÉ: Denmark's beloved classics are open-faced sourdough Smørrebrød with herring or smoked salmon and warm Æbleskiver!"
-  },
-  NORWAY: {
-    id: 'chef_country_no', name: 'CHEF HENRIK (NORWAY)', topic: 'COUNTRY CHEF • FÅRIKÅL & BRUNOST', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-    fact: "CHEF HENRIK: Norway's national dish is peppercorn-simmered Fårikål alongside sweet caramelized brown whey cheese (Brunost)!"
-  },
-  SWEDEN: {
-    id: 'chef_country_se', name: 'CHEF KARIN (SWEDEN)', topic: 'COUNTRY CHEF • KÖTTBULLAR & KANELBULLAR', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
-    fact: "CHEF KARIN: Sweden's cozy Fika & dinner icons are Köttbullar meatballs with lingonberry jam and cardamom Kanelbullar cinnamon buns!"
-  },
-  FINLAND: {
-    id: 'chef_country_fi', name: 'CHEF AINO (FINLAND)', topic: 'COUNTRY CHEF • LOHIKEITTO & KARJALANPIIRAKKA', x: 18, y: 11,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
-    fact: "CHEF AINO: Finland's winter comfort classics are creamy dill Lohikeitto salmon soup and crisp Karelian rye rice pies!"
-  },
-  ESTONIA: {
-    id: 'chef_country_ee', name: 'CHEF KADRI (ESTONIA)', topic: 'COUNTRY CHEF • KAMA & VERIVORST', x: 16, y: 8,
+    id: 'chef_country_uy', name: 'CHEF MATEO (URUGUAY)', topic: 'COUNTRY CHEF • CHIVITO URUGUAYO & DULCE DE LECHE', x: 16, y: 8,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
-    fact: "CHEF KADRI: Estonia's traditional flavors are roasted-grain Kama with kefir and wild bilberries alongside hearty dark rye bread!"
-  },
-  LATVIA: {
-    id: 'chef_country_lv', name: 'CHEF MĀRTIŅŠ (LATVIA)', topic: 'COUNTRY CHEF • PELĒKIE ZIRŅI & RUPJMAIZE', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fecdd3', healsParty: true,
-    fact: "CHEF MĀRTIŅŠ: Latvia's beloved feast is grey peas with smoked bacon and caramelized onions paired with dense Rupjmaize rye bread!"
-  },
-  LITHUANIA: {
-    id: 'chef_country_lt', name: 'CHEF ONA (LITHUANIA)', topic: 'COUNTRY CHEF • CEPELINAI & ŠALTIBARŠČIAI', x: 16, y: 8,
-    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef08a', healsParty: true,
-    fact: "CHEF ONA: Lithuania's iconic dishes are Cepelinai potato dumplings and vibrant pink Šaltibarščiai cold beetroot-kefir soup!"
+    fact: "CHEF MATEO: Uruguay's national sandwich is the Chivito! Thinly sliced grilled beef tenderloin (Lomo) is stacked on a toasted bun with cured ham, bacon, melted mozzarella, a fried egg, tomatoes, lettuce, olives, and mayonnaise!"
   }
 };
 
@@ -705,12 +706,20 @@ const FUN_FACT_OVERWORLD_POKEMON_BY_MAP = {
  * - Protects Portals, Monuments + Entrance Mats, Exits, Fly Spawns & Walls
  * - Guarantees every NPC/Chef/Pokémon stands on its own clear tile
  ********************************************************************/
+function isCountryChefEntity(npc) {
+  if (!npc) return false;
+  const id = String(npc.id || '').toLowerCase();
+  const topic = String(npc.topic || '').toUpperCase();
+  return id.startsWith('chef_country_') || topic.includes('COUNTRY CHEF');
+}
+
 function isNpcChefEntity(npc) {
   if (!npc) return false;
+  if (isCountryChefEntity(npc)) return true;
   const id = String(npc.id || '').toLowerCase();
   const name = String(npc.name || '').toUpperCase();
   const topic = String(npc.topic || '').toUpperCase();
-  return id.startsWith('chef_') || name.includes('CHEF') || topic.includes('COUNTRY CHEF');
+  return id.startsWith('chef_') || name.includes('CHEF') || topic.includes('CHEF');
 }
 
 function isTileInsideReservedMonumentOrZone(mapKey, mapObj, col, row) {
@@ -883,8 +892,8 @@ function organizeAllWorldMapEntities() {
     if (!mapObj) return;
     if (!Array.isArray(mapObj.npcs)) mapObj.npcs = [];
     const chef = COUNTRY_CHEF_NPCS[mapKey];
-    const hasChefAlready = mapObj.npcs.some(n => n && (n.id === chef.id || isNpcChefEntity(n)));
-    if (!hasChefAlready) {
+    const hasCountryChefAlready = mapObj.npcs.some(n => n && (n.id === chef.id || isCountryChefEntity(n)));
+    if (!hasCountryChefAlready) {
       mapObj.npcs.push({ ...chef, healsParty: true });
     }
   });

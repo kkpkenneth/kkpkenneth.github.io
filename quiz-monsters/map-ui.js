@@ -971,6 +971,141 @@ const NORTH_EUROPE_MAP_GRID = [
   [null, 'LITHUANIA', 'LATVIA']
 ];
 
+const WORLD_MAP_REGION_TABS = [
+  { key: 'HABITAT',         btnId: 'tabHabitatMapBtn',        getLabel: () => `${(typeof OG_REGION_FULL_NAME !== 'undefined' ? OG_REGION_FULL_NAME : 'CHROMA ARCHIPELAGO')} (25)` },
+  { key: 'EAST_ASIA',       btnId: 'tabEastAsiaMapBtn',       getLabel: () => 'EAST ASIA (8)' },
+  { key: 'WEST_ASIA',       btnId: 'tabWestAsiaMapBtn',       getLabel: () => 'WEST ASIA (8)' },
+  { key: 'WEST_EUROPE',     btnId: 'tabWestEuropeMapBtn',     getLabel: () => 'WEST EUROPE (8)' },
+  { key: 'NORTH_EUROPE',    btnId: 'tabNorthEuropeMapBtn',    getLabel: () => 'NORTH EUROPE (8)' },
+  { key: 'NORTH_AMERICA',   btnId: 'tabNorthAmericaMapBtn',   getLabel: () => 'NORTH AMERICA (8)' },
+  { key: 'SOUTHERN_AFRICA', btnId: 'tabSouthernAfricaMapBtn', getLabel: () => 'AFRICA (8)' },
+  { key: 'OCEANIA',         btnId: 'tabOceaniaMapBtn',        getLabel: () => 'OCEANIA (8)' },
+  { key: 'SOUTH_AMERICA',   btnId: 'tabSouthAmericaMapBtn',   getLabel: () => 'SOUTH AMERICA (7)' },
+  { key: 'ANTARCTICA',      btnId: 'tabAntarcticaMapBtn',     getLabel: () => 'ANTARCTICA (5)' }
+];
+
+function getWorldRegionMapGrid(regionKey) {
+  if (regionKey === 'EAST_ASIA')       return (typeof EAST_ASIA_MAP_GRID !== 'undefined') ? EAST_ASIA_MAP_GRID : [];
+  if (regionKey === 'WEST_ASIA')       return WEST_ASIA_MAP_GRID;
+  if (regionKey === 'WEST_EUROPE')     return (typeof WEST_EUROPE_MAP_GRID !== 'undefined') ? WEST_EUROPE_MAP_GRID : [];
+  if (regionKey === 'NORTH_EUROPE')    return NORTH_EUROPE_MAP_GRID;
+  if (regionKey === 'NORTH_AMERICA')   return (typeof NORTH_AMERICA_MAP_GRID !== 'undefined') ? NORTH_AMERICA_MAP_GRID : [];
+  if (regionKey === 'SOUTHERN_AFRICA') return (typeof SOUTHERN_AFRICA_MAP_GRID !== 'undefined') ? SOUTHERN_AFRICA_MAP_GRID : [];
+  if (regionKey === 'OCEANIA')         return (typeof OCEANIA_MAP_GRID !== 'undefined') ? OCEANIA_MAP_GRID : [];
+  if (regionKey === 'SOUTH_AMERICA')   return (typeof SOUTH_AMERICA_MAP_GRID !== 'undefined') ? SOUTH_AMERICA_MAP_GRID : [];
+  if (regionKey === 'ANTARCTICA')      return (typeof ANTARCTICA_MAP_GRID !== 'undefined') ? ANTARCTICA_MAP_GRID : [];
+  return (typeof GRAND_MAP_5X5_GRID !== 'undefined') ? GRAND_MAP_5X5_GRID : [];
+}
+
+function getWorldRegionCompletionStatus(regionKey) {
+  if (typeof WORLD_MAPS === 'undefined' || !state || !Array.isArray(state.dex)) {
+    return { tier: 'NONE', html: '', caught: 0, total: 0 };
+  }
+  const matrix = getWorldRegionMapGrid(regionKey);
+  const mapIds = [];
+  matrix.forEach(row => {
+    if (!Array.isArray(row)) return;
+    row.forEach(id => { if (id) mapIds.push(id); });
+  });
+
+  const caughtIds = new Set(state.dex.map(p => (p.id || '').toLowerCase()));
+  const nonLegendaries = new Set();
+  const legendaries = new Set();
+  const checkHatchOnly = (id) => (typeof isHatchOnlyBabyId === 'function') && isHatchOnlyBabyId(id);
+  const checkIsLeg = (id) => (typeof isLegendarySpeciesId === 'function') && isLegendarySpeciesId(id);
+  const getCanonId = (ent) => (typeof getCanonicalLegendaryId === 'function')
+    ? getCanonicalLegendaryId(ent)
+    : String(ent.monsterId || ent.speciesId || ent.id || '').toLowerCase().replace(/^overworld_/, '');
+
+  mapIds.forEach(mapId => {
+    const mapObj = WORLD_MAPS[mapId];
+    if (!mapObj) return;
+    if (Array.isArray(mapObj.encounters)) {
+      mapObj.encounters.forEach(id => {
+        const clean = (id || '').toLowerCase();
+        if (!clean || checkHatchOnly(clean)) return;
+        if (checkIsLeg(clean)) legendaries.add(clean);
+        else nonLegendaries.add(clean);
+      });
+    }
+    if (Array.isArray(mapObj.waterEncounters)) {
+      mapObj.waterEncounters.forEach(id => {
+        const clean = (id || '').toLowerCase();
+        if (!clean || checkHatchOnly(clean)) return;
+        if (checkIsLeg(clean)) legendaries.add(clean);
+        else nonLegendaries.add(clean);
+      });
+    }
+    if (Array.isArray(mapObj.npcs)) {
+      mapObj.npcs.forEach(npc => {
+        if (npc && (npc.isMonster || npc.monsterId)) {
+          const monId = getCanonId(npc);
+          if (!monId || checkHatchOnly(monId)) return;
+          const isLeg = Boolean(npc.isLegendary || npc.isUltraBeast || npc.isParadox || checkIsLeg(monId));
+          if (isLeg) legendaries.add(monId);
+          else nonLegendaries.add(monId);
+        }
+      });
+    }
+    if (Array.isArray(mapObj.pokeNpcs)) {
+      mapObj.pokeNpcs.forEach(p => {
+        if (!p) return;
+        const monId = getCanonId(p);
+        if (!monId || checkHatchOnly(monId)) return;
+        const isLeg = Boolean(p.isLegendary || p.isUltraBeast || p.isParadox || checkIsLeg(monId));
+        if (isLeg) legendaries.add(monId);
+        else nonLegendaries.add(monId);
+      });
+    }
+  });
+
+  const allIds = new Set([...nonLegendaries, ...legendaries]);
+  if (allIds.size === 0) return { tier: 'NONE', html: '', caught: 0, total: 0 };
+
+  const caughtCount = [...allIds].filter(id => caughtIds.has(id)).length;
+  const allCaught = caughtCount === allIds.size;
+  const allNonLegCaught = nonLegendaries.size > 0 && [...nonLegendaries].every(id => caughtIds.has(id));
+
+  if (allCaught) {
+    return {
+      tier: 'GOLD',
+      html: ' <span class="text-amber-300 font-bold drop-shadow-[1px_1px_0_#000]" title="All Pokemon in this region caught!">*</span>',
+      caught: caughtCount,
+      total: allIds.size
+    };
+  }
+  if (allNonLegCaught) {
+    return {
+      tier: 'SILVER',
+      html: ' <span class="text-slate-200 font-bold drop-shadow-[1px_1px_0_#000]" title="All non-legendary Pokemon in this region caught!">*</span>',
+      caught: caughtCount,
+      total: allIds.size
+    };
+  }
+  return { tier: 'NONE', html: '', caught: caughtCount, total: allIds.size };
+}
+window.getWorldRegionCompletionStatus = getWorldRegionCompletionStatus;
+
+function syncWorldMapRegionTabLabels() {
+  WORLD_MAP_REGION_TABS.forEach(tab => {
+    const btn = document.getElementById(tab.btnId);
+    if (!btn) return;
+    const baseLabel = tab.getLabel();
+    const comp = getWorldRegionCompletionStatus(tab.key);
+    btn.innerHTML = `${baseLabel}${comp.html}`;
+    if (comp.total > 0) {
+      const statusSuffix = comp.tier === 'GOLD'
+        ? ' — Region 100% Completed!'
+        : (comp.tier === 'SILVER' ? ' — All Non-Legendaries Caught!' : '');
+      btn.title = `${baseLabel}: ${comp.caught}/${comp.total} Pokemon caught${statusSuffix}`;
+    } else {
+      btn.title = baseLabel;
+    }
+  });
+}
+window.syncWorldMapRegionTabLabels = syncWorldMapRegionTabLabels;
+
+
 function renderGrandMapGridRegion(regionMode, mapModal) {
   applyOriginalRegionAreaNames();
   const grid = document.getElementById('worldMapRegionsGrid');
@@ -1035,6 +1170,8 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
       b.classList.remove('ring-2', 'ring-amber-300', 'brightness-110');
     }
   });
+
+  syncWorldMapRegionTabLabels();
 
   matrix.forEach((rowKeys, rIdx) => {
     rowKeys.forEach((mapKey, cIdx) => {
@@ -1287,6 +1424,7 @@ function openWorldMapModal() {
   };
 
   purgeDuplicateWorldMapTabs();
+  syncWorldMapRegionTabLabels();
 
   const tabsBarEl = document.getElementById('worldMapTabsBar');
   if (tabsBarEl && !tabsBarEl._dedupeObserved && typeof MutationObserver !== 'undefined') {

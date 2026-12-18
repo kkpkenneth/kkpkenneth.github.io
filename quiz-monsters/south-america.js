@@ -10,7 +10,7 @@ registerWorldMaps({
     subtitle: 'E: Sanctuary • S: Flats • 2x2 PORTAL: Beige Village',
     region: 'SOUTH_AMERICA',
     theme: { groundA: '#065f46', groundB: '#047857', path: '#fde047', grass: '#15803d', grassTip: '#86efac', tree: '#14532d', treeTop: '#22c55e', rock: '#475569', rockLight: '#cbd5e1', rockDark: '#1e293b' },
-    encounters: ['turtwig', 'torkoal', 'wingull', 'chatot', 'chewtle', 'wattrel', 'aipom', 'rowlet', 'litten', 'popplio'],
+    encounters: ['turtwig', 'torkoal', 'wingull', 'chatot', 'chewtle', 'wattrel', 'aipom', 'rowlet', 'litten', 'popplio', 'goomy'],
     rows: [
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",
       "T..++KK..PPPPPPPPPP..KK++..T",

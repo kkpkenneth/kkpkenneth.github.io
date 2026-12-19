@@ -19,7 +19,7 @@ function renderMapThumbnailDataURL(mapObj) {
     for (let c = 0; c < MAP_COLS; c++) {
       const ch = rowStr.charAt(c) || '.';
       let color = (c + r) % 2 === 0 ? (th.groundA || '#475569') : (th.groundB || '#334155');
-      if (ch === 'P' || ch === 'E' || ch === 'B') color = th.path || '#fde047';
+      if (ch === 'P' || ch === 'E' || ch === 'B' || ch === '≡' || ch === '║' || ch === '▀') color = th.path || '#fde047';
       else if (ch === '~') color = '#fbbf24';
       else if (ch === 'M') color = '#5c4033';
       else if (ch === 'G') color = th.grassTip || th.grass || '#22c55e';
@@ -46,8 +46,17 @@ function renderMapThumbnailDataURL(mapObj) {
       else if (ch === '¤' || ch === '«' || ch === 'ö') color = '#e11d48';
       else if (ch === '§' || ch === '¥' || ch === 'ø') color = '#38bdf8';
       else if (ch === '£' || ch === '»' || ch === 'ā' || ch === 'ž') color = '#f59e0b';
-      else if (ch === '¢' || ch === 'ä' || ch === 'õ') color = '#f8fafc';
-      else if (ch === 'æ' || ch === 'å') color = '#92400e';
+      else if (ch === '¢' || ch === 'ä' || ch === 'õ' || ch === 'Π' || ch === '†' || ch === '★' || ch === '▯') color = '#f8fafc';
+      else if (ch === '▲' || ch === '♣') color = '#94a3b8';
+      else if (ch === '♦') color = '#0284c7';
+      else if (ch === '◊') color = '#d97706';
+      else if (ch === '♠') color = '#dc2626';
+      else if (ch === 'æ' || ch === 'å' || ch === '⊢') color = '#92400e';
+      else if (ch === '⊞' || ch === '⊠') color = '#f8fafc';
+      else if (ch === '⊟') color = '#dc2626';
+      else if (ch === '⊡' || ch === '⊣') color = '#f59e0b';
+      else if (ch === '⊤') color = '#06b6d4';
+      else if (ch === '⊥') color = '#16a34a';
       else if (ch === 'T' || ch === 'C' || ch === 'j' || ch === 'l' || ch === 'p' || ch === '¶') color = th.treeTop || th.tree || '#14532d';
       else color = th.rockLight || th.rock || '#94a3b8';
 
@@ -981,7 +990,9 @@ const WORLD_MAP_REGION_TABS = [
   { key: 'SOUTHERN_AFRICA', btnId: 'tabSouthernAfricaMapBtn', getLabel: () => 'AFRICA (8)' },
   { key: 'OCEANIA',         btnId: 'tabOceaniaMapBtn',        getLabel: () => 'OCEANIA (8)' },
   { key: 'SOUTH_AMERICA',   btnId: 'tabSouthAmericaMapBtn',   getLabel: () => 'SOUTH AMERICA (7)' },
-  { key: 'ANTARCTICA',      btnId: 'tabAntarcticaMapBtn',     getLabel: () => 'ANTARCTICA (5)' }
+  { key: 'ANTARCTICA',      btnId: 'tabAntarcticaMapBtn',     getLabel: () => 'ANTARCTICA (5)' },
+  { key: 'MEDITERRANEAN',   btnId: 'tabMediterraneanMapBtn',  getLabel: () => 'MEDITERRANEAN (8)' },
+  { key: 'SOUTH_ASIA',      btnId: 'tabSouthAsiaMapBtn',      getLabel: () => 'SOUTH ASIA (8)' }
 ];
 
 function getWorldRegionMapGrid(regionKey) {
@@ -994,6 +1005,8 @@ function getWorldRegionMapGrid(regionKey) {
   if (regionKey === 'OCEANIA')         return (typeof OCEANIA_MAP_GRID !== 'undefined') ? OCEANIA_MAP_GRID : [];
   if (regionKey === 'SOUTH_AMERICA')   return (typeof SOUTH_AMERICA_MAP_GRID !== 'undefined') ? SOUTH_AMERICA_MAP_GRID : [];
   if (regionKey === 'ANTARCTICA')      return (typeof ANTARCTICA_MAP_GRID !== 'undefined') ? ANTARCTICA_MAP_GRID : [];
+  if (regionKey === 'MEDITERRANEAN')   return (typeof MEDITERRANEAN_MAP_GRID !== 'undefined') ? MEDITERRANEAN_MAP_GRID : [];
+  if (regionKey === 'SOUTH_ASIA')      return (typeof SOUTH_ASIA_MAP_GRID !== 'undefined') ? SOUTH_ASIA_MAP_GRID : [];
   return (typeof GRAND_MAP_5X5_GRID !== 'undefined') ? GRAND_MAP_5X5_GRID : [];
 }
 
@@ -1144,6 +1157,12 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
   } else if (regionMode === 'NORTH_EUROPE') {
     matrix = NORTH_EUROPE_MAP_GRID;
     colsCount = 3;
+  } else if (regionMode === 'MEDITERRANEAN') {
+    matrix = (typeof MEDITERRANEAN_MAP_GRID !== 'undefined') ? MEDITERRANEAN_MAP_GRID : [];
+    colsCount = 3;
+  } else if (regionMode === 'SOUTH_ASIA') {
+    matrix = (typeof SOUTH_ASIA_MAP_GRID !== 'undefined') ? SOUTH_ASIA_MAP_GRID : [];
+    colsCount = 3;
   }
 
   grid.className = `grid grid-cols-${colsCount} gap-2 bg-slate-900 p-2.5 sm:p-3 rounded-lg border-2 border-slate-950 min-w-[520px]`;
@@ -1159,7 +1178,9 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
     SOUTHERN_AFRICA: 'tabSouthernAfricaMapBtn',
     OCEANIA: 'tabOceaniaMapBtn',
     SOUTH_AMERICA: 'tabSouthAmericaMapBtn',
-    ANTARCTICA: 'tabAntarcticaMapBtn'
+    ANTARCTICA: 'tabAntarcticaMapBtn',
+    MEDITERRANEAN: 'tabMediterraneanMapBtn',
+    SOUTH_ASIA: 'tabSouthAsiaMapBtn'
   };
   Object.entries(tabIdByRegion).forEach(([rKey, btnId]) => {
     const b = document.getElementById(btnId);
@@ -1194,7 +1215,7 @@ function renderGrandMapGridRegion(regionMode, mapModal) {
         mapKey === 'UK' || mapKey === 'CANADA' ||
         mapKey === 'SOUTH_AFRICA' || mapKey === 'AUSTRALIA' ||
         mapKey === 'ECUADOR' || mapKey === 'PARADISE_BAY' ||
-        mapKey === 'UAE' || mapKey === 'DENMARK'
+        mapKey === 'UAE' || mapKey === 'DENMARK' || mapKey === 'ITALY' || mapKey === 'INDIA'
       );
       const isLockedPortalRegion = !isRegionUnlocked(targetRegion);
       const isIslandNation = (
@@ -1323,7 +1344,7 @@ function openWorldMapModal() {
       <div class="w-full max-w-4xl retro-box p-3 sm:p-5 flex flex-col gap-3 max-h-[90vh] overflow-y-auto">
         <div class="flex flex-wrap items-center justify-between border-b-2 border-slate-300 pb-2 gap-2">
           <div>
-            <h2 class="text-xs sm:text-sm font-bold text-slate-900">GRAND REGION MAP (10 WORLD REGIONS)</h2>
+            <h2 class="text-xs sm:text-sm font-bold text-slate-900">GRAND REGION MAP (12 WORLD REGIONS)</h2>
             <p id="mapModalStatusSubtitle" class="text-[8px] sm:text-[9px] text-slate-600 mt-0.5"></p>
           </div>
           <div id="worldMapTabsBar" class="flex flex-wrap items-center gap-1">
@@ -1337,6 +1358,8 @@ function openWorldMapModal() {
             <button id="tabOceaniaMapBtn" type="button" class="pixel-btn bg-cyan-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">OCEANIA (8)</button>
             <button id="tabSouthAmericaMapBtn" type="button" class="pixel-btn bg-lime-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">SOUTH AMERICA (7)</button>
             <button id="tabAntarcticaMapBtn" type="button" class="pixel-btn bg-slate-700 text-sky-200 text-[7px] sm:text-[8px] px-2 py-1 font-bold">ANTARCTICA (5)</button>
+            <button id="tabMediterraneanMapBtn" type="button" class="pixel-btn bg-teal-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">MEDITERRANEAN (8)</button>
+            <button id="tabSouthAsiaMapBtn" type="button" class="pixel-btn bg-amber-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">SOUTH ASIA (8)</button>
             <button id="closeWorldMapBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
           </div>
         </div>
@@ -1353,30 +1376,13 @@ function openWorldMapModal() {
     });
   }
 
-  const canFly = state.dex.length >= 30;
   const subtitleEl = document.getElementById('mapModalStatusSubtitle');
   if (subtitleEl) {
-    subtitleEl.textContent = `${canFly ? 'FLY: OPEN' : `FLY (${state.dex.length}/30)`} | DITTO: ${
-      isDaycareDittoUnlocked() ? 'OPEN' : `${state.dex.length}/40`
-    } | E.ASIA: ${
-      isRegionUnlocked('EAST_ASIA') ? 'OPEN' : `${state.dex.length}/50`
-    } | W.EUR: ${
-      isRegionUnlocked('WEST_EUROPE') ? 'OPEN' : `${state.dex.length}/60`
-    } | N.AM+SURF: ${
-      isRegionUnlocked('NORTH_AMERICA') ? 'OPEN' : `${state.dex.length}/70`
-    } | S.AFR: ${
-      isRegionUnlocked('SOUTHERN_AFRICA') ? 'OPEN' : `${state.dex.length}/80`
-    } | OCEAN: ${
-      isRegionUnlocked('OCEANIA') ? 'OPEN' : `${state.dex.length}/90`
-    } | S.AM: ${
-      isRegionUnlocked('SOUTH_AMERICA') ? 'OPEN' : `${state.dex.length}/100`
-    } | ANTARCTICA: ${
-      isRegionUnlocked('ANTARCTICA') ? 'OPEN' : `${state.dex.length}/110`
-    } | W.ASIA: ${
-      isRegionUnlocked('WEST_ASIA') ? 'OPEN' : `${state.dex.length}/120`
-    } | N.EUR: ${
-      isRegionUnlocked('NORTH_EUROPE') ? 'OPEN' : `${state.dex.length}/130`
-    }`;
+    if (typeof renderMilestoneBadgesBar === 'function') {
+      renderMilestoneBadgesBar(subtitleEl);
+    } else {
+      subtitleEl.textContent = '';
+    }
   }
 
   const tabHab  = document.getElementById('tabHabitatMapBtn');
@@ -1389,6 +1395,8 @@ function openWorldMapModal() {
   const tabAnt   = document.getElementById('tabAntarcticaMapBtn');
   const tabWAsia = document.getElementById('tabWestAsiaMapBtn');
   const tabNEuro = document.getElementById('tabNorthEuropeMapBtn');
+  const tabMed   = document.getElementById('tabMediterraneanMapBtn');
+  const tabSAsia = document.getElementById('tabSouthAsiaMapBtn');
   const startTab = getRegionOfMapId(state.currentMapId);
 
   if (tabHab)   tabHab.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('HABITAT', mapModal); };
@@ -1401,11 +1409,13 @@ function openWorldMapModal() {
   if (tabOcea)  tabOcea.onclick  = () => { sfx.blip(); renderGrandMapGridRegion('OCEANIA', mapModal); };
   if (tabSAm)   tabSAm.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('SOUTH_AMERICA', mapModal); };
   if (tabAnt)   tabAnt.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('ANTARCTICA', mapModal); };
+  if (tabMed)   tabMed.onclick   = () => { sfx.blip(); renderGrandMapGridRegion('MEDITERRANEAN', mapModal); };
+  if (tabSAsia) tabSAsia.onclick = () => { sfx.blip(); renderGrandMapGridRegion('SOUTH_ASIA', mapModal); };
 
   const ALLOWED_WORLD_MAP_TAB_IDS = new Set([
     'tabHabitatMapBtn', 'tabEastAsiaMapBtn', 'tabWestAsiaMapBtn', 'tabWestEuropeMapBtn',
     'tabNorthEuropeMapBtn', 'tabNorthAmericaMapBtn', 'tabSouthernAfricaMapBtn',
-    'tabOceaniaMapBtn', 'tabSouthAmericaMapBtn', 'tabAntarcticaMapBtn', 'closeWorldMapBtn'
+    'tabOceaniaMapBtn', 'tabSouthAmericaMapBtn', 'tabAntarcticaMapBtn', 'tabMediterraneanMapBtn', 'tabSouthAsiaMapBtn', 'closeWorldMapBtn'
   ]);
 
   const purgeDuplicateWorldMapTabs = () => {
@@ -1440,382 +1450,8 @@ function openWorldMapModal() {
   setTimeout(purgeDuplicateWorldMapTabs, 0);
   setTimeout(purgeDuplicateWorldMapTabs, 120);
 }
-/********************************************************************
- * DEX / PARTNER REGION TABS (KANTO -> PALDEA) + COMPLETION ASTERISKS
- * - Quick region filter tabs inside Overworld Dex & Battle Partner Switch
- * - Silver (*) = all non-legendary Pokemon in that region caught
- * - Gold (*)   = 100% of all Pokemon in that region caught
- ********************************************************************/
 
-const DEX_POKEMON_REGIONS = [
-  { id: 'ALL',    label: 'ALL',    min: 1,   max: 1025, color: 'bg-slate-700'   },
-  { id: 'KANTO',  label: 'KANTO',  min: 1,   max: 151,  color: 'bg-red-700'     },
-  { id: 'JOHTO',  label: 'JOHTO',  min: 152, max: 251,  color: 'bg-amber-700'   },
-  { id: 'HOENN',  label: 'HOENN',  min: 252, max: 386,  color: 'bg-emerald-700' },
-  { id: 'SINNOH', label: 'SINNOH', min: 387, max: 493,  color: 'bg-sky-700'     },
-  { id: 'UNOVA',  label: 'UNOVA',  min: 494, max: 649,  color: 'bg-indigo-700'  },
-  { id: 'KALOS',  label: 'KALOS',  min: 650, max: 721,  color: 'bg-purple-700'  },
-  { id: 'ALOLA',  label: 'ALOLA',  min: 722, max: 809,  color: 'bg-orange-700'  },
-  { id: 'GALAR',  label: 'GALAR',  min: 810, max: 898,  color: 'bg-rose-700'    },
-  { id: 'HISUI',  label: 'HISUI',  min: 899, max: 905,  color: 'bg-teal-700'    },
-  { id: 'PALDEA', label: 'PALDEA', min: 906, max: 1025, color: 'bg-fuchsia-700' }
-];
-
-let _dexRegionSpeciesLookup = null;
-
-function getSpeciesDexNumber(sp, fallbackIdx = 0) {
-  if (!sp) return 0;
-  const raw = Number(sp.pokedexNo ?? sp.dexNo ?? sp.number ?? sp.num);
-  if (Number.isFinite(raw) && raw > 0) return raw;
-  return fallbackIdx + 1;
-}
-
-function getDexRegionSpeciesLookup() {
-  if (_dexRegionSpeciesLookup || typeof MONSTER_SPECIES === 'undefined') {
-    return _dexRegionSpeciesLookup || { byName: new Map(), byId: new Map() };
-  }
-  const byName = new Map();
-  const byId = new Map();
-  MONSTER_SPECIES.forEach((sp, idx) => {
-    const no = getSpeciesDexNumber(sp, idx);
-    if (sp.id) byId.set(sp.id.toLowerCase(), no);
-    if (sp.name) byName.set(sp.name.toLowerCase(), no);
-  });
-  _dexRegionSpeciesLookup = { byName, byId };
-  return _dexRegionSpeciesLookup;
-}
-
-function getPokemonRegionCompletionStatus(regionId) {
-  if (typeof MONSTER_SPECIES === 'undefined' || !state || !Array.isArray(state.dex)) {
-    return { tier: 'NONE', html: '', caught: 0, total: 0 };
-  }
-  const reg = DEX_POKEMON_REGIONS.find(r => r.id === regionId) || DEX_POKEMON_REGIONS[0];
-  const caughtIds = new Set(state.dex.map(p => (p.id || '').toLowerCase()));
-  const nonLegendaries = [];
-  const legendaries = [];
-
-  MONSTER_SPECIES.forEach((sp, idx) => {
-    const no = getSpeciesDexNumber(sp, idx);
-    if (no < reg.min || no > reg.max) return;
-    const cleanId = (sp.id || '').toLowerCase();
-    if (!cleanId) return;
-    const isLeg = (typeof isLegendarySpeciesId === 'function') && isLegendarySpeciesId(cleanId);
-    if (isLeg) legendaries.push(cleanId);
-    else nonLegendaries.push(cleanId);
-  });
-
-  const allIds = nonLegendaries.concat(legendaries);
-  if (allIds.length === 0) {
-    return { tier: 'NONE', html: '', caught: 0, total: 0 };
-  }
-
-  const caughtCount = allIds.filter(id => caughtIds.has(id)).length;
-  const allCaught = caughtCount === allIds.length;
-  const allNonLegCaught = nonLegendaries.length > 0 && nonLegendaries.every(id => caughtIds.has(id));
-
-  if (allCaught) {
-    return {
-      tier: 'GOLD',
-      html: ` <span class="text-amber-300 font-bold drop-shadow-[1px_1px_0_#000]" title="All ${reg.label} Pokemon caught!">*</span>`,
-      caught: caughtCount,
-      total: allIds.length
-    };
-  }
-  if (allNonLegCaught) {
-    return {
-      tier: 'SILVER',
-      html: ` <span class="text-slate-200 font-bold drop-shadow-[1px_1px_0_#000]" title="All non-legendary ${reg.label} Pokemon caught!">*</span>`,
-      caught: caughtCount,
-      total: allIds.length
-    };
-  }
-  return { tier: 'NONE', html: '', caught: caughtCount, total: allIds.length };
-}
-
-window.getPokemonRegionCompletionStatus = getPokemonRegionCompletionStatus;
-
-function extractDexNumberFromCardEl(cardEl) {
-  if (!cardEl) return null;
-  const attrNo = Number(cardEl.dataset?.pokedexNo || cardEl.dataset?.dexNo || cardEl.getAttribute('data-pokedex-no'));
-  if (Number.isFinite(attrNo) && attrNo > 0) return attrNo;
-
-  const lookup = getDexRegionSpeciesLookup();
-  const attrId = (cardEl.dataset?.speciesId || cardEl.dataset?.monsterId || '').toLowerCase();
-  if (attrId && lookup.byId.has(attrId)) return lookup.byId.get(attrId);
-
-  const text = (cardEl.textContent || '').trim();
-  const hashMatch = text.match(/#\s*0*(\d{1,4})\b/) || text.match(/\bNO\.?\s*0*(\d{1,4})\b/i);
-  if (hashMatch) return parseInt(hashMatch[1], 10);
-
-  const lowerText = text.toLowerCase();
-  for (const [name, no] of lookup.byName.entries()) {
-    if (name.length >= 3 && lowerText.includes(name)) return no;
-  }
-  return null;
-}
-
-function applyDexRegionTabFilter(listElId, tabBarId) {
-  const listEl = document.getElementById(listElId);
-  if (!listEl) return;
-
-  const activeRegionId = (typeof state !== 'undefined' && state.dexRegionFilter)
-    ? state.dexRegionFilter
-    : 'ALL';
-  const reg = DEX_POKEMON_REGIONS.find(r => r.id === activeRegionId) || DEX_POKEMON_REGIONS[0];
-
-  const cards = Array.from(listEl.children);
-  let visibleCount = 0;
-
-  cards.forEach(card => {
-    if (card.dataset && card.dataset.dexEmptyNotice === '1') {
-      card.remove();
-      return;
-    }
-    if (reg.id === 'ALL') {
-      card.style.display = '';
-      visibleCount++;
-      return;
-    }
-    const dexNo = extractDexNumberFromCardEl(card);
-    const matches = (dexNo === null) || (dexNo >= reg.min && dexNo <= reg.max);
-    card.style.display = matches ? '' : 'none';
-    if (matches) visibleCount++;
-  });
-
-  if (cards.length > 0 && visibleCount === 0 && reg.id !== 'ALL') {
-    const notice = document.createElement('div');
-    notice.dataset.dexEmptyNotice = '1';
-    notice.className = 'col-span-full text-center text-[9px] sm:text-[10px] text-slate-500 py-4 font-bold';
-    notice.textContent = `No matching ${reg.label} Pokemon found.`;
-    listEl.appendChild(notice);
-  }
-
-  const tabBar = document.getElementById(tabBarId);
-  const summaryEl = tabBar ? tabBar.querySelector('[data-dex-region-summary="1"]') : null;
-  if (summaryEl) {
-    const comp = getPokemonRegionCompletionStatus(reg.id);
-    summaryEl.innerHTML = `${reg.label}:<br>${comp.caught}/${comp.total}${comp.html}`;
-  }
-}
-
-function runOriginalOverworldDexRenderForRegion(reg) {
-  if (typeof window._rawRenderOverworldDexCards !== 'function') return false;
-
-  if (!reg || reg.id === 'ALL' || typeof MONSTER_SPECIES === 'undefined' || !Array.isArray(MONSTER_SPECIES)) {
-    window._rawRenderOverworldDexCards();
-    return true;
-  }
-
-  const backup = MONSTER_SPECIES.slice();
-  const filtered = backup.filter((sp, idx) => {
-    const no = getSpeciesDexNumber(sp, idx);
-    return no >= reg.min && no <= reg.max;
-  });
-
-  MONSTER_SPECIES.length = 0;
-  MONSTER_SPECIES.push(...filtered);
-  try {
-    window._rawRenderOverworldDexCards();
-  } finally {
-    MONSTER_SPECIES.length = 0;
-    MONSTER_SPECIES.push(...backup);
-  }
-  return true;
-}
-
-function renderDexRegionTabsBar(listElId, tabBarId) {
-  if (listElId === 'dexGridContainer' || tabBarId === 'battleDexRegionTabs') {
-    const existingBattleBar = document.getElementById('battleDexRegionTabs');
-    if (existingBattleBar) existingBattleBar.remove();
-    const existingBattleShell = document.getElementById('battleDexRegionTabsWindowShell');
-    if (existingBattleShell) existingBattleShell.remove();
-    return;
-  }
-
-  const listEl = document.getElementById(listElId);
-  if (!listEl || !listEl.parentElement) return;
-
-  if (typeof state !== 'undefined' && !state.dexRegionFilter) {
-    state.dexRegionFilter = 'ALL';
-  }
-
-  // Anchor the vertical tab bar right outside the modal window, starting at its top-right corner
-  const modalBox = listEl.closest('.retro-box') || listEl.parentElement;
-  const hostParent = modalBox.parentElement || document.body;
-  const shellId = `${tabBarId}WindowShell`;
-  let shellEl = document.getElementById(shellId);
-  if (!shellEl) {
-    shellEl = document.createElement('div');
-    shellEl.id = shellId;
-    shellEl.className = 'relative flex items-start justify-center max-w-full';
-    hostParent.insertBefore(shellEl, modalBox);
-    shellEl.appendChild(modalBox);
-  }
-
-  let tabBar = document.getElementById(tabBarId);
-  if (!tabBar) {
-    tabBar = document.createElement('div');
-    tabBar.id = tabBarId;
-    tabBar.className = 'flex flex-col gap-1 shrink-0 w-24 sm:w-28 ml-2 z-50';
-    shellEl.appendChild(tabBar);
-  } else if (tabBar.parentElement !== shellEl) {
-    shellEl.appendChild(tabBar);
-  }
-
-  const activeId = (typeof state !== 'undefined' && state.dexRegionFilter)
-    ? state.dexRegionFilter
-    : 'ALL';
-  const activeComp = getPokemonRegionCompletionStatus(activeId);
-
-  tabBar.innerHTML = `
-    <div class="text-[7px] sm:text-[8px] font-bold text-slate-900 bg-slate-100 border-2 border-slate-950 rounded px-1.5 py-1 leading-tight shadow">
-      <div data-dex-region-summary="1">${activeId}:<br>${activeComp.caught}/${activeComp.total}${activeComp.html}</div>
-      <div class="text-[6px] text-slate-600 font-normal mt-0.5"> </div>
-    </div>
-    <div class="flex flex-col gap-1">
-      ${DEX_POKEMON_REGIONS.map(reg => {
-        const comp = getPokemonRegionCompletionStatus(reg.id);
-        if (reg.id !== 'ALL' && comp.total === 0) return '';
-        const isActive = activeId === reg.id;
-        return `
-          <button
-            type="button"
-            data-dex-region-id="${reg.id}"
-            class="pixel-btn ${reg.color} text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold text-left flex items-center justify-between w-full transition-transform shadow ${
-              isActive ? 'ring-2 ring-amber-300 translate-x-0.5' : 'opacity-85 hover:opacity-100'
-            }"
-            title="${reg.label} (#${String(reg.min).padStart(3, '0')}-#${String(reg.max).padStart(3, '0')}) — ${comp.caught}/${comp.total} caught"
-          >
-            <span>${reg.label}</span>
-            <span>${comp.html}</span>
-          </button>
-        `;
-      }).join('')}
-    </div>
-  `;
-
-  tabBar.querySelectorAll('button[data-dex-region-id]').forEach(btn => {
-    btn.addEventListener('click', () => {
-      if (typeof sfx !== 'undefined') sfx.blip();
-      const chosenId = btn.dataset.dexRegionId;
-      const chosenReg = DEX_POKEMON_REGIONS.find(r => r.id === chosenId) || DEX_POKEMON_REGIONS[0];
-      if (typeof state !== 'undefined') {
-        state.dexRegionFilter = chosenId;
-      }
-
-      if (listElId === 'overworldDexList') {
-        runOriginalOverworldDexRenderForRegion(chosenReg);
-        renderDexRegionTabsBar(listElId, tabBarId);
-      } else {
-        if (listElId === 'dexGridContainer' && typeof window._rawShowDexSwitchView === 'function') {
-          window._rawShowDexSwitchView();
-        }
-        renderDexRegionTabsBar(listElId, tabBarId);
-        applyDexRegionTabFilter(listElId, tabBarId);
-      }
-    });
-  });
-
-  if (listElId !== 'overworldDexList') {
-    applyDexRegionTabFilter(listElId, tabBarId);
-  }
-}
-
-window.renderDexRegionTabsBar = renderDexRegionTabsBar;
-window.applyDexRegionTabFilter = applyDexRegionTabFilter;
-
-(function attachDexRegionTabHooks() {
-  if (typeof window === 'undefined' || window._dexRegionTabHooksInstalled) return;
-  window._dexRegionTabHooksInstalled = true;
-
-  const syncOverworldDexTabs = () => {
-    renderDexRegionTabsBar('overworldDexList', 'overworldDexRegionTabs');
-  };
-
-
-  const installWrappers = () => {
-    if (typeof window.openOverworldDexModal === 'function' && !window.openOverworldDexModal._regionWrapped) {
-      const origOpen = window.openOverworldDexModal;
-      const wrappedOpen = function (...args) {
-        const res = origOpen.apply(this, args);
-        const activeId = (typeof state !== 'undefined' && state.dexRegionFilter) ? state.dexRegionFilter : 'ALL';
-        if (activeId !== 'ALL') {
-          const activeReg = DEX_POKEMON_REGIONS.find(r => r.id === activeId);
-          if (activeReg) runOriginalOverworldDexRenderForRegion(activeReg);
-        }
-        syncOverworldDexTabs();
-        return res;
-      };
-      wrappedOpen._regionWrapped = true;
-      window.openOverworldDexModal = wrappedOpen;
-    }
-
-    if (typeof window.renderOverworldDexCards === 'function' && !window.renderOverworldDexCards._regionWrapped) {
-      const origRender = window.renderOverworldDexCards;
-      window._rawRenderOverworldDexCards = origRender;
-      let inRegionRender = false;
-      const wrappedRender = function (...args) {
-        if (inRegionRender) return origRender.apply(this, args);
-        inRegionRender = true;
-        try {
-          const activeId = (typeof state !== 'undefined' && state.dexRegionFilter) ? state.dexRegionFilter : 'ALL';
-          const activeReg = DEX_POKEMON_REGIONS.find(r => r.id === activeId) || DEX_POKEMON_REGIONS[0];
-          if (activeReg.id !== 'ALL' && typeof MONSTER_SPECIES !== 'undefined' && Array.isArray(MONSTER_SPECIES)) {
-            const backup = MONSTER_SPECIES.slice();
-            const filtered = backup.filter((sp, idx) => {
-              const no = getSpeciesDexNumber(sp, idx);
-              return no >= activeReg.min && no <= activeReg.max;
-            });
-            MONSTER_SPECIES.length = 0;
-            MONSTER_SPECIES.push(...filtered);
-            try {
-              origRender.apply(this, args);
-            } finally {
-              MONSTER_SPECIES.length = 0;
-              MONSTER_SPECIES.push(...backup);
-            }
-          } else {
-            origRender.apply(this, args);
-          }
-        } finally {
-          inRegionRender = false;
-        }
-        syncOverworldDexTabs();
-      };
-      wrappedRender._regionWrapped = true;
-      window.renderOverworldDexCards = wrappedRender;
-    }
-
-
-
-    const owList = document.getElementById('overworldDexList');
-    if (owList && !owList._regionObserved && typeof MutationObserver !== 'undefined') {
-      owList._regionObserved = true;
-      let syncing = false;
-      const obs = new MutationObserver(() => {
-        if (syncing) return;
-        syncing = true;
-        try {
-          if (!document.getElementById('overworldDexRegionTabs')) {
-            renderDexRegionTabsBar('overworldDexList', 'overworldDexRegionTabs');
-          }
-        } finally {
-          syncing = false;
-        }
-      });
-      obs.observe(owList, { childList: true });
-    }
-
-
-  };
-
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', installWrappers);
-  } else {
-    installWrappers();
-  }
-  window.addEventListener('load', installWrappers);
-})();
+// Dex regional filter tabs (ALL -> PALDEA) & completion asterisks live in dex-ui.js
 
 // Ensure legacy region-specific popup hooks always route to the unified Grand Region Map UI
 window.openWestAsiaFlyModal = function() {

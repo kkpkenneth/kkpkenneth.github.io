@@ -103,8 +103,8 @@ function isStandardLegendaryNpc(npc) {
 
 function getRequiredDexForRegion(regionMode) {
   if (regionMode === 'HABITAT') return 0;
-  const idx = REGION_PORTAL_TIERS.findIndex(r => r.id === regionMode);
-  return idx !== -1 ? (50 + idx * 10) : 50;
+  const tier = REGION_PORTAL_TIERS.find(r => r.id === regionMode);
+  return tier ? tier.requiredDex : 50;
 }
 
 function isRegionUnlocked(regionMode) {
@@ -122,7 +122,7 @@ function isPortalUnlocked() {
 }
 
 function isSurfUnlocked() {
-  return isRegionUnlocked('NORTH_AMERICA');
+  return Boolean(state && Array.isArray(state.dex) && state.dex.length >= 80);
 }
 
 function getRegionOfMapId(mapId) {
@@ -135,10 +135,13 @@ function getRegionOfMapId(mapId) {
   if (ANTARCTICA_MAP_IDS.has(mapId)) return 'ANTARCTICA';
   if (typeof WEST_ASIA_MAP_IDS !== 'undefined' && WEST_ASIA_MAP_IDS.has(mapId)) return 'WEST_ASIA';
   if (typeof NORTH_EUROPE_MAP_IDS !== 'undefined' && NORTH_EUROPE_MAP_IDS.has(mapId)) return 'NORTH_EUROPE';
+  if (typeof MEDITERRANEAN_MAP_IDS !== 'undefined' && MEDITERRANEAN_MAP_IDS.has(mapId)) return 'MEDITERRANEAN';
+  if (typeof SOUTH_ASIA_MAP_IDS !== 'undefined' && SOUTH_ASIA_MAP_IDS.has(mapId)) return 'SOUTH_ASIA';
   return 'HABITAT';
 }
 
 function getNextUnlockedPortalHub(currentMapId) {
+  if (typeof registerMediterraneanRegion === 'function') registerMediterraneanRegion();
   const hubs = ['VILLAGE'];
   if (isRegionUnlocked('EAST_ASIA')) hubs.push('HONG_KONG');
   if (isRegionUnlocked('WEST_EUROPE')) hubs.push('UK');
@@ -149,6 +152,8 @@ function getNextUnlockedPortalHub(currentMapId) {
   if (isRegionUnlocked('ANTARCTICA')) hubs.push('PARADISE_BAY');
   if (isRegionUnlocked('WEST_ASIA')) hubs.push('UAE');
   if (isRegionUnlocked('NORTH_EUROPE')) hubs.push('DENMARK');
+  if (typeof WORLD_MAPS !== 'undefined' && WORLD_MAPS.ITALY) hubs.push('ITALY');
+  if (isRegionUnlocked('SOUTH_ASIA') && typeof WORLD_MAPS !== 'undefined' && WORLD_MAPS.INDIA) hubs.push('INDIA');
   const idx = hubs.indexOf(currentMapId);
   if (idx === -1) return 'VILLAGE';
   return hubs[(idx + 1) % hubs.length];
@@ -193,6 +198,13 @@ function getCurrentMap() {
   return WORLD_MAPS[state.currentMapId] || WORLD_MAPS.VILLAGE;
 }
 
+function checkColosseumTrigger(col, row) {
+  if (!window.state || state.currentMapId !== 'ITALY' || state.busy) return;
+  if (getTileAt(col, row) === 'C' && typeof window.openColosseumShowdown === 'function') {
+    state.busy = true;
+    window.openColosseumShowdown();
+  }
+}
 function getTileAt(col, row) {
   const mapObj = getCurrentMap();
   if (row < 0 || row >= MAP_ROWS || col < 0 || col >= MAP_COLS) return 'T';
@@ -303,6 +315,56 @@ function randomizeRespawningBossLocationsForCurrentMap() {
   });
 }
 
+function getTileElevation(tile) {
+  if (tile === '▀') return 1;
+  if (tile === '≡' || tile === '║') return 'STAIR';
+  return 0;
+}
+
+function isElevationTransitionBlocked(fromCol, fromRow, toCol, toRow) {
+  const fromTile = getTileAt(fromCol, fromRow);
+  const toTile = getTileAt(toCol, toRow);
+  const fromE = getTileElevation(fromTile);
+  const toE = getTileElevation(toTile);
+  const dx = toCol - fromCol;
+  const dy = toRow - fromRow;
+
+  // Cannot step directly between Ground (0) and Elevated Terrace (1) without stairs
+  if ((fromE === 0 && toE === 1) || (fromE === 1 && toE === 0)) return true;
+
+  // Enforce directional stair railings:
+  // Vertical stairs ('≡') connect North/South; Horizontal stairs ('║') connect East/West
+  if (toTile === '≡' && fromTile !== '≡' && dx !== 0) return true;
+  if (toTile === '║' && fromTile !== '║' && dy !== 0) return true;
+  if (fromTile === '≡' && toTile !== '≡' && dx !== 0) return true;
+  if (fromTile === '║' && toTile !== '║' && dy !== 0) return true;
+
+  return false;
+}
+
+function drawElevatedTerraceShadows(ctx) {
+  const mapObj = getCurrentMap();
+  if (!mapObj || !Array.isArray(mapObj.rows)) return;
+  const ts = (typeof TILE_SIZE !== 'undefined') ? TILE_SIZE : 32;
+  ctx.save();
+  ctx.fillStyle = 'rgba(15, 23, 42, 0.34)';
+  for (let r = 0; r < MAP_ROWS; r++) {
+    const rowStr = mapObj.rows[r] || '';
+    for (let c = 0; c < MAP_COLS; c++) {
+      if (rowStr.charAt(c) !== '▀') continue;
+      const below = (r + 1 < MAP_ROWS) ? (mapObj.rows[r + 1] || '').charAt(c) : '';
+      if (below !== '▀' && below !== '≡') {
+        ctx.fillRect(c * ts, (r + 1) * ts, ts, 6);
+      }
+      const right = (c + 1 < MAP_COLS) ? rowStr.charAt(c + 1) : '';
+      if (right !== '▀' && right !== '║') {
+        ctx.fillRect((c + 1) * ts, r * ts + 2, 4, ts - 2);
+      }
+    }
+  }
+  ctx.restore();
+}
+
 function isTileBlocked(col, row) {
   if (row < 0 || row >= MAP_ROWS || col < 0 || col >= MAP_COLS) return true;
   if (typeof isFightingDojoBlockedTile === 'function' && isFightingDojoBlockedTile(col, row)) return true;
@@ -312,7 +374,16 @@ function isTileBlocked(col, row) {
   if (typeof isChristmasTreeBlockedTile === 'function' && isChristmasTreeBlockedTile(col, row)) return true;
   if (typeof isBurjKhalifaBlockedTile === 'function' && isBurjKhalifaBlockedTile(col, row)) return true;
   if (typeof isFishingYachtBlockedTile === 'function' && isFishingYachtBlockedTile(col, row)) return true;
+  if (typeof isColosseumBlockedTile === 'function' && isColosseumBlockedTile(col, row)) return true;
+  if (typeof isTajMahalBlockedTile === 'function' && isTajMahalBlockedTile(col, row)) return true;
   if (getFloorItemAt(col, row)) return true;
+
+  if (typeof state !== 'undefined' && state && state.playerWorld) {
+    const pw = state.playerWorld;
+    if (Math.abs(col - pw.gridX) + Math.abs(row - pw.gridY) === 1) {
+      if (isElevationTransitionBlocked(pw.gridX, pw.gridY, col, row)) return true;
+    }
+  }
 
   const tile = getTileAt(col, row);
   if (tile === 'W' && isSurfUnlocked()) {
@@ -347,7 +418,9 @@ function getUnlockedPortalDestinations() {
     { mapId: 'SOUTH_AFRICA', label: 'Terracotta Mesa (Southern Africa)',  region: 'SOUTHERN_AFRICA', color: 'bg-amber-600' },
     { mapId: 'AUSTRALIA',    label: 'Cinnabar Outback (Oceania)',         region: 'OCEANIA',         color: 'bg-cyan-700' },
     { mapId: 'ECUADOR',      label: 'Chartreuse Haven (South America)',   region: 'SOUTH_AMERICA',   color: 'bg-lime-700' },
-    { mapId: 'PARADISE_BAY', label: 'Paradise Bay (Antarctica)',          region: 'ANTARCTICA',      color: 'bg-slate-700 text-sky-200' }
+    { mapId: 'PARADISE_BAY', label: 'Paradise Bay (Antarctica)',          region: 'ANTARCTICA',      color: 'bg-slate-700 text-sky-200' },
+    { mapId: 'ITALY',        label: 'Roman Forum (Mediterranean)',        region: 'MEDITERRANEAN',   color: 'bg-teal-700' },
+    { mapId: 'INDIA',        label: 'Saffron Palace (South Asia)',        region: 'SOUTH_ASIA',      color: 'bg-amber-700' }
   ];
   return hubs.filter(h => !h.region || isRegionUnlocked(h.region));
 }
@@ -434,7 +507,7 @@ window.openPortalDestinationModal = function() {
 
 function isPortalTileOnCurrentMap(col, row) {
   if (!state) return false;
-  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY', 'UAE', 'DENMARK']);
+  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY', 'UAE', 'DENMARK', 'ITALY', 'INDIA']);
   if (!portalHubs.has(state.currentMapId)) {
     _portalPickerWasOnTile = false;
     return false;
@@ -459,7 +532,7 @@ function isPortalTileOnCurrentMap(col, row) {
 
 function drawPortalOnCanvas(ctx, animTick) {
   if (!state) return;
-  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY', 'UAE', 'DENMARK']);
+  const portalHubs = new Set(['VILLAGE', 'HONG_KONG', 'UK', 'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY', 'UAE', 'DENMARK', 'ITALY', 'INDIA']);
   const showPortal = portalHubs.has(state.currentMapId) && !(state.currentMapId === 'VILLAGE' && !isPortalUnlocked());
 
   if (showPortal) {
@@ -486,6 +559,16 @@ function drawPortalOnCanvas(ctx, animTick) {
     ctx.fillRect(px + 24, py + 24, size - 48, size - 48);
 
     ctx.restore();
+  }
+
+  drawElevatedTerraceShadows(ctx);
+
+  if (typeof drawColosseumOnCanvas === 'function') {
+    drawColosseumOnCanvas(ctx, animTick);
+  }
+
+  if (typeof drawTajMahalOnCanvas === 'function') {
+    drawTajMahalOnCanvas(ctx, animTick);
   }
 
   if (typeof drawSpecialWeatherOverlayOnCanvas === 'function') {

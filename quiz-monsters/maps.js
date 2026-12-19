@@ -130,7 +130,29 @@ const ANTARCTICA_MAP_IDS = new Set([
   'PARADISE_BAY', 'DRAKE_ICEBERG', 'WEDDELL_PACK', 'ROSS_SHELF', 'VOSTOK_DOME'
 ]);
 
-// All 17 Island Nations (surrounded by water; accessible only after Surf is unlocked)
+// 9. Mediterranean 3x3 Grand Map (8 Countries)
+const MEDITERRANEAN_MAP_GRID = [
+  ['SWITZERLAND',  'AUSTRIA', 'CROATIA'],
+  ['VATICAN_CITY', 'ITALY',   'SAN_MARINO'],
+  [null,           'MALTA',   'CYPRUS']
+];
+
+const MEDITERRANEAN_MAP_IDS = new Set([
+  'ITALY', 'VATICAN_CITY', 'SAN_MARINO', 'MALTA', 'CYPRUS', 'AUSTRIA', 'SWITZERLAND', 'CROATIA'
+]);
+
+// 10. South Asia 3x3 Grand Map (8 Countries)
+const SOUTH_ASIA_MAP_GRID = [
+  ['PAKISTAN', 'NEPAL',      'BHUTAN'],
+  ['INDIA',    'BANGLADESH', 'MYANMAR'],
+  ['MALDIVES', 'SRI_LANKA',  null]
+];
+
+const SOUTH_ASIA_MAP_IDS = new Set([
+  'INDIA', 'PAKISTAN', 'NEPAL', 'BHUTAN', 'BANGLADESH', 'MYANMAR', 'MALDIVES', 'SRI_LANKA'
+]);
+
+// All 19 Island Nations (surrounded by water; accessible only after Surf is unlocked)
 const ISLAND_NATION_MAP_IDS = new Set([
   // East Asia
   'TAIWAN', 'JAPAN',
@@ -139,7 +161,11 @@ const ISLAND_NATION_MAP_IDS = new Set([
   // North America / Caribbean
   'BAHAMAS', 'CUBA', 'JAMAICA', 'HAITI', 'DOMINICAN_REPUBLIC',
   // Oceania
-  'AUSTRALIA', 'NEW_ZEALAND', 'TUVALU', 'SAMOA', 'FIJI', 'TONGA', 'VANUATU', 'SOLOMON_ISLANDS'
+  'AUSTRALIA', 'NEW_ZEALAND', 'TUVALU', 'SAMOA', 'FIJI', 'TONGA', 'VANUATU', 'SOLOMON_ISLANDS',
+  // Mediterranean
+  'MALTA', 'CYPRUS',
+  // South Asia
+  'MALDIVES', 'SRI_LANKA'
 ]);
 
 const ULTRA_BEAST_IDS = new Set([
@@ -224,17 +250,41 @@ const FALLBACK_AREA_META = {
   DRAKE_ICEBERG:      { name: 'Drake Passage',      bg: '#0369a1' },
   WEDDELL_PACK:       { name: 'Weddell Pack',       bg: '#0284c7' },
   ROSS_SHELF:         { name: 'Ross Shelf',         bg: '#0369a1' },
-  VOSTOK_DOME:        { name: 'Vostok Dome',        bg: '#0f172a' }
+  VOSTOK_DOME:        { name: 'Vostok Dome',        bg: '#0f172a' },
+
+  // Mediterranean
+  ITALY:              { name: 'Roman Forum',        bg: '#b45309' },
+  VATICAN_CITY:       { name: 'Marble Basilica',    bg: '#78716c' },
+  SAN_MARINO:         { name: 'Titano Towers',      bg: '#475569' },
+  MALTA:              { name: 'Valletta Cove',      bg: '#d97706' },
+  CYPRUS:             { name: 'Limassol Grove',     bg: '#0f766e' },
+  AUSTRIA:            { name: 'Alpine Symphony',    bg: '#15803d' },
+  SWITZERLAND:        { name: 'Glacier Pass',       bg: '#0284c7' },
+  CROATIA:            { name: 'Adriatic Coast',     bg: '#0891b2' },
+
+  // South Asia
+  INDIA:              { name: 'Saffron Palace',     bg: '#c2410c' },
+  PAKISTAN:           { name: 'Indus Bastion',      bg: '#047857' },
+  NEPAL:              { name: 'Everest Ridge',      bg: '#1d4ed8' },
+  BHUTAN:             { name: 'Thunder Dragon',     bg: '#d97706' },
+  BANGLADESH:         { name: 'Bengal Delta',       bg: '#15803d' },
+  MYANMAR:            { name: 'Golden Bagan',       bg: '#b45309' },
+  MALDIVES:           { name: 'Coral Atolls',       bg: '#0284c7' },
+  SRI_LANKA:          { name: 'Ceylon Mist',        bg: '#0f766e' }
 };
 
 const REGION_PORTAL_TIERS = [
   { id: 'EAST_ASIA',       name: 'EAST ASIA REGION',       hubMap: 'HONG_KONG',   requiredDex: 50 },
   { id: 'WEST_EUROPE',     name: 'WEST EUROPE REGION',     hubMap: 'UK',          requiredDex: 60 },
   { id: 'NORTH_AMERICA',   name: 'NORTH AMERICA REGION',   hubMap: 'CANADA',      requiredDex: 70 },
-  { id: 'SOUTHERN_AFRICA', name: 'SOUTHERN AFRICA REGION', hubMap: 'SOUTH_AFRICA',requiredDex: 80 },
-  { id: 'OCEANIA',         name: 'OCEANIA REGION',         hubMap: 'AUSTRALIA',   requiredDex: 90 },
-  { id: 'SOUTH_AMERICA',   name: 'SOUTH AMERICA REGION',   hubMap: 'ECUADOR',     requiredDex: 100 },
-  { id: 'ANTARCTICA',      name: 'ANTARCTICA REGION',      hubMap: 'PARADISE_BAY',requiredDex: 110 }
+  { id: 'SOUTHERN_AFRICA', name: 'SOUTHERN AFRICA REGION', hubMap: 'SOUTH_AFRICA',requiredDex: 90 },
+  { id: 'OCEANIA',         name: 'OCEANIA REGION',         hubMap: 'AUSTRALIA',   requiredDex: 100 },
+  { id: 'SOUTH_AMERICA',   name: 'SOUTH AMERICA REGION',   hubMap: 'ECUADOR',     requiredDex: 110 },
+  { id: 'ANTARCTICA',      name: 'ANTARCTICA REGION',      hubMap: 'PARADISE_BAY',requiredDex: 120 },
+  { id: 'WEST_ASIA',       name: 'WEST ASIA REGION',       hubMap: 'UAE',         requiredDex: 130 },
+  { id: 'NORTH_EUROPE',    name: 'NORTH EUROPE REGION',    hubMap: 'DENMARK',     requiredDex: 140 },
+  { id: 'MEDITERRANEAN',   name: 'MEDITERRANEAN REGION',   hubMap: 'ITALY',       requiredDex: 150 },
+  { id: 'SOUTH_ASIA',      name: 'SOUTH ASIA REGION',      hubMap: 'INDIA',       requiredDex: 160 }
 ];
 
 const LEGENDARY_MONSTER_IDS = new Set([

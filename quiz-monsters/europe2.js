@@ -601,7 +601,7 @@ registerWorldMaps({
     subtitle: 'E: Amber Coast • CURONIAN SPIT DUNES & OAK FORESTS',
     region: 'NORTH_EUROPE',
     theme: { groundA: '#3f6212', groundB: '#365314', path: '#fde047', grass: '#15803d', grassTip: '#4ade80', tree: '#14532d', treeTop: '#84cc16', rock: '#78350f', rockLight: '#fde68a', rockDark: '#451a03' },
-    encounters: ['phantump', 'trevenant', 'deerling', 'passimian', 'sudowoodo', 'sunflora'],
+    encounters: ['phantump', 'deerling', 'passimian', 'sudowoodo', 'sunflora'],
     waterEncounters: ['ducklett', 'wooper', 'poliwag', 'buizel'],
     rows: [
       "TTTTTTTTTTTTTTTTTTTTTTTTTTTT",

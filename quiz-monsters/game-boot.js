@@ -1,6 +1,6 @@
 /********************************************************************
  * game-boot.js
- * Core Game State, Save/Load Engine, Area Hint Modal & Boot Loop
+ * Core Game State, Save/Load Engine & Boot Loop (Dex/Roster UI in dex-ui.js)
  ********************************************************************/
 
 if (!window.SAVE_STORAGE_KEY) {
@@ -129,7 +129,6 @@ if (!window.SAVE_STORAGE_KEY) {
 
     function findSpeciesObject(speciesOrId) {
       if (typeof MONSTER_SPECIES === 'undefined' || !speciesOrId) return null;
-      removeNonVillagePokemonCenters();
       ensureSpeciesLookupMaps();
       if (typeof speciesOrId === 'string') {
         const clean = speciesOrId.toLowerCase().replace(/^overworld_/, '');
@@ -307,130 +306,6 @@ if (!window.SAVE_STORAGE_KEY) {
           }
         }, 1250);
       };
-    }
-
-    /********************************************************************
-     * VISUAL POKEMON ROSTER MODAL (ALL / CAUGHT / MISSING)
-     ********************************************************************/
-    let _rosterFilterMode = 'ALL'; // 'ALL' | 'CAUGHT' | 'MISSING'
-
-    function renderPokemonRosterModal() {
-      const grid = document.getElementById('rosterSpriteGrid');
-      const statsEl = document.getElementById('rosterStatsText');
-      const titleEl = document.getElementById('rosterAreaTitle');
-      if (!grid || typeof MONSTER_SPECIES === 'undefined') return;
-
-      const mapObj = (typeof getCurrentMap === 'function')
-        ? getCurrentMap()
-        : (typeof WORLD_MAPS !== 'undefined' ? WORLD_MAPS[window.state.currentMapId] : null);
-
-      const areaName = mapObj ? mapObj.name.replace(/\s*\([^)]*\)\s*/g, '').toUpperCase() : 'CURRENT AREA';
-      if (titleEl) titleEl.textContent = `AREA HINT: ${areaName}`;
-
-      // Collect unique Pokémon in the current area (wild encounters + surf water encounters + overworld NPCs)
-      const areaEntries = new Map();
-      if (mapObj) {
-        if (Array.isArray(mapObj.encounters)) {
-          mapObj.encounters.forEach(id => {
-            const key = (id || '').toLowerCase();
-            if (key && !areaEntries.has(key)) areaEntries.set(key, 'WILD');
-          });
-        }
-        if (Array.isArray(mapObj.waterEncounters)) {
-          mapObj.waterEncounters.forEach(id => {
-            const key = (id || '').toLowerCase();
-            if (key && !areaEntries.has(key)) areaEntries.set(key, 'SURF');
-          });
-        }
-        if (Array.isArray(mapObj.npcs)) {
-          mapObj.npcs.forEach(npc => {
-            if ((npc.isMonster || npc.monsterId) && (npc.isLegendary || npc.isUltraBeast || npc.isParadox)) {
-              const key = (npc.monsterId || npc.id || '').toLowerCase().replace(/^overworld_/, '');
-              if (key) areaEntries.set(key, 'OVERWORLD');
-            }
-          });
-        }
-      }
-
-      const areaSpecies = [];
-      areaEntries.forEach((sourceTag, key) => {
-        const sp = findSpeciesObject(key);
-        if (sp && sp.id.toLowerCase() === key) {
-          areaSpecies.push({ sp, sourceTag });
-        }
-      });
-
-      const caughtSet = new Set((window.state.dex || []).map(m => (m.id || '').toLowerCase()));
-      const total = areaSpecies.length;
-      const caughtCount = areaSpecies.filter(item => caughtSet.has(item.sp.id.toLowerCase())).length;
-
-      if (statsEl) {
-        statsEl.textContent = `CAUGHT: ${caughtCount}/${total} | MISSING: ${total - caughtCount}`;
-      }
-
-      const btnAll = document.getElementById('rosterFilterAllBtn');
-      const btnCaught = document.getElementById('rosterFilterCaughtBtn');
-      const btnMissing = document.getElementById('rosterFilterMissingBtn');
-      if (btnAll) btnAll.className = `pixel-btn text-[8px] px-2.5 py-1 font-bold ${_rosterFilterMode === 'ALL' ? 'bg-indigo-600 text-white' : 'bg-slate-700 text-slate-200'}`;
-      if (btnCaught) btnCaught.className = `pixel-btn text-[8px] px-2.5 py-1 font-bold ${_rosterFilterMode === 'CAUGHT' ? 'bg-emerald-600 text-white' : 'bg-slate-700 text-slate-200'}`;
-      if (btnMissing) btnMissing.className = `pixel-btn text-[8px] px-2.5 py-1 font-bold ${_rosterFilterMode === 'MISSING' ? 'bg-rose-600 text-white' : 'bg-slate-700 text-slate-200'}`;
-
-      const filtered = areaSpecies.filter(({ sp }) => {
-        const isCaught = caughtSet.has(sp.id.toLowerCase());
-        if (_rosterFilterMode === 'CAUGHT' && !isCaught) return false;
-        if (_rosterFilterMode === 'MISSING' && isCaught) return false;
-        return true;
-      });
-
-      grid.innerHTML = '';
-      if (filtered.length === 0) {
-        grid.innerHTML = '<div class="col-span-full text-center text-[10px] text-slate-600 py-6 font-bold">No Pokemon in this filter for this area.</div>';
-        return;
-      }
-
-      const frag = document.createDocumentFragment();
-      filtered.forEach(({ sp, sourceTag }) => {
-        const isCaught = caughtSet.has(sp.id.toLowerCase());
-        const badgeClass = (sourceTag === 'OVERWORLD' || sourceTag === 'LEGENDARY' || sourceTag === 'BOSS')
-          ? 'bg-amber-400 text-slate-950'
-          : (sourceTag === 'SURF' ? 'bg-sky-600 text-white' : 'bg-slate-800 text-white');
-
-        const card = document.createElement('div');
-        card.className = `rounded border-2 p-2 flex flex-col items-center text-center gap-1 ${
-          isCaught
-            ? 'bg-emerald-50 border-emerald-600 text-slate-900'
-            : 'bg-slate-200 border-slate-400 text-slate-500'
-        }`;
-        card.innerHTML = `
-          <div class="w-full flex items-center justify-between text-[7px] font-bold">
-            <span class="px-1 rounded ${badgeClass}">${sourceTag}</span>
-          </div>
-          <div class="w-14 h-14 rounded p-1 border ${isCaught ? 'bg-slate-900 border-emerald-700' : 'bg-slate-800 border-slate-600'} flex items-center justify-center">
-            <div class="w-full h-full ${isCaught ? '' : 'grayscale opacity-35 brightness-50'}">
-              ${typeof renderMonsterSVG === 'function' ? renderMonsterSVG(sp) : ''}
-            </div>
-          </div>
-          <div class="text-[8px] font-bold truncate w-full">${isCaught ? sp.name : '???'}</div>
-        `;
-        frag.appendChild(card);
-      });
-
-      grid.appendChild(frag);
-    }
-
-    function togglePokemonRosterModal() {
-      const modal = document.getElementById('rosterModal');
-      if (!modal) return;
-      if (typeof sfx !== 'undefined') sfx.blip();
-      const isHidden = modal.classList.contains('hidden');
-      if (isHidden) {
-        renderPokemonRosterModal();
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-      } else {
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-      }
     }
 
     /********************************************************************
@@ -856,12 +731,16 @@ function removeNonVillagePokemonCenters() {
     const mapObj = WORLD_MAPS[mapId];
     if (!mapObj) return;
 
-    // Remove Nurse Joy / Pokemon Center healer NPCs outside Beige Village
+    // Remove ONLY Nurse Joy / Pokemon Center NPCs outside Beige Village (preserve all Country Chefs!)
     if (Array.isArray(mapObj.npcs)) {
       mapObj.npcs = mapObj.npcs.filter(npc => {
+        if (!npc) return false;
         const id = String(npc.id || '').toLowerCase();
         const name = String(npc.name || '').toLowerCase();
-        if (npc.healsParty || id.includes('nurse_joy') || name.includes('nurse joy')) return false;
+        const topic = String(npc.topic || '').toLowerCase();
+        const isChef = id.startsWith('chef_') || name.includes('chef') || topic.includes('chef') || topic.includes('cook') || name.includes('baker');
+        if (isChef) return true;
+        if (id.includes('nurse_joy') || id.includes('nurse') || name.includes('nurse joy') || topic.includes('nurse')) return false;
         return true;
       });
     }
@@ -906,8 +785,12 @@ function initGame() {
       if (typeof ensureNonInteractiveMonumentsRegistered === 'function') {
         ensureNonInteractiveMonumentsRegistered();
       }
+      removeNonVillagePokemonCenters();
       ensureSpeciesLookupMaps();
       ensureAllOverworldLegendariesRegistered();
+      if (typeof organizeAllWorldMapEntities === 'function') {
+        organizeAllWorldMapEntities();
+      }
       setupAudioExtensions();
       refreshTitleScreenSprites();
 
@@ -961,21 +844,21 @@ function initGame() {
 
       bindClick('startGameBtn', enterOverworldFromTitle);
       bindClick('resetGameBtn', resetGameProgress);
-      bindClick('overworldDexBtn', openOverworldDexModal);
       bindClick('overworldMapBtn', openWorldMapModal);
-      bindClick('closeOverworldDexBtn', () => {
-        sfx.blip();
-        document.getElementById('overworldDexModal').classList.add('hidden');
-        document.getElementById('overworldDexModal').classList.remove('flex');
-      });
 
-      // Roster Modal Controls
-      bindClick('toggleRosterModalBtn', togglePokemonRosterModal);
-      bindClick('closeRosterModalBtn', togglePokemonRosterModal);
-      bindClick('rosterFilterAllBtn', () => { sfx.blip(); _rosterFilterMode = 'ALL'; renderPokemonRosterModal(); });
-      bindClick('rosterFilterCaughtBtn', () => { sfx.blip(); _rosterFilterMode = 'CAUGHT'; renderPokemonRosterModal(); });
-      bindClick('rosterFilterMissingBtn', () => { sfx.blip(); _rosterFilterMode = 'MISSING'; renderPokemonRosterModal(); });
-      document.getElementById('rosterSearchInput')?.addEventListener('input', () => renderPokemonRosterModal());
+      // Delegate Overworld Dex, Battle Partner Switch & Area Hint Roster controls to dex-ui.js
+      if (typeof initDexUIControls === 'function') {
+        initDexUIControls();
+      } else {
+        if (typeof openOverworldDexModal === 'function') bindClick('overworldDexBtn', openOverworldDexModal);
+        bindClick('closeOverworldDexBtn', () => {
+          sfx.blip();
+          if (typeof hideDexPartnerTooltip === 'function') hideDexPartnerTooltip();
+          document.getElementById('overworldDexModal')?.classList.add('hidden');
+          document.getElementById('overworldDexModal')?.classList.remove('flex');
+        });
+        if (typeof showDexSwitchView === 'function') bindClick('btnSwitch', showDexSwitchView);
+      }
 
       const settingsModal = document.getElementById('settingsModal');
       const loadCodeModal = document.getElementById('loadCodeModal');
@@ -1119,7 +1002,6 @@ function initGame() {
 
       bindClick('btnFight', showMoveSelectView);
       bindClick('btnBall', startCaptureBallSequence);
-      bindClick('btnSwitch', showDexSwitchView);
       bindClick('btnRun', () => {
         if (window.state.busy) return;
         sfx.blip();

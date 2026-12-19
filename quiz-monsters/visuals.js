@@ -13,6 +13,7 @@ window.VISUAL_CATEGORIES = VISUAL_CATEGORIES;
 (function () {
   var CATEGORY_FILES = [
     'visuals-food.js',
+    'visuals-drinks.js',
     'visuals-colors.js',
     'visuals-body.js',
     'visuals-flags.js',

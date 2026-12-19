@@ -439,6 +439,72 @@ const DEFAULT_OBSTACLE_DEFS = {
       "ssssssssssssssss"
     ]
   },
+  '≡': {
+    id: '≡', name: 'VERTICAL STAIRS', walkable: true,
+    palette: { p: '#cbd5e1', d: '#64748b', l: '#f8fafc', b: '#334155', s: '#94a3b8', t: '#e2e8f0' },
+    grid: [
+      "bllllllllllllllb",
+      "bppppppppppppppb",
+      "bssssssssssssssb",
+      "bddddddddddddddb",
+      "bllllllllllllllb",
+      "bppppppppppppppb",
+      "bssssssssssssssb",
+      "bddddddddddddddb",
+      "bllllllllllllllb",
+      "bppppppppppppppb",
+      "bssssssssssssssb",
+      "bddddddddddddddb",
+      "bllllllllllllllb",
+      "bppppppppppppppb",
+      "bssssssssssssssb",
+      "bddddddddddddddb"
+    ]
+  },
+  '║': {
+    id: '║', name: 'HORIZONTAL STAIRS', walkable: true,
+    palette: { p: '#cbd5e1', d: '#64748b', l: '#f8fafc', b: '#334155', s: '#94a3b8', t: '#e2e8f0' },
+    grid: [
+      "bbbbbbbbbbbbbbbb",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "lpsdlpsdlpsdlpsd",
+      "bbbbbbbbbbbbbbbb"
+    ]
+  },
+  '▀': {
+    id: '▀', name: 'ELEVATED TERRACE', walkable: true,
+    palette: { p: '#e2e8f0', d: '#94a3b8', l: '#ffffff', b: '#475569', s: '#cbd5e1', t: '#f8fafc' },
+    grid: [
+      "llllllllllllllll",
+      "lttttttttttttttl",
+      "ltpppppppppppptl",
+      "ltppppsssspppptl",
+      "ltpppppppppppptl",
+      "ltpppppppppppptl",
+      "ltpppppppppppptl",
+      "ltssppppppppsstl",
+      "ltpppppppppppptl",
+      "ltpppppppppppptl",
+      "ltpppppppppppptl",
+      "ltppppsssspppptl",
+      "ltpppppppppppptl",
+      "lssssssssssssssl",
+      "dddddddddddddddd",
+      "bbbbbbbbbbbbbbbb"
+    ]
+  },
   P: {
     id: 'P', name: 'DIRT / STONE PATH', walkable: true,
     palette: { p: '#d6b37c', d: '#a16207', l: '#fef08a', b: '#78350f', s: '#ca8a04', t: '#e7e5e4' },

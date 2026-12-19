@@ -212,6 +212,18 @@ const MONUMENT_DESCRIPTIONS = {
     topic: 'MACAU MONUMENT • HERITAGE',
     description: "RUINS OF ST. PAUL'S: The carved 17th-century granite facade of Mater Dei Church in Macau, blending European Renaissance stonework with Asian motifs like chrysanthemums and Chinese characters!"
   },
+  vatican_basilica: {
+    topic: 'VATICAN CITY MONUMENT • RENAISSANCE',
+    description: "ST. PETER'S BASILICA: Designed by Bramante, Michelangelo, and Bernini, its soaring 136-meter travertine dome crowns the heart of Vatican City!"
+  },
+  san_marino_fortress: {
+    topic: 'SAN MARINO MONUMENT • MOUNT TITANO',
+    description: "GUAITA FORTRESS: Perched atop the craggy spiral summit of Mount Titano since the 11th century, Guaita is the oldest of San Marino's iconic Three Towers!"
+  },
+  cyprus_kourion: {
+    topic: 'CYPRUS MONUMENT • KOURION',
+    description: "KOURION AMPHITHEATRE: Built in the 2nd century BCE on a coastal limestone cliff in Cyprus, this Greco-Roman open-air theatre overlooks the turquoise Mediterranean Sea with remarkable natural acoustics!"
+  },
   polar_dome: {
     topic: 'ANTARCTICA MONUMENT • POLAR SCIENCE',
     description: "POLAR RESEARCH DOME: An aerodynamic geodesic research station built to withstand -60°C katabatic winds while scientists drill ancient ice cores preserving 800,000 years of atmospheric history!"
@@ -1540,6 +1552,45 @@ const NON_INTERACTIVE_MONUMENT_DEFS = {
       ".......ssssssssssssssssssssssssssssssssssssssssssssssssss......."
     ]
   },
+  vatican_basilica: {
+    id: 'vatican_basilica',
+    name: "St. Peter's Basilica",
+    mapId: 'VATICAN_CITY',
+    tilesW: 4,
+    tilesH: 4,
+    size: 64,
+    x: 12,
+    y: 8,
+    slotNames: {"p": "Travertine Stone", "d": "Facade Shade", "l": "Marble Columns", "b": "Arches & Portals", "s": "Lead Dome", "t": "Gilded Cross & Trim"},
+    palette: {"p": "#e7e5e4", "d": "#78716c", "l": "#ffffff", "b": "#1e293b", "s": "#64748b", "t": "#facc15"},
+    grid: ["................................................................", "................................................................", "...............................tt...............................", "...............................tt...............................", ".............................tttttt.............................", ".............................tttttt.............................", "...............................tt...............................", "...............................tt...............................", ".............................llllll.............................", ".............................lbllbl.............................", ".............................lbllbl.............................", ".............................lbllbl.............................", "............................tttttttt............................", "............................tttttttt............................", "............................llsslsdd............................", "..........................lllssslsssdd..........................", "........................llsslssslssslsdd........................", ".......................llssslssslssslssdd.......................", "......................lllssslssslssslsssdd......................", "......................lllssslssslssslsssdd......................", ".....................llslssslssslssslsssldd.....................", "....................llsslssslssslssslssslsdd....................", "....................llsslssslssslssslssslsdd....................", "............tt.....llssslssslssslssslssslssdd.....tt............", "............tt.....llssslssslssslssslssslssdd.....tt............", "............tt....lllssslssslssslssslssslsssdd....tt............", "...........ssss..llslssslssslssslssslssslsssldd..ssss...........", "..........ssssss.llslssslssslssslssslssslsssldd.ssssss..........", ".........ssssssss..tttttttttttttttttttttttttt..ssssssss.........", ".........ssssssss..llllllllllllllllllllllllll..ssssssss.........", "........ssssssssss.llbblbblbblbblbblbblbblbbl.ssssssssss........", "........ssssssssss.llbblbblbblbblbblbblbblbbl.ssssssssss........", ".......ssssssssssssllbblbblbblbblbblbblbblbblssssssssssss.......", "........llllllllll.llllllllllllllllllllllllll.llllllllll........", "........llbbllllll.dllddddllllllllllddllddddllllbbllbbllll......", "........llbbllllll..ll....lllllllllll.ll....llllbbllbbllll......", ".....llllllllllllllllllllllttttttttttllllllllllllllllllllll.....", ".....ppppppppppppppppppppllttttttttttllpppppppppppppppppppp.....", ".....ppppppppppppppppppplllttttttttttlllppppppppppppppppppp.....", ".....ppppppppppppppppppllllllllllllllllllpppppppppppppppppp.....", ".....dddddddddddddddddddddddddddddddddddddddddddddddddddddd.....", "....llllllllllllllllllllllllllllllllllllllllllllllllllllllll....", "....pplldppplldppplldppplldppplldppplldppplldppplldppplldppp....", "....pplldppplldppplldppplldppplldppplldppplldppplldppplldppp....", "....pplldbbplldbbplldbbplldbbplldbbplldbbplldbbplldbbplldppp....", "....pplldbbplldbbplldbbplldbbplldbbplldbbplldbbplldbbplldppp....", "....pplldbbplldbbplldbbplldbbplldbbplldbbplldbbplldbbplldppp....", "....pplldppplldppplldppplldpttttttttlldppplldppplldppplldppp....", "....pplldppplldppplldppplldpbbbbbbbblldppplldppplldppplldppp....", "....pplldppplldppplldppplldpbddddddblldppplldppplldppplldppp....", "....pplldbbplldbbplldbbplldbbdbbbbdblldbbplldbbplldbbplldppp....", "....pplldbbplldbbplldbbplldbbdbbbbdblldbbplldbbplldbbplldppp....", "....pplldbbplldbbplldbbplldbbdbbbbdblldbbplldbbplldbbplldppp....", "....pplldbbplldbbplldbbplldbbdbbbbdblldbbplldbbplldbbplldppp....", "....pplldbbplldbbplldbbplldbbdbbbbdblldbbplldbbplldbbplldppp....", "....ppppppppppppppppppppppppbdbbbbdbpppppppppppppppppppppppp....", "..llllllllllllllllllllllllllllllllllllllllllllllllllllllllllll..", "..llllllllllllllllllllllllllllllllllllllllllllllllllllllllllll..", ".ppppppppppppppppppppppppppppppttpppppppppppppppppppppppppppppp.", ".ppppppppppppppppppppppppppppppttpppppppppppppppppppppppppppppp.", ".llllllllllllllllllllllllllllllttllllllllllllllllllllllllllllll.", ".llllllllllllllllllllllllllllllttllllllllllllllllllllllllllllll.", "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd", "dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd"]
+  },
+  san_marino_fortress: {
+    id: 'san_marino_fortress',
+    name: 'Guaita Fortress (Mount Titano)',
+    mapId: 'SAN_MARINO',
+    tilesW: 4,
+    tilesH: 4,
+    size: 64,
+    x: 12,
+    y: 8,
+    slotNames: {"p": "Limestone Keep", "d": "Cliff & Wall Shade", "l": "Battlements", "b": "Embrasures & Gate", "s": "San Marino Blue", "t": "Terracotta Roof"},
+    palette: {"p": "#94a3b8", "d": "#475569", "l": "#f8fafc", "b": "#0f172a", "s": "#38bdf8", "t": "#dc2626"},
+    grid: ["................................................................", "................................................................", "...............................d................................", "...............................dllllllll........................", "...............................dllllllll........................", "...............................dssssssss........................", "...............................dssssssss........................", "...............................d................................", "...............................d................................", "...............................d................................", "...............................d................................", ".............................tttttt.............................", "............................tttttttt............................", "...........................tttttttttt...........................", "..........................tttttttttttt..........................", ".........................tttttttttttttt.........................", "........................tttttttttttttttt........................", ".......................ll.ll.ll.ll.ll.ll........................", ".......................ll.ll.ll.ll.ll.ll........................", ".......................ll.ll.ll.ll.ll.ll........................", ".......................dddddddddddddddddd.......................", ".......................dddddddddddddddddd.......................", "........................llppppppppppppdd........................", ".............tttt.......llppppppppppppdd........................", "............tttttt......llppppppppppppdd........................", "...........tttttttt.....llpppppbbpppppdd.......tttt.............", "..........tttttttttt....llpppppbbpppppdd......tttttt............", ".........ll.ll.ll.ll....llpppppbbpppppdd.....tttttttt...........", ".........ll.ll.ll.ll....llpppppbbpppppdd....tttttttttt..........", "..........llppppppdd....llppppppppppppdd...ll.ll.ll.ll..........", "..........llppppppdd....llppppppppppppdd...ll.ll.ll.ll..........", "..........llppppppdd....llppppppppppppdd....llppppppdd..........", "..........llppppppdd....llppbbppppbbppdd....llppppppdd..........", "..........llppbbppdd....llppbbppppbbppdd....llppppppdd..........", "..........llppbbppdd....llppbbppppbbppdd....llppppppdd..........", "........llllllbbllddll..llppllppllppllddll..llppllppll..........", "........llllllbbllddll..llppllppllppllddll..llppllppll..........", "........llllllllllllllllllllllllllllllllllllllllllllllll........", "........pppppppppppppppppppppppppppppppppppppppppppppppp........", "........ppdpppppdpppppdpppppdbbbbbbpppppdpppppdpppppdppp........", "........ppppppppppppppppppppbbbbbbbbpppppppppppppppppppp........", "........ppppppppppppppppppppbbddddbbpppppppppppppppppppp........", "........ppdpppppdpppppdpppppbbddddbbppppdpppppdpppppdppp........", "........ppppppppppppppppppppbbddddbbpppppppppppppppppppp........", "........ppppppppppppppppppppbbddddbbpppppppppppppppppppp........", "........ddddddddddddddddddddbbddddbbdddddddddddddddddddd........", "......pppblpppplbppplppbdlddddlddddldbddldddblddddlbdddldd......", "......bppplppbplpppplpppdldbdlllldblddddlbdddlddbdlddddldd......", "......pppplpppplpbpplpppblddddlbdddlddbdlddddlddddldbddldd......", ".....ppbppppppbppppppbppddddbdlllldbddddddbddddddbddddddbdd.....", ".....ppppppbppppppbpppppdbddddddbddddddbddddddbddddddbddddd.....", "....ppppbppppppbppppppbpdddddbdlllldbddddddbddddddbddddddbdd....", "....pbppppppbppppppbppppddbddddddbddddddbddddddbddddddbddddd....", "...ppppppbppppppbppppppbdddddllllddddbddddddbddddddbddddddbdd...", "...pppbppppppbppppppbpppdddbddddddbddddddbddddddbddddddbddddd...", "..pbppppppbppppppbppppppbdddddllllddddbddddddbddddddbddddddbdd..", "..pppppbppppppbppppppbppddddbddddddbddddddbddddddbddddddbddddd..", "..ppbppppppbppppppbpppppdbdddddllllddddbddddddbddddddbddddddbd..", ".bppppppbppppppbppppppbpdddddbddddddbddddddbddddddbddddddbddddd.", ".ppppbppppppbppppppbppppddbddllllbddddddbddddddbddddddbddddddbd.", ".pbppppppbppppppbppppppbddddddbddddddbddddddbddddddbddddddbdddd.", ".pppppbppppppbppppppbpppdddbddllllbddddddbddddddbddddddbddddddb.", ".ppbppppppbppppppbppppppbddddddbddddddbddddddbddddddbddddddbddd.", ".ppppppbppppppbppppppbppddddbddddddbddddddbddddddbddddddbdddddd."]
+  },
+  cyprus_kourion: {
+    id: 'cyprus_kourion',
+    name: 'Kourion Amphitheatre',
+    mapId: 'CYPRUS',
+    tilesW: 4,
+    tilesH: 4,
+    size: 64,
+    x: 12,
+    y: 8,
+    slotNames: {"p": "Limestone Tiers", "d": "Cliff Shade", "l": "Sunlit Marble", "b": "Aisles & Shadow", "s": "Mediterranean Sea", "t": "Stage Mosaic"},
+    palette: {"p": "#d6d3d1", "d": "#78716c", "l": "#fafaf9", "b": "#292524", "s": "#0284c7", "t": "#f59e0b"},
+    grid: ["................................................................", "................................................................", "................................................................", "................................................................", "................................................................", "................................................................", "................................................................", "................................................................", "....ssssssssssssssssssssssssssssssssssssssssssssssssssssssss....", "....ssssssssssssssssssssssssssssssssssssssssssssssssssssssss....", "....ssssssssssssssssssssssssssssssssssssssssssssssssssssssss....", "....ssssllllsssslllllllllllllllllllllllllllllllsllllssssssss....", "....ssssssssssssslllllllllllllllllllllllllllllllssssssssssss....", "....ssssssssssssspppppppppppppppppppppppppppppplssssssssssss....", "....ssssssssssssssllpsssssllpsssssssllpsssssllpsssssssssssss....", "....ssssslllllssssllpsssssllpsssssssllpsssssllpsssslllllssss....", "....sssssllllllsssllpllsssllpllsssslllpsssslllpsssslllllssss....", "....ssssssllpsssssllpsssssllpsssssssllpsssssllpsssssllpsssss....", "....ssssssllpsssssllpsssssllpsssssssllpsssssllpsssssllpsssss....", "....ssssssllpsssssllpsssssllpsssssssllpsssssllpsssssllpsssss....", "....ssssssllpsssssllpsssssllpsssssssllpsssssllpsssssllpsssss....", "....ssssssllpsssssllpsssssllpsssssssllpsssssllpsssssllpsssss....", "....ssssssllpsssssllpsssssllpsssssssllpsssssllpsssssllpsssss....", "....ssssssllpsssssllpsssssllpsssssssllpsssssllpsssssllpsssss....", "....llllllllllllllllllllllllllllllllllllllllllllllllllllllll....", "....spppppppppppppppppppppppppppppppppppppppppppppppppppppps....", ".....ppppppppppppppppblpppppppppblpppppppppblpppppppppppppp.....", ".....ddddddddddddddddbldddddddddbldddddddddbldddddddddddddd.....", ".....llllllllllllllllbllllllllllbllllllllllblllllllllllllll.....", ".....ppppppppppppppppblpppppppppblpppppppppblpppppppppppppp.....", "......pppppppppppppppblpppppppppblpppppppppblppppppppppppp......", "......dddddddddddddddbldddddddddbldddddddddblddddddddddddd......", "......llllllllllllllllblllllllllblllllllllblllllllllllllll......", "......ppppppppppppppppblppppppppblppppppppblpppppppppppppp......", "......ppppppppppppppppblppppppppblppppppppblpppppppppppppp......", ".......dddddddddddddddblddddddddblddddddddblddddddddddddd.......", ".......lllllllllllllllblllllllllblllllllllbllllllllllllll.......", ".......pppppppppppppppblppppppppblppppppppblppppppppppppp.......", ".......pppppppppppppppblppppppppblppppppppblppppppppppppp.......", ".......ddddddddddddddddbldddddddbldddddddbldddddddddddddd.......", "........lllllllllllllllbllllllllbllllllllbllllllllllllll........", "........pppppppppppppppblpppppppblpppppppblppppppppppppp........", "........pppppppppppppppblpppppppblpppppppblppppppppppppp........", "........dddddddddddddddbldddptppptppdddddblddddddddddddd........", "........lllllllllllllllbllpptppptppptplllbllllllllllllll........", ".........ppppppppppppppbppptppptppptppptpblpppppppppppp.........", ".........ppppppppppppppppptppptppptppptpplppppppppppppp.........", ".........ddddddddddddddpptppptppptppptppplddddddddddddd.........", ".........lllllllllllllpptppptppptppptppptplllllllllllll.........", ".........pppppppppppppptppptppptppptppptppppppppppppppp.........", "..........pppppppppppptppptppptppptppptppptppppppppppp..........", "..........ddddddddddptppptppptppptppptppptppdddddddddd..........", "..........lllllllllltppptppptppptppptppptpppllllllllll..........", "..........ppppppppppppptppptppptppptppptppptpppppppppp..........", "..........pppppppppppptppptppptppptppptppptppppppppppp..........", "...................llllllllllllllllllllllllll...................", "...................llllllllllllllllllllllllll...................", "....pppppppppppppppppppppppppppppppppppppppppppppppppppppppp....", "....pppppppppppppppppppppppppppppppppppppppppppppppppppppppp....", "....pppppppppppppppppppppppppppppppppppppppppppppppppppppppp....", "..dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..", "..dddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd..", "..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb..", "..bbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbbb.."]
+  },
   polar_dome: {
     id: 'polar_dome',
     name: 'Polar Research Dome',
@@ -1701,14 +1752,17 @@ function doesMonumentMatchMap(mon, mapId, mapObj) {
     GREECE: ['GREECE', 'ATHENS', 'PARTHENON'],
     MEXICO: ['MEXICO', 'CHICHEN', 'ITZA', 'YUCATAN', 'MAYA'],
     USA: ['USA', 'UNITED STATES', 'AMERICA', 'NEW YORK', 'LIBERTY'],
-    PERU: ['PERU', 'CUSCO', 'MACHU PICCHU', 'LIMA', 'QUARTZ SANCTUARY'],
+    PERU: ['PERU', 'CUSCO', 'MACHU PICCHU', 'QUARTZ SANCTUARY'],
     AUSTRALIA: ['AUSTRALIA', 'ULURU', 'SYDNEY', 'OUTBACK', 'CINNABAR OUTBACK'],
     FIJI: ['FIJI', 'NADI', 'ORCHID VALLEY', 'ORCHID', 'SRI SIVA', 'SUBRAMANIYA'],
     SOUTH_KOREA: ['SOUTH_KOREA', 'SOUTH KOREA', 'KOREA', 'SEOUL', 'ELECTRIC PLAZA'],
     MONGOLIA: ['MONGOLIA', 'STEPPE', 'ULAANBAATAR', 'KHAKI STEPPE'],
     TAIWAN: ['TAIWAN', 'TAIPEI', 'VIRIDIAN ISLE'],
     MACAU: ['MACAU', 'MACAO', 'GILDED CASINO'],
-    ANTARCTICA: ['ANTARCTICA', 'POLAR', 'PARADISE BAY']
+    ANTARCTICA: ['ANTARCTICA', 'POLAR', 'PARADISE BAY'],
+    VATICAN_CITY: ['VATICAN_CITY', 'VATICAN', 'MARBLE BASILICA', 'BASILICA'],
+    SAN_MARINO: ['SAN_MARINO', 'SAN MARINO', 'TITANO TOWERS', 'TITANO'],
+    CYPRUS: ['CYPRUS', 'LIMASSOL', 'LIMASSOL GROVE', 'KOURION']
   };
 
   const list = aliases[target] || [target];
@@ -1761,7 +1815,7 @@ function scoreMonumentFootprint(mapObj, col, row, w, h, avoidPortal) {
 
 const MONUMENT_PORTAL_HUB_IDS = new Set([
   'VILLAGE', 'HONG_KONG', 'UAE', 'UK', 'DENMARK',
-  'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY'
+  'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY', 'ITALY'
 ]);
 
 const _clearedMonumentMaps = new Set();
@@ -1773,7 +1827,7 @@ function findNearestOpenTileOutsideFootprint(mapObj, startX, startY, mx, my, mw,
 
   const isInsideMonument = (c, r) => c >= mx && c < (mx + mw) && r >= my && r < (my + mh);
   const isPortal = (c, r) => MONUMENT_PORTAL_HUB_IDS.has(mapObj.id) && (c === 13 || c === 14) && (r === 9 || r === 10);
-  const isWalkable = (ch) => ch === '.' || ch === 'P' || ch === 'G' || ch === '~';
+  const isWalkable = (ch) => ch === '.' || ch === 'P' || ch === 'G' || ch === '~' || ch === '▀';
 
   for (let radius = 1; radius <= 8; radius++) {
     for (let dy = -radius; dy <= radius; dy++) {
@@ -1803,7 +1857,7 @@ function clearSpaceForMonumentOnMap(mapObj, mx, my, mw, mh) {
     if (!mapObj.rows[r]) continue;
     const chars = mapObj.rows[r].split('');
     for (let c = mx; c < mx + mw; c++) {
-      if (c > 0 && c < chars.length - 1 && chars[c] !== 'P' && chars[c] !== '.') {
+      if (c > 0 && c < chars.length - 1 && chars[c] !== 'P' && chars[c] !== '.' && chars[c] !== '▀') {
         chars[c] = '.';
       }
     }

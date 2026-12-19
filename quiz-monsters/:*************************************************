@@ -1,0 +1,496 @@
+/********************************************************************
+ * mediterranean.js
+ * Mediterranean Region (8 areas, ITALY as Hub):
+ *  - ITALY (Hub + Colosseum Cooking Showdown gimmick)
+ *  - VATICAN_CITY, SAN_MARINO, MALTA, CYPRUS, AUSTRIA, SWITZERLAND, CROATIA
+ *  - Chef NPCs + Overcooked-style Colosseum Cooking Showdown
+ *    (pure ingredient collection using FOOD_VISUAL_QUESTIONS &
+ *     DRINKS_VISUAL_QUESTIONS sprites, no food-handling/chopping)
+ ********************************************************************/
+
+const MEDITERRANEAN_MAP_IDS = new Set([
+  'ITALY', 'VATICAN_CITY', 'SAN_MARINO', 'MALTA',
+  'CYPRUS', 'AUSTRIA', 'SWITZERLAND', 'CROATIA'
+]);
+
+const MEDITERRANEAN_CHEFS = [
+  { id: 'chef_marco', name: 'Chef Marco', role: 'Roman Trattoria Chef', mapId: 'ITALY', col: 9, row: 7, skin: '#fed7aa', hat: '#ffffff', coat: '#f8fafc', scarf: '#16a34a', line: 'Benvenuti to Rome! Step onto the Colosseum Arena (C) to collect ingredients for real Italian recipes.' },
+  { id: 'chef_giulia', name: 'Chef Giulia', role: 'Pasticceria & Wine Chef', mapId: 'VATICAN_CITY', col: 11, row: 8, skin: '#fde68a', hat: '#ffffff', coat: '#fef3c7', scarf: '#dc2626', line: 'Even in Vatican City, a crisp glass of wine and fresh bread bring people together.' },
+  { id: 'chef_lorenzo', name: 'Chef Lorenzo', role: 'Titano Hearth Chef', mapId: 'SAN_MARINO', col: 10, row: 8, skin: '#f5cba7', hat: '#ffffff', coat: '#f8fafc', scarf: '#2563eb', line: 'Up on Mount Titano we pair flatbreads, cheese, and olive oil before heading back to Rome.' },
+  { id: 'chef_nadia', name: 'Chef Nadia', role: 'Valletta Harbor Chef', mapId: 'MALTA', col: 12, row: 9, skin: '#e59866', hat: '#ffffff', coat: '#f8fafc', scarf: '#dc2626', line: 'Mediterranean sea breeze makes seafood, lemon, and sparkling water shine in the Colosseum.' },
+  { id: 'chef_nikos', name: 'Chef Nikos', role: 'Limassol Mezze Chef', mapId: 'CYPRUS', col: 10, row: 9, skin: '#ca8a5b', hat: '#ffffff', coat: '#f8fafc', scarf: '#0284c7', line: 'Halloumi, olives, tomatoes, and herbs are staples you can spot on the Colosseum ingredient racks.' },
+  { id: 'chef_lukas', name: 'Chef Lukas', role: 'Vienna Cafe Chef', mapId: 'AUSTRIA', col: 11, row: 8, skin: '#fde68a', hat: '#ffffff', coat: '#f8fafc', scarf: '#dc2626', line: 'From Vienna coffee houses to Rome\'s arena, every great menu starts with exact ingredients.' },
+  { id: 'chef_claire', name: 'Chef Claire', role: 'Alpine Fondue Chef', mapId: 'SWITZERLAND', col: 10, row: 8, skin: '#fed7aa', hat: '#ffffff', coat: '#f8fafc', scarf: '#ef4444', line: 'Cheese, butter, and bread from the Alps—grab the matching sprites in the Colosseum showdown!' },
+  { id: 'chef_mateo', name: 'Chef Mateo', role: 'Adriatic Konoba Chef', mapId: 'CROATIA', col: 12, row: 8, skin: '#f5cba7', hat: '#ffffff', coat: '#f8fafc', scarf: '#1d4ed8', line: 'Fresh Adriatic catch and olive oil—ready for the Colosseum Cooking Showdown?' }
+];
+
+const MEDITERRANEAN_RECIPES = [
+  {
+    level: 1,
+    dish: 'Margherita Pizza',
+    origin: 'Naples, Italy',
+    timeLimit: 45,
+    targetOrders: 2,
+    ingredients: [
+      { id: 398, name: 'Flour' },
+      { id: 126, name: 'Tomato' },
+      { id: 374, name: 'Mozzarella' },
+      { id: 569, name: 'Basil' }
+    ]
+  },
+  {
+    level: 2,
+    dish: 'Spaghetti al Pomodoro & Vino',
+    origin: 'Rome, Italy',
+    timeLimit: 45,
+    targetOrders: 2,
+    ingredients: [
+      { id: 226, name: 'Spaghetti' },
+      { id: 126, name: 'Tomato' },
+      { id: 497, name: 'Olive Oil' },
+      { id: 432, name: 'Red Wine' }
+    ]
+  },
+  {
+    level: 3,
+    dish: 'Adriatic Seafood & Limoncello Spritz',
+    origin: 'Croatia & Amalfi',
+    timeLimit: 42,
+    targetOrders: 3,
+    ingredients: [
+      { id: 355, name: 'Shrimp' },
+      { id: 357, name: 'Fish' },
+      { id: 8, name: 'Lemon' },
+      { id: 427, name: 'Sparkling Water' }
+    ]
+  },
+  {
+    level: 4,
+    dish: 'Alpine Cheese & Bread Platter',
+    origin: 'Switzerland & Austria',
+    timeLimit: 40,
+    targetOrders: 3,
+    ingredients: [
+      { id: 386, name: 'Bread' },
+      { id: 359, name: 'Cheese' },
+      { id: 361, name: 'Butter' },
+      { id: 433, name: 'White Wine' }
+    ]
+  },
+  {
+    level: 5,
+    dish: 'Mediterranean Mezze & Espresso',
+    origin: 'Cyprus, Malta & Italy',
+    timeLimit: 38,
+    targetOrders: 3,
+    ingredients: [
+      { id: 45, name: 'Olive' },
+      { id: 128, name: 'Zucchini' },
+      { id: 130, name: 'Eggplant' },
+      { id: 401, name: 'Coffee' }
+    ]
+  }
+];
+
+function buildMedRows(themeChar, colosseumFlag) {
+  const rows = [];
+  for (let r = 0; r < 18; r++) {
+    let row = '';
+    for (let c = 0; c < 28; c++) {
+      if (r === 0 || r === 17 || c === 0 || c === 27) row += 'T';
+      else if (r === 8 || r === 9 || c === 13 || c === 14) row += 'P';
+      else if (colosseumFlag && r >= 4 && r <= 6 && c >= 11 && c <= 16) row += (r === 6 && (c === 13 || c === 14)) ? 'P' : 'C';
+      else if ((r + c) % 5 === 0) row += 'G';
+      else row += themeChar;
+    }
+    rows.push(row);
+  }
+  return rows;
+}
+
+function registerMediterraneanRegion() {
+  if (typeof WORLD_MAPS === 'undefined') return;
+
+  const medDefs = [
+    {
+      id: 'ITALY',
+      name: 'Italy (Mediterranean Hub)',
+      subtitle: 'Rome • Colosseum Cooking Showdown',
+      theme: { groundA: '#e7e5e4', groundB: '#d6d3d1', path: '#fde68a', grass: '#16a34a', grassTip: '#4ade80', water: '#0284c7', border: '#92400e' },
+      colosseum: true,
+      encounters: ['eevee', 'togepi', 'flaaffy', 'sunflora', 'arcanine'],
+      portals: [
+        { col: 13, row: 1, toMap: 'VATICAN_CITY', toCol: 13, toRow: 15, label: 'Vatican City' },
+        { col: 26, row: 8, toMap: 'SAN_MARINO', toCol: 2, toRow: 8, label: 'San Marino' },
+        { col: 1, row: 8, toMap: 'SWITZERLAND', toCol: 25, toRow: 8, label: 'Switzerland' },
+        { col: 13, row: 16, toMap: 'MALTA', toCol: 13, toRow: 2, label: 'Malta' }
+      ]
+    },
+    {
+      id: 'VATICAN_CITY',
+      name: 'Vatican City',
+      subtitle: 'St. Peter\'s Courtyard',
+      theme: { groundA: '#f5f5f4', groundB: '#e7e5e4', path: '#fef08a', grass: '#15803d', grassTip: '#86efac', water: '#0284c7', border: '#ca8a04' },
+      encounters: ['togetic', 'ralts', 'espeon', 'swablu'],
+      portals: [{ col: 13, row: 16, toMap: 'ITALY', toCol: 13, toRow: 2, label: 'Italy Hub' }]
+    },
+    {
+      id: 'SAN_MARINO',
+      name: 'San Marino',
+      subtitle: 'Mount Titano Towers',
+      theme: { groundA: '#cbd5e1', groundB: '#94a3b8', path: '#fde68a', grass: '#16a34a', grassTip: '#4ade80', water: '#0369a1', border: '#1d4ed8' },
+      encounters: ['pidgeotto', 'skarmory', 'noctowl', 'corvisquire'],
+      portals: [{ col: 1, row: 8, toMap: 'ITALY', toCol: 25, toRow: 8, label: 'Italy Hub' }]
+    },
+    {
+      id: 'MALTA',
+      name: 'Malta',
+      subtitle: 'Valletta Limestone Cove',
+      theme: { groundA: '#fde68a', groundB: '#fcd34d', path: '#fef3c7', grass: '#0d9488', grassTip: '#5eead4', water: '#0284c7', border: '#b45309' },
+      encounters: ['corsola', 'wingull', 'lapras', 'lumineon'],
+      portals: [
+        { col: 13, row: 1, toMap: 'ITALY', toCol: 13, toRow: 15, label: 'Italy Hub' },
+        { col: 26, row: 8, toMap: 'CYPRUS', toCol: 2, toRow: 8, label: 'Cyprus' }
+      ]
+    },
+    {
+      id: 'CYPRUS',
+      name: 'Cyprus',
+      subtitle: 'Limassol Olive Groves',
+      theme: { groundA: '#fef3c7', groundB: '#fde68a', path: '#fffbeb', grass: '#15803d', grassTip: '#4ade80', water: '#0284c7', border: '#0d9488' },
+      encounters: ['tropius', 'comfey', 'lilligant', 'volcarona'],
+      portals: [{ col: 1, row: 8, toMap: 'MALTA', toCol: 25, toRow: 8, label: 'Malta' }]
+    },
+    {
+      id: 'AUSTRIA',
+      name: 'Austria',
+      subtitle: 'Alpine Meadow & Vienna',
+      theme: { groundA: '#dcfce7', groundB: '#bbf7d0', path: '#fef9c3', grass: '#16a34a', grassTip: '#86efac', water: '#0369a1', border: '#dc2626' },
+      encounters: ['ponyta', 'deerling', 'ampharos', 'luxray'],
+      portals: [{ col: 13, row: 16, toMap: 'SWITZERLAND', toCol: 13, toRow: 2, label: 'Switzerland' }]
+    },
+    {
+      id: 'SWITZERLAND',
+      name: 'Switzerland',
+      subtitle: 'Glacier Pass & Chalet',
+      theme: { groundA: '#e0f2fe', groundB: '#bae6fd', path: '#f8fafc', grass: '#15803d', grassTip: '#4ade80', water: '#0284c7', border: '#ef4444' },
+      encounters: ['snover', 'abomasnow', 'glalie', 'delibird'],
+      portals: [
+        { col: 26, row: 8, toMap: 'ITALY', toCol: 2, toRow: 8, label: 'Italy Hub' },
+        { col: 13, row: 1, toMap: 'AUSTRIA', toCol: 13, toRow: 15, label: 'Austria' },
+        { col: 1, row: 8, toMap: 'CROATIA', toCol: 25, toRow: 8, label: 'Croatia' }
+      ]
+    },
+    {
+      id: 'CROATIA',
+      name: 'Croatia',
+      subtitle: 'Adriatic Coast & Plitvice',
+      theme: { groundA: '#cffafe', groundB: '#a5f3fc', path: '#fef3c7', grass: '#059669', grassTip: '#34d399', water: '#0284c7', border: '#1d4ed8' },
+      encounters: ['milotic', 'mantyke', 'kingdra', 'pelipper'],
+      portals: [{ col: 26, row: 8, toMap: 'SWITZERLAND', toCol: 2, toRow: 8, label: 'Switzerland' }]
+    }
+  ];
+
+  medDefs.forEach(def => {
+    const chef = MEDITERRANEAN_CHEFS.find(c => c.mapId === def.id);
+    WORLD_MAPS[def.id] = {
+      id: def.id,
+      name: def.name,
+      subtitle: def.subtitle,
+      region: 'MEDITERRANEAN',
+      theme: def.theme,
+      rows: buildMedRows('.', !!def.colosseum),
+      spawnCol: 13,
+      spawnRow: 9,
+      encounters: def.encounters,
+      portals: def.portals,
+      npcs: chef ? [chef] : []
+    };
+  });
+
+  if (typeof OG_REGION_AREA_NAMES !== 'undefined') {
+    medDefs.forEach(d => { OG_REGION_AREA_NAMES[d.id] = d.name; });
+  }
+}
+
+function findVisualSpriteById(id) {
+  if (typeof VISUAL_QUESTIONS !== 'undefined' && Array.isArray(VISUAL_QUESTIONS)) {
+    const found = VISUAL_QUESTIONS.find(q => Number(q.id) === Number(id));
+    if (found && found.pixelArt) return found.pixelArt;
+  }
+  if (typeof DRINKS_VISUAL_QUESTIONS !== 'undefined' && Array.isArray(DRINKS_VISUAL_QUESTIONS)) {
+    const found = DRINKS_VISUAL_QUESTIONS.find(q => Number(q.id) === Number(id));
+    if (found && found.pixelArt) return found.pixelArt;
+  }
+  return null;
+}
+
+function drawPixelArtToCanvas(canvas, pixelArt) {
+  if (!canvas || !pixelArt || !Array.isArray(pixelArt.grid)) return;
+  const ctx = canvas.getContext('2d');
+  const grid = pixelArt.grid;
+  const pal = pixelArt.palette || {};
+  const rows = grid.length;
+  const cols = grid[0] ? grid[0].length : 16;
+  const pxW = canvas.width / cols;
+  const pxH = canvas.height / rows;
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  for (let r = 0; r < rows; r++) {
+    const row = grid[r];
+    for (let c = 0; c < cols; c++) {
+      const ch = row.charAt(c);
+      if (ch === '.' || !pal[ch]) continue;
+      ctx.fillStyle = pal[ch];
+      ctx.fillRect(Math.floor(c * pxW), Math.floor(r * pxH), Math.ceil(pxW), Math.ceil(pxH));
+    }
+  }
+}
+
+// Overcooked-style Colosseum Cooking Showdown State (pure ingredient collection, no food handling)
+let _colosseumGame = null;
+let _colosseumTimerId = null;
+
+function openColosseumShowdown() {
+  let modal = document.getElementById('colosseumShowdownModal');
+  if (!modal) {
+    modal = document.createElement('div');
+    modal.id = 'colosseumShowdownModal';
+    modal.className = 'fixed inset-0 bg-slate-950/90 backdrop-blur-sm z-50 hidden items-center justify-center p-4';
+    modal.innerHTML = `
+      <div class="bg-stone-900 border-2 border-amber-500/80 rounded-2xl max-w-2xl w-full p-5 text-slate-100 shadow-2xl space-y-4">
+        <div class="flex items-center justify-between border-b border-stone-700 pb-3">
+          <div>
+            <div class="text-xs uppercase tracking-widest text-amber-400 font-bold">Colosseum Cooking Showdown</div>
+            <h2 id="coloDishTitle" class="text-xl font-extrabold text-white">Margherita Pizza</h2>
+            <div id="coloDishOrigin" class="text-xs text-stone-400">Naples, Italy • Collect exact ingredients only (no chopping/handling)</div>
+          </div>
+          <div class="text-right">
+            <div id="coloTimer" class="text-2xl font-mono font-black text-amber-300">45s</div>
+            <div id="coloProgress" class="text-xs text-emerald-300 font-semibold">Orders: 0 / 2 • Score: 0</div>
+          </div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs text-stone-300">
+            <span>Recipe Checklist (click or press 1–4 to collect):</span>
+            <button id="coloClearBasketBtn" class="px-2 py-0.5 rounded bg-stone-800 hover:bg-stone-700 border border-stone-600">Clear Basket</button>
+          </div>
+          <div id="coloRecipeList" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        </div>
+
+        <div class="space-y-2">
+          <div class="text-xs text-stone-300">Colosseum Ingredient Racks (Food &amp; Drink Sprites):</div>
+          <div id="coloRackGrid" class="grid grid-cols-3 sm:grid-cols-4 gap-2.5"></div>
+        </div>
+
+        <div class="flex items-center justify-between pt-2 border-t border-stone-800">
+          <div id="coloStatusMsg" class="text-sm text-amber-200 font-medium">Match all ingredients in the recipe to serve!</div>
+          <div class="flex gap-2">
+            <button id="coloNextLevelBtn" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-sm font-bold">Next Level</button>
+            <button id="coloCloseBtn" class="px-3 py-1.5 rounded-lg bg-stone-700 hover:bg-stone-600 text-white text-sm font-bold">Exit Arena</button>
+          </div>
+        </div>
+      </div>
+    `;
+    document.body.appendChild(modal);
+    document.getElementById('coloCloseBtn').onclick = closeColosseumShowdown;
+    document.getElementById('coloClearBasketBtn').onclick = () => {
+      if (!_colosseumGame) return;
+      _colosseumGame.basket = [];
+      renderColosseumUI();
+    };
+    document.getElementById('coloNextLevelBtn').onclick = () => {
+      if (!_colosseumGame) return;
+      const nextIdx = (_colosseumGame.levelIdx + 1) % MEDITERRANEAN_RECIPES.length;
+      startColosseumLevel(nextIdx);
+    };
+  }
+
+  if (!_colosseumGame) {
+    startColosseumLevel(0);
+  }
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeColosseumShowdown() {
+  if (_colosseumTimerId) {
+    clearInterval(_colosseumTimerId);
+    _colosseumTimerId = null;
+  }
+  const modal = document.getElementById('colosseumShowdownModal');
+  if (modal) {
+    modal.classList.add('hidden');
+    modal.classList.remove('flex');
+  }
+  if (window.state) window.state.busy = false;
+}
+
+function startColosseumLevel(levelIdx) {
+  if (_colosseumTimerId) clearInterval(_colosseumTimerId);
+  const recipe = MEDITERRANEAN_RECIPES[levelIdx % MEDITERRANEAN_RECIPES.length];
+
+  // Build distractor pool from existing food & drink sprites so every level varies
+  const poolIds = [
+    126, 374, 569, 497, 398, 226, 432, 433, 355, 357, 8, 427,
+    386, 359, 361, 45, 128, 130, 401, 402, 408, 423, 448, 449,
+    356, 358, 292, 294, 91, 92, 170, 185, 94, 205
+  ];
+  const requiredIds = recipe.ingredients.map(i => i.id);
+  const extraPool = poolIds.filter(id => !requiredIds.includes(id));
+  // Rotate distractors per level
+  const rotated = extraPool.slice((levelIdx * 4) % extraPool.length).concat(extraPool.slice(0, (levelIdx * 4) % extraPool.length));
+  const rackIds = [...requiredIds, ...rotated.slice(0, 4)].sort(() => Math.random() - 0.5);
+
+  const nameLookup = new Map();
+  if (Array.isArray(window.VISUAL_QUESTIONS)) {
+    window.VISUAL_QUESTIONS.forEach(q => nameLookup.set(Number(q.id), (q.options && q.options[0]) || ('Item #' + q.id)));
+  }
+  if (Array.isArray(window.DRINKS_VISUAL_QUESTIONS)) {
+    window.DRINKS_VISUAL_QUESTIONS.forEach(q => nameLookup.set(Number(q.id), (q.options && q.options[0]) || ('Drink #' + q.id)));
+  }
+
+  _colosseumGame = {
+    levelIdx,
+    recipe,
+    rackIds,
+    nameLookup,
+    basket: [],
+    ordersCompleted: 0,
+    score: (window._colosseumScore || 0),
+    timeLeft: recipe.timeLimit,
+    finished: false
+  };
+
+  const nextBtn = document.getElementById('coloNextLevelBtn');
+  if (nextBtn) nextBtn.classList.add('hidden');
+  renderColosseumUI();
+
+  _colosseumTimerId = setInterval(() => {
+    if (!_colosseumGame || _colosseumGame.finished) return;
+    _colosseumGame.timeLeft -= 1;
+    const tEl = document.getElementById('coloTimer');
+    if (tEl) tEl.textContent = Math.max(0, _colosseumGame.timeLeft) + 's';
+    if (_colosseumGame.timeLeft <= 0) {
+      _colosseumGame.finished = true;
+      clearInterval(_colosseumTimerId);
+      const sEl = document.getElementById('coloStatusMsg');
+      if (sEl) sEl.textContent = 'Time\'s up! Press Next Level or Exit Arena to retry.';
+      if (nextBtn) nextBtn.classList.remove('hidden');
+    }
+  }, 1000);
+}
+
+function renderColosseumUI() {
+  if (!_colosseumGame) return;
+  const g = _colosseumGame;
+  const r = g.recipe;
+
+  document.getElementById('coloDishTitle').textContent = `Level ${r.level}: ${r.dish}`;
+  document.getElementById('coloDishOrigin').textContent = `${r.origin} • Collect exact ingredients only (no food handling)`;
+  document.getElementById('coloTimer').textContent = `${Math.max(0, g.timeLeft)}s`;
+  document.getElementById('coloProgress').textContent = `Orders: ${g.ordersCompleted} / ${r.targetOrders} • Score: ${g.score}`;
+
+  // Recipe checklist
+  const listEl = document.getElementById('coloRecipeList');
+  listEl.innerHTML = '';
+  const remaining = [...g.basket];
+  r.ingredients.forEach(ing => {
+    const idx = remaining.indexOf(ing.id);
+    const collected = idx !== -1;
+    if (collected) remaining.splice(idx, 1);
+
+    const card = document.createElement('div');
+    card.className = `flex items-center gap-2 p-2 rounded-lg border text-xs ${collected ? 'bg-emerald-950/70 border-emerald-500 text-emerald-200' : 'bg-stone-800/90 border-stone-700 text-stone-200'}`;
+    const cvs = document.createElement('canvas');
+    cvs.width = 32;
+    cvs.height = 32;
+    cvs.className = 'w-8 h-8 shrink-0 rounded bg-stone-950';
+    drawPixelArtToCanvas(cvs, findVisualSpriteById(ing.id));
+    card.appendChild(cvs);
+
+    const label = document.createElement('div');
+    label.innerHTML = `<div class="font-bold leading-tight">${ing.name}</div><div class="text-[10px] opacity-80">${collected ? 'Collected' : 'Needed'}</div>`;
+    card.appendChild(label);
+    listEl.appendChild(card);
+  });
+
+  // Ingredient rack
+  const rackEl = document.getElementById('coloRackGrid');
+  rackEl.innerHTML = '';
+  g.rackIds.forEach(id => {
+    const btn = document.createElement('button');
+    btn.className = 'flex flex-col items-center gap-1.5 p-2.5 rounded-xl bg-stone-800 hover:bg-amber-900/50 border border-stone-700 hover:border-amber-400 transition cursor-pointer';
+    const cvs = document.createElement('canvas');
+    cvs.width = 48;
+    cvs.height = 48;
+    cvs.className = 'w-12 h-12 rounded bg-stone-950';
+    drawPixelArtToCanvas(cvs, findVisualSpriteById(id));
+    btn.appendChild(cvs);
+
+    const name = g.nameLookup.get(Number(id)) || ('Item #' + id);
+    const txt = document.createElement('span');
+    txt.className = 'text-xs font-semibold text-stone-100 text-center leading-tight';
+    txt.textContent = name;
+    btn.appendChild(txt);
+
+    btn.onclick = () => collectColosseumIngredient(id, name);
+    rackEl.appendChild(btn);
+  });
+}
+
+function collectColosseumIngredient(id, name) {
+  if (!_colosseumGame || _colosseumGame.finished) return;
+  const g = _colosseumGame;
+  const neededIds = g.recipe.ingredients.map(i => i.id);
+  const statusEl = document.getElementById('coloStatusMsg');
+
+  if (!neededIds.includes(id)) {
+    g.score = Math.max(0, g.score - 25);
+    window._colosseumScore = g.score;
+    if (statusEl) statusEl.textContent = `${name} is not in ${g.recipe.dish}! (-25 pts)`;
+    renderColosseumUI();
+    return;
+  }
+
+  const currentCount = g.basket.filter(x => x === id).length;
+  const needCount = neededIds.filter(x => x === id).length;
+  if (currentCount >= needCount) {
+    if (statusEl) statusEl.textContent = `Already have enough ${name} for this order!`;
+    return;
+  }
+
+  g.basket.push(id);
+  g.score += 50;
+  window._colosseumScore = g.score;
+
+  // Check if complete order
+  const complete = neededIds.every(reqId => g.basket.filter(x => x === reqId).length >= neededIds.filter(x => x === reqId).length);
+  if (complete) {
+    g.ordersCompleted += 1;
+    g.score += 200;
+    window._colosseumScore = g.score;
+    g.basket = [];
+    if (g.ordersCompleted >= g.recipe.targetOrders) {
+      g.finished = true;
+      if (_colosseumTimerId) clearInterval(_colosseumTimerId);
+      if (statusEl) statusEl.textContent = `Showdown Cleared! Served ${g.recipe.targetOrders}x ${g.recipe.dish}!`;
+      const nextBtn = document.getElementById('coloNextLevelBtn');
+      if (nextBtn) nextBtn.classList.remove('hidden');
+    } else {
+      if (statusEl) statusEl.textContent = `Served ${g.recipe.dish}! (${g.ordersCompleted}/${g.recipe.targetOrders})`;
+    }
+  } else if (statusEl) {
+    statusEl.textContent = `Collected ${name}!`;
+  }
+  renderColosseumUI();
+}
+
+// Hook Colosseum tile interaction when player walks on 'C' in ITALY
+if (typeof window !== 'undefined') {
+  window.registerMediterraneanRegion = registerMediterraneanRegion;
+  window.openColosseumShowdown = openColosseumShowdown;
+  window.MEDITERRANEAN_MAP_IDS = MEDITERRANEAN_MAP_IDS;
+  window.MEDITERRANEAN_CHEFS = MEDITERRANEAN_CHEFS;
+  window.MEDITERRANEAN_RECIPES = MEDITERRANEAN_RECIPES;
+}

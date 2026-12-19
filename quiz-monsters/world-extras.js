@@ -17,7 +17,7 @@ const ANTARCTICA_NO_CHEF_MAPS = new Set([
 
 const WORLD_EXTRAS_PORTAL_HUBS = new Set([
   'VILLAGE', 'HONG_KONG', 'UAE', 'UK', 'DENMARK',
-  'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY'
+  'CANADA', 'SOUTH_AFRICA', 'AUSTRALIA', 'ECUADOR', 'PARADISE_BAY', 'ITALY', 'INDIA'
 ]);
 
 /********************************************************************
@@ -356,6 +356,89 @@ const COUNTRY_CHEF_NPCS = {
     id: 'chef_country_uy', name: 'CHEF MATEO (URUGUAY)', topic: 'COUNTRY CHEF • CHIVITO URUGUAYO & DULCE DE LECHE', x: 16, y: 8,
     skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
     fact: "CHEF MATEO: Uruguay's national sandwich is the Chivito! Thinly sliced grilled beef tenderloin (Lomo) is stacked on a toasted bun with cured ham, bacon, melted mozzarella, a fried egg, tomatoes, lettuce, olives, and mayonnaise!"
+  },
+
+  // --- MEDITERRANEAN (8 COUNTRIES) ---
+  ITALY: {
+    id: 'chef_country_it', name: 'CHEF MARCO (ITALY)', topic: 'COUNTRY CHEF • MARGHERITA PIZZA & CARBONARA', x: 17, y: 5,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#dcfce7', healsParty: true,
+    fact: "CHEF MARCO: Italy's pride is Neapolitan Margherita Pizza and Roman Carbonara! Step into the Colosseum to collect real recipe ingredients in the Cooking Showdown!"
+  },
+  VATICAN_CITY: {
+    id: 'chef_country_va', name: 'CHEF GIULIA (VATICAN CITY)', topic: 'COUNTRY CHEF • FETTUCCINE & TIRAMISU', x: 16, y: 8,
+    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#fef9c3', healsParty: true,
+    fact: "CHEF GIULIA: Classic Roman-style Fettuccine al Burro and espresso-soaked Tiramisu with mascarpone and cocoa are beloved treats right outside St. Peter's Square!"
+  },
+  SAN_MARINO: {
+    id: 'chef_country_sm', name: 'CHEF LORENZO (SAN MARINO)', topic: 'COUNTRY CHEF • PIADA & TORTA TRE MONTI', x: 16, y: 8,
+    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
+    fact: "CHEF LORENZO: San Marino's signature specialties are warm griddled Piadina flatbread stuffed with squacquerone cheese and prosciutto, plus layered chocolate-wafer Torta Tre Monti!"
+  },
+  MALTA: {
+    id: 'chef_country_mt', name: 'CHEF NADIA (MALTA)', topic: 'COUNTRY CHEF • PASTIZZI & FENKATA', x: 16, y: 8,
+    skinColor: '#e59866', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF NADIA: Malta's flaky diamond-shaped Pastizzi pastries are filled with creamy ricotta or spiced mushy peas, baked golden alongside red-wine braised Fenkata!"
+  },
+  CYPRUS: {
+    id: 'chef_country_cy', name: 'CHEF NIKOS (CYPRUS)', topic: 'COUNTRY CHEF • GRILLED HALLOUMI & SOUVLAKI', x: 16, y: 8,
+    skinColor: '#ca8a5b', hatColor: '#ffffff', shirtColor: '#e0f2fe', healsParty: true,
+    fact: "CHEF NIKOS: Cyprus is famous for Halloumi—a high-melting-point sheep-and-goat cheese grilled golden without melting—served with lemon, olive oil, and warm pita!"
+  },
+  AUSTRIA: {
+    id: 'chef_country_at', name: 'CHEF LUKAS (AUSTRIA)', topic: 'COUNTRY CHEF • WIENER SCHNITZEL & APFELSTRUDEL', x: 16, y: 8,
+    skinColor: '#fde68a', hatColor: '#ffffff', shirtColor: '#fee2e2', healsParty: true,
+    fact: "CHEF LUKAS: Vienna's classic Wiener Schnitzel fries paper-thin breaded veal golden in clarified butter, followed by flaky cinnamon-apple Apfelstrudel and Viennese coffee!"
+  },
+  SWITZERLAND: {
+    id: 'chef_country_ch', name: 'CHEF CLAIRE (SWITZERLAND)', topic: 'COUNTRY CHEF • CHEESE FONDUE & ROSTI', x: 16, y: 8,
+    skinColor: '#fed7aa', hatColor: '#ffffff', shirtColor: '#fef3c7', healsParty: true,
+    fact: "CHEF CLAIRE: Swiss Fondue melts Gruyere and Emmental cheese with dry white wine and a touch of starch so every dipped cube of crusty bread coats smoothly!"
+  },
+  CROATIA: {
+    id: 'chef_country_hr', name: 'CHEF MATEO (CROATIA)', topic: 'COUNTRY CHEF • BLACK RISOTTO & PEKA', x: 16, y: 8,
+    skinColor: '#f5cba7', hatColor: '#ffffff', shirtColor: '#dbeafe', healsParty: true,
+    fact: "CHEF MATEO: Along Croatia's Adriatic coast, Crni Rižot simmers Arborio rice with cuttlefish ink, garlic, white wine, and olive oil for a rich coastal specialty!"
+  },
+  // --- SOUTH ASIA (8) ---
+  INDIA: {
+    id: 'chef_country_in', name: 'CHEF VIKRAM (INDIA)', topic: 'COUNTRY CHEF • BUTTER CHICKEN & MASALA DOSA', x: 16, y: 12,
+    skinColor: '#a16236', hatColor: '#f8fafc', shirtColor: '#c2410c', healsParty: true,
+    fact: "CHEF VIKRAM: Namaste! India's culinary treasures include Murgh Makhani (Butter Chicken) simmered in spiced tomato-fenugreek gravy and crispy fermented Masala Dosa! Your party is fully healed!"
+  },
+  PAKISTAN: {
+    id: 'chef_country_pk', name: 'CHEF ZAINAB (PAKISTAN)', topic: 'COUNTRY CHEF • SINDHI BIRYANI & NIHARI', x: 13, y: 12,
+    skinColor: '#ca8a5b', hatColor: '#f8fafc', shirtColor: '#047857', healsParty: true,
+    fact: "CHEF ZAINAB: Welcome! Pakistan's iconic feast is fragrant Sindhi Biryani layered with saffron basmati rice, alongside slow-braised Lahore Nihari! Your party is fully healed!"
+  },
+  NEPAL: {
+    id: 'chef_country_np', name: 'CHEF TSERING (NEPAL)', topic: 'COUNTRY CHEF • DAL BHAT & MOMO DUMPLINGS', x: 13, y: 12,
+    skinColor: '#e59866', hatColor: '#f8fafc', shirtColor: '#1d4ed8', healsParty: true,
+    fact: "CHEF TSERING: Namaste! High in the Himalayas, Dal Bhat (lentil soup with steamed rice and spiced curry) and steamed Momo dumplings power every trekker! Your party is fully healed!"
+  },
+  BHUTAN: {
+    id: 'chef_country_bt', name: 'CHEF SONAM (BHUTAN)', topic: 'COUNTRY CHEF • EMA DATSHI & RED RICE', x: 13, y: 12,
+    skinColor: '#e59866', hatColor: '#f8fafc', shirtColor: '#d97706', healsParty: true,
+    fact: "CHEF SONAM: Kuzuzangpo la! Bhutan's beloved national dish is Ema Datshi—a fiery stew of fresh green chilies melted into creamy local yak cheese served over nutty Bhutanese red rice! Your party is fully healed!"
+  },
+  BANGLADESH: {
+    id: 'chef_country_bd', name: 'CHEF FARHANA (BANGLADESH)', topic: 'COUNTRY CHEF • SHORSHA ILISH & KACCHI BIRYANI', x: 13, y: 12,
+    skinColor: '#a16236', hatColor: '#f8fafc', shirtColor: '#15803d', healsParty: true,
+    fact: "CHEF FARHANA: Shagotom! Bangladesh's signature delicacy is Shorsha Ilish—hilsa river fish steamed in pungent golden mustard-seed paste with green chilies! Your party is fully healed!"
+  },
+  MYANMAR: {
+    id: 'chef_country_mm', name: 'CHEF THIDA (MYANMAR)', topic: 'COUNTRY CHEF • MOHINGA & LAHPET THOKE', x: 13, y: 12,
+    skinColor: '#ca8a5b', hatColor: '#f8fafc', shirtColor: '#b45309', healsParty: true,
+    fact: "CHEF THIDA: Mingalaba! Myanmar's national breakfast is Mohinga—rich lemongrass-catfish noodle soup topped with crispy chickpea fritters, plus fermented tea-leaf salad (Lahpet Thoke)! Your party is fully healed!"
+  },
+  MALDIVES: {
+    id: 'chef_country_mv', name: 'CHEF IBRAHIM (MALDIVES)', topic: 'COUNTRY CHEF • MAS HUNI & GARUDHIYA', x: 13, y: 12,
+    skinColor: '#a16236', hatColor: '#f8fafc', shirtColor: '#0284c7', healsParty: true,
+    fact: "CHEF IBRAHIM: Maruhabaa! Our Maldivian island breakfast is Mas Huni—smoked tuna tossed with freshly grated coconut, lime, onion, and chili eaten with warm Roshi flatbread! Your party is fully healed!"
+  },
+  SRI_LANKA: {
+    id: 'chef_country_lk', name: 'CHEF ANUSHA (SRI LANKA)', topic: 'COUNTRY CHEF • KOTTU ROTI & HOPPERS', x: 13, y: 12,
+    skinColor: '#784212', hatColor: '#f8fafc', shirtColor: '#0f766e', healsParty: true,
+    fact: "CHEF ANUSHA: Ayubowan! Sri Lanka's street-food legend is rhythmic Kottu Roti chopped on a hot griddle, paired with bowl-shaped coconut Hoppers (Appa) and fiery Pol Sambol! Your party is fully healed!"
   }
 };
 
@@ -745,6 +828,20 @@ function isTileInsideReservedMonumentOrZone(mapKey, mapObj, col, row) {
   if (rows[maxR - 1] && rows[maxR - 1].charAt(col) === 'E' && row === maxR - 2) return true;
   if (rows[row] && rows[row].charAt(0) === 'E' && col === 1) return true;
   if (rows[row] && rows[row].charAt(maxC - 1) === 'E' && col === maxC - 2) return true;
+
+  // India 4x4 Taj Mahal + entrance mat
+  if (keyUp === 'INDIA') {
+    const tp = (typeof TAJ_MAHAL_PLACEMENT !== 'undefined') ? TAJ_MAHAL_PLACEMENT : { x: 12, y: 2, w: 4, h: 4, doorX: 13, doorW: 2, doorY: 6 };
+    if (col >= tp.x && col < tp.x + tp.w && row >= tp.y && row < tp.y + tp.h) return true;
+    if (row === tp.doorY && col >= tp.doorX && col < tp.doorX + tp.doorW) return true;
+  }
+
+  // Italy 4x4 Colosseum + entrance mat
+  if (keyUp === 'ITALY') {
+    const cp = (typeof COLOSSEUM_PLACEMENT !== 'undefined') ? COLOSSEUM_PLACEMENT : { x: 12, y: 2, w: 4, h: 4, doorX: 13, doorW: 2, doorY: 6 };
+    if (col >= cp.x && col < cp.x + cp.w && row >= cp.y && row < cp.y + cp.h) return true;
+    if (row === cp.doorY && col >= cp.doorX && col < cp.doorX + cp.doorW) return true;
+  }
 
   // UAE 4x4 Burj Khalifa + entrance mat
   if (keyUp === 'UAE') {

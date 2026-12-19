@@ -541,7 +541,8 @@ function categorizeVisualQuestion(vq) {
 }
 
 const MUSEUM_CHAPTER_DEFS = [
-  { key: 'food',              title: 'Food & Drinks' },
+  { key: 'food',              title: 'Food' },
+  { key: 'drinks',            title: 'Drinks' },
   { key: 'colors',            title: 'Colors & Shades' },
   { key: 'body',              title: 'Human Body' },
   { key: 'flags',             title: 'World Flags' },

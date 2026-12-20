@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steamoji Numbered Curriculum Roadmap</title>
+  <style>
+    :root {
+      --capstone-bg: #464385;
+      --tier3-bg: #d4d3e3;
+      --tier2-bg: #e4e7f2;
+      --tier1-bg: #f6dde2;
+      --junior-bg: #d86293;
+      --text-dark: #3f4354;
+      --text-light: #ffffff;
+      --accent: #464385;
+      --border: rgba(255, 255, 255, 0.55);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: #f3f4f8;
+      color: var(--text-dark);
+      padding: 24px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    header h1 {
+      font-size: 1.45rem;
+      color: #2f2d5c;
+      letter-spacing: 0.02em;
+    }
+
+    header p {
+      font-size: 0.9rem;
+      color: #64687a;
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .progress-pill {
+      background: #ffffff;
+      border: 1px solid #d4d6e2;
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #2f2d5c;
+    }
+
+    button {
+      background: #464385;
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 14px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover {
+      opacity: 0.9;
+    }
+
+    .track-headers {
+      display: grid;
+      grid-template-columns: 64px repeat(4, 1fr);
+      gap: 0;
+      margin-bottom: 6px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #5b5e73;
+      text-align: center;
+    }
+
+    .roadmap {
+      width: 100%;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 10px 28px rgba(47, 45, 92, 0.12);
+      background: #ffffff;
+    }
+
+    .row {
+      display: grid;
+      grid-template-columns: 64px repeat(4, 1fr);
+      align-items: stretch;
+    }
+
+    .row + .row {
+      border-top: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .band-capstone { background: var(--capstone-bg); color: var(--text-light); }
+    .band-tier3    { background: var(--tier3-bg); }
+    .band-tier2    { background: var(--tier2-bg); }
+    .band-tier1    { background: var(--tier1-bg); }
+    .band-junior   { background: var(--junior-bg); color: var(--text-light); }
+
+    .level-col {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      border-right: 1px solid rgba(255, 255, 255, 0.4);
+      padding: 12px 6px;
+      opacity: 0.9;
+    }
+
+    .cell {
+      padding: 16px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      font-size: 0.92rem;
+      font-weight: 500;
+      line-height: 1.35;
+      position: relative;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .cell + .cell {
+      border-left: 1px solid rgba(255, 255, 255, 0.35);
+    }
+
+    .band-capstone .cell,
+    .band-junior .cell {
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 15px 12px;
+    }
+
+    .cell:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .band-capstone .cell:hover,
+    .band-junior .cell:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .num-badge {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      margin-right: 8px;
+      flex-shrink: 0;
+      background: rgba(70, 67, 133, 0.14);
+      color: #2f2d5c;
+    }
+
+    .band-capstone .num-badge,
+    .band-junior .num-badge {
+      background: rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+    }
+
+    .cell.done {
+      text-decoration: line-through;
+      opacity: 0.65;
+    }
+
+    .cell.done .num-badge {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    @media (max-width: 720px) {
+      .track-headers,
+      .row {
+        grid-template-columns: 44px repeat(4, 1fr);
+      }
+      .cell {
+        padding: 10px 6px;
+        font-size: 0.76rem;
+        flex-direction: column;
+        gap: 4px;
+      }
+      .num-badge {
+        margin-right: 0;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div>
+        <h1>Steamoji Curriculum Roadmap</h1>
+        <p>Progression moves from bottom (Level 0: OJI Junior) to top (Level 10: Capstone). Click any module to mark complete.</p>
+      </div>
+      <div class="controls">
+        <span class="progress-pill" id="progressText">Completed: 0 / 44</span>
+        <button type="button" id="resetBtn">Reset Progress</button>
+      </div>
+    </header>
+
+    <div class="track-headers">
+      <div>Lvl</div>
+      <div>1. Fabrication</div>
+      <div>2. Computing</div>
+      <div>3. Engineering</div>
+      <div>4. Digital Arts</div>
+    </div>
+
+    <div class="roadmap" id="roadmap"></div>
+  </div>
+
+  <script>
+    const ROADMAP_ROWS = [
+      { level: 10, band: 'band-capstone', items: ['CAPSTONE', 'CAPSTONE', 'CAPSTONE', 'CAPSTONE'] },
+      { level: 9,  band: 'band-tier3',    items: ['Fabricating Your World', 'Thinking Like a Programmer', 'Engineering Your Ideas', 'Creating Your Digital World'] },
+      { level: 8,  band: 'band-tier3',    items: ['Fabricating Solutions', 'Game Design in Unity', 'Engineering Solutions', 'Digital Storytelling'] },
+      { level: 7,  band: 'band-tier3',    items: ['Functional 3D Design', 'Coding with Python', 'The Engineering Process', 'The Digital World'] },
+      { level: 6,  band: 'band-tier2',    items: ['Designing for Laser Cutting & Etching', 'Intro to Electronics', 'Intro to Complex Machines', 'Stop Motion Movie Maker'] },
+      { level: 5,  band: 'band-tier2',    items: ['Foundations in Concept Development', 'Mastering Microcontrollers (Circuit Playground Express)', 'Mastering Simple Machines', 'Animation and Sound Effects'] },
+      { level: 4,  band: 'band-tier2',    items: ['Designing in 3D', 'Coding with Microcontrollers (micro:bit)', 'Advancing with Simple Machines', 'Photo & Image Editing'] },
+      { level: 3,  band: 'band-tier1',    items: ['Inventing Vehicles', 'Coding Games', 'Not-So Simple Machines', 'Graphics for Games'] },
+      { level: 2,  band: 'band-tier1',    items: ['Building in 3D', 'Advancing with Vex Robotics', 'Intro to Simple Machines', 'Special Effects'] },
+      { level: 1,  band: 'band-tier1',    items: ['Intro to Fabrication', 'Intro to Computing (Vex Robotics)', 'Intro to Engineering', 'Intro to Digital Arts'] },
+      { level: 0,  band: 'band-junior',   items: ['OJI Junior', 'OJI Junior', 'OJI Junior', 'OJI Junior'] }
+    ];
+
+    const STORAGE_KEY = 'steamoji_roadmap_completed_v1';
+    let completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+    }
+
+    function render() {
+      const container = document.getElementById('roadmap');
+      container.innerHTML = '';
+
+      ROADMAP_ROWS.forEach((row) => {
+        const rowEl = document.createElement('div');
+        rowEl.className = `row ${row.band}`;
+
+        const lvlEl = document.createElement('div');
+        lvlEl.className = 'level-col';
+        lvlEl.textContent = `L${row.level}`;
+        rowEl.appendChild(lvlEl);
+
+        row.items.forEach((title, colIdx) => {
+          const id = `L${row.level}-T${colIdx + 1}`;
+          const cell = document.createElement('div');
+          cell.className = 'cell' + (completed.has(id) ? ' done' : '');
+          cell.innerHTML = `<span class="num-badge">${row.level}</span><span>${title}</span>`;
+          cell.addEventListener('click', () => {
+            if (completed.has(id)) completed.delete(id);
+            else completed.add(id);
+            save();
+            render();
+          });
+          rowEl.appendChild(cell);
+        });
+
+        container.appendChild(rowEl);
+      });
+
+      document.getElementById('progressText').textContent = `Completed: ${completed.size} / ${ROADMAP_ROWS.length * 4}`;
+    }
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      completed.clear();
+      save();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

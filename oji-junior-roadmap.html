@@ -1,0 +1,620 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Steamoji — OJI Junior Numbered Curriculum Roadmap</title>
+  <style>
+    :root {
+      --bg-deep: #131129;
+      --bg-card: #1b1838;
+      --bg-item: #15122e;
+      --bg-item-hover: #211d44;
+      --border: #2e295a;
+      --text-main: #f1f0fa;
+      --text-muted: #9b97bf;
+      --pink: #e25895;
+      --indigo: #464385;
+      --green: #22c55e;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1f1b45 0%, var(--bg-deep) 60%);
+      color: var(--text-main);
+      min-height: 100vh;
+      padding: 28px 16px 56px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    .hero {
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .brand-row {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+
+    .brand-title {
+      font-size: 0.95rem;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #ffffff;
+    }
+
+    .pill-tag {
+      background: var(--pink);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 4px 10px;
+      border-radius: 6px;
+      text-transform: uppercase;
+    }
+
+    .hero h1 {
+      font-size: 1.7rem;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      color: #ffffff;
+      margin-bottom: 6px;
+    }
+
+    .hero p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+    }
+
+    .status-bar {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px;
+      margin-bottom: 20px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .status-left {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      flex: 1;
+      min-width: 220px;
+    }
+
+    .status-meta {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: #d8d5f2;
+    }
+
+    .progress-track {
+      width: 100%;
+      max-width: 360px;
+      height: 8px;
+      background: #282352;
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--pink), #6366f1);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: #2b2657;
+      color: #ffffff;
+      border: 1px solid #3f397a;
+      border-radius: 8px;
+      padding: 7px 13px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    button:hover {
+      background: #38326e;
+      border-color: #5b54a8;
+    }
+
+    button.reset-btn {
+      background: rgba(226, 88, 149, 0.16);
+      border-color: rgba(226, 88, 149, 0.45);
+      color: #fda4c8;
+    }
+
+    button.reset-btn:hover {
+      background: rgba(226, 88, 149, 0.28);
+    }
+
+    .missions {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .mission-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      transition: border-color 0.15s ease;
+    }
+
+    .mission-card.mission-done {
+      border-color: rgba(34, 197, 94, 0.55);
+    }
+
+    .mission-header {
+      width: 100%;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+      padding: 15px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      text-align: left;
+      cursor: pointer;
+    }
+
+    .mission-header:hover {
+      background: rgba(255, 255, 255, 0.03);
+    }
+
+    .mission-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+    }
+
+    .mission-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 30px;
+      height: 28px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .mission-name {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #ffffff;
+      letter-spacing: 0.02em;
+    }
+
+    .mission-credits {
+      font-size: 0.76rem;
+      font-weight: 500;
+      color: var(--text-muted);
+      margin-left: 8px;
+    }
+
+    .mission-right {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-shrink: 0;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .mission-card.mission-done .mission-count {
+      color: #4ade80;
+    }
+
+    .chevron {
+      display: inline-block;
+      transition: transform 0.18s ease;
+      font-size: 0.8rem;
+    }
+
+    .mission-card.open .chevron {
+      transform: rotate(90deg);
+    }
+
+    .projects-wrap {
+      display: none;
+      padding: 0 18px 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.06);
+    }
+
+    .mission-card.open .projects-wrap {
+      display: block;
+    }
+
+    .projects-label {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.7rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      color: var(--text-muted);
+      text-transform: uppercase;
+      padding: 12px 2px 10px;
+    }
+
+    .projects-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .project-btn {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-item);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 12px 14px;
+      cursor: pointer;
+      user-select: none;
+      transition: background 0.14s ease, border-color 0.14s ease;
+    }
+
+    .project-btn:hover {
+      background: var(--bg-item-hover);
+      border-color: #49428a;
+    }
+
+    .project-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .proj-badge {
+      width: 24px;
+      height: 24px;
+      border-radius: 50%;
+      background: #2a2559;
+      color: #c5c0f0;
+      font-size: 0.75rem;
+      font-weight: 800;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .proj-title {
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: #f1f0fa;
+    }
+
+    .proj-check {
+      width: 18px;
+      height: 18px;
+      border-radius: 5px;
+      border: 2px solid #49428a;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.72rem;
+      font-weight: 900;
+      color: transparent;
+      flex-shrink: 0;
+    }
+
+    .project-btn.done {
+      border-color: rgba(34, 197, 94, 0.45);
+      background: rgba(34, 197, 94, 0.08);
+    }
+
+    .project-btn.done .proj-badge {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .project-btn.done .proj-title {
+      text-decoration: line-through;
+      opacity: 0.68;
+    }
+
+    .project-btn.done .proj-check {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052e16;
+    }
+
+    @media (max-width: 640px) {
+      .projects-grid {
+        grid-template-columns: 1fr;
+      }
+      .hero h1 {
+        font-size: 1.35rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="hero">
+      <div class="brand-row">
+        <span class="brand-title">STEAMOJI</span>
+        <span class="pill-tag">OJI Junior</span>
+      </div>
+      <h1>OJI Junior Curriculum Roadmap</h1>
+      <p>Level 0 Foundation Pathway &bull; 9 Missions &bull; 35 Projects &bull; Click any project to mark complete</p>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-left">
+        <div class="status-meta" id="statusText">Missions: 0 / 9 &nbsp;&bull;&nbsp; Projects: 0 / 35</div>
+        <div class="progress-track"><div class="progress-fill" id="progressFill"></div></div>
+      </div>
+      <div class="controls">
+        <button type="button" id="expandAllBtn">Expand All</button>
+        <button type="button" id="collapseAllBtn">Collapse All</button>
+        <button type="button" class="reset-btn" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="missions" id="missionsContainer"></div>
+  </div>
+
+  <script>
+    const OJI_JUNIOR_MISSIONS = [
+      {
+        num: '01',
+        name: 'Mission 01: First Creations',
+        color: '#e25895',
+        projects: [
+          { num: 1, title: 'Make a Pan Flute' },
+          { num: 2, title: 'Origami Firefly' },
+          { num: 3, title: '3D Character Design' },
+          { num: 4, title: 'Picture Puzzle' }
+        ]
+      },
+      {
+        num: '02',
+        name: 'Mission 02: Binary & Bots',
+        color: '#6366f1',
+        projects: [
+          { num: 1, title: 'Binary Jewellery' },
+          { num: 2, title: 'Paper Computer' },
+          { num: 3, title: 'Space Chandelier' },
+          { num: 4, title: 'Code Monster' }
+        ]
+      },
+      {
+        num: '03',
+        name: 'Click Click Fold',
+        color: '#3b82f6',
+        projects: [
+          { num: 1, title: 'Junior Computing - Mouse' },
+          { num: 2, title: 'Planets' },
+          { num: 3, title: 'Folding Fan' },
+          { num: 4, title: 'Paper Snake' }
+        ]
+      },
+      {
+        num: '04',
+        name: 'Getting Creative',
+        color: '#10b981',
+        projects: [
+          { num: 1, title: 'Bird Cage' },
+          { num: 2, title: 'Kazoo' },
+          { num: 3, title: 'Pinwheel' },
+          { num: 4, title: 'Dice' }
+        ]
+      },
+      {
+        num: '05',
+        name: 'Sea and Sky',
+        color: '#0ea5e9',
+        projects: [
+          { num: 1, title: 'Paper Boat' },
+          { num: 2, title: 'Straw Rocket' },
+          { num: 3, title: 'Hoop Plane' },
+          { num: 4, title: 'Magnet Fishing' }
+        ]
+      },
+      {
+        num: '06',
+        name: 'Lights, Mirrors and Colours',
+        color: '#d946ef',
+        projects: [
+          { num: 1, title: 'Periscope' },
+          { num: 2, title: 'Kaleidoscope' },
+          { num: 3, title: 'Camera Obscura' },
+          { num: 4, title: 'Colour Wheel' }
+        ]
+      },
+      {
+        num: '07',
+        name: 'Up, Up and Away',
+        color: '#8b5cf6',
+        projects: [
+          { num: 1, title: 'Marionette' },
+          { num: 2, title: 'Cold Air Balloon' },
+          { num: 3, title: 'Coin Maze' },
+          { num: 4, title: 'Pop-up Card' }
+        ]
+      },
+      {
+        num: '08',
+        name: 'Making a Showstopper',
+        color: '#f97316',
+        projects: [
+          { num: 1, title: 'Magnet Theatre' },
+          { num: 3, title: 'Bernoulli' },
+          { num: 4, title: 'Colour Changer' }
+        ]
+      },
+      {
+        num: '09',
+        name: 'Digital Skills Building',
+        color: '#06b6d4',
+        projects: [
+          { num: 1, title: 'Scratch Warm-up' },
+          { num: 2, title: 'Making a Scratch Animation' },
+          { num: 3, title: 'Making a Scratch Game' },
+          { num: 4, title: 'Improving Your Scratch Game' }
+        ]
+      }
+    ];
+
+    const STORAGE_KEY = 'steamoji_oji_junior_v1';
+    let completed = new Set(JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]'));
+    let openMissions = new Set(OJI_JUNIOR_MISSIONS.map(m => m.num));
+
+    function save() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify([...completed]));
+    }
+
+    function render() {
+      const container = document.getElementById('missionsContainer');
+      container.innerHTML = '';
+
+      let totalProjects = 0;
+      let doneProjects = 0;
+      let doneMissions = 0;
+
+      OJI_JUNIOR_MISSIONS.forEach((mission) => {
+        totalProjects += mission.projects.length;
+        const mDone = mission.projects.filter(p => completed.has(`${mission.num}-${p.num}`)).length;
+        doneProjects += mDone;
+        const isMissionComplete = mDone === mission.projects.length;
+        if (isMissionComplete) doneMissions++;
+
+        const card = document.createElement('div');
+        card.className = 'mission-card'
+          + (openMissions.has(mission.num) ? ' open' : '')
+          + (isMissionComplete ? ' mission-done' : '');
+
+        const header = document.createElement('button');
+        header.type = 'button';
+        header.className = 'mission-header';
+        header.innerHTML = `
+          <div class="mission-title-group">
+            <span class="mission-num" style="background:${mission.color}">${mission.num}</span>
+            <div>
+              <span class="mission-name">${mission.name}</span>
+              <span class="mission-credits">0 credits</span>
+            </div>
+          </div>
+          <div class="mission-right">
+            <span class="mission-count">${mDone} / ${mission.projects.length}</span>
+            <span class="chevron">&#9656;</span>
+          </div>
+        `;
+        header.addEventListener('click', () => {
+          if (openMissions.has(mission.num)) openMissions.delete(mission.num);
+          else openMissions.add(mission.num);
+          render();
+        });
+
+        const wrap = document.createElement('div');
+        wrap.className = 'projects-wrap';
+        wrap.innerHTML = `
+          <div class="projects-label">
+            <span>Projects</span>
+            <span>${mission.projects.length}</span>
+          </div>
+        `;
+
+        const grid = document.createElement('div');
+        grid.className = 'projects-grid';
+
+        mission.projects.forEach((proj) => {
+          const pid = `${mission.num}-${proj.num}`;
+          const isDone = completed.has(pid);
+
+          const item = document.createElement('div');
+          item.className = 'project-btn' + (isDone ? ' done' : '');
+          item.innerHTML = `
+            <div class="project-left">
+              <span class="proj-badge">${proj.num}</span>
+              <span class="proj-title">${proj.title}</span>
+            </div>
+            <span class="proj-check">&#10003;</span>
+          `;
+          item.addEventListener('click', () => {
+            if (completed.has(pid)) completed.delete(pid);
+            else completed.add(pid);
+            save();
+            render();
+          });
+
+          grid.appendChild(item);
+        });
+
+        wrap.appendChild(grid);
+        card.appendChild(header);
+        card.appendChild(wrap);
+        container.appendChild(card);
+      });
+
+      const pct = totalProjects ? Math.round((doneProjects / totalProjects) * 100) : 0;
+      document.getElementById('statusText').innerHTML =
+        `Missions: ${doneMissions} / ${OJI_JUNIOR_MISSIONS.length} &nbsp;&bull;&nbsp; Projects: ${doneProjects} / ${totalProjects} (${pct}%)`;
+      document.getElementById('progressFill').style.width = `${pct}%`;
+    }
+
+    document.getElementById('expandAllBtn').addEventListener('click', () => {
+      OJI_JUNIOR_MISSIONS.forEach(m => openMissions.add(m.num));
+      render();
+    });
+
+    document.getElementById('collapseAllBtn').addEventListener('click', () => {
+      openMissions.clear();
+      render();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      completed.clear();
+      save();
+      render();
+    });
+
+    render();
+  </script>
+</body>
+</html>

@@ -1,0 +1,943 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>100 Furniture & Home Appliances — TTS List</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --item: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #0ea5e9;
+      --indigo: #6366f1;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 16px 14px 48px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1040px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 16px 18px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.4);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .title-group h1 {
+      font-size: 1.2rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+
+    .title-group p {
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    .controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    button {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 9px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    button:hover { border-color: var(--blue); color: #ffffff; }
+
+    button.autoplay-btn {
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      border: none;
+      color: #ffffff;
+      min-width: 120px;
+    }
+
+    button.autoplay-btn.playing {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+    }
+
+    button.stop-btn {
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    select, input[type="search"] {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      border-radius: 9px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      outline: none;
+    }
+
+    select:focus, input[type="search"]:focus {
+      border-color: var(--blue);
+    }
+
+    .filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .cat-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .cat-pill {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: var(--muted);
+      cursor: pointer;
+    }
+
+    .cat-pill.active {
+      background: rgba(14, 165, 233, 0.2);
+      border-color: var(--blue);
+      color: #38bdf8;
+    }
+
+    .now-playing {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #38bdf8;
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(185px, 1fr));
+      gap: 10px;
+    }
+
+    .item-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 11px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.1s ease, border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .item-card:hover {
+      border-color: var(--blue);
+      background: #24334a;
+      transform: translateY(-1px);
+    }
+
+    .item-card.speaking {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.18);
+      box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.35);
+      transform: scale(1.02);
+    }
+
+    .item-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: var(--muted);
+    }
+
+    .item-card.speaking .item-top {
+      color: #4ade80;
+    }
+
+    .item-name {
+      font-size: 0.96rem;
+      font-weight: 700;
+      color: #ffffff;
+      line-height: 1.25;
+    }
+
+    .item-cat {
+      font-size: 0.7rem;
+      color: #38bdf8;
+      opacity: 0.85;
+    }
+
+    @media (max-width: 560px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .header-card {
+        position: static;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="header-card">
+      <div class="top-row">
+        <div class="title-group">
+          <h1>100 Furniture &amp; Home Appliances</h1>
+          <p>Click any card to hear it spoken, or press Autoplay to listen through the list.</p>
+        </div>
+        <div class="controls">
+          <button type="button" class="autoplay-btn" id="autoplayBtn">&#9654; Autoplay</button>
+          <button type="button" class="stop-btn" id="stopBtn">&#9632; Stop</button>
+          <select id="rateSelect" aria-label="Speech speed">
+            <option value="0.75">0.75x Speed</option>
+            <option value="0.95" selected>1.0x Speed</option>
+            <option value="1.2">1.2x Speed</option>
+            <option value="1.5">1.5x Speed</option>
+          </select>
+          <input type="search" id="searchInput" placeholder="Search 100 items..." />
+        </div>
+      </div>
+
+      <div class="filter-row">
+        <div class="cat-pills" id="catPills"></div>
+      </div>
+
+      <div class="now-playing">
+        <span id="statusText">Ready — 100 items loaded</span>
+        <span id="countText">Showing 100 / 100</span>
+      </div>
+    </div>
+
+    <div class="grid" id="grid"></div>
+  </div>
+
+  <script>
+    const ITEMS = [
+  {
+    "id": 1,
+    "name": "Bed",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 2,
+    "name": "Bunk Bed",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 3,
+    "name": "Mattress",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 4,
+    "name": "Pillow",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 5,
+    "name": "Blanket",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 6,
+    "name": "Nightstand",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 7,
+    "name": "Wardrobe",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 8,
+    "name": "Dresser",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 9,
+    "name": "Chest of Drawers",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 10,
+    "name": "Vanity Table",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 11,
+    "name": "Full-Length Mirror",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 12,
+    "name": "Bedside Lamp",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 13,
+    "name": "Alarm Clock",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 14,
+    "name": "Coat Rack",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 15,
+    "name": "Shoe Rack",
+    "cat": "Bedroom"
+  },
+  {
+    "id": 16,
+    "name": "Sofa",
+    "cat": "Living Room"
+  },
+  {
+    "id": 17,
+    "name": "Sectional Sofa",
+    "cat": "Living Room"
+  },
+  {
+    "id": 18,
+    "name": "Armchair",
+    "cat": "Living Room"
+  },
+  {
+    "id": 19,
+    "name": "Recliner",
+    "cat": "Living Room"
+  },
+  {
+    "id": 20,
+    "name": "Ottoman",
+    "cat": "Living Room"
+  },
+  {
+    "id": 21,
+    "name": "Bean Bag",
+    "cat": "Living Room"
+  },
+  {
+    "id": 22,
+    "name": "Coffee Table",
+    "cat": "Living Room"
+  },
+  {
+    "id": 23,
+    "name": "Side Table",
+    "cat": "Living Room"
+  },
+  {
+    "id": 24,
+    "name": "TV Stand",
+    "cat": "Living Room"
+  },
+  {
+    "id": 25,
+    "name": "Television",
+    "cat": "Living Room"
+  },
+  {
+    "id": 26,
+    "name": "Soundbar",
+    "cat": "Living Room"
+  },
+  {
+    "id": 27,
+    "name": "Bookshelf",
+    "cat": "Living Room"
+  },
+  {
+    "id": 28,
+    "name": "Display Cabinet",
+    "cat": "Living Room"
+  },
+  {
+    "id": 29,
+    "name": "Floor Lamp",
+    "cat": "Living Room"
+  },
+  {
+    "id": 30,
+    "name": "Chandelier",
+    "cat": "Living Room"
+  },
+  {
+    "id": 31,
+    "name": "Ceiling Fan",
+    "cat": "Living Room"
+  },
+  {
+    "id": 32,
+    "name": "Area Rug",
+    "cat": "Living Room"
+  },
+  {
+    "id": 33,
+    "name": "Curtains",
+    "cat": "Living Room"
+  },
+  {
+    "id": 34,
+    "name": "Wall Clock",
+    "cat": "Living Room"
+  },
+  {
+    "id": 35,
+    "name": "Fireplace",
+    "cat": "Living Room"
+  },
+  {
+    "id": 36,
+    "name": "Dining Table",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 37,
+    "name": "Dining Chair",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 38,
+    "name": "Bar Stool",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 39,
+    "name": "Kitchen Island",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 40,
+    "name": "Kitchen Cabinet",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 41,
+    "name": "Pantry Shelf",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 42,
+    "name": "Sideboard",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 43,
+    "name": "Serving Cart",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 44,
+    "name": "High Chair",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 45,
+    "name": "Bench",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 46,
+    "name": "Spice Rack",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 47,
+    "name": "Dish Rack",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 48,
+    "name": "Trash Can",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 49,
+    "name": "Recycling Bin",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 50,
+    "name": "Water Dispenser",
+    "cat": "Dining & Kitchen"
+  },
+  {
+    "id": 51,
+    "name": "Refrigerator",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 52,
+    "name": "Freezer",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 53,
+    "name": "Stove",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 54,
+    "name": "Induction Cooktop",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 55,
+    "name": "Oven",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 56,
+    "name": "Range Hood",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 57,
+    "name": "Microwave",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 58,
+    "name": "Dishwasher",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 59,
+    "name": "Toaster",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 60,
+    "name": "Toaster Oven",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 61,
+    "name": "Electric Kettle",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 62,
+    "name": "Coffee Maker",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 63,
+    "name": "Espresso Machine",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 64,
+    "name": "Blender",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 65,
+    "name": "Juicer",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 66,
+    "name": "Food Processor",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 67,
+    "name": "Stand Mixer",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 68,
+    "name": "Rice Cooker",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 69,
+    "name": "Air Fryer",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 70,
+    "name": "Slow Cooker",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 71,
+    "name": "Pressure Cooker",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 72,
+    "name": "Waffle Maker",
+    "cat": "Kitchen Appliances"
+  },
+  {
+    "id": 73,
+    "name": "Desk",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 74,
+    "name": "Standing Desk",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 75,
+    "name": "Office Chair",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 76,
+    "name": "Desk Lamp",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 77,
+    "name": "Filing Cabinet",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 78,
+    "name": "Bookcase",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 79,
+    "name": "Monitor Stand",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 80,
+    "name": "Printer",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 81,
+    "name": "Paper Shredder",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 82,
+    "name": "Whiteboard",
+    "cat": "Office & Study"
+  },
+  {
+    "id": 83,
+    "name": "Bathtub",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 84,
+    "name": "Shower",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 85,
+    "name": "Sink",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 86,
+    "name": "Toilet",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 87,
+    "name": "Towel Rack",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 88,
+    "name": "Medicine Cabinet",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 89,
+    "name": "Laundry Basket",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 90,
+    "name": "Washing Machine",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 91,
+    "name": "Clothes Dryer",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 92,
+    "name": "Ironing Board",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 93,
+    "name": "Steam Iron",
+    "cat": "Bathroom & Laundry"
+  },
+  {
+    "id": 94,
+    "name": "Vacuum Cleaner",
+    "cat": "Smart & Cleaning"
+  },
+  {
+    "id": 95,
+    "name": "Cleaning Robot",
+    "cat": "Smart & Cleaning"
+  },
+  {
+    "id": 96,
+    "name": "Robot Mop",
+    "cat": "Smart & Cleaning"
+  },
+  {
+    "id": 97,
+    "name": "Air Conditioner",
+    "cat": "Smart & Cleaning"
+  },
+  {
+    "id": 98,
+    "name": "Air Purifier",
+    "cat": "Smart & Cleaning"
+  },
+  {
+    "id": 99,
+    "name": "Humidifier",
+    "cat": "Smart & Cleaning"
+  },
+  {
+    "id": 100,
+    "name": "Dehumidifier",
+    "cat": "Smart & Cleaning"
+  }
+];
+
+    const CATEGORIES = ['All', ...Array.from(new Set(ITEMS.map(i => i.cat)))];
+
+    let activeCategory = 'All';
+    let searchQuery = '';
+    let isAutoplaying = false;
+    let autoplayIdx = 0;
+    let currentSpeakingId = null;
+    let autoplayTimer = null;
+
+    const gridEl = document.getElementById('grid');
+    const catPillsEl = document.getElementById('catPills');
+    const autoplayBtn = document.getElementById('autoplayBtn');
+    const stopBtn = document.getElementById('stopBtn');
+    const rateSelect = document.getElementById('rateSelect');
+    const searchInput = document.getElementById('searchInput');
+    const statusText = document.getElementById('statusText');
+    const countText = document.getElementById('countText');
+
+    function getVisibleItems() {
+      return ITEMS.filter(item => {
+        const matchCat = activeCategory === 'All' || item.cat === activeCategory;
+        const matchSearch = !searchQuery || item.name.toLowerCase().includes(searchQuery) || item.cat.toLowerCase().includes(searchQuery);
+        return matchCat && matchSearch;
+      });
+    }
+
+    function renderCategories() {
+      catPillsEl.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cat-pill' + (cat === activeCategory ? ' active' : '');
+        btn.textContent = cat;
+        btn.addEventListener('click', () => {
+          stopSpeech();
+          activeCategory = cat;
+          renderCategories();
+          renderGrid();
+        });
+        catPillsEl.appendChild(btn);
+      });
+    }
+
+    function renderGrid() {
+      const list = getVisibleItems();
+      countText.textContent = `Showing ${list.length} / ${ITEMS.length}`;
+      gridEl.innerHTML = '';
+
+      list.forEach((item, idx) => {
+        const card = document.createElement('div');
+        card.className = 'item-card' + (item.id === currentSpeakingId ? ' speaking' : '');
+        card.dataset.id = item.id;
+        card.innerHTML = `
+          <div class="item-top">
+            <span>#${item.id}</span>
+            <span>&#128266;</span>
+          </div>
+          <div class="item-name">${item.name}</div>
+          <div class="item-cat">${item.cat}</div>
+        `;
+        card.addEventListener('click', () => {
+          stopSpeech();
+          autoplayIdx = idx;
+          speakItem(item, false);
+        });
+        gridEl.appendChild(card);
+      });
+    }
+
+    function highlightCard(id) {
+      currentSpeakingId = id;
+      gridEl.querySelectorAll('.item-card').forEach(el => {
+        const match = Number(el.dataset.id) === id;
+        el.classList.toggle('speaking', match);
+        if (match) {
+          el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
+    }
+
+    function speakItem(item, continueAutoplay) {
+      if (!('speechSynthesis' in window)) {
+        statusText.textContent = 'Text-to-speech is not supported in this browser.';
+        return;
+      }
+      window.speechSynthesis.cancel();
+      clearTimeout(autoplayTimer);
+
+      highlightCard(item.id);
+      statusText.textContent = `Speaking #${item.id}: ${item.name}`;
+
+      const utter = new SpeechSynthesisUtterance(item.name);
+      utter.lang = 'en-US';
+      utter.rate = parseFloat(rateSelect.value) || 0.95;
+
+      utter.onend = () => {
+        if (continueAutoplay && isAutoplaying) {
+          const list = getVisibleItems();
+          autoplayIdx++;
+          if (autoplayIdx < list.length) {
+            autoplayTimer = setTimeout(() => {
+              if (isAutoplaying) speakItem(list[autoplayIdx], true);
+            }, 450);
+          } else {
+            stopSpeech();
+            statusText.textContent = `Finished autoplaying all ${list.length} items!`;
+          }
+        } else if (!isAutoplaying) {
+          highlightCard(null);
+        }
+      };
+
+      utter.onerror = () => {
+        if (!isAutoplaying) highlightCard(null);
+      };
+
+      window.speechSynthesis.speak(utter);
+    }
+
+    function startAutoplay() {
+      const list = getVisibleItems();
+      if (!list.length) return;
+      isAutoplaying = true;
+      if (autoplayIdx >= list.length) autoplayIdx = 0;
+      autoplayBtn.classList.add('playing');
+      autoplayBtn.innerHTML = '&#10074;&#10074; Pause';
+      speakItem(list[autoplayIdx], true);
+    }
+
+    function pauseAutoplay() {
+      isAutoplaying = false;
+      clearTimeout(autoplayTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      autoplayBtn.classList.remove('playing');
+      autoplayBtn.innerHTML = '&#9654; Autoplay';
+      statusText.textContent = `Paused at item #${autoplayIdx + 1}`;
+    }
+
+    function stopSpeech() {
+      isAutoplaying = false;
+      autoplayIdx = 0;
+      clearTimeout(autoplayTimer);
+      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+      autoplayBtn.classList.remove('playing');
+      autoplayBtn.innerHTML = '&#9654; Autoplay';
+      highlightCard(null);
+      statusText.textContent = 'Stopped';
+    }
+
+    autoplayBtn.addEventListener('click', () => {
+      if (isAutoplaying) pauseAutoplay();
+      else startAutoplay();
+    });
+
+    stopBtn.addEventListener('click', stopSpeech);
+
+    searchInput.addEventListener('input', (e) => {
+      stopSpeech();
+      searchQuery = e.target.value.trim().toLowerCase();
+      renderGrid();
+    });
+
+    renderCategories();
+    renderGrid();
+  </script>
+</body>
+</html>

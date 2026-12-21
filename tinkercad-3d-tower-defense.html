@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>3D Shapes Tower Defense — Upgrades, Prism &amp; Money Counters</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(15, 23, 42, 0.90);
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #0ea5e9;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+
+    #canvasWrap {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+    }
+
+    /* Floating Damage & Money Numbers Layer */
+    #dmgLayer {
+      position: fixed;
+      inset: 0;
+      z-index: 5;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .dmg-float {
+      position: absolute;
+      font-weight: 900;
+      font-size: 0.9rem;
+      text-shadow: 0 2px 5px rgba(0, 0, 0, 0.92), 0 0 8px rgba(0, 0, 0, 0.65);
+      transform: translate(-50%, -50%);
+      will-change: transform, opacity;
+      white-space: nowrap;
+      pointer-events: none;
+    }
+    .dmg-float.crit   { font-size: 1.18rem; color: #fde047; }
+    .dmg-float.poison { font-size: 0.80rem; color: #4ade80; }
+    .dmg-float.burn   { font-size: 0.80rem; color: #fb923c; }
+    .dmg-float.aura   { font-size: 0.78rem; color: #38bdf8; }
+    .dmg-float.plasma { font-size: 0.84rem; color: #c084fc; }
+    .dmg-float.prism  { font-size: 0.86rem; color: #f472b6; }
+    .dmg-float.money  { font-size: 0.96rem; color: #fde047; }
+    .dmg-float.spend  { font-size: 0.90rem; color: #fca5a5; }
+
+    /* Top HUD */
+    .hud-top {
+      position: fixed;
+      top: 10px;
+      left: 10px;
+      right: 10px;
+      z-index: 10;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px 14px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .brand h1 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .stage-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .color-dot {
+      width: 10px;
+      height: 10px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+    }
+    .pill.gold      { color: #fde047; border-color: rgba(245, 158, 11, 0.45); }
+    .pill.earned    { color: #fcd34d; border-color: rgba(245, 158, 11, 0.3); opacity: 0.9; }
+    .pill.lives     { color: #f87171; border-color: rgba(239, 68, 68, 0.45); }
+    .pill.wave      { color: #4ade80; border-color: rgba(34, 197, 94, 0.45); }
+    .pill.dmg       { color: #fb923c; border-color: rgba(249, 115, 22, 0.45); }
+    .pill.countdown { color: #38bdf8; border-color: rgba(14, 165, 233, 0.55); background: rgba(14, 165, 233, 0.14); }
+
+    button {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: #f8fafc;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+    button:hover:not(:disabled) { border-color: var(--blue); background: #26354d; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.primary {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border: none;
+    }
+    button.primary:hover:not(:disabled) { opacity: 0.92; }
+
+    button.success {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none;
+      color: #052e16;
+    }
+
+    button.danger {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: rgba(239, 68, 68, 0.5);
+      color: #fca5a5;
+    }
+
+    /* Upgrade Inspector Panel */
+    .upgrade-panel {
+      position: fixed;
+      top: 72px;
+      right: 12px;
+      z-index: 15;
+      width: 278px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      padding: 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
+    }
+
+    .upgrade-panel.hidden { display: none; }
+
+    .up-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .up-title {
+      font-size: 0.9rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .up-lvl {
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #fde047;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      padding: 2px 7px;
+      border-radius: 999px;
+    }
+
+    .up-stats {
+      font-size: 0.75rem;
+      color: #cbd5e1;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 9px;
+      line-height: 1.5;
+    }
+
+    .up-passive {
+      font-size: 0.73rem;
+      color: #4ade80;
+      background: rgba(34, 197, 94, 0.1);
+      border: 1px solid rgba(34, 197, 94, 0.3);
+      border-radius: 8px;
+      padding: 6px 9px;
+      line-height: 1.35;
+    }
+
+    .up-recipe {
+      font-size: 0.73rem;
+      color: #38bdf8;
+      background: rgba(14, 165, 233, 0.1);
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      border-radius: 8px;
+      padding: 6px 9px;
+      line-height: 1.35;
+    }
+
+    .up-actions {
+      display: flex;
+      gap: 6px;
+    }
+    .up-actions button { flex: 1; padding: 8px 6px; }
+
+    /* Bottom Tower Bar */
+    .hud-bottom {
+      position: fixed;
+      bottom: 10px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 10;
+      width: calc(100% - 20px);
+      max-width: 1080px;
+      background: var(--panel);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+
+    .tower-row {
+      display: grid;
+      grid-template-columns: repeat(7, 1fr);
+      gap: 6px;
+    }
+
+    .tower-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 2px;
+      padding: 7px 7px;
+      border-radius: 10px;
+      background: #0f172a;
+      border: 2px solid var(--border);
+      text-align: left;
+    }
+
+    .tower-btn.selected {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.16);
+    }
+
+    .tower-btn.locked {
+      opacity: 0.42;
+      border-style: dashed;
+      cursor: not-allowed;
+    }
+
+    .tower-btn .t-head {
+      width: 100%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.72rem;
+      font-weight: 800;
+    }
+
+    .tower-btn .t-name {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .tower-btn .t-cost { color: #fde047; font-size: 0.7rem; flex-shrink: 0; }
+    .tower-btn .t-desc { font-size: 0.63rem; color: var(--muted); font-weight: 500; }
+
+    .bottom-meta {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 0.74rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    /* Center Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 30;
+      background: rgba(2, 6, 23, 0.8);
+      backdrop-filter: blur(4px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.hidden { display: none; }
+
+    .modal-card {
+      width: 100%;
+      max-width: 500px;
+      background: #1e293b;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 24px;
+      text-align: center;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.6);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .modal-card h2 {
+      font-size: 1.45rem;
+      font-weight: 900;
+      color: #ffffff;
+    }
+
+    .modal-card p {
+      font-size: 0.9rem;
+      color: #cbd5e1;
+      line-height: 1.5;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .modal-actions button {
+      padding: 11px 24px;
+      font-size: 0.95rem;
+    }
+
+    @media (max-width: 920px) {
+      .tower-row { grid-template-columns: repeat(4, 1fr); }
+    }
+    @media (max-width: 540px) {
+      .tower-row { grid-template-columns: repeat(2, 1fr); }
+      .upgrade-panel { left: 10px; right: 10px; width: auto; top: auto; bottom: 185px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="canvasWrap"></div>
+  <div id="dmgLayer"></div>
+
+  <!-- Top HUD -->
+  <div class="hud-top">
+    <div class="brand">
+      <h1>3D Shapes TD</h1>
+      <span class="stage-badge" id="stageBadge">
+        <span class="color-dot" id="stageDot" style="background:#38bdf8"></span>
+        <span id="stageText">Stage 1/10: Sky Blue Spheres</span>
+      </span>
+    </div>
+    <div class="stats">
+      <span class="pill countdown" id="countdownPill">Next Wave: 8s</span>
+      <span class="pill wave" id="wavePill">Enemies: 0</span>
+      <span class="pill dmg" id="totalDmgPill">DMG: 0</span>
+      <span class="pill gold" id="goldPill">Money: $160</span>
+      <span class="pill earned" id="earnedPill">Earned: $0</span>
+      <span class="pill lives" id="livesPill">Lives: 15</span>
+      <button type="button" class="success" id="skipBtn">Start Now</button>
+      <button type="button" id="camBtn">View: Iso</button>
+      <button type="button" id="sfxBtn">SFX: ON</button>
+      <button type="button" id="ttsBtn">TTS: ON</button>
+    </div>
+  </div>
+
+  <!-- Upgrade Inspector Panel -->
+  <div class="upgrade-panel hidden" id="upgradePanel">
+    <div class="up-head">
+      <div class="up-title">
+        <span class="color-dot" id="upDot"></span>
+        <span id="upName">Red Box</span>
+      </div>
+      <span class="up-lvl" id="upLvl">Lv 1 / 4</span>
+    </div>
+    <div class="up-stats" id="upStats">DMG: 24 • Range: 4.0</div>
+    <div class="up-passive" id="upPassive">Special: Steady impact</div>
+    <div class="up-recipe" id="upRecipe">Upgrade: Add Roof Prism → Red House</div>
+    <div class="up-actions">
+      <button type="button" class="primary" id="upBtn">Upgrade ($60)</button>
+      <button type="button" class="danger" id="sellBtn">Sell</button>
+      <button type="button" id="upCloseBtn" style="flex:0.4">X</button>
+    </div>
+  </div>
+
+  <!-- Bottom Tower Bar -->
+  <div class="hud-bottom">
+    <div class="tower-row" id="towerRow"></div>
+    <div class="bottom-meta">
+      <span id="statusMsg">Start with Red Box! Unlock new 3D shape towers every stage through Stage 7.</span>
+      <span>Right-click + drag to orbit camera</span>
+    </div>
+  </div>
+
+  <!-- Start / Victory / Defeat Modal -->
+  <div class="modal-backdrop" id="modalBackdrop">
+    <div class="modal-card">
+      <h2 id="modalTitle">3D Shapes Tower Defense</h2>
+      <p id="modalDesc">Begin with only the Red Box tower and unlock 6 more 3D shape towers—including the Pink Prism—as you clear stages! Watch live damage &amp; money counters as you upgrade towers through 4 tonal shades.</p>
+      <div class="modal-actions">
+        <button type="button" class="primary" id="modalActionBtn">Start Game</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script>
+    // --- Web Audio API SFX ---
+    const SFX = {
+      ctx: null,
+      enabled: true,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'triangle', vol = 0.09, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      },
+      build()   { this.tone(440, 0.08, 'triangle', 0.12); this.tone(660, 0.1, 'triangle', 0.12, 0.06); },
+      upgrade() { [523, 659, 880].forEach((f, i) => this.tone(f, 0.11, 'triangle', 0.13, i * 0.06)); },
+      sell()    { this.tone(360, 0.08, 'sine', 0.09); this.tone(280, 0.1, 'sine', 0.09, 0.06); },
+      shoot(id) {
+        const map = { box: 320, cyl: 620, cone: 420, pyr: 190, tor: 500, prism: 820, sph: 700 };
+        this.tone(map[id] || 400, 0.06, 'triangle', 0.045);
+      },
+      pop()     { this.tone(760, 0.05, 'sine', 0.07); },
+      leak()    { this.tone(150, 0.18, 'sawtooth', 0.1); },
+      win()     { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.12, i * 0.09)); },
+      lose()    { [260, 210, 160].forEach((f, i) => this.tone(f, 0.22, 'sawtooth', 0.1, i * 0.14)); }
+    };
+
+    // --- Native Web Speech API TTS ---
+    const TTS = {
+      enabled: true,
+      speak(text) {
+        if (!this.enabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const u = new SpeechSynthesisUtterance(text);
+          u.lang = 'en-US';
+          u.rate = 1.02;
+          window.speechSynthesis.speak(u);
+        } catch (e) {}
+      }
+    };
+
+    // --- 7 Colored 3D Shape Towers (Unlocking Stage 1..7) with Same-Tone 4-Shade Palettes ---
+    const TOWERS = [
+      {
+        id: 'box', unlockStage: 1, colorName: 'Red', hex: '#ef4444', color: 0xef4444,
+        // 4 monochromatic shades of Red (light -> base -> deep -> darkest)
+        shades: [0xfca5a5, 0xef4444, 0xb91c1c, 0x7f1d1d],
+        baseName: 'Red Box', cost: 50, desc: 'Heavy direct hit',
+        passiveDesc: 'Direct Cannon: High single-target impact',
+        upgrades: [
+          { name: 'Red Box',        recipe: 'Base 3D Box',                         cost: 0,   dmg: 24,  range: 4.0, rate: 0.72 },
+          { name: 'Red House',      recipe: 'Upgrade: Add Roof Prism',             cost: 60,  dmg: 42,  range: 4.4, rate: 0.64 },
+          { name: 'Red Watchtower', recipe: 'Upgrade: Add Chimney Cylinder',       cost: 100, dmg: 70,  range: 4.9, rate: 0.56 },
+          { name: 'Red Castle',     recipe: 'Upgrade: Add 4 Corner Turrets',       cost: 160, dmg: 120, range: 5.5, rate: 0.48 }
+        ]
+      },
+      {
+        id: 'cyl', unlockStage: 2, colorName: 'Orange', hex: '#f97316', color: 0xf97316,
+        shades: [0xfdba74, 0xf97316, 0xc2410c, 0x7c2d12],
+        baseName: 'Orange Cylinder', cost: 70, desc: 'Rapid + Burn DoT',
+        passiveDesc: 'Burn DoT: Ignites foes for passive fire damage/s',
+        burn: true,
+        upgrades: [
+          { name: 'Orange Cylinder',      recipe: 'Base 3D Cylinder',                  cost: 0,   dmg: 12, range: 3.7, rate: 0.36, dot: 5 },
+          { name: 'Orange Rocket',        recipe: 'Upgrade: Add Cone Nose',            cost: 75,  dmg: 20, range: 4.1, rate: 0.30, dot: 9 },
+          { name: 'Orange Fin Rocket',    recipe: 'Upgrade: Add 4 Wedge Fins',         cost: 115, dmg: 32, range: 4.6, rate: 0.26, dot: 14 },
+          { name: 'Orange Space Shuttle', recipe: 'Upgrade: Add Twin Boosters & Ring', cost: 180, dmg: 50, range: 5.2, rate: 0.21, dot: 22 }
+        ]
+      },
+      {
+        id: 'cone', unlockStage: 3, colorName: 'Green', hex: '#22c55e', color: 0x22c55e,
+        shades: [0x86efac, 0x22c55e, 0x15803d, 0x14532d],
+        baseName: 'Green Cone', cost: 85, desc: 'Splash + Poison',
+        passiveDesc: 'Bio-Poison: Splashes venom dealing poison damage/s',
+        splash: 1.7, poison: true,
+        upgrades: [
+          { name: 'Green Cone',       recipe: 'Base 3D Cone',                         cost: 0,   dmg: 20, range: 4.2, rate: 0.88, poisonDmg: 7 },
+          { name: 'Green Pine Tree',  recipe: 'Upgrade: Add Trunk & Stacked Cones',   cost: 75,  dmg: 34, range: 4.6, rate: 0.80, poisonDmg: 13 },
+          { name: 'Green Radar Dish', recipe: 'Upgrade: Add Inverted Dish & Orb',     cost: 120, dmg: 54, range: 5.1, rate: 0.72, poisonDmg: 21 },
+          { name: 'Green Bio-Cannon', recipe: 'Upgrade: Add Torus Coil & Bio-Core',   cost: 185, dmg: 86, range: 5.8, rate: 0.62, poisonDmg: 34 }
+        ]
+      },
+      {
+        id: 'pyr', unlockStage: 4, colorName: 'Yellow', hex: '#facc15', color: 0xfacc15,
+        shades: [0xfef08a, 0xfacc15, 0xca8a04, 0x854d0e],
+        baseName: 'Yellow Pyramid', cost: 95, desc: 'Sniper + 2x Crit',
+        passiveDesc: 'Critical Strike: 30% chance for 2x golden damage',
+        critChance: 0.30,
+        upgrades: [
+          { name: 'Yellow Pyramid',    recipe: 'Base 3D Pyramid',                        cost: 0,   dmg: 58,  range: 6.0, rate: 1.38 },
+          { name: 'Yellow Obelisk',    recipe: 'Upgrade: Add Tall Box Pillar',           cost: 90,  dmg: 100, range: 6.6, rate: 1.24 },
+          { name: 'Yellow Lighthouse', recipe: 'Upgrade: Add Glowing Lantern Sphere',    cost: 140, dmg: 160, range: 7.3, rate: 1.10 },
+          { name: 'Yellow Sun Temple', recipe: 'Upgrade: Add Stepped Base & Solar Ring', cost: 210, dmg: 255, range: 8.2, rate: 0.94 }
+        ]
+      },
+      {
+        id: 'tor', unlockStage: 5, colorName: 'Cyan', hex: '#06b6d4', color: 0x06b6d4,
+        shades: [0x67e8f9, 0x06b6d4, 0x0e7490, 0x164e63],
+        baseName: 'Cyan Torus', cost: 110, desc: 'Slows + Frost Aura',
+        passiveDesc: 'Passive Frost Aura: Chills & damages all nearby foes',
+        slow: true, aura: true,
+        upgrades: [
+          { name: 'Cyan Torus',          recipe: 'Base 3D Torus Ring',                   cost: 0,   dmg: 14, range: 3.9, rate: 0.95, auraDmg: 6 },
+          { name: 'Cyan Gyroscope',      recipe: 'Upgrade: Add Intersecting Torus Ring', cost: 85,  dmg: 24, range: 4.3, rate: 0.85, auraDmg: 11 },
+          { name: 'Cyan Ice Crystal',    recipe: 'Upgrade: Add Octahedron Core',         cost: 130, dmg: 38, range: 4.8, rate: 0.75, auraDmg: 18 },
+          { name: 'Cyan Cryo Satellite', recipe: 'Upgrade: Add 3rd Ring & Dish Cone',    cost: 195, dmg: 62, range: 5.5, rate: 0.65, auraDmg: 28 }
+        ]
+      },
+      {
+        id: 'prism', unlockStage: 6, colorName: 'Pink', hex: '#ec4899', color: 0xec4899,
+        shades: [0xf9a8d4, 0xec4899, 0xbe185d, 0x831843],
+        baseName: 'Pink Prism', cost: 120, desc: 'Refract Beam x3',
+        passiveDesc: 'Prism Refraction: Splits beam to hit 2 extra foes',
+        refract: true,
+        upgrades: [
+          { name: 'Pink Prism',      recipe: 'Base Triangular Prism',                    cost: 0,   dmg: 32,  range: 4.8, rate: 0.80, splitDmg: 18 },
+          { name: 'Pink Crystal',    recipe: 'Upgrade: Add Twin Inverted Prism',         cost: 95,  dmg: 54,  range: 5.3, rate: 0.72, splitDmg: 32 },
+          { name: 'Pink Spire',      recipe: 'Upgrade: Add 3 Mini Side Prisms',          cost: 145, dmg: 88,  range: 5.9, rate: 0.64, splitDmg: 52 },
+          { name: 'Pink Cathedral',  recipe: 'Upgrade: Add Crown Ring & Refract Core',   cost: 215, dmg: 142, range: 6.6, rate: 0.54, splitDmg: 85 }
+        ]
+      },
+      {
+        id: 'sph', unlockStage: 7, colorName: 'Purple', hex: '#a855f7', color: 0xa855f7,
+        shades: [0xd8b4fe, 0xa855f7, 0x7e22ce, 0x581c87],
+        baseName: 'Purple Sphere', cost: 135, desc: 'Plasma + Pulse',
+        passiveDesc: 'Passive Plasma Pulse: Zaps 2 extra nearby enemies',
+        pulse: true,
+        upgrades: [
+          { name: 'Purple Sphere',      recipe: 'Base 3D Sphere',                      cost: 0,   dmg: 42,  range: 5.0, rate: 0.88, pulseDmg: 20 },
+          { name: 'Purple Planet',      recipe: 'Upgrade: Add Tilted Torus Ring',      cost: 100, dmg: 72,  range: 5.5, rate: 0.78, pulseDmg: 36 },
+          { name: 'Purple Atom',        recipe: 'Upgrade: Add Crossed Electron Rings', cost: 155, dmg: 118, range: 6.1, rate: 0.68, pulseDmg: 58 },
+          { name: 'Purple Observatory', recipe: 'Upgrade: Add Floating Star Crown',    cost: 230, dmg: 188, range: 6.8, rate: 0.56, pulseDmg: 92 }
+        ]
+      }
+    ];
+
+    // --- 10 Gradually Escalating Color-Named Stages ---
+    const STAGES = [
+      { stage: 1,  colorName: 'Sky Blue',  hex: '#38bdf8', color: 0x38bdf8, shapeName: 'Spheres',          shape: 'sphere', count: 7,  hp: 45,  speed: 1.85, reward: 16, gap: 1.15 },
+      { stage: 2,  colorName: 'Amber',     hex: '#f59e0b', color: 0xf59e0b, shapeName: 'Cones',            shape: 'cone',   count: 9,  hp: 70,  speed: 2.10, reward: 18, gap: 1.05 },
+      { stage: 3,  colorName: 'Crimson',   hex: '#ef4444', color: 0xef4444, shapeName: 'Boxes',            shape: 'box',    count: 10, hp: 105, speed: 1.80, reward: 20, gap: 1.05 },
+      { stage: 4,  colorName: 'Violet',    hex: '#a855f7', color: 0xa855f7, shapeName: 'Diamonds',         shape: 'octa',   count: 12, hp: 130, speed: 2.30, reward: 21, gap: 0.90 },
+      { stage: 5,  colorName: 'Emerald',   hex: '#10b981', color: 0x10b981, shapeName: 'Torus Rings',      shape: 'torus',  count: 13, hp: 180, speed: 2.00, reward: 23, gap: 0.95 },
+      { stage: 6,  colorName: 'Magenta',   hex: '#ec4899', color: 0xec4899, shapeName: 'Polygons',         shape: 'dodeca', count: 15, hp: 215, speed: 2.38, reward: 24, gap: 0.78 },
+      { stage: 7,  colorName: 'Tangerine', hex: '#f97316', color: 0xf97316, shapeName: 'Cylinders',        shape: 'cyl',    count: 16, hp: 285, speed: 1.85, reward: 27, gap: 0.88 },
+      { stage: 8,  colorName: 'Turquoise', hex: '#06b6d4', color: 0x06b6d4, shapeName: 'Octahedrons',      shape: 'octa',   count: 19, hp: 310, speed: 2.60, reward: 26, gap: 0.66 },
+      { stage: 9,  colorName: 'Indigo',    hex: '#6366f1', color: 0x6366f1, shapeName: 'Dodecahedrons',    shape: 'dodeca', count: 22, hp: 405, speed: 2.32, reward: 29, gap: 0.65 },
+      { stage: 10, colorName: 'Ruby',      hex: '#f43f5e', color: 0xf43f5e, shapeName: 'Icosahedron Boss', shape: 'boss',   count: 10, hp: 840, speed: 1.65, reward: 55, gap: 1.10 }
+    ];
+
+    // --- Three.js Scene ---
+    const container = document.getElementById('canvasWrap');
+    const dmgLayer = document.getElementById('dmgLayer');
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x0b1120);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 100);
+    let camMode = 'iso';
+    let camYaw = Math.PI / 4;
+    let camPitch = 0.78;
+    let camDist = 20.5;
+
+    function updateCamera() {
+      if (camMode === 'top') {
+        camera.position.set(0, 21.5, 0.01);
+        camera.lookAt(0, 0, 0);
+      } else {
+        const y = Math.sin(camPitch) * camDist;
+        const r = Math.cos(camPitch) * camDist;
+        camera.position.set(Math.sin(camYaw) * r, y, Math.cos(camYaw) * r);
+        camera.lookAt(0, 0, 0);
+      }
+    }
+    updateCamera();
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.shadowMap.enabled = true;
+    container.appendChild(renderer.domElement);
+
+    scene.add(new THREE.AmbientLight(0xffffff, 0.65));
+    const dirLight = new THREE.DirectionalLight(0xffffff, 0.9);
+    dirLight.position.set(10, 18, 10);
+    scene.add(dirLight);
+
+    const workplane = new THREE.Mesh(
+      new THREE.BoxGeometry(16, 0.4, 12),
+      new THREE.MeshStandardMaterial({ color: 0x162544, roughness: 0.85 })
+    );
+    workplane.position.y = -0.2;
+    scene.add(workplane);
+
+    const gridHelper = new THREE.GridHelper(16, 16, 0x38bdf8, 0x1e3a5f);
+    gridHelper.position.y = 0.01;
+    scene.add(gridHelper);
+
+    const WAYPOINTS = [
+      new THREE.Vector3(-7.5, 0.5, -4),
+      new THREE.Vector3(-2,   0.5, -4),
+      new THREE.Vector3(-2,   0.5,  3),
+      new THREE.Vector3( 3,   0.5,  3),
+      new THREE.Vector3( 3,   0.5, -3),
+      new THREE.Vector3( 7.5, 0.5, -3)
+    ];
+
+    const pathMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 });
+    for (let i = 0; i < WAYPOINTS.length - 1; i++) {
+      const a = WAYPOINTS[i], b = WAYPOINTS[i + 1];
+      const len = a.distanceTo(b) + 1.0;
+      const isHoriz = Math.abs(a.x - b.x) > Math.abs(a.z - b.z);
+      const seg = new THREE.Mesh(new THREE.BoxGeometry(isHoriz ? len : 1.1, 0.08, isHoriz ? 1.1 : len), pathMat);
+      seg.position.set((a.x + b.x) / 2, 0.04, (a.z + b.z) / 2);
+      scene.add(seg);
+    }
+
+    const startPortal = new THREE.Mesh(
+      new THREE.TorusGeometry(0.65, 0.14, 10, 24),
+      new THREE.MeshStandardMaterial({ color: 0xf43f5e, emissive: 0x881337 })
+    );
+    startPortal.position.set(-7.5, 0.7, -4);
+    startPortal.rotation.y = Math.PI / 2;
+    scene.add(startPortal);
+
+    const baseCore = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.75),
+      new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x14532d })
+    );
+    baseCore.position.set(7.5, 0.9, -3);
+    scene.add(baseCore);
+
+    const PAD_COORDS = [
+      [-5.2, -2], [-4, -5.2], [0, -4], [0, -1], [-4, 1], [-4, 3.6], [-0.2, 4.8],
+      [0.6, 1.1], [5, 3], [5, 0.5], [1, -3], [5.2, -4.8], [-5.5, -5.2], [5.2, -1.3]
+    ];
+
+    const pads = [];
+    const padGeo = new THREE.BoxGeometry(1.12, 0.12, 1.12);
+    PAD_COORDS.forEach(([x, z], idx) => {
+      const mat = new THREE.MeshStandardMaterial({ color: 0x166534, emissive: 0x052e16, roughness: 0.6 });
+      const mesh = new THREE.Mesh(padGeo, mat);
+      mesh.position.set(x, 0.06, z);
+      mesh.userData = { padIdx: idx, tower: null };
+      scene.add(mesh);
+      pads.push(mesh);
+    });
+
+    // --- Floating Damage & Money Counter System ---
+    const floatingTexts = [];
+
+    function spawnFloatText(worldPos, text, kind = 'normal', yOffset = 0.75) {
+      const el = document.createElement('div');
+      el.className = 'dmg-float' + (kind !== 'normal' ? ` ${kind}` : '');
+      el.textContent = text;
+      dmgLayer.appendChild(el);
+      floatingTexts.push({
+        el,
+        pos: worldPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.45, yOffset, (Math.random() - 0.5) * 0.45)),
+        age: 0,
+        life: kind === 'money' || kind === 'spend' ? 1.05 : 0.85
+      });
+    }
+
+    function spawnDamageText(worldPos, amount, kind = 'normal') {
+      let txt = `-${amount}`;
+      if (kind === 'crit') txt = `${amount}!`;
+      else if (kind === 'poison') txt = `-${amount} PSN`;
+      else if (kind === 'burn') txt = `-${amount} BRN`;
+      else if (kind === 'aura') txt = `-${amount} ICE`;
+      else if (kind === 'plasma') txt = `-${amount} ZAP`;
+      else if (kind === 'prism') txt = `-${amount} RAY`;
+      spawnFloatText(worldPos, txt, kind, 0.75);
+    }
+
+    function spawnMoneyText(worldPos, delta) {
+      const isGain = delta >= 0;
+      const txt = isGain ? `+$${delta}` : `-$${Math.abs(delta)}`;
+      spawnFloatText(worldPos, txt, isGain ? 'money' : 'spend', 1.15);
+    }
+
+    function updateFloatingTexts(dt) {
+      const proj = new THREE.Vector3();
+      for (let i = floatingTexts.length - 1; i >= 0; i--) {
+        const ft = floatingTexts[i];
+        ft.age += dt;
+        if (ft.age >= ft.life) {
+          ft.el.remove();
+          floatingTexts.splice(i, 1);
+          continue;
+        }
+        ft.pos.y += dt * 1.45;
+        proj.copy(ft.pos).project(camera);
+        const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
+        const sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+        ft.el.style.left = `${sx}px`;
+        ft.el.style.top = `${sy}px`;
+        ft.el.style.opacity = String(Math.max(0, 1 - ft.age / ft.life));
+      }
+    }
+
+    // --- Same-Color-Tone Monochromatic 4-Shade Upgraded Tower Builder ---
+    function createUpgradedTowerMesh(def, level) {
+      const g = new THREE.Group();
+      const [lightHex, baseHex, deepHex, darkHex] = def.shades;
+
+      const lightMat = new THREE.MeshStandardMaterial({ color: lightHex, roughness: 0.30, metalness: 0.15 });
+      const baseMat  = new THREE.MeshStandardMaterial({ color: baseHex,  roughness: 0.36, metalness: 0.18 });
+      const deepMat  = new THREE.MeshStandardMaterial({ color: deepHex,  roughness: 0.42, metalness: 0.22 });
+      const darkMat  = new THREE.MeshStandardMaterial({ color: darkHex,  roughness: 0.55, metalness: 0.20 });
+      const glowMat  = new THREE.MeshStandardMaterial({ color: lightHex, emissive: baseHex, emissiveIntensity: 0.45, roughness: 0.25 });
+
+      const base = new THREE.Mesh(new THREE.CylinderGeometry(0.46, 0.52, 0.22, 12), darkMat);
+      base.position.y = 0.16;
+      g.add(base);
+
+      const spinGroup = new THREE.Group();
+      spinGroup.position.y = 0.28;
+      g.add(spinGroup);
+
+      if (def.id === 'box') {
+        const body = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.62, 0.66), baseMat);
+        body.position.y = 0.31;
+        spinGroup.add(body);
+        if (level >= 2) {
+          const roof = new THREE.Mesh(new THREE.ConeGeometry(0.55, 0.45, 4), lightMat);
+          roof.position.y = 0.84;
+          roof.rotation.y = Math.PI / 4;
+          spinGroup.add(roof);
+        }
+        if (level >= 3) {
+          const upper = new THREE.Mesh(new THREE.BoxGeometry(0.50, 0.45, 0.50), deepMat);
+          upper.position.y = 0.80;
+          spinGroup.add(upper);
+          spinGroup.children[1].position.y = 1.24;
+          const chimney = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.35, 8), darkMat);
+          chimney.position.set(0.18, 1.25, 0.12);
+          spinGroup.add(chimney);
+        }
+        if (level >= 4) {
+          [[-0.34, -0.34], [0.34, -0.34], [-0.34, 0.34], [0.34, 0.34]].forEach(([tx, tz]) => {
+            const tur = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.14, 0.85, 10), deepMat);
+            tur.position.set(tx, 0.44, tz);
+            spinGroup.add(tur);
+            const cap = new THREE.Mesh(new THREE.ConeGeometry(0.17, 0.26, 8), glowMat);
+            cap.position.set(tx, 0.98, tz);
+            spinGroup.add(cap);
+          });
+        }
+      } else if (def.id === 'cyl') {
+        const core = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.28, 0.78, 14), baseMat);
+        core.position.y = 0.40;
+        spinGroup.add(core);
+        if (level >= 2) {
+          const nose = new THREE.Mesh(new THREE.ConeGeometry(0.27, 0.46, 14), lightMat);
+          nose.position.y = 1.02;
+          spinGroup.add(nose);
+        }
+        if (level >= 3) {
+          for (let i = 0; i < 4; i++) {
+            const a = (i * Math.PI) / 2;
+            const fin = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.32, 0.26), deepMat);
+            fin.position.set(Math.sin(a) * 0.30, 0.22, Math.cos(a) * 0.30);
+            fin.rotation.y = a;
+            spinGroup.add(fin);
+          }
+        }
+        if (level >= 4) {
+          [-0.36, 0.36].forEach(bx => {
+            const b = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 0.65, 10), deepMat);
+            b.position.set(bx, 0.36, 0);
+            spinGroup.add(b);
+            const bc = new THREE.Mesh(new THREE.ConeGeometry(0.11, 0.22, 10), lightMat);
+            bc.position.set(bx, 0.80, 0);
+            spinGroup.add(bc);
+          });
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.36, 0.06, 8, 18), glowMat);
+          ring.rotation.x = Math.PI / 2;
+          ring.position.y = 0.12;
+          spinGroup.add(ring);
+        }
+      } else if (def.id === 'cone') {
+        const c1 = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.78, 12), baseMat);
+        c1.position.y = 0.40;
+        spinGroup.add(c1);
+        if (level >= 2) {
+          const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.12, 0.15, 0.35, 10), darkMat);
+          trunk.position.y = 0.18;
+          spinGroup.add(trunk);
+          c1.position.y = 0.56;
+          const c2 = new THREE.Mesh(new THREE.ConeGeometry(0.32, 0.56, 12), lightMat);
+          c2.position.y = 0.96;
+          spinGroup.add(c2);
+        }
+        if (level >= 3) {
+          const dish = new THREE.Mesh(new THREE.ConeGeometry(0.40, 0.24, 14), deepMat);
+          dish.position.y = 1.24;
+          dish.rotation.x = Math.PI;
+          spinGroup.add(dish);
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.14, 10, 10), glowMat);
+          orb.position.y = 1.42;
+          spinGroup.add(orb);
+        }
+        if (level >= 4) {
+          const coil = new THREE.Mesh(new THREE.TorusGeometry(0.42, 0.07, 8, 20), glowMat);
+          coil.rotation.x = Math.PI / 2;
+          coil.position.y = 0.72;
+          spinGroup.add(coil);
+        }
+      } else if (def.id === 'pyr') {
+        const pyr = new THREE.Mesh(new THREE.ConeGeometry(0.45, 0.85, 4), baseMat);
+        pyr.position.y = 0.43;
+        pyr.rotation.y = Math.PI / 4;
+        spinGroup.add(pyr);
+        if (level >= 2) {
+          const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.36, 0.95, 0.36), deepMat);
+          pillar.position.y = 0.48;
+          spinGroup.add(pillar);
+          pyr.scale.set(0.65, 0.5, 0.65);
+          pyr.position.y = 1.15;
+        }
+        if (level >= 3) {
+          const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.24, 12, 10), glowMat);
+          lamp.position.y = 1.10;
+          spinGroup.add(lamp);
+          pyr.position.y = 1.44;
+        }
+        if (level >= 4) {
+          const step = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.24, 0.76), lightMat);
+          step.position.y = 0.14;
+          spinGroup.add(step);
+          const halo = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.06, 8, 20), glowMat);
+          halo.position.y = 1.10;
+          halo.rotation.x = Math.PI / 3;
+          spinGroup.add(halo);
+        }
+      } else if (def.id === 'tor') {
+        const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.11, 10, 20), baseMat);
+        r1.position.y = 0.52;
+        spinGroup.add(r1);
+        if (level >= 2) {
+          const r2 = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.10, 10, 20), lightMat);
+          r2.position.y = 0.52;
+          r2.rotation.y = Math.PI / 2;
+          spinGroup.add(r2);
+        }
+        if (level >= 3) {
+          const core = new THREE.Mesh(new THREE.OctahedronGeometry(0.24), glowMat);
+          core.position.y = 0.52;
+          spinGroup.add(core);
+        }
+        if (level >= 4) {
+          const r3 = new THREE.Mesh(new THREE.TorusGeometry(0.44, 0.06, 8, 22), deepMat);
+          r3.position.y = 0.52;
+          r3.rotation.x = Math.PI / 2;
+          spinGroup.add(r3);
+          const dish = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.22, 12), lightMat);
+          dish.position.y = 1.05;
+          dish.rotation.x = Math.PI;
+          spinGroup.add(dish);
+        }
+      } else if (def.id === 'prism') {
+        // Triangular Prism (3-sided CylinderGeometry)
+        const p1 = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.76, 3), baseMat);
+        p1.position.y = 0.40;
+        spinGroup.add(p1);
+        if (level >= 2) {
+          const p2 = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.56, 3), lightMat);
+          p2.position.y = 0.96;
+          p2.rotation.y = Math.PI;
+          spinGroup.add(p2);
+        }
+        if (level >= 3) {
+          for (let i = 0; i < 3; i++) {
+            const a = (i * Math.PI * 2) / 3;
+            const mini = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.55, 3), deepMat);
+            mini.position.set(Math.sin(a) * 0.38, 0.32, Math.cos(a) * 0.38);
+            spinGroup.add(mini);
+          }
+        }
+        if (level >= 4) {
+          const crown = new THREE.Mesh(new THREE.TorusGeometry(0.40, 0.06, 8, 18), glowMat);
+          crown.rotation.x = Math.PI / 2;
+          crown.position.y = 0.85;
+          spinGroup.add(crown);
+          const gem = new THREE.Mesh(new THREE.OctahedronGeometry(0.22), glowMat);
+          gem.position.y = 1.38;
+          spinGroup.add(gem);
+        }
+      } else {
+        const s = new THREE.Mesh(new THREE.SphereGeometry(0.35, 16, 12), baseMat);
+        s.position.y = 0.55;
+        spinGroup.add(s);
+        if (level >= 2) {
+          const ring = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.06, 8, 22), lightMat);
+          ring.position.y = 0.55;
+          ring.rotation.x = 1.2;
+          spinGroup.add(ring);
+        }
+        if (level >= 3) {
+          const ring2 = new THREE.Mesh(new THREE.TorusGeometry(0.50, 0.06, 8, 22), deepMat);
+          ring2.position.y = 0.55;
+          ring2.rotation.x = -1.2;
+          ring2.rotation.y = Math.PI / 3;
+          spinGroup.add(ring2);
+        }
+        if (level >= 4) {
+          const star = new THREE.Mesh(new THREE.OctahedronGeometry(0.24), glowMat);
+          star.position.y = 1.25;
+          spinGroup.add(star);
+        }
+      }
+
+      g.userData.spinGroup = spinGroup;
+      return g;
+    }
+
+    function createEnemyMesh(cfg) {
+      let geo;
+      if (cfg.shape === 'sphere')      geo = new THREE.SphereGeometry(0.42, 16, 12);
+      else if (cfg.shape === 'cone')   geo = new THREE.ConeGeometry(0.42, 0.85, 12);
+      else if (cfg.shape === 'box')    geo = new THREE.BoxGeometry(0.7, 0.7, 0.7);
+      else if (cfg.shape === 'octa')   geo = new THREE.OctahedronGeometry(0.48);
+      else if (cfg.shape === 'torus')  geo = new THREE.TorusGeometry(0.34, 0.15, 10, 18);
+      else if (cfg.shape === 'dodeca') geo = new THREE.DodecahedronGeometry(0.48);
+      else if (cfg.shape === 'cyl')    geo = new THREE.CylinderGeometry(0.36, 0.36, 0.8, 14);
+      else                             geo = new THREE.IcosahedronGeometry(0.70);
+
+      const mat = new THREE.MeshStandardMaterial({ color: cfg.color, roughness: 0.38, metalness: 0.15 });
+      const mesh = new THREE.Mesh(geo, mat);
+      mesh.position.copy(WAYPOINTS[0]);
+      scene.add(mesh);
+      return mesh;
+    }
+
+    // --- Game State ---
+    let gameStarted = false;
+    let gameOver = false;
+    let currentStage = 1;
+    let gold = 160;
+    let totalGoldEarned = 0;
+    let lives = 15;
+    let totalDamageDealt = 0;
+    let selectedTowerId = 'box';
+    let inspectedTower = null;
+
+    let waveActive = false;
+    let countdown = 8.0;
+    let spawnQueue = 0;
+    let spawnTimer = 0;
+
+    let towers = [];
+    let enemies = [];
+    let projectiles = [];
+
+    const stageDot = document.getElementById('stageDot');
+    const stageText = document.getElementById('stageText');
+    const countdownPill = document.getElementById('countdownPill');
+    const wavePill = document.getElementById('wavePill');
+    const totalDmgPill = document.getElementById('totalDmgPill');
+    const goldPill = document.getElementById('goldPill');
+    const earnedPill = document.getElementById('earnedPill');
+    const livesPill = document.getElementById('livesPill');
+    const skipBtn = document.getElementById('skipBtn');
+    const statusMsg = document.getElementById('statusMsg');
+
+    const upgradePanel = document.getElementById('upgradePanel');
+    const upDot = document.getElementById('upDot');
+    const upName = document.getElementById('upName');
+    const upLvl = document.getElementById('upLvl');
+    const upStats = document.getElementById('upStats');
+    const upPassive = document.getElementById('upPassive');
+    const upRecipe = document.getElementById('upRecipe');
+    const upBtn = document.getElementById('upBtn');
+    const sellBtn = document.getElementById('sellBtn');
+
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalActionBtn = document.getElementById('modalActionBtn');
+
+    function dealDamage(enemy, amount, kind, sourceTower) {
+      const dmg = Math.max(1, Math.round(amount));
+      enemy.hp -= dmg;
+      totalDamageDealt += dmg;
+      if (sourceTower) sourceTower.totalDamage += dmg;
+      spawnDamageText(enemy.mesh.position, dmg, kind);
+    }
+
+    function updateHUD() {
+      const cfg = STAGES[currentStage - 1];
+      stageDot.style.background = cfg.hex;
+      stageText.textContent = `Stage ${currentStage}/10: ${cfg.colorName} ${cfg.shapeName}`;
+      wavePill.textContent = `Enemies: ${spawnQueue + enemies.length}`;
+      totalDmgPill.textContent = `DMG: ${totalDamageDealt.toLocaleString()}`;
+      goldPill.textContent = `Money: $${gold.toLocaleString()}`;
+      earnedPill.textContent = `Earned: $${totalGoldEarned.toLocaleString()}`;
+      livesPill.textContent = `Lives: ${lives}`;
+
+      if (!gameStarted || gameOver) {
+        countdownPill.textContent = 'Ready';
+        skipBtn.disabled = true;
+      } else if (waveActive) {
+        countdownPill.textContent = 'Wave Active';
+        skipBtn.disabled = true;
+      } else {
+        countdownPill.textContent = `Next Wave: ${Math.ceil(countdown)}s`;
+        skipBtn.disabled = false;
+      }
+      refreshUpgradePanel();
+    }
+
+    function renderTowerButtons() {
+      const row = document.getElementById('towerRow');
+      row.innerHTML = '';
+      TOWERS.forEach(t => {
+        const unlocked = currentStage >= t.unlockStage;
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.disabled = !unlocked;
+        btn.className = 'tower-btn'
+          + (t.id === selectedTowerId && unlocked ? ' selected' : '')
+          + (!unlocked ? ' locked' : '');
+        btn.innerHTML = unlocked
+          ? `
+            <div class="t-head">
+              <span class="t-name"><span class="color-dot" style="background:${t.hex}"></span>${t.baseName}</span>
+              <span class="t-cost">$${t.cost}</span>
+            </div>
+            <div class="t-desc">${t.desc}</div>
+          `
+          : `
+            <div class="t-head">
+              <span class="t-name"><span class="color-dot" style="background:#475569"></span>Locked</span>
+              <span class="t-cost">Stg ${t.unlockStage}</span>
+            </div>
+            <div class="t-desc">${t.baseName}</div>
+          `;
+        if (unlocked) {
+          btn.addEventListener('click', () => {
+            selectedTowerId = t.id;
+            inspectedTower = null;
+            renderTowerButtons();
+            refreshUpgradePanel();
+            statusMsg.textContent = `Selected ${t.baseName} ($${t.cost}). Click any green pad to build.`;
+          });
+        }
+        row.appendChild(btn);
+      });
+    }
+
+    function refreshUpgradePanel() {
+      if (!inspectedTower) {
+        upgradePanel.classList.add('hidden');
+        return;
+      }
+      const t = inspectedTower;
+      const cur = t.def.upgrades[t.level - 1];
+      const next = t.def.upgrades[t.level] || null;
+
+      upDot.style.background = t.def.hex;
+      upName.textContent = cur.name;
+      upLvl.textContent = `Lv ${t.level} / 4`;
+      upStats.innerHTML = `DMG: <b>${cur.dmg}</b> &bull; Range: <b>${cur.range.toFixed(1)}</b> &bull; Speed: <b>${(1 / cur.rate).toFixed(1)}/s</b><br>Tower Total DMG: <b style="color:#fb923c">${t.totalDamage.toLocaleString()}</b>`;
+      upPassive.textContent = t.def.passiveDesc;
+
+      const sellVal = Math.round(t.totalSpent * 0.65);
+      sellBtn.textContent = `Sell (+$${sellVal})`;
+
+      if (next) {
+        upRecipe.textContent = `${next.recipe} → ${next.name}`;
+        upBtn.textContent = `Upgrade ($${next.cost})`;
+        upBtn.disabled = gold < next.cost;
+      } else {
+        upRecipe.textContent = `MAX LEVEL REACHED — ${cur.name}!`;
+        upBtn.textContent = 'MAXED';
+        upBtn.disabled = true;
+      }
+      upgradePanel.classList.remove('hidden');
+    }
+
+    function clearBoard() {
+      enemies.forEach(e => scene.remove(e.mesh));
+      enemies = [];
+      projectiles.forEach(p => scene.remove(p.mesh));
+      projectiles = [];
+      towers.forEach(t => scene.remove(t.mesh));
+      towers = [];
+      floatingTexts.forEach(ft => ft.el.remove());
+      floatingTexts.length = 0;
+      pads.forEach(p => {
+        p.userData.tower = null;
+        p.material.color.setHex(0x166534);
+      });
+      inspectedTower = null;
+    }
+
+    function startNewGame() {
+      clearBoard();
+      gameStarted = true;
+      gameOver = false;
+      currentStage = 1;
+      selectedTowerId = 'box';
+      gold = 160;
+      totalGoldEarned = 0;
+      lives = 15;
+      totalDamageDealt = 0;
+      waveActive = false;
+      spawnQueue = 0;
+      countdown = 8.0;
+      modalBackdrop.classList.add('hidden');
+      renderTowerButtons();
+      const cfg = STAGES[0];
+      statusMsg.textContent = `Stage 1 (${cfg.colorName} ${cfg.shapeName}) auto-starts in 8s! Build your Red Box towers.`;
+      TTS.speak(`Game started. Stage 1, ${cfg.colorName} ${cfg.shapeName}, begins in 8 seconds.`);
+      updateHUD();
+    }
+
+    function launchCurrentStage() {
+      if (waveActive || gameOver || !gameStarted) return;
+      const cfg = STAGES[currentStage - 1];
+      waveActive = true;
+      spawnQueue = cfg.count;
+      spawnTimer = 0.25;
+      statusMsg.textContent = `Stage ${currentStage} active: ${cfg.colorName} ${cfg.shapeName}!`;
+      TTS.speak(`Stage ${currentStage}. ${cfg.colorName} ${cfg.shapeName} incoming!`);
+      updateHUD();
+    }
+
+    // --- Raycasting for Building & Inspecting Towers ---
+    const raycaster = new THREE.Raycaster();
+    const mouse = new THREE.Vector2();
+    let hoveredPad = null;
+    let isOrbiting = false;
+    let lastOrbitX = 0, lastOrbitY = 0;
+
+    function getHitPad(clientX, clientY) {
+      mouse.x = (clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      const hits = raycaster.intersectObjects(pads);
+      return hits.length ? hits[0].object : null;
+    }
+
+    renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      if (isOrbiting) {
+        camYaw -= (e.clientX - lastOrbitX) * 0.008;
+        camPitch = Math.max(0.35, Math.min(1.42, camPitch + (e.clientY - lastOrbitY) * 0.006));
+        lastOrbitX = e.clientX;
+        lastOrbitY = e.clientY;
+        updateCamera();
+        return;
+      }
+      const pad = getHitPad(e.clientX, e.clientY);
+      if (hoveredPad && hoveredPad !== pad && !hoveredPad.userData.tower) {
+        hoveredPad.material.color.setHex(0x166534);
+      }
+      hoveredPad = pad;
+      if (hoveredPad && !hoveredPad.userData.tower) {
+        hoveredPad.material.color.setHex(0x22c55e);
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      if (e.button === 2) {
+        isOrbiting = true;
+        lastOrbitX = e.clientX;
+        lastOrbitY = e.clientY;
+        return;
+      }
+      if (e.button !== 0 || !gameStarted || gameOver) return;
+
+      const pad = getHitPad(e.clientX, e.clientY);
+      if (!pad) {
+        inspectedTower = null;
+        refreshUpgradePanel();
+        return;
+      }
+
+      if (pad.userData.tower) {
+        inspectedTower = pad.userData.tower;
+        refreshUpgradePanel();
+        return;
+      }
+
+      const def = TOWERS.find(t => t.id === selectedTowerId);
+      if (!def || currentStage < def.unlockStage) return;
+      if (gold < def.cost) {
+        statusMsg.textContent = `Not enough money for ${def.baseName} (need $${def.cost}).`;
+        SFX.leak();
+        return;
+      }
+
+      gold -= def.cost;
+      const mesh = createUpgradedTowerMesh(def, 1);
+      mesh.position.set(pad.position.x, 0.12, pad.position.z);
+      scene.add(mesh);
+
+      const towerObj = {
+        mesh,
+        def,
+        pad,
+        level: 1,
+        totalSpent: def.cost,
+        totalDamage: 0,
+        x: pad.position.x,
+        z: pad.position.z,
+        cooldown: 0,
+        auraCooldown: 0.7
+      };
+      pad.userData.tower = towerObj;
+      pad.material.color.setHex(0x334155);
+      towers.push(towerObj);
+      inspectedTower = towerObj;
+
+      spawnMoneyText(new THREE.Vector3(pad.position.x, 0.4, pad.position.z), -def.cost);
+      SFX.build();
+      TTS.speak(`${def.baseName} placed`);
+      statusMsg.textContent = `Built ${def.baseName}! Click it anytime to upgrade.`;
+      updateHUD();
+    });
+
+    window.addEventListener('pointerup', () => { isOrbiting = false; });
+
+    upBtn.addEventListener('click', () => {
+      if (!inspectedTower || inspectedTower.level >= 4) return;
+      const next = inspectedTower.def.upgrades[inspectedTower.level];
+      if (!next || gold < next.cost) return;
+
+      gold -= next.cost;
+      inspectedTower.level++;
+      inspectedTower.totalSpent += next.cost;
+
+      scene.remove(inspectedTower.mesh);
+      const newMesh = createUpgradedTowerMesh(inspectedTower.def, inspectedTower.level);
+      newMesh.position.set(inspectedTower.x, 0.12, inspectedTower.z);
+      scene.add(newMesh);
+      inspectedTower.mesh = newMesh;
+
+      spawnMoneyText(new THREE.Vector3(inspectedTower.x, 0.6, inspectedTower.z), -next.cost);
+      SFX.upgrade();
+      TTS.speak(`Upgraded to ${next.name}!`);
+      statusMsg.textContent = `Upgraded to Level ${inspectedTower.level}: ${next.name}!`;
+      updateHUD();
+    });
+
+    sellBtn.addEventListener('click', () => {
+      if (!inspectedTower) return;
+      const refund = Math.round(inspectedTower.totalSpent * 0.65);
+      gold += refund;
+      spawnMoneyText(new THREE.Vector3(inspectedTower.x, 0.5, inspectedTower.z), refund);
+      scene.remove(inspectedTower.mesh);
+      inspectedTower.pad.userData.tower = null;
+      inspectedTower.pad.material.color.setHex(0x166534);
+      towers = towers.filter(t => t !== inspectedTower);
+      SFX.sell();
+      statusMsg.textContent = `Sold tower for +$${refund}.`;
+      inspectedTower = null;
+      updateHUD();
+    });
+
+    document.getElementById('upCloseBtn').addEventListener('click', () => {
+      inspectedTower = null;
+      refreshUpgradePanel();
+    });
+
+    // --- Main Loop ---
+    const clock = new THREE.Clock();
+    let lastCountdownInt = 8;
+
+    function pruneDeadEnemies() {
+      let anyKilled = false;
+      for (let j = enemies.length - 1; j >= 0; j--) {
+        if (enemies[j].hp <= 0) {
+          const reward = enemies[j].reward;
+          gold += reward;
+          totalGoldEarned += reward;
+          spawnMoneyText(enemies[j].mesh.position, reward);
+          scene.remove(enemies[j].mesh);
+          enemies.splice(j, 1);
+          SFX.pop();
+          anyKilled = true;
+        }
+      }
+      return anyKilled;
+    }
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const dt = Math.min(clock.getDelta(), 0.05);
+
+      baseCore.rotation.y += dt * 1.4;
+      startPortal.rotation.z += dt * 1.8;
+
+      towers.forEach(t => {
+        if (t.mesh.userData.spinGroup) {
+          t.mesh.userData.spinGroup.rotation.y += dt * (0.6 + t.level * 0.25);
+        }
+      });
+
+      if (gameStarted && !gameOver) {
+        if (!waveActive) {
+          countdown -= dt;
+          const ceilSec = Math.max(0, Math.ceil(countdown));
+          if (ceilSec !== lastCountdownInt) {
+            lastCountdownInt = ceilSec;
+            updateHUD();
+          }
+          if (countdown <= 0) {
+            launchCurrentStage();
+          }
+        } else {
+          const cfg = STAGES[currentStage - 1];
+          let hudDirty = false;
+
+          if (spawnQueue > 0) {
+            spawnTimer -= dt;
+            if (spawnTimer <= 0) {
+              spawnQueue--;
+              spawnTimer = cfg.gap;
+              enemies.push({
+                mesh: createEnemyMesh(cfg),
+                hp: cfg.hp,
+                maxHp: cfg.hp,
+                speed: cfg.speed,
+                reward: cfg.reward,
+                wpIdx: 1,
+                slowTimer: 0,
+                poisonTimer: 0,
+                poisonTick: 0,
+                poisonDmg: 0,
+                poisonSource: null,
+                burnTimer: 0,
+                burnTick: 0,
+                burnDmg: 0,
+                burnSource: null
+              });
+              hudDirty = true;
+            }
+          }
+
+          for (let i = enemies.length - 1; i >= 0; i--) {
+            const e = enemies[i];
+            e.mesh.rotation.y += dt * 2.2;
+            if (e.slowTimer > 0) e.slowTimer -= dt;
+
+            if (e.poisonTimer > 0) {
+              e.poisonTimer -= dt;
+              e.poisonTick -= dt;
+              if (e.poisonTick <= 0) {
+                e.poisonTick = 0.65;
+                dealDamage(e, e.poisonDmg, 'poison', e.poisonSource);
+                hudDirty = true;
+              }
+            }
+
+            if (e.burnTimer > 0) {
+              e.burnTimer -= dt;
+              e.burnTick -= dt;
+              if (e.burnTick <= 0) {
+                e.burnTick = 0.55;
+                dealDamage(e, e.burnDmg, 'burn', e.burnSource);
+                hudDirty = true;
+              }
+            }
+
+            if (e.hp <= 0) continue;
+
+            const spd = e.slowTimer > 0 ? e.speed * 0.5 : e.speed;
+            const target = WAYPOINTS[e.wpIdx];
+            const dir = new THREE.Vector3().subVectors(target, e.mesh.position);
+            if (dir.length() < spd * dt) {
+              e.mesh.position.copy(target);
+              e.wpIdx++;
+              if (e.wpIdx >= WAYPOINTS.length) {
+                scene.remove(e.mesh);
+                enemies.splice(i, 1);
+                lives = Math.max(0, lives - 1);
+                SFX.leak();
+                hudDirty = true;
+                if (lives <= 0) {
+                  gameOver = true;
+                  waveActive = false;
+                  SFX.lose();
+                  TTS.speak('Game over! Your Workplane was overrun.');
+                  modalTitle.textContent = 'Defeat!';
+                  modalDesc.textContent = `The ${cfg.colorName} ${cfg.shapeName} broke through on Stage ${currentStage}. Total DMG: ${totalDamageDealt.toLocaleString()} • Earned: $${totalGoldEarned.toLocaleString()}.`;
+                  modalActionBtn.textContent = 'Play Again';
+                  modalBackdrop.classList.remove('hidden');
+                  break;
+                }
+              }
+            } else {
+              dir.normalize();
+              e.mesh.position.addScaledVector(dir, spd * dt);
+            }
+          }
+
+          if (pruneDeadEnemies()) hudDirty = true;
+
+          towers.forEach(t => {
+            const stats = t.def.upgrades[t.level - 1];
+
+            if (t.def.aura && enemies.length) {
+              t.auraCooldown -= dt;
+              if (t.auraCooldown <= 0) {
+                t.auraCooldown = 0.75;
+                let hitAny = false;
+                for (const e of enemies) {
+                  const d = Math.hypot(e.mesh.position.x - t.x, e.mesh.position.z - t.z);
+                  if (d <= stats.range) {
+                    e.slowTimer = Math.max(e.slowTimer, 1.5);
+                    dealDamage(e, stats.auraDmg, 'aura', t);
+                    hitAny = true;
+                  }
+                }
+                if (hitAny) hudDirty = true;
+              }
+            }
+
+            t.cooldown -= dt;
+            if (t.cooldown > 0 || !enemies.length) return;
+
+            let best = null, bestDist = Infinity;
+            for (const e of enemies) {
+              const d = Math.hypot(e.mesh.position.x - t.x, e.mesh.position.z - t.z);
+              if (d <= stats.range && d < bestDist) {
+                bestDist = d;
+                best = e;
+              }
+            }
+
+            if (best) {
+              t.cooldown = stats.rate;
+              SFX.shoot(t.def.id);
+              const pMesh = new THREE.Mesh(
+                new THREE.SphereGeometry(0.14 + t.level * 0.02, 8, 8),
+                new THREE.MeshBasicMaterial({ color: t.def.shades[0] })
+              );
+              pMesh.position.set(t.x, 0.95, t.z);
+              scene.add(pMesh);
+              projectiles.push({
+                mesh: pMesh,
+                target: best,
+                sourceTower: t,
+                stats,
+                def: t.def,
+                speed: 14.5
+              });
+            }
+          });
+
+          for (let i = projectiles.length - 1; i >= 0; i--) {
+            const p = projectiles[i];
+            if (!enemies.includes(p.target)) {
+              scene.remove(p.mesh);
+              projectiles.splice(i, 1);
+              continue;
+            }
+            const dir = new THREE.Vector3().subVectors(p.target.mesh.position, p.mesh.position);
+            if (dir.length() < p.speed * dt + 0.25) {
+              const hitPos = p.target.mesh.position;
+              const isCrit = p.def.critChance && Math.random() < p.def.critChance;
+              const hitDmg = isCrit ? p.stats.dmg * 2 : p.stats.dmg;
+              const kind = isCrit ? 'crit' : 'normal';
+
+              const affected = p.def.splash
+                ? enemies.filter(en => en.mesh.position.distanceTo(hitPos) <= p.def.splash)
+                : [p.target];
+
+              affected.forEach(en => {
+                dealDamage(en, hitDmg, kind, p.sourceTower);
+                if (p.def.slow) en.slowTimer = Math.max(en.slowTimer, 2.2);
+                if (p.def.poison) {
+                  en.poisonTimer = 3.5;
+                  en.poisonTick = Math.min(en.poisonTick || 0.35, 0.35);
+                  en.poisonDmg = Math.max(en.poisonDmg, p.stats.poisonDmg);
+                  en.poisonSource = p.sourceTower;
+                }
+                if (p.def.burn) {
+                  en.burnTimer = 2.6;
+                  en.burnTick = Math.min(en.burnTick || 0.35, 0.35);
+                  en.burnDmg = Math.max(en.burnDmg, p.stats.dot);
+                  en.burnSource = p.sourceTower;
+                }
+              });
+
+              if (p.def.refract) {
+                const extras = enemies
+                  .filter(en => en !== p.target && en.mesh.position.distanceTo(hitPos) <= 3.0)
+                  .slice(0, 2);
+                extras.forEach(en => dealDamage(en, p.stats.splitDmg, 'prism', p.sourceTower));
+              }
+
+              if (p.def.pulse) {
+                const extras = enemies
+                  .filter(en => en !== p.target && en.mesh.position.distanceTo(hitPos) <= 2.6)
+                  .slice(0, 2);
+                extras.forEach(en => dealDamage(en, p.stats.pulseDmg, 'plasma', p.sourceTower));
+              }
+
+              scene.remove(p.mesh);
+              projectiles.splice(i, 1);
+              hudDirty = true;
+            } else {
+              dir.normalize();
+              p.mesh.position.addScaledVector(dir, p.speed * dt);
+            }
+          }
+
+          if (pruneDeadEnemies()) hudDirty = true;
+          if (hudDirty) updateHUD();
+
+          if (waveActive && spawnQueue === 0 && enemies.length === 0 && lives > 0) {
+            waveActive = false;
+            const bonus = 40 + currentStage * 5;
+            gold += bonus;
+            totalGoldEarned += bonus;
+            spawnMoneyText(baseCore.position, bonus);
+            SFX.win();
+
+            if (currentStage < STAGES.length) {
+              currentStage++;
+              countdown = 8.0;
+              lastCountdownInt = 8;
+              renderTowerButtons();
+
+              const newlyUnlocked = TOWERS.find(t => t.unlockStage === currentStage);
+              const nextCfg = STAGES[currentStage - 1];
+              if (newlyUnlocked) {
+                statusMsg.textContent = `UNLOCKED: ${newlyUnlocked.baseName}! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName}) in 8s.`;
+                TTS.speak(`Stage cleared! New tower unlocked: ${newlyUnlocked.baseName}! Next up: ${nextCfg.colorName} ${nextCfg.shapeName}.`);
+              } else {
+                statusMsg.textContent = `Stage cleared (+$${bonus})! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName}) in 8s.`;
+                TTS.speak(`Stage cleared! Next up: ${nextCfg.colorName} ${nextCfg.shapeName} in 8 seconds.`);
+              }
+              updateHUD();
+            } else {
+              gameOver = true;
+              TTS.speak('Victory! You conquered all 10 stages and defeated the Ruby Icosahedron Boss!');
+              modalTitle.textContent = 'Victory! All 10 Stages Cleared!';
+              modalDesc.textContent = `You defended the Workplane! Total DMG: ${totalDamageDealt.toLocaleString()} • Total Earned: $${totalGoldEarned.toLocaleString()}.`;
+              modalActionBtn.textContent = 'Play Again';
+              modalBackdrop.classList.remove('hidden');
+              updateHUD();
+            }
+          }
+        }
+      }
+
+      updateFloatingTexts(dt);
+      renderer.render(scene, camera);
+    }
+
+    // --- Wire Buttons ---
+    modalActionBtn.addEventListener('click', startNewGame);
+    skipBtn.addEventListener('click', launchCurrentStage);
+
+    document.getElementById('camBtn').addEventListener('click', (e) => {
+      camMode = camMode === 'iso' ? 'top' : 'iso';
+      e.target.textContent = camMode === 'iso' ? 'View: Iso' : 'View: Top';
+      updateCamera();
+    });
+
+    document.getElementById('sfxBtn').addEventListener('click', (e) => {
+      SFX.enabled = !SFX.enabled;
+      e.target.textContent = SFX.enabled ? 'SFX: ON' : 'SFX: OFF';
+    });
+
+    document.getElementById('ttsBtn').addEventListener('click', (e) => {
+      TTS.enabled = !TTS.enabled;
+      e.target.textContent = TTS.enabled ? 'TTS: ON' : 'TTS: OFF';
+      if (!TTS.enabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    window.addEventListener('resize', () => {
+      camera.aspect = window.innerWidth / window.innerHeight;
+      camera.updateProjectionMatrix();
+      renderer.setSize(window.innerWidth, window.innerHeight);
+    });
+
+    renderTowerButtons();
+    updateHUD();
+    animate();
+  </script>
+</body>
+</html>

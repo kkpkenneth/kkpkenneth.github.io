@@ -221,6 +221,13 @@
       font-size: 0.74rem;
       font-weight: 700;
       letter-spacing: 0.04em;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+
+    .word-item:hover {
+      border-color: var(--blue);
+      background: #27354d;
     }
 
     .word-item.found {
@@ -278,6 +285,7 @@
         <span class="pill timer" id="timerPill">0:00</span>
         <button type="button" id="hintBtn">Hint</button>
         <button type="button" id="muteBtn">SFX: ON</button>
+        <button type="button" id="ttsBtn">TTS: ON</button>
         <button type="button" class="primary" id="newBtn">New Puzzle</button>
       </div>
     </div>
@@ -290,7 +298,7 @@
       <aside class="sidebar">
         <h2>Find 20 Tinkercad Shapes</h2>
         <ul class="word-list" id="wordList"></ul>
-        <div class="status-msg" id="statusMsg">Drag across letters (horizontal, vertical, or diagonal) to highlight a 3D shape.</div>
+        <div class="status-msg" id="statusMsg">Drag across letters to highlight a 3D shape, or click any word in the list to hear it spoken.</div>
       </aside>
     </div>
   </div>
@@ -353,6 +361,22 @@
       }
     };
 
+    const TTS = {
+      enabled: true,
+      speak(word) {
+        if (!this.enabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const formatted = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+          const utter = new SpeechSynthesisUtterance(formatted);
+          utter.lang = 'en-US';
+          utter.rate = 0.95;
+          utter.pitch = 1.0;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+    };
+
     let board = [];
     let placedWords = []; // { word, cells: [{r,c}], found: false }
     let isDragging = false;
@@ -406,7 +430,7 @@
 
       placedWords.sort((a, b) => a.word.localeCompare(b.word));
       statusMsg.className = 'status-msg';
-      statusMsg.textContent = 'Drag across letters (horizontal, vertical, or diagonal) to highlight a 3D shape.';
+      statusMsg.textContent = 'Drag across letters to highlight a 3D shape, or click any word in the list to hear it spoken.';
       renderAll();
     }
 
@@ -468,7 +492,12 @@
         if (item.found) foundCount++;
         const li = document.createElement('li');
         li.className = 'word-item' + (item.found ? ' found' : '');
+        li.title = 'Click to hear pronunciation';
         li.innerHTML = `<span>${item.word}</span><span class="word-tag">${item.found ? 'FOUND' : item.word.length + 'L'}</span>`;
+        li.addEventListener('click', () => {
+          SFX.tick();
+          TTS.speak(item.word);
+        });
         wordListEl.appendChild(li);
       });
       foundPill.textContent = `Found: ${foundCount} / ${placedWords.length}`;
@@ -544,6 +573,7 @@
       if (match) {
         match.found = true;
         SFX.found();
+        TTS.speak(match.word);
         statusMsg.className = 'status-msg';
         statusMsg.textContent = `Found ${match.word}!`;
         if (placedWords.every(w => w.found)) {
@@ -580,6 +610,17 @@
       SFX.muted = !SFX.muted;
       muteBtn.textContent = SFX.muted ? 'SFX: OFF' : 'SFX: ON';
       if (!SFX.muted) SFX.tick();
+    });
+
+    const ttsBtn = document.getElementById('ttsBtn');
+    ttsBtn.addEventListener('click', () => {
+      TTS.enabled = !TTS.enabled;
+      ttsBtn.textContent = TTS.enabled ? 'TTS: ON' : 'TTS: OFF';
+      if (!TTS.enabled && 'speechSynthesis' in window) {
+        window.speechSynthesis.cancel();
+      } else {
+        SFX.tick();
+      }
     });
 
     document.getElementById('newBtn').addEventListener('click', () => {

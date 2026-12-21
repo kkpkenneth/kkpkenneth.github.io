@@ -234,6 +234,116 @@
         position: static;
       }
     }
+  
+    /* One-Word Fullscreen Mode */
+    .one-word-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: radial-gradient(circle at center, #1e293b 0%, #090e1a 80%);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 20px 24px 28px;
+    }
+
+    .one-word-overlay.active {
+      display: flex;
+    }
+
+    .ow-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .ow-meta {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.9rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .ow-cat {
+      background: rgba(14, 165, 233, 0.18);
+      border: 1px solid rgba(14, 165, 233, 0.45);
+      color: #38bdf8;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .ow-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 16px;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .ow-word {
+      font-size: clamp(2.8rem, 11vw, 8.5rem);
+      font-weight: 900;
+      line-height: 1.08;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+      text-shadow: 0 10px 40px rgba(14, 165, 233, 0.25);
+      word-break: break-word;
+      max-width: 96vw;
+      transition: transform 0.15s ease, color 0.15s ease;
+    }
+
+    .ow-word.speaking {
+      color: #4ade80;
+      transform: scale(1.03);
+    }
+
+    .ow-hint {
+      margin-top: 18px;
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .ow-bottom {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .ow-bottom button {
+      padding: 11px 20px;
+      font-size: 0.92rem;
+    }
+
+    .ow-progress {
+      width: 100%;
+      max-width: 680px;
+      height: 6px;
+      background: #1e293b;
+      border-radius: 999px;
+      overflow: hidden;
+      margin: 0 auto 14px;
+    }
+
+    .ow-progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--green));
+      transition: width 0.2s ease;
+    }
+
   </style>
 </head>
 <body>
@@ -246,6 +356,7 @@
         </div>
         <div class="controls">
           <button type="button" class="autoplay-btn" id="autoplayBtn">&#9654; Autoplay</button>
+          <button type="button" id="oneWordBtn">&#9635; One-Word Mode</button>
           <button type="button" class="stop-btn" id="stopBtn">&#9632; Stop</button>
           <select id="rateSelect" aria-label="Speech speed">
             <option value="0.75">0.75x Speed</option>
@@ -268,6 +379,32 @@
     </div>
 
     <div class="grid" id="grid"></div>
+  </div>
+
+
+  <div class="one-word-overlay" id="oneWordOverlay" aria-hidden="true">
+    <div class="ow-top">
+      <div class="ow-meta">
+        <span id="owCounter">#1 / 100</span>
+        <span class="ow-cat" id="owCategory">Bedroom</span>
+      </div>
+      <button type="button" class="stop-btn" id="owCloseBtn">&#10005; Exit One-Word Mode</button>
+    </div>
+
+    <div class="ow-stage" id="owStage" title="Click word to speak">
+      <div class="ow-word" id="owWord">Bed</div>
+      <div class="ow-hint">Click the word to hear it &bull; Use Left/Right arrows or Space for Autoplay</div>
+    </div>
+
+    <div>
+      <div class="ow-progress"><div class="ow-progress-fill" id="owProgressFill"></div></div>
+      <div class="ow-bottom">
+        <button type="button" id="owPrevBtn">&larr; Prev</button>
+        <button type="button" class="autoplay-btn" id="owAutoplayBtn">&#9654; Autoplay</button>
+        <button type="button" id="owSpeakBtn">&#128266; Speak</button>
+        <button type="button" id="owNextBtn">Next &rarr;</button>
+      </div>
+    </div>
   </div>
 
   <script>
@@ -791,6 +928,20 @@
     const searchInput = document.getElementById('searchInput');
     const statusText = document.getElementById('statusText');
     const countText = document.getElementById('countText');
+    const oneWordBtn = document.getElementById('oneWordBtn');
+    const oneWordOverlay = document.getElementById('oneWordOverlay');
+    const owCloseBtn = document.getElementById('owCloseBtn');
+    const owCounter = document.getElementById('owCounter');
+    const owCategory = document.getElementById('owCategory');
+    const owWord = document.getElementById('owWord');
+    const owStage = document.getElementById('owStage');
+    const owProgressFill = document.getElementById('owProgressFill');
+    const owPrevBtn = document.getElementById('owPrevBtn');
+    const owNextBtn = document.getElementById('owNextBtn');
+    const owAutoplayBtn = document.getElementById('owAutoplayBtn');
+    const owSpeakBtn = document.getElementById('owSpeakBtn');
+
+    let isOneWordMode = false;
 
     function getVisibleItems() {
       return ITEMS.filter(item => {
@@ -843,54 +994,120 @@
       });
     }
 
+    function updateOneWordDisplay() {
+      const list = getVisibleItems();
+      if (!list.length) return;
+      if (autoplayIdx < 0) autoplayIdx = 0;
+      if (autoplayIdx >= list.length) autoplayIdx = list.length - 1;
+      const item = list[autoplayIdx];
+      owCounter.textContent = `#${item.id} (${autoplayIdx + 1} / ${list.length})`;
+      owCategory.textContent = item.cat;
+      owWord.textContent = item.name;
+      owWord.classList.toggle('speaking', item.id === currentSpeakingId);
+      owProgressFill.style.width = `${((autoplayIdx + 1) / list.length) * 100}%`;
+    }
+
+    function syncAutoplayButtons() {
+      const htmlLabel = isAutoplaying ? '&#10074;&#10074; Pause' : '&#9654; Autoplay';
+      autoplayBtn.classList.toggle('playing', isAutoplaying);
+      autoplayBtn.innerHTML = htmlLabel;
+      owAutoplayBtn.classList.toggle('playing', isAutoplaying);
+      owAutoplayBtn.innerHTML = htmlLabel;
+    }
+
     function highlightCard(id) {
       currentSpeakingId = id;
       gridEl.querySelectorAll('.item-card').forEach(el => {
         const match = Number(el.dataset.id) === id;
         el.classList.toggle('speaking', match);
-        if (match) {
+        if (match && !isOneWordMode) {
           el.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
         }
       });
+      if (isOneWordMode) {
+        updateOneWordDisplay();
+      }
+    }
+
+    let activeUtterance = null;
+    let speakDelayTimer = null;
+    let fallbackAdvanceTimer = null;
+    let speakSessionId = 0;
+
+    function clearSpeechTimers() {
+      clearTimeout(autoplayTimer);
+      clearTimeout(speakDelayTimer);
+      clearTimeout(fallbackAdvanceTimer);
+    }
+
+    function advanceAutoplay(sessionId) {
+      if (!isAutoplaying || sessionId !== speakSessionId) return;
+      const list = getVisibleItems();
+      autoplayIdx++;
+      if (autoplayIdx < list.length) {
+        autoplayTimer = setTimeout(() => {
+          if (isAutoplaying && sessionId === speakSessionId) {
+            speakItem(list[autoplayIdx], true);
+          }
+        }, 450);
+      } else {
+        stopSpeech();
+        statusText.textContent = `Finished autoplaying all ${list.length} items!`;
+      }
     }
 
     function speakItem(item, continueAutoplay) {
-      if (!('speechSynthesis' in window)) {
-        statusText.textContent = 'Text-to-speech is not supported in this browser.';
-        return;
-      }
-      window.speechSynthesis.cancel();
-      clearTimeout(autoplayTimer);
+      clearSpeechTimers();
+      const sessionId = ++speakSessionId;
 
       highlightCard(item.id);
       statusText.textContent = `Speaking #${item.id}: ${item.name}`;
 
-      const utter = new SpeechSynthesisUtterance(item.name);
-      utter.lang = 'en-US';
-      utter.rate = parseFloat(rateSelect.value) || 0.95;
-
-      utter.onend = () => {
+      if (!('speechSynthesis' in window)) {
+        statusText.textContent = `Showing #${item.id}: ${item.name} (TTS unavailable)`;
         if (continueAutoplay && isAutoplaying) {
-          const list = getVisibleItems();
-          autoplayIdx++;
-          if (autoplayIdx < list.length) {
-            autoplayTimer = setTimeout(() => {
-              if (isAutoplaying) speakItem(list[autoplayIdx], true);
-            }, 450);
-          } else {
-            stopSpeech();
-            statusText.textContent = `Finished autoplaying all ${list.length} items!`;
-          }
+          fallbackAdvanceTimer = setTimeout(() => advanceAutoplay(sessionId), 1500);
+        }
+        return;
+      }
+
+      try {
+        window.speechSynthesis.cancel();
+      } catch (e) {}
+
+      let finished = false;
+      const handleDone = () => {
+        if (finished || sessionId !== speakSessionId) return;
+        finished = true;
+        clearTimeout(fallbackAdvanceTimer);
+        if (continueAutoplay && isAutoplaying) {
+          advanceAutoplay(sessionId);
         } else if (!isAutoplaying) {
           highlightCard(null);
         }
       };
 
-      utter.onerror = () => {
-        if (!isAutoplaying) highlightCard(null);
-      };
+      speakDelayTimer = setTimeout(() => {
+        if (sessionId !== speakSessionId) return;
+        const utter = new SpeechSynthesisUtterance(item.name);
+        utter.lang = 'en-US';
+        utter.rate = parseFloat(rateSelect.value) || 0.95;
+        utter.onend = handleDone;
+        utter.onerror = handleDone;
+        activeUtterance = utter;
 
-      window.speechSynthesis.speak(utter);
+        if (continueAutoplay && isAutoplaying) {
+          const estMs = Math.max(2200, Math.round((item.name.length * 140) / utter.rate) + 1800);
+          fallbackAdvanceTimer = setTimeout(handleDone, estMs);
+        }
+
+        try {
+          window.speechSynthesis.resume();
+          window.speechSynthesis.speak(utter);
+        } catch (e) {
+          handleDone();
+        }
+      }, 60);
     }
 
     function startAutoplay() {
@@ -898,27 +1115,26 @@
       if (!list.length) return;
       isAutoplaying = true;
       if (autoplayIdx >= list.length) autoplayIdx = 0;
-      autoplayBtn.classList.add('playing');
-      autoplayBtn.innerHTML = '&#10074;&#10074; Pause';
+      syncAutoplayButtons();
       speakItem(list[autoplayIdx], true);
     }
 
     function pauseAutoplay() {
       isAutoplaying = false;
-      clearTimeout(autoplayTimer);
+      speakSessionId++;
+      clearSpeechTimers();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      autoplayBtn.classList.remove('playing');
-      autoplayBtn.innerHTML = '&#9654; Autoplay';
+      syncAutoplayButtons();
       statusText.textContent = `Paused at item #${autoplayIdx + 1}`;
     }
 
     function stopSpeech() {
       isAutoplaying = false;
       autoplayIdx = 0;
-      clearTimeout(autoplayTimer);
+      speakSessionId++;
+      clearSpeechTimers();
       if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      autoplayBtn.classList.remove('playing');
-      autoplayBtn.innerHTML = '&#9654; Autoplay';
+      syncAutoplayButtons();
       highlightCard(null);
       statusText.textContent = 'Stopped';
     }
@@ -934,6 +1150,65 @@
       stopSpeech();
       searchQuery = e.target.value.trim().toLowerCase();
       renderGrid();
+    });
+
+
+    function openOneWordMode() {
+      const list = getVisibleItems();
+      if (!list.length) return;
+      isOneWordMode = true;
+      oneWordOverlay.classList.add('active');
+      oneWordOverlay.setAttribute('aria-hidden', 'false');
+      document.body.style.overflow = 'hidden';
+      updateOneWordDisplay();
+      if (!isAutoplaying) {
+        speakItem(list[autoplayIdx], false);
+      }
+    }
+
+    function closeOneWordMode() {
+      isOneWordMode = false;
+      oneWordOverlay.classList.remove('active');
+      oneWordOverlay.setAttribute('aria-hidden', 'true');
+      document.body.style.overflow = '';
+    }
+
+    function stepOneWord(delta) {
+      const list = getVisibleItems();
+      if (!list.length) return;
+      pauseAutoplay();
+      autoplayIdx = (autoplayIdx + delta + list.length) % list.length;
+      updateOneWordDisplay();
+      speakItem(list[autoplayIdx], false);
+    }
+
+    oneWordBtn.addEventListener('click', openOneWordMode);
+    owCloseBtn.addEventListener('click', closeOneWordMode);
+    owPrevBtn.addEventListener('click', () => stepOneWord(-1));
+    owNextBtn.addEventListener('click', () => stepOneWord(1));
+    owSpeakBtn.addEventListener('click', () => {
+      const list = getVisibleItems();
+      if (list[autoplayIdx]) speakItem(list[autoplayIdx], false);
+    });
+    owStage.addEventListener('click', () => {
+      const list = getVisibleItems();
+      if (list[autoplayIdx]) speakItem(list[autoplayIdx], false);
+    });
+    owAutoplayBtn.addEventListener('click', () => {
+      if (isAutoplaying) pauseAutoplay();
+      else startAutoplay();
+    });
+
+    window.addEventListener('keydown', (e) => {
+      if (!isOneWordMode) return;
+      if (e.key === 'Escape') closeOneWordMode();
+      else if (e.key === 'ArrowRight') stepOneWord(1);
+      else if (e.key === 'ArrowLeft') stepOneWord(-1);
+      else if (e.key === ' ') {
+        e.preventDefault();
+        if (isAutoplaying) pauseAutoplay();
+        else startAutoplay();
+      }
     });
 
     renderCategories();

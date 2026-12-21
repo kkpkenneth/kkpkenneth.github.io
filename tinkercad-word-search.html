@@ -16,6 +16,7 @@
       --indigo: #6366f1;
       --green: #22c55e;
       --amber: #f59e0b;
+      --red: #ef4444;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -29,16 +30,27 @@
       justify-content: center;
       align-items: center;
       padding: 16px;
+      transition: background 0.3s ease;
+    }
+
+    body.mode-inferno {
+      background: radial-gradient(circle at top, #450a0a 0%, #0f0710 68%);
     }
 
     .app {
       width: 100%;
-      max-width: 960px;
+      max-width: 980px;
       background: var(--card);
       border: 1px solid var(--border);
       border-radius: 16px;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
       overflow: hidden;
+      transition: border-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    body.mode-inferno .app {
+      border-color: #991b1b;
+      box-shadow: 0 20px 60px rgba(220, 38, 38, 0.28);
     }
 
     .topbar {
@@ -48,7 +60,7 @@
       justify-content: space-between;
       gap: 10px;
       padding: 14px 18px;
-      background: rgba(15, 23, 42, 0.75);
+      background: rgba(15, 23, 42, 0.78);
       border-bottom: 1px solid var(--border);
     }
 
@@ -82,6 +94,49 @@
       flex-wrap: wrap;
     }
 
+    .mode-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(15, 23, 42, 0.5);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .mode-tabs {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .mode-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 6px 12px;
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+      cursor: pointer;
+      transition: all 0.14s ease;
+    }
+
+    .mode-btn:hover { border-color: #64748b; color: #ffffff; }
+    .mode-btn.active[data-mode="easy"]    { background: rgba(34, 197, 94, 0.2); border-color: #22c55e; color: #4ade80; }
+    .mode-btn.active[data-mode="medium"]  { background: rgba(14, 165, 233, 0.2); border-color: #0ea5e9; color: #38bdf8; }
+    .mode-btn.active[data-mode="hard"]    { background: rgba(245, 158, 11, 0.2); border-color: #f59e0b; color: #fbbf24; }
+    .mode-btn.active[data-mode="inferno"] { background: rgba(239, 68, 68, 0.26); border-color: #ef4444; color: #fca5a5; }
+
+    .mode-desc {
+      font-size: 0.76rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+    body.mode-inferno .mode-desc { color: #fca5a5; }
+
     .pill {
       background: #0f172a;
       border: 1px solid var(--border);
@@ -93,6 +148,7 @@
     }
     .pill.found { color: #4ade80; border-color: rgba(34, 197, 94, 0.45); }
     .pill.timer { color: #38bdf8; border-color: rgba(14, 165, 233, 0.45); }
+    .pill.timer.danger { color: #fca5a5; border-color: #ef4444; background: rgba(239, 68, 68, 0.18); }
 
     button {
       background: #0f172a;
@@ -103,9 +159,10 @@
       font-size: 0.78rem;
       font-weight: 700;
       cursor: pointer;
-      transition: border-color 0.14s ease, background 0.14s ease;
+      transition: border-color 0.14s ease, background 0.14s ease, opacity 0.14s ease;
     }
-    button:hover { border-color: var(--blue); color: #ffffff; }
+    button:hover:not(:disabled) { border-color: var(--blue); color: #ffffff; }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
 
     button.primary {
       background: linear-gradient(135deg, var(--blue), var(--indigo));
@@ -113,6 +170,10 @@
       color: #ffffff;
     }
     button.primary:hover { opacity: 0.92; }
+
+    body.mode-inferno button.primary {
+      background: linear-gradient(135deg, #ef4444, #f97316);
+    }
 
     .main {
       display: grid;
@@ -129,10 +190,9 @@
 
     .grid {
       display: grid;
-      grid-template-columns: repeat(15, 1fr);
-      gap: 4px;
+      gap: 3px;
       width: 100%;
-      max-width: 580px;
+      max-width: 600px;
       aspect-ratio: 1 / 1;
       background: #0b1120;
       padding: 8px;
@@ -142,18 +202,27 @@
       user-select: none;
     }
 
+    body.mode-inferno .grid {
+      border-color: #7f1d1d;
+      background: #14080e;
+    }
+
     .cell {
       display: flex;
       align-items: center;
       justify-content: center;
       background: #172033;
       border: 1px solid #26334d;
-      border-radius: 6px;
+      border-radius: 5px;
       font-weight: 800;
-      font-size: clamp(0.65rem, 1.8vw, 0.92rem);
       color: #e2e8f0;
       cursor: pointer;
       transition: background 0.1s ease, transform 0.08s ease, border-color 0.1s ease;
+    }
+
+    body.mode-inferno .cell {
+      background: #231018;
+      border-color: #451a26;
     }
 
     .cell.selecting {
@@ -161,6 +230,12 @@
       border-color: #7dd3fc;
       color: #082f49;
       transform: scale(1.06);
+    }
+
+    body.mode-inferno .cell.selecting {
+      background: #f97316;
+      border-color: #fed7aa;
+      color: #431407;
     }
 
     .cell.found {
@@ -202,6 +277,7 @@
       letter-spacing: 0.06em;
       color: #38bdf8;
     }
+    body.mode-inferno .sidebar h2 { color: #f87171; }
 
     .word-list {
       list-style: none;
@@ -238,7 +314,7 @@
     }
 
     .word-tag {
-      font-size: 0.68rem;
+      font-size: 0.66rem;
       font-weight: 600;
       color: var(--muted);
       text-decoration: none;
@@ -250,19 +326,11 @@
       line-height: 1.4;
       min-height: 36px;
     }
-    .status-msg.win {
-      color: #4ade80;
-      font-weight: 700;
-    }
+    .status-msg.win { color: #4ade80; font-weight: 700; }
+    .status-msg.lose { color: #f87171; font-weight: 700; }
 
     @media (max-width: 720px) {
-      .main {
-        grid-template-columns: 1fr;
-      }
-      .word-list {
-        display: grid;
-        grid-template-columns: repeat(2, 1fr);
-      }
+      .main { grid-template-columns: 1fr; }
     }
   </style>
 </head>
@@ -290,13 +358,23 @@
       </div>
     </div>
 
+    <div class="mode-bar">
+      <div class="mode-tabs" id="modeTabs">
+        <button type="button" class="mode-btn" data-mode="easy">Easy</button>
+        <button type="button" class="mode-btn" data-mode="medium">Medium</button>
+        <button type="button" class="mode-btn active" data-mode="hard">Hard</button>
+        <button type="button" class="mode-btn" data-mode="inferno">Inferno</button>
+      </div>
+      <div class="mode-desc" id="modeDesc">15x15 Grid • 20 Shapes • All 8 Directions • 3 Hints</div>
+    </div>
+
     <div class="main">
       <div class="grid-wrap">
         <div class="grid" id="grid"></div>
       </div>
 
       <aside class="sidebar">
-        <h2>Find 20 Tinkercad Shapes</h2>
+        <h2 id="listHeading">Find 20 Tinkercad Shapes</h2>
         <ul class="word-list" id="wordList"></ul>
         <div class="status-msg" id="statusMsg">Drag across letters to highlight a 3D shape, or click any word in the list to hear it spoken.</div>
       </aside>
@@ -304,9 +382,6 @@
   </div>
 
   <script>
-    const GRID_SIZE = 15;
-    const WORDS_PER_PUZZLE = 20;
-
     const SHAPE_BANK = [
       'BOX', 'CYLINDER', 'SPHERE', 'CONE', 'PYRAMID', 'ROOF',
       'WEDGE', 'TORUS', 'TUBE', 'POLYGON', 'PARABOLOID', 'STAR',
@@ -314,16 +389,52 @@
       'EXTRUSION', 'DOME'
     ];
 
-    const DIRECTIONS = [
-      [0, 1],   // right
-      [1, 0],   // down
-      [1, 1],   // down-right
-      [-1, 1],  // up-right
-      [0, -1],  // left
-      [-1, 0],  // up
-      [1, -1],  // down-left
-      [-1, -1]  // up-left
-    ];
+    const MODES = {
+      easy: {
+        label: 'Easy',
+        gridSize: 12,
+        wordCount: 8,
+        dirs: [[0, 1], [1, 0]], // Right & Down only
+        hints: Infinity,
+        countdown: null,
+        decoyBias: 0,
+        fontSize: 'clamp(0.76rem, 2.2vw, 1.05rem)',
+        desc: '12x12 Grid • 8 Shapes • Right & Down Only • Unlimited Hints'
+      },
+      medium: {
+        label: 'Medium',
+        gridSize: 14,
+        wordCount: 14,
+        dirs: [[0, 1], [1, 0], [1, 1], [-1, 1]], // Forward horizontal, vertical & diagonal
+        hints: Infinity,
+        countdown: null,
+        decoyBias: 0,
+        fontSize: 'clamp(0.68rem, 1.9vw, 0.95rem)',
+        desc: '14x14 Grid • 14 Shapes • Forward & Diagonals • Unlimited Hints'
+      },
+      hard: {
+        label: 'Hard',
+        gridSize: 15,
+        wordCount: 20,
+        dirs: [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[1,-1],[-1,-1]], // All 8 directions
+        hints: 3,
+        countdown: null,
+        decoyBias: 0.25,
+        fontSize: 'clamp(0.65rem, 1.8vw, 0.90rem)',
+        desc: '15x15 Grid • 20 Shapes • All 8 Directions (Backwards) • 3 Hints'
+      },
+      inferno: {
+        label: 'Inferno',
+        gridSize: 18,
+        wordCount: 20,
+        dirs: [[0,1],[1,0],[1,1],[-1,1],[0,-1],[-1,0],[1,-1],[-1,-1]], // All 8 directions
+        hints: 0,
+        countdown: 180, // 3-minute countdown
+        decoyBias: 0.8, // Heavy decoy letters from target words
+        fontSize: 'clamp(0.56rem, 1.45vw, 0.78rem)',
+        desc: '18x18 Grid • 20 Shapes • 3:00 Countdown • Decoy Letters • No Hints'
+      }
+    };
 
     const SFX = {
       ctx: null,
@@ -358,6 +469,10 @@
       },
       win() {
         [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.15, i * 0.09));
+      },
+      lose() {
+        this.tone(240, 0.18, 'sawtooth', 0.12, 0);
+        this.tone(180, 0.28, 'sawtooth', 0.12, 0.16);
       }
     };
 
@@ -377,19 +492,25 @@
       }
     };
 
+    let currentModeKey = 'hard';
     let board = [];
-    let placedWords = []; // { word, cells: [{r,c}], found: false }
+    let placedWords = [];
     let isDragging = false;
     let startCell = null;
     let selectedCells = [];
     let seconds = 0;
     let timerId = null;
+    let hintsLeft = 3;
+    let gameOver = false;
 
     const gridEl = document.getElementById('grid');
     const wordListEl = document.getElementById('wordList');
     const foundPill = document.getElementById('foundPill');
     const timerPill = document.getElementById('timerPill');
     const statusMsg = document.getElementById('statusMsg');
+    const hintBtn = document.getElementById('hintBtn');
+    const modeDesc = document.getElementById('modeDesc');
+    const listHeading = document.getElementById('listHeading');
 
     function shuffle(arr) {
       const a = arr.slice();
@@ -400,30 +521,88 @@
       return a;
     }
 
+    function updateHintButton() {
+      const cfg = MODES[currentModeKey];
+      if (cfg.hints === 0) {
+        hintBtn.textContent = 'No Hints';
+        hintBtn.disabled = true;
+      } else if (cfg.hints === Infinity) {
+        hintBtn.textContent = 'Hint';
+        hintBtn.disabled = gameOver;
+      } else {
+        hintBtn.textContent = `Hint (${hintsLeft})`;
+        hintBtn.disabled = gameOver || hintsLeft <= 0;
+      }
+    }
+
+    function setMode(modeKey) {
+      if (!MODES[modeKey]) return;
+      currentModeKey = modeKey;
+      document.body.classList.toggle('mode-inferno', modeKey === 'inferno');
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === modeKey);
+      });
+      generatePuzzle();
+    }
+
     function generatePuzzle() {
+      const cfg = MODES[currentModeKey];
       clearInterval(timerId);
-      seconds = 0;
+      gameOver = false;
+      hintsLeft = cfg.hints;
+      modeDesc.textContent = cfg.desc;
+      listHeading.textContent = `Find ${cfg.wordCount} Tinkercad Shapes`;
+
+      if (cfg.countdown) {
+        seconds = cfg.countdown;
+      } else {
+        seconds = 0;
+      }
       updateTimer();
       timerId = setInterval(() => {
-        seconds++;
-        updateTimer();
+        if (cfg.countdown) {
+          seconds--;
+          updateTimer();
+          if (seconds <= 0) {
+            clearInterval(timerId);
+            gameOver = true;
+            isDragging = false;
+            selectedCells = [];
+            SFX.lose();
+            statusMsg.className = 'status-msg lose';
+            statusMsg.textContent = `Time's up in Inferno Mode! You found ${placedWords.filter(w => w.found).length} / ${placedWords.length} shapes.`;
+            updateHintButton();
+          }
+        } else {
+          seconds++;
+          updateTimer();
+        }
       }, 1000);
 
-      board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+      const N = cfg.gridSize;
+      board = Array.from({ length: N }, () => Array(N).fill(''));
       placedWords = [];
 
-      const candidates = shuffle(SHAPE_BANK).filter(w => w.length <= GRID_SIZE).sort((a, b) => b.length - a.length);
+      const candidates = shuffle(SHAPE_BANK)
+        .filter(w => w.length <= N)
+        .slice(0, cfg.wordCount)
+        .sort((a, b) => b.length - a.length);
+
       for (const word of candidates) {
-        if (placedWords.length >= WORDS_PER_PUZZLE) break;
-        const placed = tryPlaceWord(word);
+        const placed = tryPlaceWord(word, N, cfg.dirs);
         if (placed) placedWords.push(placed);
       }
 
       const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
+      const decoyPool = placedWords.map(p => p.word).join('') || alphabet;
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
           if (!board[r][c]) {
-            board[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+            if (cfg.decoyBias > 0 && Math.random() < cfg.decoyBias) {
+              board[r][c] = decoyPool[Math.floor(Math.random() * decoyPool.length)];
+            } else {
+              board[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+            }
           }
         }
       }
@@ -431,18 +610,19 @@
       placedWords.sort((a, b) => a.word.localeCompare(b.word));
       statusMsg.className = 'status-msg';
       statusMsg.textContent = 'Drag across letters to highlight a 3D shape, or click any word in the list to hear it spoken.';
+      updateHintButton();
       renderAll();
     }
 
-    function tryPlaceWord(word) {
-      const dirs = shuffle(DIRECTIONS);
-      for (let attempt = 0; attempt < 250; attempt++) {
+    function tryPlaceWord(word, N, dirsList) {
+      const dirs = shuffle(dirsList);
+      for (let attempt = 0; attempt < 300; attempt++) {
         const [dr, dc] = dirs[attempt % dirs.length];
-        const r0 = Math.floor(Math.random() * GRID_SIZE);
-        const c0 = Math.floor(Math.random() * GRID_SIZE);
+        const r0 = Math.floor(Math.random() * N);
+        const c0 = Math.floor(Math.random() * N);
         const rEnd = r0 + dr * (word.length - 1);
         const cEnd = c0 + dc * (word.length - 1);
-        if (rEnd < 0 || rEnd >= GRID_SIZE || cEnd < 0 || cEnd >= GRID_SIZE) continue;
+        if (rEnd < 0 || rEnd >= N || cEnd < 0 || cEnd >= N) continue;
 
         let ok = true;
         const cells = [];
@@ -464,17 +644,24 @@
     }
 
     function updateTimer() {
-      const m = Math.floor(seconds / 60);
-      const s = String(seconds % 60).padStart(2, '0');
+      const cfg = MODES[currentModeKey];
+      const safe = Math.max(0, seconds);
+      const m = Math.floor(safe / 60);
+      const s = String(safe % 60).padStart(2, '0');
       timerPill.textContent = `${m}:${s}`;
+      timerPill.classList.toggle('danger', Boolean(cfg.countdown && safe <= 30));
     }
 
     function renderAll() {
+      const cfg = MODES[currentModeKey];
+      const N = cfg.gridSize;
+      gridEl.style.gridTemplateColumns = `repeat(${N}, 1fr)`;
       gridEl.innerHTML = '';
-      for (let r = 0; r < GRID_SIZE; r++) {
-        for (let c = 0; c < GRID_SIZE; c++) {
+      for (let r = 0; r < N; r++) {
+        for (let c = 0; c < N; c++) {
           const div = document.createElement('div');
           div.className = 'cell';
+          div.style.fontSize = cfg.fontSize;
           div.dataset.r = r;
           div.dataset.c = c;
           div.textContent = board[r][c];
@@ -542,6 +729,7 @@
     }
 
     gridEl.addEventListener('pointerdown', (e) => {
+      if (gameOver) return;
       const cell = getCellFromPoint(e.clientX, e.clientY);
       if (!cell) return;
       isDragging = true;
@@ -552,7 +740,7 @@
     });
 
     window.addEventListener('pointermove', (e) => {
-      if (!isDragging || !startCell) return;
+      if (!isDragging || !startCell || gameOver) return;
       const cell = getCellFromPoint(e.clientX, e.clientY);
       if (!cell) return;
       const next = computeLineCells(startCell, cell);
@@ -578,9 +766,14 @@
         statusMsg.textContent = `Found ${match.word}!`;
         if (placedWords.every(w => w.found)) {
           clearInterval(timerId);
+          gameOver = true;
           SFX.win();
+          updateHintButton();
+          const cfg = MODES[currentModeKey];
           statusMsg.className = 'status-msg win';
-          statusMsg.textContent = `All ${placedWords.length} Tinkercad 3D shapes found in ${timerPill.textContent}!`;
+          statusMsg.textContent = cfg.countdown
+            ? `INFERNO CONQUERED! All ${placedWords.length} shapes found with ${timerPill.textContent} remaining!`
+            : `All ${placedWords.length} Tinkercad 3D shapes found (${cfg.label}) in ${timerPill.textContent}!`;
         }
       }
 
@@ -590,9 +783,12 @@
       renderWordList();
     });
 
-    document.getElementById('hintBtn').addEventListener('click', () => {
+    hintBtn.addEventListener('click', () => {
+      if (gameOver || hintsLeft <= 0) return;
       const unfound = placedWords.find(w => !w.found);
       if (!unfound) return;
+      if (hintsLeft !== Infinity) hintsLeft--;
+      updateHintButton();
       const first = unfound.cells[0];
       const el = getCellEl(first.r, first.c);
       if (el) {
@@ -603,6 +799,13 @@
         statusMsg.className = 'status-msg';
         statusMsg.textContent = `Hint: Look for the highlighted first letter of ${unfound.word}!`;
       }
+    });
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        SFX.tick();
+        setMode(btn.dataset.mode);
+      });
     });
 
     const muteBtn = document.getElementById('muteBtn');
@@ -628,7 +831,7 @@
       generatePuzzle();
     });
 
-    generatePuzzle();
+    setMode('hard');
   </script>
 </body>
 </html>

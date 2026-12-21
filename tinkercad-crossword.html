@@ -1,0 +1,1186 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tinkercad 3D Shapes — Crossword Puzzle</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --cell: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #0ea5e9;
+      --indigo: #6366f1;
+      --green: #22c55e;
+      --amber: #f59e0b;
+      --red: #ef4444;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 16px 12px 40px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 1080px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+      align-self: start;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: rgba(15, 23, 42, 0.8);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-cubes {
+      display: grid;
+      grid-template-columns: repeat(3, 9px);
+      gap: 2px;
+    }
+    .logo-cubes span {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: block;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .pill.solved { color: #4ade80; border-color: rgba(34, 197, 94, 0.45); }
+    .pill.timer { color: #38bdf8; border-color: rgba(14, 165, 233, 0.45); }
+
+    button {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    button:hover { border-color: var(--blue); color: #ffffff; }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      border: none;
+      color: #ffffff;
+    }
+    button.primary:hover { opacity: 0.92; }
+
+    .active-clue-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 18px;
+      background: rgba(14, 165, 233, 0.12);
+      border-bottom: 1px solid rgba(14, 165, 233, 0.3);
+      font-size: 0.88rem;
+      font-weight: 600;
+      color: #e0f2fe;
+      min-height: 44px;
+    }
+
+    .active-clue-bar .badge {
+      background: var(--blue);
+      color: #082f49;
+      font-weight: 800;
+      font-size: 0.74rem;
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin-right: 8px;
+      flex-shrink: 0;
+    }
+
+    .main {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(280px, 0.85fr);
+      gap: 18px;
+      padding: 18px;
+      align-items: start;
+    }
+
+    .board-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 2px;
+      width: 100%;
+      max-width: 570px;
+      background: #0b1120;
+      padding: 7px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+    }
+
+    .cell {
+      position: relative;
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .cell.block {
+      background: transparent;
+    }
+
+    .cell.letter {
+      background: #172033;
+      border: 1px solid #334155;
+      cursor: pointer;
+    }
+
+    .cell.letter.in-word {
+      background: #1e3a5f;
+      border-color: #38bdf8;
+    }
+
+    .cell.letter.active {
+      background: #0ea5e9;
+      border-color: #bae6fd;
+    }
+
+    .cell.letter.solved {
+      background: rgba(34, 197, 94, 0.22);
+      border-color: #22c55e;
+    }
+
+    .cell.letter.solved.in-word {
+      background: rgba(34, 197, 94, 0.34);
+    }
+
+    .cell.letter.solved.active {
+      background: #22c55e;
+    }
+
+    .cell.letter.wrong {
+      background: rgba(239, 68, 68, 0.28);
+      border-color: #ef4444;
+    }
+
+    .cell-num {
+      position: absolute;
+      top: 1px;
+      left: 2px;
+      font-size: clamp(0.45rem, 1vw, 0.62rem);
+      font-weight: 800;
+      color: #94a3b8;
+      pointer-events: none;
+      line-height: 1;
+    }
+
+    .cell.active .cell-num { color: #082f49; }
+
+    .cell input {
+      width: 100%;
+      height: 100%;
+      background: transparent;
+      border: none;
+      outline: none;
+      text-align: center;
+      font-family: inherit;
+      font-weight: 800;
+      font-size: clamp(0.7rem, 2vw, 1.05rem);
+      color: #f8fafc;
+      text-transform: uppercase;
+      caret-color: transparent;
+      cursor: pointer;
+      padding-top: 3px;
+    }
+
+    .cell.active input { color: #082f49; }
+
+    .clues-panel {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+      max-height: 570px;
+      overflow-y: auto;
+      padding-right: 4px;
+    }
+
+    .clue-group {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+    }
+
+    .clue-group h2 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+      margin-bottom: 8px;
+    }
+
+    .clue-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .clue-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+      padding: 6px 8px;
+      border-radius: 7px;
+      font-size: 0.8rem;
+      line-height: 1.35;
+      color: #cbd5e1;
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background 0.12s ease, border-color 0.12s ease;
+    }
+
+    .clue-item:hover {
+      background: #1e293b;
+      border-color: #334155;
+    }
+
+    .clue-item.active {
+      background: rgba(14, 165, 233, 0.18);
+      border-color: var(--blue);
+      color: #ffffff;
+    }
+
+    .clue-item.solved {
+      color: #4ade80;
+      text-decoration: line-through;
+      opacity: 0.82;
+    }
+
+    .clue-num {
+      font-weight: 800;
+      color: #38bdf8;
+      min-width: 20px;
+      flex-shrink: 0;
+    }
+    .clue-item.solved .clue-num { color: #4ade80; }
+
+    .status-banner {
+      width: 100%;
+      max-width: 570px;
+      text-align: center;
+      font-size: 0.82rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .status-banner.win {
+      color: #4ade80;
+      font-weight: 800;
+    }
+
+    @media (max-width: 820px) {
+      .main { grid-template-columns: 1fr; }
+      .clues-panel { max-height: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-cubes" aria-hidden="true">
+          <span style="background:#ef4444"></span>
+          <span style="background:#f59e0b"></span>
+          <span style="background:#22c55e"></span>
+          <span style="background:#0ea5e9"></span>
+          <span style="background:#6366f1"></span>
+          <span style="background:#ec4899"></span>
+        </div>
+        <h1>Tinkercad 3D Shapes Crossword</h1>
+      </div>
+      <div class="controls">
+        <span class="pill solved" id="solvedPill">Solved: 0 / 16</span>
+        <span class="pill timer" id="timerPill">0:00</span>
+        <button type="button" id="hintBtn">Hint Letter</button>
+        <button type="button" id="checkBtn">Check</button>
+        <button type="button" id="revealBtn">Reveal Word</button>
+        <button type="button" id="muteBtn">SFX: ON</button>
+        <button type="button" id="ttsBtn">TTS: ON</button>
+        <button type="button" class="primary" id="resetBtn">Reset</button>
+      </div>
+    </div>
+
+    <div class="active-clue-bar" id="activeClueBar">
+      <div><span class="badge" id="activeBadge">3 ACROSS</span><span id="activeClueText">Select any cell or clue to begin.</span></div>
+      <button type="button" id="toggleDirBtn">Switch Dir</button>
+    </div>
+
+    <div class="main">
+      <div class="board-wrap">
+        <div class="board" id="board"></div>
+        <div class="status-banner" id="statusBanner">Type letters directly, use Arrow keys to move, or click a cell again to switch Across/Down.</div>
+      </div>
+
+      <div class="clues-panel">
+        <div class="clue-group">
+          <h2>Across (8)</h2>
+          <ul class="clue-list" id="acrossList"></ul>
+        </div>
+        <div class="clue-group">
+          <h2>Down (8)</h2>
+          <ul class="clue-list" id="downList"></ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const PUZZLE = {
+  "rows": 14,
+  "cols": 15,
+  "grid": [
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "W",
+      "",
+      "",
+      "S",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "H",
+      "E",
+      "A",
+      "R",
+      "T",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "D",
+      "",
+      "",
+      "A",
+      "",
+      "",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "G",
+      "",
+      "",
+      "R",
+      "",
+      "",
+      "",
+      "P",
+      ""
+    ],
+    [
+      "",
+      "S",
+      "P",
+      "H",
+      "E",
+      "R",
+      "E",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "O",
+      ""
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "X",
+      "",
+      "",
+      "S",
+      "C",
+      "R",
+      "I",
+      "B",
+      "B",
+      "L",
+      "E"
+    ],
+    [
+      "",
+      "",
+      "",
+      "",
+      "T",
+      "",
+      "",
+      "",
+      "Y",
+      "",
+      "",
+      "",
+      "",
+      "Y",
+      ""
+    ],
+    [
+      "",
+      "",
+      "P",
+      "A",
+      "R",
+      "A",
+      "B",
+      "O",
+      "L",
+      "O",
+      "I",
+      "D",
+      "",
+      "G",
+      ""
+    ],
+    [
+      "",
+      "",
+      "Y",
+      "",
+      "U",
+      "",
+      "",
+      "",
+      "I",
+      "",
+      "",
+      "I",
+      "",
+      "O",
+      ""
+    ],
+    [
+      "T",
+      "O",
+      "R",
+      "U",
+      "S",
+      "",
+      "C",
+      "O",
+      "N",
+      "E",
+      "",
+      "A",
+      "",
+      "N",
+      ""
+    ],
+    [
+      "U",
+      "",
+      "A",
+      "",
+      "I",
+      "",
+      "",
+      "",
+      "D",
+      "",
+      "",
+      "M",
+      "",
+      "",
+      ""
+    ],
+    [
+      "B",
+      "",
+      "M",
+      "",
+      "O",
+      "",
+      "",
+      "",
+      "E",
+      "",
+      "R",
+      "O",
+      "O",
+      "F",
+      ""
+    ],
+    [
+      "E",
+      "",
+      "I",
+      "",
+      "N",
+      "",
+      "",
+      "",
+      "R",
+      "",
+      "",
+      "N",
+      "",
+      "",
+      ""
+    ],
+    [
+      "",
+      "",
+      "D",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "",
+      "D",
+      "I",
+      "C",
+      "E"
+    ]
+  ],
+  "clues": [
+    {
+      "word": "HEART",
+      "clue": "Classic Valentine-shaped 3D solid",
+      "r": 1,
+      "c": 5,
+      "dir": "A",
+      "num": 3
+    },
+    {
+      "word": "SPHERE",
+      "clue": "Perfectly round 3D ball shape with no edges or corners",
+      "r": 4,
+      "c": 1,
+      "dir": "A",
+      "num": 5
+    },
+    {
+      "word": "SCRIBBLE",
+      "clue": "Tinkercad tool that turns your freehand 2D drawing into 3D",
+      "r": 5,
+      "c": 7,
+      "dir": "A",
+      "num": 7
+    },
+    {
+      "word": "PARABOLOID",
+      "clue": "Dome-like 3D shape curved like a satellite dish or bullet tip",
+      "r": 7,
+      "c": 2,
+      "dir": "A",
+      "num": 9
+    },
+    {
+      "word": "TORUS",
+      "clue": "Donut-shaped 3D ring with a round hole through the middle",
+      "r": 9,
+      "c": 0,
+      "dir": "A",
+      "num": 11
+    },
+    {
+      "word": "CONE",
+      "clue": "Circular base that tapers smoothly to a single point, like a party hat",
+      "r": 9,
+      "c": 6,
+      "dir": "A",
+      "num": 12
+    },
+    {
+      "word": "ROOF",
+      "clue": "Triangular prism used to top off a house model",
+      "r": 11,
+      "c": 10,
+      "dir": "A",
+      "num": 13
+    },
+    {
+      "word": "DICE",
+      "clue": "Six-sided gaming cube with rounded corners",
+      "r": 13,
+      "c": 11,
+      "dir": "A",
+      "num": 14
+    },
+    {
+      "word": "WEDGE",
+      "clue": "Triangular ramp or doorstop-shaped 3D block",
+      "r": 0,
+      "c": 6,
+      "dir": "D",
+      "num": 1
+    },
+    {
+      "word": "STAR",
+      "clue": "Multi-pointed 3D shape with adjustable inner radius and points",
+      "r": 0,
+      "c": 9,
+      "dir": "D",
+      "num": 2
+    },
+    {
+      "word": "POLYGON",
+      "clue": "Flat-sided prism whose number of sides you can adjust with a slider",
+      "r": 3,
+      "c": 13,
+      "dir": "D",
+      "num": 4
+    },
+    {
+      "word": "EXTRUSION",
+      "clue": "Custom 3D shape formed by pulling a 2D curve upward",
+      "r": 4,
+      "c": 4,
+      "dir": "D",
+      "num": 6
+    },
+    {
+      "word": "CYLINDER",
+      "clue": "Tube-like solid with two flat circular ends, like a soda can",
+      "r": 5,
+      "c": 8,
+      "dir": "D",
+      "num": 8
+    },
+    {
+      "word": "PYRAMID",
+      "clue": "Solid with a flat square base and four triangular sides meeting at a peak",
+      "r": 7,
+      "c": 2,
+      "dir": "D",
+      "num": 9
+    },
+    {
+      "word": "DIAMOND",
+      "clue": "Faceted gem shape that tapers to points at both top and bottom",
+      "r": 7,
+      "c": 11,
+      "dir": "D",
+      "num": 10
+    },
+    {
+      "word": "TUBE",
+      "clue": "Hollow cylinder with an adjustable wall thickness",
+      "r": 9,
+      "c": 0,
+      "dir": "D",
+      "num": 11
+    }
+  ]
+};
+    const STORAGE_KEY = 'tinkercad_crossword_v1';
+
+    const SFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'triangle', vol = 0.11, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      },
+      type() { this.tone(440, 0.03, 'sine', 0.05); },
+      wordSolved() {
+        this.tone(523.25, 0.1, 'triangle', 0.14, 0);
+        this.tone(659.25, 0.15, 'triangle', 0.15, 0.08);
+      },
+      wrong() { this.tone(190, 0.15, 'sawtooth', 0.09); },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.22, 'triangle', 0.15, i * 0.09));
+      }
+    };
+
+    const TTS = {
+      enabled: true,
+      speak(word) {
+        if (!this.enabled || !('speechSynthesis' in window)) return;
+        try {
+          window.speechSynthesis.cancel();
+          const formatted = word.charAt(0).toUpperCase() + word.slice(1).toLowerCase();
+          const utter = new SpeechSynthesisUtterance(formatted);
+          utter.lang = 'en-US';
+          utter.rate = 0.95;
+          window.speechSynthesis.speak(utter);
+        } catch (e) {}
+      }
+    };
+
+    // Map each cell (r,c) to its clues and clue number
+    const cellClues = Array.from({ length: PUZZLE.rows }, () => Array.from({ length: PUZZLE.cols }, () => ({ A: null, D: null, num: null })));
+    PUZZLE.clues.forEach(clue => {
+      const dr = clue.dir === 'D' ? 1 : 0;
+      const dc = clue.dir === 'A' ? 1 : 0;
+      clue.cells = [];
+      for (let i = 0; i < clue.word.length; i++) {
+        const r = clue.r + dr * i;
+        const c = clue.c + dc * i;
+        clue.cells.push({ r, c });
+        cellClues[r][c][clue.dir] = clue;
+        if (i === 0) cellClues[r][c].num = clue.num;
+      }
+    });
+
+    let userGrid = Array.from({ length: PUZZLE.rows }, () => Array(PUZZLE.cols).fill(''));
+    let solvedKeys = new Set();
+    let activeCell = { r: PUZZLE.clues[0].r, c: PUZZLE.clues[0].c };
+    let activeDir = PUZZLE.clues[0].dir;
+    let seconds = 0;
+    let timerId = null;
+
+    const boardEl = document.getElementById('board');
+    const acrossListEl = document.getElementById('acrossList');
+    const downListEl = document.getElementById('downList');
+    const solvedPill = document.getElementById('solvedPill');
+    const timerPill = document.getElementById('timerPill');
+    const activeBadge = document.getElementById('activeBadge');
+    const activeClueText = document.getElementById('activeClueText');
+    const statusBanner = document.getElementById('statusBanner');
+
+    function clueKey(clue) { return `${clue.num}-${clue.dir}`; }
+
+    function loadProgress() {
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+        if (saved && Array.isArray(saved.userGrid) && saved.userGrid.length === PUZZLE.rows) {
+          userGrid = saved.userGrid;
+          seconds = saved.seconds || 0;
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({ userGrid, seconds }));
+      } catch (e) {}
+    }
+
+    function startTimer() {
+      clearInterval(timerId);
+      updateTimer();
+      timerId = setInterval(() => {
+        if (solvedKeys.size < PUZZLE.clues.length) {
+          seconds++;
+          updateTimer();
+        }
+      }, 1000);
+    }
+
+    function updateTimer() {
+      const m = Math.floor(seconds / 60);
+      const s = String(seconds % 60).padStart(2, '0');
+      timerPill.textContent = `${m}:${s}`;
+    }
+
+    function getActiveClue() {
+      const info = cellClues[activeCell.r][activeCell.c];
+      if (info[activeDir]) return info[activeDir];
+      const other = activeDir === 'A' ? 'D' : 'A';
+      if (info[other]) {
+        activeDir = other;
+        return info[other];
+      }
+      return PUZZLE.clues[0];
+    }
+
+    function buildBoard() {
+      boardEl.innerHTML = '';
+      for (let r = 0; r < PUZZLE.rows; r++) {
+        for (let c = 0; c < PUZZLE.cols; c++) {
+          const div = document.createElement('div');
+          const sol = PUZZLE.grid[r][c];
+          if (!sol) {
+            div.className = 'cell block';
+          } else {
+            div.className = 'cell letter';
+            div.dataset.r = r;
+            div.dataset.c = c;
+            if (cellClues[r][c].num) {
+              const numSpan = document.createElement('span');
+              numSpan.className = 'cell-num';
+              numSpan.textContent = cellClues[r][c].num;
+              div.appendChild(numSpan);
+            }
+            const inp = document.createElement('input');
+            inp.type = 'text';
+            inp.maxLength = 1;
+            inp.autocomplete = 'off';
+            inp.spellcheck = false;
+            inp.setAttribute('aria-label', `Row ${r + 1} Column ${c + 1}`);
+            inp.value = userGrid[r][c] || '';
+
+            inp.addEventListener('mousedown', (e) => {
+              if (activeCell.r === r && activeCell.c === c) {
+                const other = activeDir === 'A' ? 'D' : 'A';
+                if (cellClues[r][c][other]) activeDir = other;
+              } else {
+                activeCell = { r, c };
+                if (!cellClues[r][c][activeDir]) {
+                  activeDir = activeDir === 'A' ? 'D' : 'A';
+                }
+              }
+              updateUI();
+            });
+
+            inp.addEventListener('input', (e) => {
+              const ch = (e.target.value || '').replace(/[^a-zA-Z]/g, '').toUpperCase().slice(-1);
+              e.target.value = ch;
+              userGrid[r][c] = ch;
+              div.classList.remove('wrong');
+              if (ch) {
+                SFX.type();
+                checkNewlySolved();
+                moveNextInWord(1);
+              }
+              saveProgress();
+              updateUI();
+            });
+
+            inp.addEventListener('keydown', (e) => {
+              if (e.key === 'Backspace') {
+                e.preventDefault();
+                if (userGrid[r][c]) {
+                  userGrid[r][c] = '';
+                  inp.value = '';
+                  div.classList.remove('wrong');
+                  recomputeSolved(false);
+                } else {
+                  moveNextInWord(-1);
+                }
+                saveProgress();
+                updateUI();
+              } else if (e.key === 'ArrowRight') { e.preventDefault(); moveGrid(0, 1); }
+              else if (e.key === 'ArrowLeft')  { e.preventDefault(); moveGrid(0, -1); }
+              else if (e.key === 'ArrowDown')  { e.preventDefault(); moveGrid(1, 0); }
+              else if (e.key === 'ArrowUp')    { e.preventDefault(); moveGrid(-1, 0); }
+              else if (e.key === ' ') {
+                e.preventDefault();
+                const other = activeDir === 'A' ? 'D' : 'A';
+                if (cellClues[r][c][other]) {
+                  activeDir = other;
+                  updateUI();
+                }
+              }
+            });
+
+            div.appendChild(inp);
+          }
+          boardEl.appendChild(div);
+        }
+      }
+    }
+
+    function getInput(r, c) {
+      return boardEl.querySelector(`.cell.letter[data-r="${r}"][data-c="${c}"] input`);
+    }
+
+    function focusActive() {
+      const inp = getInput(activeCell.r, activeCell.c);
+      if (inp) inp.focus();
+    }
+
+    function moveNextInWord(step) {
+      const clue = getActiveClue();
+      const idx = clue.cells.findIndex(p => p.r === activeCell.r && p.c === activeCell.c);
+      const nextIdx = idx + step;
+      if (nextIdx >= 0 && nextIdx < clue.cells.length) {
+        activeCell = { ...clue.cells[nextIdx] };
+        focusActive();
+      }
+    }
+
+    function moveGrid(dr, dc) {
+      let r = activeCell.r + dr;
+      let c = activeCell.c + dc;
+      while (r >= 0 && r < PUZZLE.rows && c >= 0 && c < PUZZLE.cols) {
+        if (PUZZLE.grid[r][c]) {
+          activeCell = { r, c };
+          if (dr !== 0 && cellClues[r][c].D) activeDir = 'D';
+          if (dc !== 0 && cellClues[r][c].A) activeDir = 'A';
+          focusActive();
+          updateUI();
+          return;
+        }
+        r += dr;
+        c += dc;
+      }
+    }
+
+    function recomputeSolved(announce = false) {
+      const prev = new Set(solvedKeys);
+      solvedKeys.clear();
+      let newlySolvedWord = null;
+
+      PUZZLE.clues.forEach(clue => {
+        const ok = clue.cells.every((p, i) => userGrid[p.r][p.c] === clue.word[i]);
+        if (ok) {
+          const k = clueKey(clue);
+          solvedKeys.add(k);
+          if (announce && !prev.has(k)) newlySolvedWord = clue.word;
+        }
+      });
+
+      if (newlySolvedWord) {
+        SFX.wordSolved();
+        TTS.speak(newlySolvedWord);
+        statusBanner.className = 'status-banner';
+        statusBanner.textContent = `Solved: ${newlySolvedWord}!`;
+      }
+
+      if (announce && solvedKeys.size === PUZZLE.clues.length && prev.size < PUZZLE.clues.length) {
+        clearInterval(timerId);
+        SFX.win();
+        statusBanner.className = 'status-banner win';
+        statusBanner.textContent = `All 16 Tinkercad 3D shapes solved in ${timerPill.textContent}!`;
+      }
+    }
+
+    function checkNewlySolved() {
+      recomputeSolved(true);
+    }
+
+    function renderClues() {
+      acrossListEl.innerHTML = '';
+      downListEl.innerHTML = '';
+      const activeClue = getActiveClue();
+
+      PUZZLE.clues.forEach(clue => {
+        const li = document.createElement('li');
+        const isSolved = solvedKeys.has(clueKey(clue));
+        const isActive = activeClue === clue;
+        li.className = 'clue-item' + (isSolved ? ' solved' : '') + (isActive ? ' active' : '');
+        li.innerHTML = `<span class="clue-num">${clue.num}.</span><span>${clue.clue} <small style="color:#64748b">(${clue.word.length})</small></span>`;
+        li.addEventListener('click', () => {
+          activeDir = clue.dir;
+          const firstEmpty = clue.cells.find(p => !userGrid[p.r][p.c]) || clue.cells[0];
+          activeCell = { ...firstEmpty };
+          focusActive();
+          updateUI();
+        });
+        if (clue.dir === 'A') acrossListEl.appendChild(li);
+        else downListEl.appendChild(li);
+      });
+    }
+
+    function updateUI() {
+      const activeClue = getActiveClue();
+      activeBadge.textContent = `${activeClue.num} ${activeClue.dir === 'A' ? 'ACROSS' : 'DOWN'}`;
+      activeClueText.textContent = `${activeClue.clue} (${activeClue.word.length} letters)`;
+      solvedPill.textContent = `Solved: ${solvedKeys.size} / ${PUZZLE.clues.length}`;
+
+      const inWordSet = new Set(activeClue.cells.map(p => `${p.r},${p.c}`));
+      const solvedCellSet = new Set();
+      PUZZLE.clues.forEach(clue => {
+        if (solvedKeys.has(clueKey(clue))) {
+          clue.cells.forEach(p => solvedCellSet.add(`${p.r},${p.c}`));
+        }
+      });
+
+      boardEl.querySelectorAll('.cell.letter').forEach(el => {
+        const r = Number(el.dataset.r);
+        const c = Number(el.dataset.c);
+        const key = `${r},${c}`;
+        el.classList.toggle('in-word', inWordSet.has(key));
+        el.classList.toggle('active', r === activeCell.r && c === activeCell.c);
+        el.classList.toggle('solved', solvedCellSet.has(key));
+        const inp = el.querySelector('input');
+        if (inp && inp.value !== userGrid[r][c]) inp.value = userGrid[r][c];
+      });
+
+      renderClues();
+    }
+
+    document.getElementById('toggleDirBtn').addEventListener('click', () => {
+      const other = activeDir === 'A' ? 'D' : 'A';
+      if (cellClues[activeCell.r][activeCell.c][other]) {
+        activeDir = other;
+        updateUI();
+        focusActive();
+      }
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      const { r, c } = activeCell;
+      if (!PUZZLE.grid[r][c]) return;
+      userGrid[r][c] = PUZZLE.grid[r][c];
+      SFX.type();
+      checkNewlySolved();
+      moveNextInWord(1);
+      saveProgress();
+      updateUI();
+    });
+
+    document.getElementById('revealBtn').addEventListener('click', () => {
+      const clue = getActiveClue();
+      clue.cells.forEach((p, i) => {
+        userGrid[p.r][p.c] = clue.word[i];
+      });
+      checkNewlySolved();
+      saveProgress();
+      updateUI();
+    });
+
+    document.getElementById('checkBtn').addEventListener('click', () => {
+      let wrongCount = 0;
+      boardEl.querySelectorAll('.cell.letter').forEach(el => {
+        const r = Number(el.dataset.r);
+        const c = Number(el.dataset.c);
+        const val = userGrid[r][c];
+        const isWrong = Boolean(val && val !== PUZZLE.grid[r][c]);
+        el.classList.toggle('wrong', isWrong);
+        if (isWrong) wrongCount++;
+      });
+      if (wrongCount > 0) {
+        SFX.wrong();
+        statusBanner.className = 'status-banner';
+        statusBanner.textContent = `${wrongCount} incorrect letter${wrongCount > 1 ? 's' : ''} highlighted in red.`;
+      } else {
+        SFX.wordSolved();
+        statusBanner.className = 'status-banner';
+        statusBanner.textContent = 'Every filled letter so far is correct!';
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      userGrid = Array.from({ length: PUZZLE.rows }, () => Array(PUZZLE.cols).fill(''));
+      solvedKeys.clear();
+      seconds = 0;
+      localStorage.removeItem(STORAGE_KEY);
+      boardEl.querySelectorAll('.cell.letter').forEach(el => el.classList.remove('wrong'));
+      statusBanner.className = 'status-banner';
+      statusBanner.textContent = 'Puzzle reset. Type letters directly or click a clue to begin.';
+      startTimer();
+      updateUI();
+      focusActive();
+    });
+
+    const muteBtn = document.getElementById('muteBtn');
+    muteBtn.addEventListener('click', () => {
+      SFX.muted = !SFX.muted;
+      muteBtn.textContent = SFX.muted ? 'SFX: OFF' : 'SFX: ON';
+    });
+
+    const ttsBtn = document.getElementById('ttsBtn');
+    ttsBtn.addEventListener('click', () => {
+      TTS.enabled = !TTS.enabled;
+      ttsBtn.textContent = TTS.enabled ? 'TTS: ON' : 'TTS: OFF';
+      if (!TTS.enabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    });
+
+    loadProgress();
+    buildBoard();
+    recomputeSolved(false);
+    updateUI();
+    startTimer();
+    focusActive();
+  </script>
+</body>
+</html>

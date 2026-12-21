@@ -1,0 +1,972 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tinkercad 50-Question Mastery Quiz</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --card-inner: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #0ea5e9;
+      --indigo: #6366f1;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 720px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 16px 20px;
+      background: rgba(15, 23, 42, 0.7);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-cubes {
+      display: grid;
+      grid-template-columns: repeat(3, 10px);
+      gap: 2px;
+    }
+    .logo-cubes span {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      display: block;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .stats {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .pill.points { color: #fde047; border-color: rgba(245, 158, 11, 0.45); }
+    .pill.streak { color: #38bdf8; border-color: rgba(14, 165, 233, 0.45); }
+
+    .mute-btn {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #cbd5e1;
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .mute-btn:hover { border-color: var(--blue); color: #ffffff; }
+
+    .progress-wrap {
+      height: 6px;
+      background: #0f172a;
+      width: 100%;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--blue), var(--indigo), var(--green));
+      transition: width 0.25s ease;
+    }
+
+    .body {
+      padding: 24px 22px;
+    }
+
+    .meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+    }
+
+    .cat-tag {
+      background: rgba(14, 165, 233, 0.14);
+      color: #38bdf8;
+      border: 1px solid rgba(14, 165, 233, 0.35);
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .question-text {
+      font-size: 1.18rem;
+      font-weight: 700;
+      line-height: 1.45;
+      margin-bottom: 18px;
+      color: #ffffff;
+    }
+
+    .options {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    .opt-btn {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      width: 100%;
+      text-align: left;
+      background: #0f172a;
+      border: 2px solid var(--border);
+      border-radius: 11px;
+      padding: 13px 15px;
+      color: var(--text);
+      font-size: 0.95rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease, transform 0.08s ease;
+    }
+
+    .opt-btn:hover:not(:disabled) {
+      border-color: var(--blue);
+      background: #172554;
+    }
+
+    .opt-btn:active:not(:disabled) {
+      transform: scale(0.99);
+    }
+
+    .opt-btn:disabled {
+      cursor: default;
+    }
+
+    .opt-letter {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      font-weight: 800;
+      color: #94a3b8;
+      flex-shrink: 0;
+    }
+
+    .opt-btn.correct {
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.14);
+    }
+    .opt-btn.correct .opt-letter {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052e16;
+    }
+
+    .opt-btn.wrong {
+      border-color: var(--red);
+      background: rgba(239, 68, 68, 0.14);
+    }
+    .opt-btn.wrong .opt-letter {
+      background: var(--red);
+      border-color: var(--red);
+      color: #ffffff;
+    }
+
+    .feedback {
+      display: none;
+      margin-top: 18px;
+      padding: 14px 16px;
+      border-radius: 11px;
+      border: 1px solid var(--border);
+      background: #0f172a;
+      line-height: 1.5;
+      font-size: 0.9rem;
+    }
+    .feedback.show { display: block; }
+    .feedback.is-correct { border-color: rgba(34, 197, 94, 0.55); }
+    .feedback.is-wrong { border-color: rgba(239, 68, 68, 0.55); }
+
+    .feedback-title {
+      font-weight: 800;
+      margin-bottom: 4px;
+      font-size: 0.95rem;
+    }
+    .feedback.is-correct .feedback-title { color: #4ade80; }
+    .feedback.is-wrong .feedback-title { color: #f87171; }
+
+    .actions {
+      display: flex;
+      justify-content: flex-end;
+      margin-top: 16px;
+    }
+
+    .primary-btn {
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 11px 22px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: opacity 0.15s ease, transform 0.1s ease;
+    }
+    .primary-btn:hover { opacity: 0.92; }
+    .primary-btn:active { transform: scale(0.98); }
+
+    /* Start & End Screens */
+    .center-screen {
+      text-align: center;
+      padding: 18px 10px;
+    }
+    .center-screen h2 {
+      font-size: 1.6rem;
+      font-weight: 800;
+      margin-bottom: 10px;
+    }
+    .center-screen p {
+      color: var(--muted);
+      font-size: 0.95rem;
+      line-height: 1.55;
+      max-width: 520px;
+      margin: 0 auto 20px;
+    }
+
+    .score-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+      margin: 18px auto 24px;
+      max-width: 520px;
+    }
+    .score-box {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 10px;
+    }
+    .score-box .val {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: #38bdf8;
+    }
+    .score-box .lbl {
+      font-size: 0.74rem;
+      color: var(--muted);
+      margin-top: 4px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+
+    .hidden { display: none !important; }
+
+    @media (max-width: 540px) {
+      .body { padding: 18px 14px; }
+      .question-text { font-size: 1.05rem; }
+      .score-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-cubes" aria-hidden="true">
+          <span style="background:#ef4444"></span>
+          <span style="background:#f59e0b"></span>
+          <span style="background:#22c55e"></span>
+          <span style="background:#0ea5e9"></span>
+          <span style="background:#6366f1"></span>
+          <span style="background:#ec4899"></span>
+        </div>
+        <h1>Tinkercad 50Q Quiz</h1>
+      </div>
+      <div class="stats">
+        <span class="pill points" id="pointsPill">0 pts</span>
+        <span class="pill streak" id="streakPill">Streak: 0</span>
+        <button type="button" class="mute-btn" id="muteBtn">SFX: ON</button>
+      </div>
+    </div>
+
+    <div class="progress-wrap">
+      <div class="progress-bar" id="progressBar"></div>
+    </div>
+
+    <div class="body">
+      <!-- START SCREEN -->
+      <div id="startScreen" class="center-screen">
+        <h2>Tinkercad Basic Knowledge Quiz</h2>
+        <p>Test your 3D design, shortcuts, navigation, 3D printing, Circuits, and Codeblocks skills across 50 randomized questions with instant checking, explanations, and streak bonus points.</p>
+        <div class="score-grid">
+          <div class="score-box"><div class="val">50</div><div class="lbl">Questions</div></div>
+          <div class="score-box"><div class="val">+100</div><div class="lbl">Base Points</div></div>
+          <div class="score-box"><div class="val">+20x</div><div class="lbl">Streak Bonus</div></div>
+        </div>
+        <button type="button" class="primary-btn" id="startBtn">Start Quiz</button>
+      </div>
+
+      <!-- QUIZ SCREEN -->
+      <div id="quizScreen" class="hidden">
+        <div class="meta-row">
+          <span id="qCounter">Question 1 of 50</span>
+          <span class="cat-tag" id="qCategory">Basics</span>
+        </div>
+        <div class="question-text" id="qText"></div>
+        <div class="options" id="optionsWrap"></div>
+
+        <div class="feedback" id="feedbackBox">
+          <div class="feedback-title" id="feedbackTitle"></div>
+          <div id="feedbackText"></div>
+        </div>
+
+        <div class="actions">
+          <button type="button" class="primary-btn hidden" id="nextBtn">Next Question &rarr;</button>
+        </div>
+      </div>
+
+      <!-- RESULT SCREEN -->
+      <div id="resultScreen" class="center-screen hidden">
+        <h2 id="resultHeading">Quiz Complete!</h2>
+        <p id="resultSubtext"></p>
+        <div class="score-grid">
+          <div class="score-box"><div class="val" id="finalPoints">0</div><div class="lbl">Total Points</div></div>
+          <div class="score-box"><div class="val" id="finalCorrect">0/50</div><div class="lbl">Correct</div></div>
+          <div class="score-box"><div class="val" id="finalBestStreak">0</div><div class="lbl">Best Streak</div></div>
+        </div>
+        <button type="button" class="primary-btn" id="restartBtn">Play Again (New Shuffle)</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Web Audio API Synthesizer (No external files needed) ---
+    const SFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'triangle', vol = 0.14, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      },
+      click() {
+        this.tone(520, 0.05, 'sine', 0.08);
+      },
+      correct(streak) {
+        const boost = Math.min(streak, 8) * 25;
+        this.tone(523.25 + boost, 0.11, 'triangle', 0.15, 0);
+        this.tone(659.25 + boost, 0.16, 'triangle', 0.16, 0.08);
+      },
+      wrong() {
+        this.tone(210, 0.14, 'sawtooth', 0.11, 0);
+        this.tone(165, 0.22, 'sawtooth', 0.11, 0.11);
+      },
+      finish() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+          this.tone(f, 0.22, 'triangle', 0.15, i * 0.1);
+        });
+      }
+    };
+
+    // --- 50 Basic Tinkercad Questions ---
+    const QUESTIONS = [
+      // 1-10: Basics & Interface
+      {
+        cat: 'Basics',
+        q: 'Which company owns and maintains Tinkercad?',
+        options: ['Autodesk', 'Adobe', 'Microsoft', 'Blender Foundation'],
+        a: 0,
+        exp: 'Tinkercad is a free, browser-based 3D design, electronics, and coding app developed by Autodesk.'
+      },
+      {
+        cat: 'Basics',
+        q: 'What is the blue grid surface where you place and build 3D shapes called?',
+        options: ['Workplane', 'Canvas', 'Artboard', 'Blueprint'],
+        a: 0,
+        exp: 'The Workplane is the default blue grid in Tinkercad where shapes are placed and aligned.'
+      },
+      {
+        cat: 'Basics',
+        q: 'What is the default unit of measurement on the Tinkercad Workplane?',
+        options: ['Millimeters (mm)', 'Inches (in)', 'Centimeters (cm)', 'Pixels (px)'],
+        a: 0,
+        exp: 'Tinkercad defaults to millimeters (mm), which is the standard unit used by most 3D printing slicers.'
+      },
+      {
+        cat: 'Basics',
+        q: 'Which three main workspaces are available inside Tinkercad?',
+        options: ['3D Designs, Circuits, and Codeblocks', '3D Designs, Video, and Audio', 'Sculpting, Painting, and Animation', 'CAD, Spreadsheets, and Slides'],
+        a: 0,
+        exp: 'Tinkercad offers 3D Designs for modeling, Circuits for electronics/Arduino simulation, and Codeblocks for block-based 3D coding.'
+      },
+      {
+        cat: 'Basics',
+        q: 'How does Tinkercad save your design progress?',
+        options: ['Automatically to the cloud as you work', 'Only when you click File > Save', 'Only when you export an STL', 'It saves only on a USB drive'],
+        a: 0,
+        exp: 'Tinkercad runs in the browser and automatically saves your changes to your Autodesk cloud account.'
+      },
+      {
+        cat: 'Basics',
+        q: 'Where do you drag new boxes, cylinders, and spheres from in the 3D editor?',
+        options: ['The Shapes panel on the right', 'The ViewCube on the left', 'The bottom status bar', 'The Export menu'],
+        a: 0,
+        exp: 'The Shapes panel on the right side holds Basic Shapes, Text and Numbers, Connectors, and Shape Generators.'
+      },
+      {
+        cat: 'Basics',
+        q: 'What is the default size of a standard Tinkercad Workplane?',
+        options: ['200 mm x 200 mm', '50 mm x 50 mm', '1000 mm x 1000 mm', '10 in x 10 in'],
+        a: 0,
+        exp: 'The default Workplane is 200 mm by 200 mm, matching many common desktop 3D printer build plates.'
+      },
+      {
+        cat: 'Basics',
+        q: 'Where can you change the Workplane units from millimeters to inches or bricks?',
+        options: ['Edit Grid / Settings button at the bottom right', 'The Group button', 'The ViewCube', 'The Mirror tool'],
+        a: 0,
+        exp: 'Clicking Settings (Edit Grid) in the lower-right corner lets you switch units and adjust the Workplane dimensions.'
+      },
+      {
+        cat: 'Basics',
+        q: 'What does the Snap Grid setting in the bottom-right corner control?',
+        options: ['The smallest distance an object moves when dragged or nudged', 'The color of the Workplane', 'The speed of 3D printing', 'The thickness of the outline'],
+        a: 0,
+        exp: 'Snap Grid sets the movement increment (such as 1.0 mm, 0.5 mm, or 0.1 mm) for precise placement.'
+      },
+      {
+        cat: 'Basics',
+        q: 'Which menu lets you quickly rename your Tinkercad project?',
+        options: ['Clicking the random project title in the top-left corner', 'Clicking the ViewCube', 'Pressing Ctrl + G', 'Clicking Export'],
+        a: 0,
+        exp: 'Tinkercad gives every new design a playful random name in the top-left corner; click it to type your own title.'
+      },
+
+      // 11-20: Navigation & ViewCube
+      {
+        cat: 'Navigation',
+        q: 'What is the cube in the top-left corner of the 3D viewport called?',
+        options: ['ViewCube', 'ShapeBox', 'OrbitBlock', 'GridCube'],
+        a: 0,
+        exp: 'The ViewCube lets you click faces, edges, or corners (Top, Front, Right, etc.) to rotate your camera view.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'How do you orbit (rotate) the camera around your 3D model using a standard mouse?',
+        options: ['Hold the right mouse button and drag', 'Hold the left mouse button and drag on a shape', 'Double-click the Workplane', 'Press the Spacebar'],
+        a: 0,
+        exp: 'Holding the right mouse button and dragging smoothly orbits the camera around the Workplane.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'How do you zoom in and out with a standard mouse in Tinkercad?',
+        options: ['Scroll the mouse wheel', 'Press Ctrl + Z', 'Right-click twice', 'Drag the Shapes panel'],
+        a: 0,
+        exp: 'Scrolling the mouse wheel zooms the camera in and out; you can also use the + and - buttons on the left.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'How do you pan (slide) the camera side-to-side without rotating it?',
+        options: ['Hold the middle mouse wheel (or Shift + right-click) and drag', 'Press the Delete key', 'Click the Group button', 'Press Ctrl + A'],
+        a: 0,
+        exp: 'Dragging with the middle mouse button (or Shift + right mouse button) pans the camera across the scene.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'What does clicking the Home icon on the left navigation bar do?',
+        options: ['Resets the camera to the default starting view', 'Deletes all shapes on the Workplane', 'Returns you to the Tinkercad dashboard', 'Exports your model'],
+        a: 0,
+        exp: 'The Home view button resets the camera angle and zoom back to the default perspective.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'What does pressing the "F" key (or clicking Fit View) do?',
+        options: ['Zooms the camera to focus on the selected shape(s)', 'Flips the shape upside down', 'Fills a hole with solid color', 'Freezes the Workplane'],
+        a: 0,
+        exp: 'Pressing F (Fit View) centers and zooms the camera directly onto whatever object you have selected.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'What is the difference between Perspective View and Orthographic (Flat) View?',
+        options: ['Orthographic removes depth distortion so parallel lines stay parallel', 'Orthographic hides all holes', 'Perspective disables 3D rotation', 'Perspective turns the model black and white'],
+        a: 0,
+        exp: 'Orthographic (Flat) View removes perspective foreshortening, making it much easier to align shapes accurately.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'Why is viewing your design from the Front or Side on the ViewCube helpful?',
+        options: ['To check if objects are floating above the Workplane or aligned vertically', 'To change the filament color', 'To speed up internet connection', 'To convert text to audio'],
+        a: 0,
+        exp: 'Checking Front and Side views helps spot accidental gaps or floating parts that look fine from an angled top view.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'What happens if you click a corner of the ViewCube?',
+        options: ['The camera snaps to an isometric/angled corner view', 'The Workplane shrinks', 'A new cube is added to the scene', 'The selected object is deleted'],
+        a: 0,
+        exp: 'Clicking a corner of the ViewCube aligns the camera to a clean three-quarter view of your model.'
+      },
+      {
+        cat: 'Navigation',
+        q: 'How can you select multiple objects at once on the Workplane?',
+        options: ['Hold Shift and click each object, or drag a selection box around them', 'Right-click each object', 'Press F on each object', 'Double-click the Home icon'],
+        a: 0,
+        exp: 'Shift-clicking adds or removes objects from your selection, and dragging a red marquee box selects everything it touches.'
+      },
+
+      // 21-32: Shapes, Handles & Editing
+      {
+        cat: 'Shapes & Editing',
+        q: 'What do the small white corner squares on a selected shape control?',
+        options: ['Resizing both length and width (or height on the top handle)', 'Rotating the shape', 'Changing the shape color', 'Deleting the shape'],
+        a: 0,
+        exp: 'White corner handles resize two horizontal dimensions at once, while the top white handle adjusts the height.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'What do the small black handles on the sides of a selected shape do?',
+        options: ['Resize the shape along a single axis (only length or only width)', 'Turn the shape into a hole', 'Lock the shape in place', 'Duplicate the shape'],
+        a: 0,
+        exp: 'Black midpoint handles stretch or shrink a shape in only one direction at a time.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'How do you resize a shape proportionally so it keeps its exact aspect ratio?',
+        options: ['Hold Shift while dragging a white corner handle', 'Hold Alt while pressing Delete', 'Right-click the black cone', 'Press Ctrl + M'],
+        a: 0,
+        exp: 'Holding Shift while dragging a white corner handle scales length, width, and height together proportionally.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'What does the black cone-shaped arrow above a selected shape do?',
+        options: ['Lifts or lowers the shape vertically along the Z-axis', 'Rotates the shape 90 degrees', 'Changes the shape into a cone', 'Splits the shape in half'],
+        a: 0,
+        exp: 'Dragging the black teardrop/cone handle raises or lowers an object above or below the Workplane.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'What do the curved double-headed arrows around a selected shape do?',
+        options: ['Rotate the shape around that axis', 'Stretch the shape into an arch', 'Undo the last action', 'Change the camera zoom'],
+        a: 0,
+        exp: 'Curved arrows rotate a shape; moving your cursor inside the protractor ring snaps in 22.5° steps, while moving outside allows 1° steps.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'What happens when you turn a shape into a "Hole" and Group it with a "Solid" shape?',
+        options: ['The Hole cuts away and removes material from the Solid shape', 'The Hole turns the Solid shape transparent', 'Both shapes disappear completely', 'The Solid shape doubles in size'],
+        a: 0,
+        exp: 'Grouping a Hole with a Solid performs a boolean subtraction, carving the Hole\'s exact volume out of the Solid.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'After grouping two shapes together, can you still separate them later?',
+        options: ['Yes, by selecting the group and clicking Ungroup (Ctrl + Shift + G)', 'No, grouping is permanent', 'Only if you export and re-import', 'Only within 5 seconds'],
+        a: 0,
+        exp: 'Tinkercad keeps a non-destructive history of grouped shapes, so Ungroup restores the original solids and holes.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'What does the "Multicolor" checkbox in the Shape Inspector do when shapes are grouped?',
+        options: ['Preserves each original shape\'s individual color inside the group', 'Applies a rainbow gradient to every face', 'Randomizes colors every second', 'Makes the group invisible'],
+        a: 0,
+        exp: 'By default, grouping gives all shapes one uniform color; enabling Multicolor keeps each part\'s original color.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'What does the Align tool (shortcut: L) let you do?',
+        options: ['Line up two or more shapes along their edges or centers', 'Smooth out curved surfaces', 'Measure the weight of a 3D print', 'Connect wires in Circuits'],
+        a: 0,
+        exp: 'The Align tool displays black alignment dots so you can center or flush-align selected objects on X, Y, and Z axes.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'What does the Mirror (Flip) tool (shortcut: M) do?',
+        options: ['Flips a selected shape horizontally or vertically like a mirror image', 'Makes a shape shiny and reflective', 'Copies a shape to the other side of the Workplane', 'Rotates the camera 180 degrees'],
+        a: 0,
+        exp: 'The Mirror tool shows double-headed arrows along X, Y, and Z to flip an object symmetrically.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'In the Cylinder shape settings, what does increasing the "Sides" slider do?',
+        options: ['Makes the cylinder rounder and smoother', 'Makes the cylinder taller', 'Adds more cylinders to the Workplane', 'Turns the cylinder into a hollow tube'],
+        a: 0,
+        exp: 'Increasing Sides adds more flat facets around the circumference, turning a blocky polygon into a smooth circle.'
+      },
+      {
+        cat: 'Shapes & Editing',
+        q: 'What does the "Bevel" slider on a Box shape do?',
+        options: ['Rounds or chamfers the sharp edges and corners of the box', 'Tilts the box sideways', 'Hollows out the inside of the box', 'Changes the box into a pyramid'],
+        a: 0,
+        exp: 'Bevel softens sharp 90-degree edges, and increasing Segments makes those beveled edges even smoother.'
+      },
+
+      // 33-42: Shortcuts & Precision Tools
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'What does pressing the "D" key do to a selected object?',
+        options: ['Drops the object flat onto the Workplane (Z = 0)', 'Deletes the object', 'Duplicates the object', 'Darkens the object\'s color'],
+        a: 0,
+        exp: 'Pressing D instantly drops a floating or sunken shape so its bottom rests flush on the Workplane.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'What is the keyboard shortcut to Group selected shapes?',
+        options: ['Ctrl + G (or Cmd + G on Mac)', 'Ctrl + A', 'Ctrl + S', 'Ctrl + P'],
+        a: 0,
+        exp: 'Ctrl + G (Cmd + G on Mac) groups selected solids and holes into a single combined object.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'What does Duplicate and Repeat (Ctrl + D / Cmd + D) do after you move or rotate a copy?',
+        options: ['Creates another copy and automatically repeats your exact move/rotate/scale step', 'Deletes the original shape', 'Downloads the file', 'Resets the camera'],
+        a: 0,
+        exp: 'Smart Duplicate (Ctrl + D) remembers the transformation you applied to the first copy, making patterns like stairs or gears effortless.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'What is the keyboard shortcut to Undo your last action?',
+        options: ['Ctrl + Z (or Cmd + Z on Mac)', 'Ctrl + U', 'Alt + Z', 'Shift + Backspace'],
+        a: 0,
+        exp: 'Ctrl + Z (Cmd + Z) undoes your last step, and Ctrl + Y (or Cmd + Shift + Z) redoes it.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'What does the Workplane tool (shortcut: W) allow you to do?',
+        options: ['Temporarily place a new orange Workplane onto any flat surface of a shape', 'Erase the blue grid permanently', 'Change the background to white', 'Widen the Shapes panel'],
+        a: 0,
+        exp: 'The Workplane tool (W) lets you build directly on top of angled or vertical faces of existing objects.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'How do you reset a custom orange Workplane back to the normal blue Workplane?',
+        options: ['Press W and click any empty area outside your shapes', 'Close and reopen the browser', 'Delete all shapes', 'Press Ctrl + G'],
+        a: 0,
+        exp: 'Activating the Workplane tool (W) and clicking empty space snaps the Workplane back to the default floor.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'What is the Ruler tool (shortcut: R) used for?',
+        options: ['Displaying exact dimensions and distances from a reference origin on the Workplane', 'Drawing straight 2D lines', 'Cutting shapes in half', 'Measuring internet speed'],
+        a: 0,
+        exp: 'Dropping the Ruler onto the Workplane shows exact X, Y, Z dimensions and coordinates that you can click to type.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'What happens when you lock a shape using the Lock icon (Ctrl + L)?',
+        options: ['It cannot be accidentally moved, resized, or edited until unlocked', 'It is hidden from view', 'It is password-protected', 'It automatically exports'],
+        a: 0,
+        exp: 'Locking a finished part prevents accidental bumps while you work on nearby details.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'How do you unhide shapes that you previously hid with the Hide tool (Ctrl + H)?',
+        options: ['Click the Show All (lightbulb) button or press Ctrl + Shift + H', 'Refresh the page', 'Press Delete', 'Click Align'],
+        a: 0,
+        exp: 'Show All (Ctrl + Shift + H) makes every hidden object visible again.'
+      },
+      {
+        cat: 'Shortcuts & Precision',
+        q: 'How can you nudge a selected shape precisely by one Snap Grid step at a time?',
+        options: ['Press the Arrow keys on your keyboard', 'Press the Enter key', 'Shake the mouse', 'Press Tab'],
+        a: 0,
+        exp: 'The Arrow keys nudge shapes along X and Y by the current Snap Grid increment; Ctrl + Up/Down nudges along Z.'
+      },
+
+      // 43-50: Exporting, 3D Printing, Circuits & Codeblocks
+      {
+        cat: 'Export & 3D Printing',
+        q: 'Which file format is most commonly exported from Tinkercad for 3D printing?',
+        options: ['.STL', '.MP3', '.DOCX', '.PNG'],
+        a: 0,
+        exp: '.STL (Standard Triangle Language) is the universal 3D mesh format accepted by almost every 3D printing slicer.'
+      },
+      {
+        cat: 'Export & 3D Printing',
+        q: 'Which file format can you export from Tinkercad for 2D laser cutting?',
+        options: ['.SVG', '.WAV', '.ZIP', '.TXT'],
+        a: 0,
+        exp: 'Exporting as .SVG slices your 3D model where it touches the Workplane, creating clean 2D vector paths for laser cutters.'
+      },
+      {
+        cat: 'Export & 3D Printing',
+        q: 'Can you import existing .STL or .SVG files into Tinkercad to remix or extrude them?',
+        options: ['Yes, using the Import button in the top-right corner', 'No, Tinkercad only allows built-in shapes', 'Only .SVG files can be imported', 'Only paid users can import files'],
+        a: 0,
+        exp: 'The Import tool lets you bring in .STL, .OBJ, and 2D .SVG files (which Tinkercad automatically extrudes into 3D).'
+      },
+      {
+        cat: 'Export & 3D Printing',
+        q: 'What does the "Scribble" shape in Basic Shapes allow you to do?',
+        options: ['Freehand-draw a 2D sketch that turns into a 3D extruded shape', 'Write notes on the Workplane', 'Add a signature to the export filename', 'Draw electrical wires'],
+        a: 0,
+        exp: 'Scribble opens a 2D drawing pad where any freehand doodle or custom outline becomes a 3D solid or hole.'
+      },
+      {
+        cat: 'Export & 3D Printing',
+        q: 'Why should you avoid leaving parts floating in mid-air without support for 3D printing?',
+        options: ['3D printers build layer-by-layer from the bottom up and cannot print on empty air', 'Floating parts make the file size too small', 'Tinkercad refuses to export floating parts', 'Floating parts change color when printed'],
+        a: 0,
+        exp: 'FDM 3D printers deposit melted filament onto the layer beneath; unsupported overhangs or floating parts will sag or fail.'
+      },
+      {
+        cat: 'Circuits & Codeblocks',
+        q: 'In Tinkercad Circuits, what can you simulate without needing physical hardware?',
+        options: ['LEDs, resistors, breadboards, Arduino Uno, and micro:bit circuits', '3D printer nozzle heating', 'Video game frame rates', 'Wi-Fi router speeds'],
+        a: 0,
+        exp: 'Tinkercad Circuits lets you wire and simulate virtual electronics—including programmable Arduino and micro:bit boards—safely in the browser.'
+      },
+      {
+        cat: 'Circuits & Codeblocks',
+        q: 'In Tinkercad Circuits, why is a resistor usually placed in series with an LED?',
+        options: ['To limit electric current so the LED does not burn out', 'To make the LED blink automatically', 'To increase the battery voltage', 'To change the LED\'s color'],
+        a: 0,
+        exp: 'Without a current-limiting resistor, too much current flows through an LED, causing it to overheat or "pop" in the simulation.'
+      },
+      {
+        cat: 'Circuits & Codeblocks',
+        q: 'How do you create 3D models inside Tinkercad Codeblocks?',
+        options: ['By snapping together visual code blocks (loops, moves, shapes) that generate 3D geometry', 'By typing only HTML and CSS', 'By sculpting with a VR headset', 'By recording voice commands'],
+        a: 0,
+        exp: 'Codeblocks uses Scratch-style programming blocks to parametrically build, repeat, and animate 3D designs.'
+      }
+    ];
+
+    // --- Quiz State ---
+    let deck = [];
+    let currentIdx = 0;
+    let points = 0;
+    let streak = 0;
+    let bestStreak = 0;
+    let correctCount = 0;
+    let answered = false;
+
+    const startScreen = document.getElementById('startScreen');
+    const quizScreen = document.getElementById('quizScreen');
+    const resultScreen = document.getElementById('resultScreen');
+    const pointsPill = document.getElementById('pointsPill');
+    const streakPill = document.getElementById('streakPill');
+    const progressBar = document.getElementById('progressBar');
+    const qCounter = document.getElementById('qCounter');
+    const qCategory = document.getElementById('qCategory');
+    const qText = document.getElementById('qText');
+    const optionsWrap = document.getElementById('optionsWrap');
+    const feedbackBox = document.getElementById('feedbackBox');
+    const feedbackTitle = document.getElementById('feedbackTitle');
+    const feedbackText = document.getElementById('feedbackText');
+    const nextBtn = document.getElementById('nextBtn');
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function updateHUD() {
+      pointsPill.textContent = `${points.toLocaleString()} pts`;
+      streakPill.textContent = `Streak: ${streak}`;
+    }
+
+    function startQuiz() {
+      SFX.click();
+      // Shuffle questions and shuffle each question's answer options
+      deck = shuffle(QUESTIONS).map((item) => {
+        const indexed = item.options.map((text, idx) => ({ text, isCorrect: idx === item.a }));
+        return {
+          cat: item.cat,
+          q: item.q,
+          exp: item.exp,
+          options: shuffle(indexed)
+        };
+      });
+      currentIdx = 0;
+      points = 0;
+      streak = 0;
+      bestStreak = 0;
+      correctCount = 0;
+      updateHUD();
+
+      startScreen.classList.add('hidden');
+      resultScreen.classList.add('hidden');
+      quizScreen.classList.remove('hidden');
+      renderQuestion();
+    }
+
+    function renderQuestion() {
+      answered = false;
+      const item = deck[currentIdx];
+      qCounter.textContent = `Question ${currentIdx + 1} of ${deck.length}`;
+      qCategory.textContent = item.cat;
+      qText.textContent = item.q;
+      progressBar.style.width = `${(currentIdx / deck.length) * 100}%`;
+
+      feedbackBox.className = 'feedback';
+      nextBtn.classList.add('hidden');
+      nextBtn.textContent = currentIdx === deck.length - 1 ? 'See Results' : 'Next Question →';
+
+      const letters = ['A', 'B', 'C', 'D'];
+      optionsWrap.innerHTML = '';
+
+      item.options.forEach((opt, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'opt-btn';
+        btn.innerHTML = `<span class="opt-letter">${letters[idx]}</span><span>${opt.text}</span>`;
+        btn.addEventListener('click', () => selectOption(idx));
+        optionsWrap.appendChild(btn);
+      });
+    }
+
+    function selectOption(chosenIdx) {
+      if (answered) return;
+      answered = true;
+
+      const item = deck[currentIdx];
+      const buttons = optionsWrap.querySelectorAll('.opt-btn');
+      const isRight = item.options[chosenIdx].isCorrect;
+
+      buttons.forEach((btn, idx) => {
+        btn.disabled = true;
+        if (item.options[idx].isCorrect) {
+          btn.classList.add('correct');
+        } else if (idx === chosenIdx && !isRight) {
+          btn.classList.add('wrong');
+        }
+      });
+
+      if (isRight) {
+        correctCount++;
+        streak++;
+        if (streak > bestStreak) bestStreak = streak;
+        const earned = 100 + Math.min(streak - 1, 5) * 20;
+        points += earned;
+        SFX.correct(streak);
+        feedbackBox.className = 'feedback show is-correct';
+        feedbackTitle.textContent = `Correct! +${earned} pts${streak >= 2 ? ` (${streak}x Streak!)` : ''}`;
+      } else {
+        streak = 0;
+        SFX.wrong();
+        feedbackBox.className = 'feedback show is-wrong';
+        const correctOpt = item.options.find(o => o.isCorrect);
+        feedbackTitle.textContent = `Not quite — Answer: ${correctOpt.text}`;
+      }
+
+      feedbackText.textContent = item.exp;
+      updateHUD();
+      progressBar.style.width = `${((currentIdx + 1) / deck.length) * 100}%`;
+      nextBtn.classList.remove('hidden');
+    }
+
+    function nextQuestion() {
+      SFX.click();
+      if (currentIdx < deck.length - 1) {
+        currentIdx++;
+        renderQuestion();
+      } else {
+        showResults();
+      }
+    }
+
+    function showResults() {
+      SFX.finish();
+      quizScreen.classList.add('hidden');
+      resultScreen.classList.remove('hidden');
+
+      const pct = Math.round((correctCount / deck.length) * 100);
+      document.getElementById('finalPoints').textContent = points.toLocaleString();
+      document.getElementById('finalCorrect').textContent = `${correctCount}/${deck.length} (${pct}%)`;
+      document.getElementById('finalBestStreak').textContent = bestStreak;
+
+      let rank = 'Keep Tinkering!';
+      if (pct >= 90) rank = 'Tinkercad Grandmaster!';
+      else if (pct >= 75) rank = '3D Design Pro!';
+      else if (pct >= 50) rank = 'Solid Maker!';
+      document.getElementById('resultHeading').textContent = rank;
+      document.getElementById('resultSubtext').textContent =
+        `You answered ${correctCount} out of ${deck.length} questions correctly and earned ${points.toLocaleString()} points.`;
+    }
+
+    document.getElementById('startBtn').addEventListener('click', startQuiz);
+    document.getElementById('nextBtn').addEventListener('click', nextQuestion);
+    document.getElementById('restartBtn').addEventListener('click', startQuiz);
+
+    const muteBtn = document.getElementById('muteBtn');
+    muteBtn.addEventListener('click', () => {
+      SFX.muted = !SFX.muted;
+      muteBtn.textContent = SFX.muted ? 'SFX: OFF' : 'SFX: ON';
+      if (!SFX.muted) SFX.click();
+    });
+  </script>
+</body>
+</html>

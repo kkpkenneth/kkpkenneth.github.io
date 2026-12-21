@@ -1,0 +1,593 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tinkercad 3D Shapes — Word Search</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --card: #1e293b;
+      --cell: #0f172a;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #0ea5e9;
+      --indigo: #6366f1;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, var(--bg) 65%);
+      color: var(--text);
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 16px;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 960px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      overflow: hidden;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 14px 18px;
+      background: rgba(15, 23, 42, 0.75);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .logo-cubes {
+      display: grid;
+      grid-template-columns: repeat(3, 9px);
+      gap: 2px;
+    }
+    .logo-cubes span {
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      display: block;
+    }
+
+    .brand h1 {
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .pill {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: #e2e8f0;
+    }
+    .pill.found { color: #4ade80; border-color: rgba(34, 197, 94, 0.45); }
+    .pill.timer { color: #38bdf8; border-color: rgba(14, 165, 233, 0.45); }
+
+    button {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      color: #e2e8f0;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: border-color 0.14s ease, background 0.14s ease;
+    }
+    button:hover { border-color: var(--blue); color: #ffffff; }
+
+    button.primary {
+      background: linear-gradient(135deg, var(--blue), var(--indigo));
+      border: none;
+      color: #ffffff;
+    }
+    button.primary:hover { opacity: 0.92; }
+
+    .main {
+      display: grid;
+      grid-template-columns: 1fr 290px;
+      gap: 18px;
+      padding: 18px;
+      align-items: start;
+    }
+
+    .grid-wrap {
+      display: flex;
+      justify-content: center;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(15, 1fr);
+      gap: 4px;
+      width: 100%;
+      max-width: 580px;
+      aspect-ratio: 1 / 1;
+      background: #0b1120;
+      padding: 8px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      touch-action: none;
+      user-select: none;
+    }
+
+    .cell {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #172033;
+      border: 1px solid #26334d;
+      border-radius: 6px;
+      font-weight: 800;
+      font-size: clamp(0.65rem, 1.8vw, 0.92rem);
+      color: #e2e8f0;
+      cursor: pointer;
+      transition: background 0.1s ease, transform 0.08s ease, border-color 0.1s ease;
+    }
+
+    .cell.selecting {
+      background: #0ea5e9;
+      border-color: #7dd3fc;
+      color: #082f49;
+      transform: scale(1.06);
+    }
+
+    .cell.found {
+      background: rgba(34, 197, 94, 0.28);
+      border-color: #22c55e;
+      color: #bbf7d0;
+    }
+
+    .cell.found.selecting {
+      background: #38bdf8;
+      color: #082f49;
+    }
+
+    .cell.hint {
+      background: rgba(245, 158, 11, 0.35);
+      border-color: #f59e0b;
+      color: #fef08a;
+      animation: pulse 0.8s ease 2;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.14); }
+    }
+
+    .sidebar {
+      background: #0f172a;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .sidebar h2 {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #38bdf8;
+    }
+
+    .word-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 6px;
+    }
+
+    .word-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 6px 8px;
+      border-radius: 8px;
+      background: #1e293b;
+      border: 1px solid #2d3c56;
+      font-size: 0.74rem;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+    }
+
+    .word-item.found {
+      background: rgba(34, 197, 94, 0.14);
+      border-color: rgba(34, 197, 94, 0.5);
+      color: #4ade80;
+      text-decoration: line-through;
+    }
+
+    .word-tag {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-decoration: none;
+    }
+
+    .status-msg {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.4;
+      min-height: 36px;
+    }
+    .status-msg.win {
+      color: #4ade80;
+      font-weight: 700;
+    }
+
+    @media (max-width: 720px) {
+      .main {
+        grid-template-columns: 1fr;
+      }
+      .word-list {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <div class="logo-cubes" aria-hidden="true">
+          <span style="background:#ef4444"></span>
+          <span style="background:#f59e0b"></span>
+          <span style="background:#22c55e"></span>
+          <span style="background:#0ea5e9"></span>
+          <span style="background:#6366f1"></span>
+          <span style="background:#ec4899"></span>
+        </div>
+        <h1>Tinkercad 3D Shapes Word Search</h1>
+      </div>
+      <div class="controls">
+        <span class="pill found" id="foundPill">Found: 0 / 20</span>
+        <span class="pill timer" id="timerPill">0:00</span>
+        <button type="button" id="hintBtn">Hint</button>
+        <button type="button" id="muteBtn">SFX: ON</button>
+        <button type="button" class="primary" id="newBtn">New Puzzle</button>
+      </div>
+    </div>
+
+    <div class="main">
+      <div class="grid-wrap">
+        <div class="grid" id="grid"></div>
+      </div>
+
+      <aside class="sidebar">
+        <h2>Find 20 Tinkercad Shapes</h2>
+        <ul class="word-list" id="wordList"></ul>
+        <div class="status-msg" id="statusMsg">Drag across letters (horizontal, vertical, or diagonal) to highlight a 3D shape.</div>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const GRID_SIZE = 15;
+    const WORDS_PER_PUZZLE = 20;
+
+    const SHAPE_BANK = [
+      'BOX', 'CYLINDER', 'SPHERE', 'CONE', 'PYRAMID', 'ROOF',
+      'WEDGE', 'TORUS', 'TUBE', 'POLYGON', 'PARABOLOID', 'STAR',
+      'RING', 'HEART', 'DICE', 'DIAMOND', 'SCRIBBLE', 'TEXT',
+      'EXTRUSION', 'DOME'
+    ];
+
+    const DIRECTIONS = [
+      [0, 1],   // right
+      [1, 0],   // down
+      [1, 1],   // down-right
+      [-1, 1],  // up-right
+      [0, -1],  // left
+      [-1, 0],  // up
+      [1, -1],  // down-left
+      [-1, -1]  // up-left
+    ];
+
+    const SFX = {
+      ctx: null,
+      muted: false,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'triangle', vol = 0.12, delay = 0) {
+        if (this.muted) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const gain = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        gain.gain.setValueAtTime(vol, t);
+        gain.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(gain);
+        gain.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      },
+      tick() { this.tone(480, 0.035, 'sine', 0.06); },
+      found() {
+        this.tone(523.25, 0.1, 'triangle', 0.14, 0);
+        this.tone(659.25, 0.15, 'triangle', 0.15, 0.08);
+      },
+      win() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => this.tone(f, 0.2, 'triangle', 0.15, i * 0.09));
+      }
+    };
+
+    let board = [];
+    let placedWords = []; // { word, cells: [{r,c}], found: false }
+    let isDragging = false;
+    let startCell = null;
+    let selectedCells = [];
+    let seconds = 0;
+    let timerId = null;
+
+    const gridEl = document.getElementById('grid');
+    const wordListEl = document.getElementById('wordList');
+    const foundPill = document.getElementById('foundPill');
+    const timerPill = document.getElementById('timerPill');
+    const statusMsg = document.getElementById('statusMsg');
+
+    function shuffle(arr) {
+      const a = arr.slice();
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    function generatePuzzle() {
+      clearInterval(timerId);
+      seconds = 0;
+      updateTimer();
+      timerId = setInterval(() => {
+        seconds++;
+        updateTimer();
+      }, 1000);
+
+      board = Array.from({ length: GRID_SIZE }, () => Array(GRID_SIZE).fill(''));
+      placedWords = [];
+
+      const candidates = shuffle(SHAPE_BANK).filter(w => w.length <= GRID_SIZE).sort((a, b) => b.length - a.length);
+      for (const word of candidates) {
+        if (placedWords.length >= WORDS_PER_PUZZLE) break;
+        const placed = tryPlaceWord(word);
+        if (placed) placedWords.push(placed);
+      }
+
+      const alphabet = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          if (!board[r][c]) {
+            board[r][c] = alphabet[Math.floor(Math.random() * alphabet.length)];
+          }
+        }
+      }
+
+      placedWords.sort((a, b) => a.word.localeCompare(b.word));
+      statusMsg.className = 'status-msg';
+      statusMsg.textContent = 'Drag across letters (horizontal, vertical, or diagonal) to highlight a 3D shape.';
+      renderAll();
+    }
+
+    function tryPlaceWord(word) {
+      const dirs = shuffle(DIRECTIONS);
+      for (let attempt = 0; attempt < 250; attempt++) {
+        const [dr, dc] = dirs[attempt % dirs.length];
+        const r0 = Math.floor(Math.random() * GRID_SIZE);
+        const c0 = Math.floor(Math.random() * GRID_SIZE);
+        const rEnd = r0 + dr * (word.length - 1);
+        const cEnd = c0 + dc * (word.length - 1);
+        if (rEnd < 0 || rEnd >= GRID_SIZE || cEnd < 0 || cEnd >= GRID_SIZE) continue;
+
+        let ok = true;
+        const cells = [];
+        for (let i = 0; i < word.length; i++) {
+          const r = r0 + dr * i;
+          const c = c0 + dc * i;
+          if (board[r][c] && board[r][c] !== word[i]) {
+            ok = false;
+            break;
+          }
+          cells.push({ r, c });
+        }
+        if (ok) {
+          cells.forEach(({ r, c }, i) => { board[r][c] = word[i]; });
+          return { word, cells, found: false };
+        }
+      }
+      return null;
+    }
+
+    function updateTimer() {
+      const m = Math.floor(seconds / 60);
+      const s = String(seconds % 60).padStart(2, '0');
+      timerPill.textContent = `${m}:${s}`;
+    }
+
+    function renderAll() {
+      gridEl.innerHTML = '';
+      for (let r = 0; r < GRID_SIZE; r++) {
+        for (let c = 0; c < GRID_SIZE; c++) {
+          const div = document.createElement('div');
+          div.className = 'cell';
+          div.dataset.r = r;
+          div.dataset.c = c;
+          div.textContent = board[r][c];
+          gridEl.appendChild(div);
+        }
+      }
+      refreshHighlights();
+      renderWordList();
+    }
+
+    function renderWordList() {
+      wordListEl.innerHTML = '';
+      let foundCount = 0;
+      placedWords.forEach((item) => {
+        if (item.found) foundCount++;
+        const li = document.createElement('li');
+        li.className = 'word-item' + (item.found ? ' found' : '');
+        li.innerHTML = `<span>${item.word}</span><span class="word-tag">${item.found ? 'FOUND' : item.word.length + 'L'}</span>`;
+        wordListEl.appendChild(li);
+      });
+      foundPill.textContent = `Found: ${foundCount} / ${placedWords.length}`;
+    }
+
+    function getCellEl(r, c) {
+      return gridEl.querySelector(`.cell[data-r="${r}"][data-c="${c}"]`);
+    }
+
+    function refreshHighlights() {
+      gridEl.querySelectorAll('.cell').forEach(el => {
+        el.classList.remove('selecting', 'found');
+      });
+      placedWords.forEach(item => {
+        if (item.found) {
+          item.cells.forEach(({ r, c }) => getCellEl(r, c)?.classList.add('found'));
+        }
+      });
+      selectedCells.forEach(({ r, c }) => getCellEl(r, c)?.classList.add('selecting'));
+    }
+
+    function computeLineCells(a, b) {
+      const dr = b.r - a.r;
+      const dc = b.c - a.c;
+      const absR = Math.abs(dr);
+      const absC = Math.abs(dc);
+      if (dr !== 0 && dc !== 0 && absR !== absC) return [a];
+      const steps = Math.max(absR, absC);
+      const stepR = dr === 0 ? 0 : dr / absR;
+      const stepC = dc === 0 ? 0 : dc / absC;
+      const list = [];
+      for (let i = 0; i <= steps; i++) {
+        list.push({ r: a.r + stepR * i, c: a.c + stepC * i });
+      }
+      return list;
+    }
+
+    function getCellFromPoint(clientX, clientY) {
+      const el = document.elementFromPoint(clientX, clientY);
+      if (!el || !el.classList.contains('cell')) return null;
+      return { r: Number(el.dataset.r), c: Number(el.dataset.c) };
+    }
+
+    gridEl.addEventListener('pointerdown', (e) => {
+      const cell = getCellFromPoint(e.clientX, e.clientY);
+      if (!cell) return;
+      isDragging = true;
+      startCell = cell;
+      selectedCells = [cell];
+      SFX.tick();
+      refreshHighlights();
+    });
+
+    window.addEventListener('pointermove', (e) => {
+      if (!isDragging || !startCell) return;
+      const cell = getCellFromPoint(e.clientX, e.clientY);
+      if (!cell) return;
+      const next = computeLineCells(startCell, cell);
+      if (next.length !== selectedCells.length || next[next.length - 1].r !== selectedCells[selectedCells.length - 1].r || next[next.length - 1].c !== selectedCells[selectedCells.length - 1].c) {
+        selectedCells = next;
+        refreshHighlights();
+      }
+    });
+
+    window.addEventListener('pointerup', () => {
+      if (!isDragging) return;
+      isDragging = false;
+
+      const str = selectedCells.map(({ r, c }) => board[r][c]).join('');
+      const rev = str.split('').reverse().join('');
+
+      const match = placedWords.find(item => !item.found && (item.word === str || item.word === rev));
+      if (match) {
+        match.found = true;
+        SFX.found();
+        statusMsg.className = 'status-msg';
+        statusMsg.textContent = `Found ${match.word}!`;
+        if (placedWords.every(w => w.found)) {
+          clearInterval(timerId);
+          SFX.win();
+          statusMsg.className = 'status-msg win';
+          statusMsg.textContent = `All ${placedWords.length} Tinkercad 3D shapes found in ${timerPill.textContent}!`;
+        }
+      }
+
+      selectedCells = [];
+      startCell = null;
+      refreshHighlights();
+      renderWordList();
+    });
+
+    document.getElementById('hintBtn').addEventListener('click', () => {
+      const unfound = placedWords.find(w => !w.found);
+      if (!unfound) return;
+      const first = unfound.cells[0];
+      const el = getCellEl(first.r, first.c);
+      if (el) {
+        SFX.tick();
+        el.classList.remove('hint');
+        void el.offsetWidth;
+        el.classList.add('hint');
+        statusMsg.className = 'status-msg';
+        statusMsg.textContent = `Hint: Look for the highlighted first letter of ${unfound.word}!`;
+      }
+    });
+
+    const muteBtn = document.getElementById('muteBtn');
+    muteBtn.addEventListener('click', () => {
+      SFX.muted = !SFX.muted;
+      muteBtn.textContent = SFX.muted ? 'SFX: OFF' : 'SFX: ON';
+      if (!SFX.muted) SFX.tick();
+    });
+
+    document.getElementById('newBtn').addEventListener('click', () => {
+      SFX.tick();
+      generatePuzzle();
+    });
+
+    generatePuzzle();
+  </script>
+</body>
+</html>

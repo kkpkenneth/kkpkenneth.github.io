@@ -404,7 +404,7 @@
       </span>
     </div>
     <div class="stats">
-      <span class="pill countdown" id="countdownPill">Next Wave: 8s</span>
+      <span class="pill countdown" id="countdownPill">Next Wave: 15s</span>
       <span class="pill wave" id="wavePill">Enemies: 0</span>
       <span class="pill dmg" id="totalDmgPill">DMG: 0</span>
       <span class="pill gold" id="goldPill">Money: $160</span>
@@ -1018,7 +1018,8 @@
     let inspectedTower = null;
 
     let waveActive = false;
-    let countdown = 8.0;
+    const STAGE_COUNTDOWN = 15.0;
+    let countdown = STAGE_COUNTDOWN;
     let spawnQueue = 0;
     let spawnTimer = 0;
 
@@ -1072,12 +1073,17 @@
 
       if (!gameStarted || gameOver) {
         countdownPill.textContent = 'Ready';
+        skipBtn.textContent = 'Start Now';
         skipBtn.disabled = true;
       } else if (waveActive) {
         countdownPill.textContent = 'Wave Active';
+        skipBtn.textContent = 'Wave Active';
         skipBtn.disabled = true;
       } else {
-        countdownPill.textContent = `Next Wave: ${Math.ceil(countdown)}s`;
+        const secsLeft = Math.max(0, Math.ceil(countdown));
+        const earlyBonus = secsLeft * 2;
+        countdownPill.textContent = `Next Wave: ${secsLeft}s`;
+        skipBtn.textContent = earlyBonus > 0 ? `Start Now (+$${earlyBonus})` : 'Start Now';
         skipBtn.disabled = false;
       }
       refreshUpgradePanel();
@@ -1180,23 +1186,37 @@
       totalDamageDealt = 0;
       waveActive = false;
       spawnQueue = 0;
-      countdown = 8.0;
+      countdown = STAGE_COUNTDOWN;
+      lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
       modalBackdrop.classList.add('hidden');
       renderTowerButtons();
       const cfg = STAGES[0];
-      statusMsg.textContent = `Stage 1 (${cfg.colorName} ${cfg.shapeName}) auto-starts in 8s! Build your Red Box towers.`;
-      TTS.speak(`Game started. Stage 1, ${cfg.colorName} ${cfg.shapeName}, begins in 8 seconds.`);
+      statusMsg.textContent = `Stage 1 (${cfg.colorName} ${cfg.shapeName}) auto-starts in 15s! Click Start Now early for bonus money.`;
+      TTS.speak(`Game started. Stage 1, ${cfg.colorName} ${cfg.shapeName}, begins in 15 seconds.`);
       updateHUD();
     }
 
-    function launchCurrentStage() {
+    function launchCurrentStage(isEarlyStart = false) {
       if (waveActive || gameOver || !gameStarted) return;
       const cfg = STAGES[currentStage - 1];
+      let earlyBonus = 0;
+      if (isEarlyStart && countdown > 0.5) {
+        earlyBonus = Math.ceil(countdown) * 2;
+        gold += earlyBonus;
+        totalGoldEarned += earlyBonus;
+        spawnMoneyText(baseCore.position, earlyBonus);
+        SFX.upgrade();
+      }
       waveActive = true;
+      countdown = 0;
       spawnQueue = cfg.count;
       spawnTimer = 0.25;
-      statusMsg.textContent = `Stage ${currentStage} active: ${cfg.colorName} ${cfg.shapeName}!`;
-      TTS.speak(`Stage ${currentStage}. ${cfg.colorName} ${cfg.shapeName} incoming!`);
+      statusMsg.textContent = earlyBonus > 0
+        ? `Early start bonus +$${earlyBonus}! Stage ${currentStage} active: ${cfg.colorName} ${cfg.shapeName}!`
+        : `Stage ${currentStage} active: ${cfg.colorName} ${cfg.shapeName}!`;
+      TTS.speak(earlyBonus > 0
+        ? `Early start bonus, ${earlyBonus} dollars! Stage ${currentStage}. ${cfg.colorName} ${cfg.shapeName} incoming!`
+        : `Stage ${currentStage}. ${cfg.colorName} ${cfg.shapeName} incoming!`);
       updateHUD();
     }
 
@@ -1341,7 +1361,7 @@
 
     // --- Main Loop ---
     const clock = new THREE.Clock();
-    let lastCountdownInt = 8;
+    let lastCountdownInt = 15;
 
     function pruneDeadEnemies() {
       let anyKilled = false;
@@ -1596,18 +1616,18 @@
 
             if (currentStage < STAGES.length) {
               currentStage++;
-              countdown = 8.0;
-              lastCountdownInt = 8;
+              countdown = STAGE_COUNTDOWN;
+              lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
               renderTowerButtons();
 
               const newlyUnlocked = TOWERS.find(t => t.unlockStage === currentStage);
               const nextCfg = STAGES[currentStage - 1];
               if (newlyUnlocked) {
-                statusMsg.textContent = `UNLOCKED: ${newlyUnlocked.baseName}! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName}) in 8s.`;
-                TTS.speak(`Stage cleared! New tower unlocked: ${newlyUnlocked.baseName}! Next up: ${nextCfg.colorName} ${nextCfg.shapeName}.`);
+                statusMsg.textContent = `UNLOCKED: ${newlyUnlocked.baseName}! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName}) in 15s.`;
+                TTS.speak(`Stage cleared! New tower unlocked: ${newlyUnlocked.baseName}! Next up: ${nextCfg.colorName} ${nextCfg.shapeName} in 15 seconds.`);
               } else {
-                statusMsg.textContent = `Stage cleared (+$${bonus})! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName}) in 8s.`;
-                TTS.speak(`Stage cleared! Next up: ${nextCfg.colorName} ${nextCfg.shapeName} in 8 seconds.`);
+                statusMsg.textContent = `Stage cleared (+$${bonus})! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName}) in 15s.`;
+                TTS.speak(`Stage cleared! Next up: ${nextCfg.colorName} ${nextCfg.shapeName} in 15 seconds.`);
               }
               updateHUD();
             } else {
@@ -1629,7 +1649,7 @@
 
     // --- Wire Buttons ---
     modalActionBtn.addEventListener('click', startNewGame);
-    skipBtn.addEventListener('click', launchCurrentStage);
+    skipBtn.addEventListener('click', () => launchCurrentStage(true));
 
     document.getElementById('camBtn').addEventListener('click', (e) => {
       camMode = camMode === 'iso' ? 'top' : 'iso';

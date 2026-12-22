@@ -838,6 +838,7 @@
       </div>
       <p id="modalDesc">A rogue rift has torn open on the edge of the Workplane, unleashing 60 waves of rebellious polyhedra marching straight for your Emerald Quasirhombicosidodecahedron base! As Chief Architect, build and upgrade your 3D defenses, tap the Quasirhombicosidodecahedron to buy extra lives, and hold the grid against the Apex Polyhedron.</p>
       <div class="modal-actions">
+        <button type="button" class="success hidden" id="continueSaveBtn">Continue</button>
         <button type="button" class="success hidden" id="retryStageBtn">Retry Stage 1</button>
         <button type="button" class="primary" id="modalActionBtn">Start Game</button>
       </div>
@@ -2103,6 +2104,7 @@
     const modalEnemyBanner = document.getElementById('modalEnemyBanner');
     const modalEnemyShape = document.getElementById('modalEnemyShape');
     const modalDesc = document.getElementById('modalDesc');
+    const continueSaveBtn = document.getElementById('continueSaveBtn');
     const retryStageBtn = document.getElementById('retryStageBtn');
     const modalActionBtn = document.getElementById('modalActionBtn');
 
@@ -2549,10 +2551,12 @@
       hideRangePreview();
     }
 
+    const SAVE_STORAGE_KEY = 'shapes3d_td_save_v1';
     let stageSnapshot = null;
 
-    function saveStageSnapshot() {
-      stageSnapshot = {
+    function buildCurrentSnapshot() {
+      return {
+        currentStage,
         gold,
         totalGoldEarned,
         lives,
@@ -2567,6 +2571,124 @@
           totalDamage: t.totalDamage
         }))
       };
+    }
+
+    function saveStageSnapshot() {
+      stageSnapshot = buildCurrentSnapshot();
+    }
+
+    function saveProgressToStorage() {
+      try {
+        const data = buildCurrentSnapshot();
+        data.savedAt = Date.now();
+        localStorage.setItem(SAVE_STORAGE_KEY, JSON.stringify(data));
+      } catch (e) {}
+    }
+
+    function readSavedProgress() {
+      try {
+        const raw = localStorage.getItem(SAVE_STORAGE_KEY);
+        if (!raw) return null;
+        const data = JSON.parse(raw);
+        if (!data || typeof data.currentStage !== 'number' || data.currentStage < 1 || data.currentStage > STAGES.length) {
+          return null;
+        }
+        return data;
+      } catch (e) {
+        return null;
+      }
+    }
+
+    function clearSavedProgress() {
+      try {
+        localStorage.removeItem(SAVE_STORAGE_KEY);
+      } catch (e) {}
+    }
+
+    function restoreTowersFromSnapshot(snapTowers) {
+      if (!Array.isArray(snapTowers)) return;
+      snapTowers.forEach(snap => {
+        const pad = pads[snap.padIdx];
+        const def = TOWERS.find(t => t.id === snap.defId);
+        if (!pad || !def) return;
+        const lvl = Math.max(1, Math.min(def.upgrades.length, snap.level || 1));
+        const mesh = createUpgradedTowerMesh(def, lvl);
+        mesh.position.set(pad.position.x, 0.12, pad.position.z);
+        scene.add(mesh);
+
+        const maxHp = snap.maxHp || getTowerMaxHp(def, lvl);
+        const towerObj = {
+          mesh,
+          def,
+          pad,
+          level: lvl,
+          hp: Math.min(maxHp, snap.hp || maxHp),
+          maxHp,
+          hpBar: createHpBar(false, true),
+          totalSpent: snap.totalSpent || def.cost,
+          totalDamage: snap.totalDamage || 0,
+          x: pad.position.x,
+          z: pad.position.z,
+          cooldown: 0,
+          auraCooldown: 0.7,
+          healCooldown: 0.8
+        };
+        pad.userData.tower = towerObj;
+        pad.material.color.setHex(0x334155);
+        towers.push(towerObj);
+      });
+    }
+
+    function loadSavedGame() {
+      const saved = readSavedProgress();
+      if (!saved) {
+        startNewGame();
+        return;
+      }
+      clearBoard();
+      gameStarted = true;
+      gameOver = false;
+      gamePaused = false;
+      currentStage = saved.currentStage;
+      selectedTowerId = null;
+      gold = typeof saved.gold === 'number' ? saved.gold : 130;
+      totalGoldEarned = typeof saved.totalGoldEarned === 'number' ? saved.totalGoldEarned : 0;
+      lives = Math.max(1, typeof saved.lives === 'number' ? saved.lives : 15);
+      totalDamageDealt = typeof saved.totalDamageDealt === 'number' ? saved.totalDamageDealt : 0;
+      waveActive = false;
+      spawnQueue = 0;
+      countdown = STAGE_COUNTDOWN;
+      lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
+
+      restoreTowersFromSnapshot(saved.towers);
+      saveStageSnapshot();
+
+      modalBackdrop.classList.add('hidden');
+      modalEnemyBanner.classList.add('hidden');
+      continueSaveBtn.classList.add('hidden');
+      retryStageBtn.classList.add('hidden');
+      tutorialStep = 0;
+      updateTutorialOverlay();
+      renderTowerButtons();
+
+      const cfg = STAGES[currentStage - 1];
+      statusMsg.textContent = `Loaded saved game! Stage ${currentStage} (${cfg.colorName} ${cfg.shapeName}) auto-starts in 15s.`;
+      TTS.speak(`Saved game loaded. Stage ${currentStage}, ${cfg.colorName} ${cfg.shapeName}, begins in 15 seconds.`);
+      updateHUD();
+    }
+
+    function checkSavedProgressOnLoad() {
+      const saved = readSavedProgress();
+      if (saved && saved.currentStage > 1) {
+        const cfg = STAGES[saved.currentStage - 1];
+        continueSaveBtn.textContent = `Continue (Stage ${saved.currentStage})`;
+        continueSaveBtn.classList.remove('hidden');
+        modalActionBtn.textContent = 'New Game';
+        statusMsg.textContent = `Saved progress found at Stage ${saved.currentStage} (${cfg.colorName} ${cfg.shapeName}) with $${saved.gold.toLocaleString()} and ${saved.lives} lives.`;
+      } else {
+        continueSaveBtn.classList.add('hidden');
+        modalActionBtn.textContent = 'Start Game';
+      }
     }
 
     function startNewGame() {
@@ -2584,8 +2706,10 @@
       spawnQueue = 0;
       countdown = STAGE_COUNTDOWN;
       lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
+      clearSavedProgress();
       modalBackdrop.classList.add('hidden');
       modalEnemyBanner.classList.add('hidden');
+      continueSaveBtn.classList.add('hidden');
       retryStageBtn.classList.add('hidden');
       tutorialStep = 1;
       renderTowerButtons();
@@ -2649,6 +2773,7 @@
       inspectingBase = false;
       modalBackdrop.classList.add('hidden');
       modalEnemyBanner.classList.add('hidden');
+      continueSaveBtn.classList.add('hidden');
       retryStageBtn.classList.add('hidden');
       renderTowerButtons();
 
@@ -3119,6 +3244,7 @@
                   modalEnemyBanner.style.borderColor = cfg.hex;
                   modalEnemyBanner.classList.remove('hidden');
                   modalDesc.textContent = `Broke through on Stage ${currentStage}. Total DMG: ${totalDamageDealt.toLocaleString()} • Earned: $${totalGoldEarned.toLocaleString()}.`;
+                  continueSaveBtn.classList.add('hidden');
                   retryStageBtn.textContent = `Retry Stage ${currentStage}`;
                   retryStageBtn.classList.remove('hidden');
                   modalActionBtn.textContent = 'Restart Game';
@@ -3444,6 +3570,7 @@
               countdown = STAGE_COUNTDOWN;
               lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
               saveStageSnapshot();
+              saveProgressToStorage();
               renderTowerButtons();
 
               const newlyUnlocked = TOWERS.find(t => t.unlockStage === currentStage);
@@ -3455,20 +3582,22 @@
               const nextImmText = nextImm ? ` — IMMUNE to ${nextImm.baseName}!` : '';
               const nextImmSpeech = nextImm ? ` Warning: immune to ${nextImm.baseName}!` : '';
               if (newlyUnlocked) {
-                statusMsg.textContent = `UNLOCKED: ${newlyUnlocked.baseName}! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName})${nextImmText} in 15s.`;
+                statusMsg.textContent = `Progress saved! UNLOCKED: ${newlyUnlocked.baseName}! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName})${nextImmText} in 15s.`;
                 TTS.speak(`Stage cleared! New tower unlocked: ${newlyUnlocked.baseName}! Next up: ${nextCfg.colorName} ${nextCfg.shapeName} in 15 seconds.${nextImmSpeech}`);
               } else if (newTierUnlocked) {
-                statusMsg.textContent = `UPGRADE TIER UNLOCKED: Level ${newTierUnlocked} towers now available! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName})${nextImmText} in 15s.`;
+                statusMsg.textContent = `Progress saved! UPGRADE TIER UNLOCKED: Level ${newTierUnlocked} towers now available! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName})${nextImmText} in 15s.`;
                 TTS.speak(`Stage cleared! Level ${newTierUnlocked} tower upgrades are now unlocked! Next up: ${nextCfg.colorName} ${nextCfg.shapeName} in 15 seconds.${nextImmSpeech}`);
               } else {
-                statusMsg.textContent = `Stage cleared (+$${bonus})! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName})${nextImmText} in 15s.`;
+                statusMsg.textContent = `Stage cleared (+$${bonus}, progress saved)! Stage ${currentStage} (${nextCfg.colorName} ${nextCfg.shapeName})${nextImmText} in 15s.`;
                 TTS.speak(`Stage cleared! Next up: ${nextCfg.colorName} ${nextCfg.shapeName} in 15 seconds.${nextImmSpeech}`);
               }
               updateHUD();
             } else {
               gameOver = true;
               TTS.speak('Victory! You conquered all 60 stages and defeated the Diamond Apex Polyhedron Boss!');
+              clearSavedProgress();
               modalEnemyBanner.classList.add('hidden');
+              continueSaveBtn.classList.add('hidden');
               retryStageBtn.classList.add('hidden');
               modalTitle.textContent = 'Victory! All 60 Stages Cleared!';
               modalDesc.textContent = `You defended the Workplane! Total DMG: ${totalDamageDealt.toLocaleString()} • Total Earned: $${totalGoldEarned.toLocaleString()}.`;
@@ -3503,6 +3632,7 @@
 
     // --- Wire Buttons ---
     modalActionBtn.addEventListener('click', startNewGame);
+    continueSaveBtn.addEventListener('click', loadSavedGame);
     retryStageBtn.addEventListener('click', retryCurrentStage);
     buyLife1Btn.addEventListener('click', () => buyLives(1, LIFE_COST_1));
     buyLife5Btn.addEventListener('click', () => buyLives(5, LIFE_COST_5));
@@ -3582,6 +3712,7 @@
 
     renderTowerButtons();
     updateHUD();
+    checkSavedProgressOnLoad();
     animate();
   </script>
 </body>

@@ -112,6 +112,7 @@
     .dmg-float.money  { font-size: 0.96rem; color: #fde047; }
     .dmg-float.spend  { font-size: 0.90rem; color: #fca5a5; }
     .dmg-float.boss-hit { font-size: 0.92rem; color: #f43f5e; }
+    .dmg-float.heal     { font-size: 0.88rem; color: #4ade80; }
 
     /* Top HUD */
     .hud-top {
@@ -393,7 +394,7 @@
       transform: translateX(-50%);
       z-index: 10;
       width: calc(100% - 20px);
-      max-width: 1080px;
+      max-width: 1180px;
       background: var(--panel);
       backdrop-filter: blur(8px);
       border: 1px solid var(--border);
@@ -406,7 +407,7 @@
 
     .tower-row {
       display: grid;
-      grid-template-columns: repeat(7, 1fr);
+      grid-template-columns: repeat(8, 1fr);
       gap: 6px;
     }
 
@@ -638,7 +639,7 @@
         <span class="color-dot" id="upDot"></span>
         <span id="upName">Red Box</span>
       </div>
-      <span class="up-lvl" id="upLvl">Lv 1 / 4</span>
+      <span class="up-lvl" id="upLvl">Lv 1 / 6</span>
     </div>
     <div class="up-stats" id="upStats">DMG: 24 • Range: 4.0</div>
     <div class="up-passive" id="upPassive">Special: Steady impact</div>
@@ -655,7 +656,7 @@
   <div class="hud-bottom">
     <div class="tower-row" id="towerRow"></div>
     <div class="bottom-meta">
-      <span id="statusMsg">Start with Red Box! Unlock new 3D shape towers every stage through Stage 7.</span>
+      <span id="statusMsg">Start with Red Box! Unlock new 3D shape towers every stage through Stage 8 (including the White Cross Healer).</span>
       <span>Drag screen to orbit &bull; Pinch/scroll to zoom &bull; Tap pad to build</span>
     </div>
   </div>
@@ -704,10 +705,11 @@
       upgrade() { [523, 659, 880].forEach((f, i) => this.tone(f, 0.11, 'triangle', 0.13, i * 0.06)); },
       sell()    { this.tone(360, 0.08, 'sine', 0.09); this.tone(280, 0.1, 'sine', 0.09, 0.06); },
       shoot(id) {
-        const map = { box: 320, cyl: 620, cone: 420, pyr: 190, tor: 500, prism: 820, sph: 700 };
+        const map = { box: 320, cyl: 620, cone: 420, pyr: 190, tor: 500, prism: 820, sph: 700, heal: 580 };
         this.tone(map[id] || 400, 0.06, 'triangle', 0.045);
       },
       pop()     { this.tone(760, 0.05, 'sine', 0.07); },
+      heal()    { this.tone(540, 0.07, 'sine', 0.06); this.tone(720, 0.09, 'sine', 0.06, 0.05); },
       leak()    { this.tone(150, 0.18, 'sawtooth', 0.1); },
       win()     { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.12, i * 0.09)); },
       lose()    { [260, 210, 160].forEach((f, i) => this.tone(f, 0.22, 'sawtooth', 0.1, i * 0.14)); }
@@ -728,11 +730,10 @@
       }
     };
 
-    // --- 7 Colored 3D Shape Towers (Unlocking Stage 1..7) with Same-Tone 4-Shade Palettes ---
+    // --- 8 Colored 3D Shape Towers (Unlocking Stage 1..8) with 6 Upgrade Levels & Same-Tone Palettes ---
     const TOWERS = [
       {
         id: 'box', unlockStage: 1, colorName: 'Red', hex: '#ef4444', color: 0xef4444,
-        // 4 monochromatic shades of Red (light -> base -> deep -> darkest)
         shades: [0xfca5a5, 0xef4444, 0xb91c1c, 0x7f1d1d],
         baseName: 'Red Box', cost: 50, desc: 'Heavy direct hit',
         passiveDesc: 'Direct Cannon: High single-target impact',
@@ -740,7 +741,9 @@
           { name: 'Red Box',        recipe: 'Base 3D Box',                         cost: 0,   dmg: 24,  range: 4.0, rate: 0.72 },
           { name: 'Red House',      recipe: 'Upgrade: Add Roof Prism',             cost: 60,  dmg: 42,  range: 4.4, rate: 0.64 },
           { name: 'Red Watchtower', recipe: 'Upgrade: Add Chimney Cylinder',       cost: 100, dmg: 70,  range: 4.9, rate: 0.56 },
-          { name: 'Red Castle',     recipe: 'Upgrade: Add 4 Corner Turrets',       cost: 160, dmg: 120, range: 5.5, rate: 0.48 }
+          { name: 'Red Castle',     recipe: 'Upgrade: Add 4 Corner Turrets',       cost: 160, dmg: 120, range: 5.5, rate: 0.48 },
+          { name: 'Red Fortress',   recipe: 'Upgrade: Add Energy Bastion Ring',    cost: 260, dmg: 210, range: 6.1, rate: 0.41 },
+          { name: 'Red Citadel',    recipe: 'Upgrade: Add Apex Crown Core',        cost: 420, dmg: 360, range: 6.8, rate: 0.35 }
         ]
       },
       {
@@ -750,10 +753,12 @@
         passiveDesc: 'Burn DoT: Ignites foes for passive fire damage/s',
         burn: true,
         upgrades: [
-          { name: 'Orange Cylinder',      recipe: 'Base 3D Cylinder',                  cost: 0,   dmg: 12, range: 3.7, rate: 0.36, dot: 5 },
-          { name: 'Orange Rocket',        recipe: 'Upgrade: Add Cone Nose',            cost: 75,  dmg: 20, range: 4.1, rate: 0.30, dot: 9 },
-          { name: 'Orange Fin Rocket',    recipe: 'Upgrade: Add 4 Wedge Fins',         cost: 115, dmg: 32, range: 4.6, rate: 0.26, dot: 14 },
-          { name: 'Orange Space Shuttle', recipe: 'Upgrade: Add Twin Boosters & Ring', cost: 180, dmg: 50, range: 5.2, rate: 0.21, dot: 22 }
+          { name: 'Orange Cylinder',      recipe: 'Base 3D Cylinder',                  cost: 0,   dmg: 12,  range: 3.7, rate: 0.36, dot: 5 },
+          { name: 'Orange Rocket',        recipe: 'Upgrade: Add Cone Nose',            cost: 75,  dmg: 20,  range: 4.1, rate: 0.30, dot: 9 },
+          { name: 'Orange Fin Rocket',    recipe: 'Upgrade: Add 4 Wedge Fins',         cost: 115, dmg: 32,  range: 4.6, rate: 0.26, dot: 14 },
+          { name: 'Orange Space Shuttle', recipe: 'Upgrade: Add Twin Boosters & Ring', cost: 180, dmg: 50,  range: 5.2, rate: 0.21, dot: 22 },
+          { name: 'Orange Star Cruiser',  recipe: 'Upgrade: Add Plasma Afterburner',   cost: 290, dmg: 85,  range: 5.8, rate: 0.17, dot: 38 },
+          { name: 'Orange Nova Dreadnought', recipe: 'Upgrade: Add Solar Halo Core',   cost: 460, dmg: 145, range: 6.5, rate: 0.14, dot: 64 }
         ]
       },
       {
@@ -763,10 +768,12 @@
         passiveDesc: 'Bio-Poison: Splashes venom dealing poison damage/s',
         splash: 1.7, poison: true,
         upgrades: [
-          { name: 'Green Cone',       recipe: 'Base 3D Cone',                         cost: 0,   dmg: 20, range: 4.2, rate: 0.88, poisonDmg: 7 },
-          { name: 'Green Pine Tree',  recipe: 'Upgrade: Add Trunk & Stacked Cones',   cost: 75,  dmg: 34, range: 4.6, rate: 0.80, poisonDmg: 13 },
-          { name: 'Green Radar Dish', recipe: 'Upgrade: Add Inverted Dish & Orb',     cost: 120, dmg: 54, range: 5.1, rate: 0.72, poisonDmg: 21 },
-          { name: 'Green Bio-Cannon', recipe: 'Upgrade: Add Torus Coil & Bio-Core',   cost: 185, dmg: 86, range: 5.8, rate: 0.62, poisonDmg: 34 }
+          { name: 'Green Cone',       recipe: 'Base 3D Cone',                         cost: 0,   dmg: 20,  range: 4.2, rate: 0.88, poisonDmg: 7 },
+          { name: 'Green Pine Tree',  recipe: 'Upgrade: Add Trunk & Stacked Cones',   cost: 75,  dmg: 34,  range: 4.6, rate: 0.80, poisonDmg: 13 },
+          { name: 'Green Radar Dish', recipe: 'Upgrade: Add Inverted Dish & Orb',     cost: 120, dmg: 54,  range: 5.1, rate: 0.72, poisonDmg: 21 },
+          { name: 'Green Bio-Cannon', recipe: 'Upgrade: Add Torus Coil & Bio-Core',   cost: 185, dmg: 86,  range: 5.8, rate: 0.62, poisonDmg: 34 },
+          { name: 'Green Venom Spire',recipe: 'Upgrade: Add Twin Toxin Rings',        cost: 300, dmg: 145, range: 6.4, rate: 0.54, poisonDmg: 58 },
+          { name: 'Green Blight Apex',recipe: 'Upgrade: Add Overlord Spore Crown',    cost: 470, dmg: 240, range: 7.1, rate: 0.46, poisonDmg: 96 }
         ]
       },
       {
@@ -779,7 +786,9 @@
           { name: 'Yellow Pyramid',    recipe: 'Base 3D Pyramid',                        cost: 0,   dmg: 58,  range: 6.0, rate: 1.38 },
           { name: 'Yellow Obelisk',    recipe: 'Upgrade: Add Tall Box Pillar',           cost: 90,  dmg: 100, range: 6.6, rate: 1.24 },
           { name: 'Yellow Lighthouse', recipe: 'Upgrade: Add Glowing Lantern Sphere',    cost: 140, dmg: 160, range: 7.3, rate: 1.10 },
-          { name: 'Yellow Sun Temple', recipe: 'Upgrade: Add Stepped Base & Solar Ring', cost: 210, dmg: 255, range: 8.2, rate: 0.94 }
+          { name: 'Yellow Sun Temple', recipe: 'Upgrade: Add Stepped Base & Solar Ring', cost: 210, dmg: 255, range: 8.2, rate: 0.94 },
+          { name: 'Yellow Helios Tower', recipe: 'Upgrade: Add Orbital Focus Rings',     cost: 340, dmg: 430, range: 9.0, rate: 0.80 },
+          { name: 'Yellow Solar Zenith', recipe: 'Upgrade: Add Supernova Apex Gem',      cost: 540, dmg: 720, range: 10.0, rate: 0.68 }
         ]
       },
       {
@@ -789,10 +798,12 @@
         passiveDesc: 'Fortified Frost Aura: Exceptionally high HP; chills & damages nearby foes',
         slow: true, aura: true,
         upgrades: [
-          { name: 'Cyan Torus',          recipe: 'Base 3D Torus Ring',                   cost: 0,   dmg: 14, range: 3.9, rate: 0.95, auraDmg: 6 },
-          { name: 'Cyan Gyroscope',      recipe: 'Upgrade: Add Intersecting Torus Ring', cost: 85,  dmg: 24, range: 4.3, rate: 0.85, auraDmg: 11 },
-          { name: 'Cyan Ice Crystal',    recipe: 'Upgrade: Add Octahedron Core',         cost: 130, dmg: 38, range: 4.8, rate: 0.75, auraDmg: 18 },
-          { name: 'Cyan Cryo Satellite', recipe: 'Upgrade: Add 3rd Ring & Dish Cone',    cost: 195, dmg: 62, range: 5.5, rate: 0.65, auraDmg: 28 }
+          { name: 'Cyan Torus',          recipe: 'Base 3D Torus Ring',                   cost: 0,   dmg: 14,  range: 3.9, rate: 0.95, auraDmg: 6 },
+          { name: 'Cyan Gyroscope',      recipe: 'Upgrade: Add Intersecting Torus Ring', cost: 85,  dmg: 24,  range: 4.3, rate: 0.85, auraDmg: 11 },
+          { name: 'Cyan Ice Crystal',    recipe: 'Upgrade: Add Octahedron Core',         cost: 130, dmg: 38,  range: 4.8, rate: 0.75, auraDmg: 18 },
+          { name: 'Cyan Cryo Satellite', recipe: 'Upgrade: Add 3rd Ring & Dish Cone',    cost: 195, dmg: 62,  range: 5.5, rate: 0.65, auraDmg: 28 },
+          { name: 'Cyan Glacier Bastion',recipe: 'Upgrade: Add Cryo Shield Halo',        cost: 310, dmg: 105, range: 6.1, rate: 0.56, auraDmg: 48 },
+          { name: 'Cyan Absolute Zero',  recipe: 'Upgrade: Add Frost Singularity Core',  cost: 490, dmg: 175, range: 6.8, rate: 0.48, auraDmg: 82 }
         ]
       },
       {
@@ -805,7 +816,9 @@
           { name: 'Pink Prism',      recipe: 'Base Triangular Prism',                    cost: 0,   dmg: 32,  range: 4.8, rate: 0.80, splitDmg: 18 },
           { name: 'Pink Crystal',    recipe: 'Upgrade: Add Twin Inverted Prism',         cost: 95,  dmg: 54,  range: 5.3, rate: 0.72, splitDmg: 32 },
           { name: 'Pink Spire',      recipe: 'Upgrade: Add 3 Mini Side Prisms',          cost: 145, dmg: 88,  range: 5.9, rate: 0.64, splitDmg: 52 },
-          { name: 'Pink Cathedral',  recipe: 'Upgrade: Add Crown Ring & Refract Core',   cost: 215, dmg: 142, range: 6.6, rate: 0.54, splitDmg: 85 }
+          { name: 'Pink Cathedral',  recipe: 'Upgrade: Add Crown Ring & Refract Core',   cost: 215, dmg: 142, range: 6.6, rate: 0.54, splitDmg: 85 },
+          { name: 'Pink Kaleidoscope', recipe: 'Upgrade: Add Dual Refract Halos',        cost: 345, dmg: 240, range: 7.3, rate: 0.46, splitDmg: 145 },
+          { name: 'Pink Hyper-Prism', recipe: 'Upgrade: Add Prismatic Apex Star',        cost: 540, dmg: 400, range: 8.1, rate: 0.38, splitDmg: 245 }
         ]
       },
       {
@@ -818,7 +831,24 @@
           { name: 'Purple Sphere',      recipe: 'Base 3D Sphere',                      cost: 0,   dmg: 42,  range: 5.0, rate: 0.88, pulseDmg: 20 },
           { name: 'Purple Planet',      recipe: 'Upgrade: Add Tilted Torus Ring',      cost: 100, dmg: 72,  range: 5.5, rate: 0.78, pulseDmg: 36 },
           { name: 'Purple Atom',        recipe: 'Upgrade: Add Crossed Electron Rings', cost: 155, dmg: 118, range: 6.1, rate: 0.68, pulseDmg: 58 },
-          { name: 'Purple Observatory', recipe: 'Upgrade: Add Floating Star Crown',    cost: 230, dmg: 188, range: 6.8, rate: 0.56, pulseDmg: 92 }
+          { name: 'Purple Observatory', recipe: 'Upgrade: Add Floating Star Crown',    cost: 230, dmg: 188, range: 6.8, rate: 0.56, pulseDmg: 92 },
+          { name: 'Purple Pulsar',      recipe: 'Upgrade: Add Twin Orbital Halos',     cost: 370, dmg: 315, range: 7.5, rate: 0.48, pulseDmg: 158 },
+          { name: 'Purple Quasar',      recipe: 'Upgrade: Add Cosmic Singularity',     cost: 580, dmg: 520, range: 8.4, rate: 0.40, pulseDmg: 265 }
+        ]
+      },
+      {
+        id: 'heal', unlockStage: 8, colorName: 'White', hex: '#e2e8f0', color: 0xe2e8f0,
+        shades: [0xffffff, 0xe2e8f0, 0x94a3b8, 0x475569],
+        baseName: 'White Cross', cost: 125, desc: 'Heals nearby towers',
+        passiveDesc: 'Repair Aura: Restores HP to all nearby damaged towers & fires light pulses',
+        healer: true,
+        upgrades: [
+          { name: 'White Cross',      recipe: 'Base 3D Medical Cross',                 cost: 0,   dmg: 16,  range: 4.6, rate: 1.05, healAmt: 26,  healRate: 1.45 },
+          { name: 'White Med-Pod',    recipe: 'Upgrade: Add Healing Ring',             cost: 90,  dmg: 26,  range: 5.2, rate: 0.96, healAmt: 48,  healRate: 1.30 },
+          { name: 'White Clinic',     recipe: 'Upgrade: Add Twin Beacon Pillars',      cost: 140, dmg: 42,  range: 5.8, rate: 0.88, healAmt: 82,  healRate: 1.15 },
+          { name: 'White Sanctuary',  recipe: 'Upgrade: Add Floating Vitality Orb',    cost: 210, dmg: 68,  range: 6.5, rate: 0.78, healAmt: 135, healRate: 1.00 },
+          { name: 'White Bastion',    recipe: 'Upgrade: Add Dual Restoration Halos',   cost: 330, dmg: 110, range: 7.2, rate: 0.68, healAmt: 220, healRate: 0.88 },
+          { name: 'White Aegis Core', recipe: 'Upgrade: Add Eternal Life Crown',       cost: 520, dmg: 175, range: 8.0, rate: 0.58, healAmt: 360, healRate: 0.75 }
         ]
       }
     ];
@@ -1346,6 +1376,54 @@
         }
       }
 
+      if (def.id === 'heal') {
+        // Clear sphere fallback and build 3D Medical Cross
+        while (spinGroup.children.length) spinGroup.remove(spinGroup.children[0]);
+        const healGlow = new THREE.MeshStandardMaterial({ color: 0x4ade80, emissive: 0x16a34a, emissiveIntensity: 0.55, roughness: 0.22 });
+        const vBar = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.76, 0.24), baseMat);
+        vBar.position.y = 0.44;
+        spinGroup.add(vBar);
+        const hBar = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.24, 0.24), lightMat);
+        hBar.position.y = 0.48;
+        spinGroup.add(hBar);
+        if (level >= 2) {
+          const medRing = new THREE.Mesh(new THREE.TorusGeometry(0.46, 0.055, 8, 22), healGlow);
+          medRing.rotation.x = Math.PI / 2;
+          medRing.position.y = 0.14;
+          spinGroup.add(medRing);
+        }
+        if (level >= 3) {
+          [-0.36, 0.36].forEach(px => {
+            const pil = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.09, 0.62, 8), deepMat);
+            pil.position.set(px, 0.32, 0.26);
+            spinGroup.add(pil);
+          });
+        }
+        if (level >= 4) {
+          const orb = new THREE.Mesh(new THREE.SphereGeometry(0.18, 12, 10), healGlow);
+          orb.position.y = 1.06;
+          spinGroup.add(orb);
+        }
+      }
+
+      // Universal Level 5 & Level 6 Apex Visual Evolutions (same-tone floating halo & crown crystal)
+      if (level >= 5) {
+        const l5Ring = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.055, 8, 24), glowMat);
+        l5Ring.rotation.x = Math.PI / 2.2;
+        l5Ring.position.y = 1.18;
+        spinGroup.add(l5Ring);
+      }
+      if (level >= 6) {
+        const l6Ring = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.05, 8, 24), lightMat);
+        l6Ring.rotation.x = -Math.PI / 2.4;
+        l6Ring.rotation.y = Math.PI / 4;
+        l6Ring.position.y = 1.32;
+        spinGroup.add(l6Ring);
+        const apex = new THREE.Mesh(new THREE.OctahedronGeometry(0.24), glowMat);
+        apex.position.y = 1.62;
+        spinGroup.add(apex);
+      }
+
       g.userData.spinGroup = spinGroup;
       return g;
     }
@@ -1658,7 +1736,9 @@
     }
 
     function getTowerMaxHp(def, level) {
-      const table = (def && def.id === 'tor') ? [400, 700, 1100, 1650] : [120, 200, 310, 460];
+      let table = [120, 200, 310, 460, 660, 920];
+      if (def && def.id === 'tor') table = [400, 700, 1100, 1650, 2400, 3400];
+      else if (def && def.id === 'heal') table = [180, 300, 460, 680, 960, 1350];
       return table[level - 1] || table[table.length - 1];
     }
 
@@ -1685,8 +1765,8 @@
 
       upDot.style.background = t.def.hex;
       upName.textContent = cur.name;
-      upLvl.textContent = `Lv ${t.level} / 4`;
-      upStats.innerHTML = `HP: <b style="color:#38bdf8">${Math.ceil(t.hp)}/${t.maxHp}</b> &bull; DMG: <b>${cur.dmg}</b> &bull; Range: <b>${cur.range.toFixed(1)}</b><br>Speed: <b>${(1 / cur.rate).toFixed(1)}/s</b> &bull; Total DMG: <b style="color:#fb923c">${t.totalDamage.toLocaleString()}</b>`;
+      upLvl.textContent = `Lv ${t.level} / 6`;
+      upStats.innerHTML = cur.healAmt ? `HP: <b style="color:#38bdf8">${Math.ceil(t.hp)}/${t.maxHp}</b> &bull; Heal: <b style="color:#4ade80">+${cur.healAmt}</b> &bull; Range: <b>${cur.range.toFixed(1)}</b><br>DMG: <b>${cur.dmg}</b> &bull; Total DMG: <b style="color:#fb923c">${t.totalDamage.toLocaleString()}</b>` : `HP: <b style="color:#38bdf8">${Math.ceil(t.hp)}/${t.maxHp}</b> &bull; DMG: <b>${cur.dmg}</b> &bull; Range: <b>${cur.range.toFixed(1)}</b><br>Speed: <b>${(1 / cur.rate).toFixed(1)}/s</b> &bull; Total DMG: <b style="color:#fb923c">${t.totalDamage.toLocaleString()}</b>`;
       const repCost = getRepairCost(t);
       if (repCost > 0) {
         repairBtn.classList.remove('hidden');
@@ -1839,7 +1919,8 @@
         x: pad.position.x,
         z: pad.position.z,
         cooldown: 0,
-        auraCooldown: 0.7
+        auraCooldown: 0.7,
+        healCooldown: 0.8
       };
       pad.userData.tower = towerObj;
       pad.material.color.setHex(0x334155);
@@ -1954,7 +2035,7 @@
     }, { passive: false });
 
     upBtn.addEventListener('click', () => {
-      if (!inspectedTower || inspectedTower.level >= 4) return;
+      if (!inspectedTower || inspectedTower.level >= 6) return;
       const next = inspectedTower.def.upgrades[inspectedTower.level];
       if (!next || gold < next.cost) return;
 
@@ -2180,6 +2261,32 @@
 
           towers.forEach(t => {
             const stats = t.def.upgrades[t.level - 1];
+
+            if (t.def.healer) {
+              t.healCooldown -= dt;
+              if (t.healCooldown <= 0) {
+                t.healCooldown = stats.healRate || 1.2;
+                let healedAny = false;
+                for (const other of towers) {
+                  if (other.hp < other.maxHp) {
+                    const d = Math.hypot(other.x - t.x, other.z - t.z);
+                    if (d <= stats.range) {
+                      const before = other.hp;
+                      other.hp = Math.min(other.maxHp, other.hp + stats.healAmt);
+                      const gained = Math.round(other.hp - before);
+                      if (gained > 0) {
+                        spawnFloatText(new THREE.Vector3(other.x, 0.7, other.z), `+${gained} HP`, 'heal', 0.95);
+                        healedAny = true;
+                      }
+                    }
+                  }
+                }
+                if (healedAny) {
+                  SFX.heal();
+                  hudDirty = true;
+                }
+              }
+            }
 
             if (t.def.aura && enemies.length) {
               t.auraCooldown -= dt;

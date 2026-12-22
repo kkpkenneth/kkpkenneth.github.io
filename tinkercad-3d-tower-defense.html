@@ -619,6 +619,37 @@
       color: #ffffff;
     }
 
+    .modal-enemy-banner {
+      background: rgba(15, 23, 42, 0.85);
+      border: 2px solid #ef4444;
+      border-radius: 12px;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+    .modal-enemy-label {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #94a3b8;
+    }
+    .modal-enemy-shape {
+      font-size: 1.85rem;
+      font-weight: 900;
+      line-height: 1.18;
+      letter-spacing: 0.01em;
+      text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
+      word-break: break-word;
+    }
+    .dmg-float.life-up {
+      font-size: 0.78rem;
+      color: #4ade80;
+      text-shadow: 0 0 8px rgba(34, 197, 94, 0.9), 0 1px 4px rgba(0, 0, 0, 0.95);
+    }
+
     .modal-card p {
       font-size: 0.9rem;
       color: #cbd5e1;
@@ -766,12 +797,29 @@
     </div>
   </div>
 
+  <!-- Base Core Panel (Buy Lives) -->
+  <div class="upgrade-panel hidden" id="basePanel">
+    <div class="up-head">
+      <div class="up-title">
+        <span class="color-dot" style="background:#22c55e"></span>
+        <span>Emerald Core (Base)</span>
+      </div>
+      <span class="up-lvl" id="baseLivesBadge">Lives: 15</span>
+    </div>
+    <div class="up-stats" id="baseStats">Reinforce the Workplane Core by purchasing extra lives.</div>
+    <div class="up-actions">
+      <button type="button" class="success" id="buyLife1Btn">+1 Life ($100)</button>
+      <button type="button" class="primary" id="buyLife5Btn">+5 Lives ($450)</button>
+      <button type="button" id="baseCloseBtn" style="flex:0.35">X</button>
+    </div>
+  </div>
+
   <!-- Bottom Tower Bar -->
   <div class="hud-bottom">
     <div class="tower-row" id="towerRow"></div>
     <div class="bottom-meta">
       <span id="statusMsg">Start with Red Box! Unlock new 3D shape towers every stage through Stage 10 (including White Cross, Blue Octahedron & Lime Star).</span>
-      <span>1–0 keys select tower &bull; Drag to orbit &bull; Scroll/pinch to zoom &bull; Tap pad to build</span>
+      <span>1–0 keys select tower &bull; Tap base to buy lives &bull; Drag to orbit &bull; Tap pad to build</span>
     </div>
   </div>
 
@@ -779,8 +827,13 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal-card">
       <h2 id="modalTitle">3D Shapes Tower Defense</h2>
+      <div class="modal-enemy-banner hidden" id="modalEnemyBanner">
+        <span class="modal-enemy-label">Defeated By</span>
+        <div class="modal-enemy-shape" id="modalEnemyShape">Sky Blue Tetrahedrons</div>
+      </div>
       <p id="modalDesc">A rogue rift has torn open on the edge of the Workplane, unleashing 60 waves of rebellious polyhedra marching straight for the Emerald Core! As Chief Architect, build and upgrade your 3D defenses, unlock new geometric blueprints as the invasion escalates, and hold the grid against the Apex Polyhedron.</p>
       <div class="modal-actions">
+        <button type="button" class="success hidden" id="retryStageBtn">Retry Stage 1</button>
         <button type="button" class="primary" id="modalActionBtn">Start Game</button>
       </div>
     </div>
@@ -1935,9 +1988,21 @@
     const repairBtn = document.getElementById('repairBtn');
     const sellBtn = document.getElementById('sellBtn');
 
+    const basePanel = document.getElementById('basePanel');
+    const baseLivesBadge = document.getElementById('baseLivesBadge');
+    const buyLife1Btn = document.getElementById('buyLife1Btn');
+    const buyLife5Btn = document.getElementById('buyLife5Btn');
+    const baseCloseBtn = document.getElementById('baseCloseBtn');
+    let inspectingBase = false;
+    const LIFE_COST_1 = 100;
+    const LIFE_COST_5 = 450;
+
     const modalBackdrop = document.getElementById('modalBackdrop');
     const modalTitle = document.getElementById('modalTitle');
+    const modalEnemyBanner = document.getElementById('modalEnemyBanner');
+    const modalEnemyShape = document.getElementById('modalEnemyShape');
     const modalDesc = document.getElementById('modalDesc');
+    const retryStageBtn = document.getElementById('retryStageBtn');
     const modalActionBtn = document.getElementById('modalActionBtn');
 
     function isEnemyImmuneTo(enemy, sourceTower) {
@@ -2075,6 +2140,7 @@
         skipBtn.disabled = false;
       }
       refreshUpgradePanel();
+      refreshBasePanel();
     }
 
     function selectTowerByIndex(idx, fromKeyboard = false) {
@@ -2088,6 +2154,7 @@
       }
       selectedTowerId = (selectedTowerId === t.id) ? null : t.id;
       inspectedTower = null;
+      inspectingBase = false;
       renderTowerButtons();
       refreshUpgradePanel();
       if (selectedTowerId && hoveredPad && !hoveredPad.userData.tower && gameStarted && !gameOver) {
@@ -2255,6 +2322,35 @@
       return Math.min(raw, maxCap);
     }
 
+    function refreshBasePanel() {
+      if (!inspectingBase || !gameStarted || gameOver) {
+        basePanel.classList.add('hidden');
+        return;
+      }
+      baseLivesBadge.textContent = `Lives: ${lives}`;
+      buyLife1Btn.disabled = gold < LIFE_COST_1;
+      buyLife5Btn.disabled = gold < LIFE_COST_5;
+      basePanel.classList.remove('hidden');
+    }
+
+    function buyLives(amount, cost) {
+      if (!gameStarted || gameOver) return;
+      if (gold < cost) {
+        statusMsg.textContent = `Not enough money to buy ${amount} ${amount === 1 ? 'life' : 'lives'} (need $${cost}).`;
+        SFX.leak();
+        TTS.speak('Not enough money');
+        return;
+      }
+      gold -= cost;
+      lives += amount;
+      spawnFloatText(baseCore.position, `+${amount} ${amount === 1 ? 'LIFE' : 'LIVES'}`, 'life-up', 1.35);
+      spawnMoneyText(baseCore.position, -cost);
+      SFX.heal();
+      TTS.speak(`${amount} ${amount === 1 ? 'life' : 'lives'} purchased`);
+      statusMsg.textContent = `Bought +${amount} ${amount === 1 ? 'life' : 'lives'} for $${cost}! Lives: ${lives}.`;
+      updateHUD();
+    }
+
     function refreshUpgradePanel() {
       if (!inspectedTower) {
         upgradePanel.classList.add('hidden');
@@ -2336,6 +2432,7 @@
         p.material.color.setHex(0x166534);
       });
       inspectedTower = null;
+      inspectingBase = false;
       hideRangePreview();
     }
 
@@ -2354,12 +2451,40 @@
       countdown = STAGE_COUNTDOWN;
       lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
       modalBackdrop.classList.add('hidden');
+      modalEnemyBanner.classList.add('hidden');
+      retryStageBtn.classList.add('hidden');
       tutorialStep = 1;
       renderTowerButtons();
       requestAnimationFrame(updateTutorialOverlay);
       const cfg = STAGES[0];
       statusMsg.textContent = `Stage 1 (${cfg.colorName} ${cfg.shapeName}) auto-starts in 15s! Click Start Now early for bonus money.`;
       TTS.speak(`Game started. Stage 1, ${cfg.colorName} ${cfg.shapeName}, begins in 15 seconds.`);
+      updateHUD();
+    }
+
+    function retryCurrentStage() {
+      enemies.forEach(e => { scene.remove(e.mesh); if (e.hpBar) e.hpBar.bar.remove(); });
+      enemies = [];
+      clearProjectiles();
+      explosionEffects.forEach(fx => { scene.remove(fx.grp); fx.dMat.dispose(); fx.rMat.dispose(); });
+      explosionEffects.length = 0;
+      towers.forEach(t => { t.hp = t.maxHp; });
+
+      gameOver = false;
+      lives = 15;
+      waveActive = false;
+      spawnQueue = 0;
+      countdown = STAGE_COUNTDOWN;
+      lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
+      inspectedTower = null;
+      inspectingBase = false;
+      modalBackdrop.classList.add('hidden');
+      modalEnemyBanner.classList.add('hidden');
+      retryStageBtn.classList.add('hidden');
+
+      const cfg = STAGES[currentStage - 1];
+      statusMsg.textContent = `Retrying Stage ${currentStage} (${cfg.colorName} ${cfg.shapeName}) in 15s! All towers repaired and lives restored.`;
+      TTS.speak(`Retrying Stage ${currentStage}, ${cfg.colorName} ${cfg.shapeName}, in 15 seconds.`);
       updateHUD();
     }
 
@@ -2405,6 +2530,13 @@
       return hits.length ? hits[0].object : null;
     }
 
+    function isHitBaseCore(clientX, clientY) {
+      mouse.x = (clientX / window.innerWidth) * 2 - 1;
+      mouse.y = -(clientY / window.innerHeight) * 2 + 1;
+      raycaster.setFromCamera(mouse, camera);
+      return raycaster.intersectObject(baseCore).length > 0;
+    }
+
     renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
 
     const activePointers = new Map();
@@ -2414,6 +2546,20 @@
 
     function handlePadTap(clientX, clientY) {
       if (!gameStarted || gameOver) return;
+      if (isHitBaseCore(clientX, clientY)) {
+        inspectedTower = null;
+        selectedTowerId = null;
+        inspectingBase = true;
+        renderTowerButtons();
+        refreshUpgradePanel();
+        refreshBasePanel();
+        statusMsg.textContent = `Emerald Core selected! Buy extra lives ($${LIFE_COST_1} each or 5 for $${LIFE_COST_5}).`;
+        return;
+      }
+
+      inspectingBase = false;
+      refreshBasePanel();
+
       const pad = getHitPad(clientX, clientY);
       if (!pad) {
         inspectedTower = null;
@@ -2535,6 +2681,9 @@
 
       // Desktop hover range preview
       if (e.pointerType === 'mouse') {
+        const overBase = gameStarted && !gameOver && isHitBaseCore(e.clientX, e.clientY);
+        baseCore.material.emissive.setHex(overBase ? 0x22c55e : 0x14532d);
+        renderer.domElement.style.cursor = overBase ? 'pointer' : '';
         const pad = getHitPad(e.clientX, e.clientY);
         if (hoveredPad && hoveredPad !== pad && !hoveredPad.userData.tower) {
           hoveredPad.material.color.setHex(0x166534);
@@ -2775,9 +2924,19 @@
                   clearProjectiles();
                   SFX.lose();
                   TTS.speak('Game over! Your Workplane was overrun.');
+                  inspectingBase = false;
+                  inspectedTower = null;
+                  refreshBasePanel();
+                  refreshUpgradePanel();
                   modalTitle.textContent = 'Defeat!';
-                  modalDesc.textContent = `The ${cfg.colorName} ${cfg.shapeName} broke through on Stage ${currentStage}. Total DMG: ${totalDamageDealt.toLocaleString()} • Earned: $${totalGoldEarned.toLocaleString()}.`;
-                  modalActionBtn.textContent = 'Play Again';
+                  modalEnemyShape.textContent = `${cfg.colorName} ${cfg.shapeName}`;
+                  modalEnemyShape.style.color = cfg.hex;
+                  modalEnemyBanner.style.borderColor = cfg.hex;
+                  modalEnemyBanner.classList.remove('hidden');
+                  modalDesc.textContent = `Broke through on Stage ${currentStage}. Total DMG: ${totalDamageDealt.toLocaleString()} • Earned: $${totalGoldEarned.toLocaleString()}.`;
+                  retryStageBtn.textContent = `Retry Stage ${currentStage}`;
+                  retryStageBtn.classList.remove('hidden');
+                  modalActionBtn.textContent = 'Restart Game';
                   modalBackdrop.classList.remove('hidden');
                   break;
                 }
@@ -3123,6 +3282,8 @@
             } else {
               gameOver = true;
               TTS.speak('Victory! You conquered all 60 stages and defeated the Diamond Apex Polyhedron Boss!');
+              modalEnemyBanner.classList.add('hidden');
+              retryStageBtn.classList.add('hidden');
               modalTitle.textContent = 'Victory! All 60 Stages Cleared!';
               modalDesc.textContent = `You defended the Workplane! Total DMG: ${totalDamageDealt.toLocaleString()} • Total Earned: $${totalGoldEarned.toLocaleString()}.`;
               modalActionBtn.textContent = 'Play Again';
@@ -3154,6 +3315,13 @@
 
     // --- Wire Buttons ---
     modalActionBtn.addEventListener('click', startNewGame);
+    retryStageBtn.addEventListener('click', retryCurrentStage);
+    buyLife1Btn.addEventListener('click', () => buyLives(1, LIFE_COST_1));
+    buyLife5Btn.addEventListener('click', () => buyLives(5, LIFE_COST_5));
+    baseCloseBtn.addEventListener('click', () => {
+      inspectingBase = false;
+      refreshBasePanel();
+    });
     skipBtn.addEventListener('click', () => launchCurrentStage(true));
 
     document.querySelectorAll('.speed-btn').forEach(btn => {
@@ -3195,9 +3363,11 @@
       } else if (e.key === 'Escape') {
         selectedTowerId = null;
         inspectedTower = null;
+        inspectingBase = false;
         if (hoveredPad && !hoveredPad.userData.tower) hoveredPad.material.color.setHex(0x166534);
         renderTowerButtons();
         refreshUpgradePanel();
+        refreshBasePanel();
         hideRangePreview();
       }
     });

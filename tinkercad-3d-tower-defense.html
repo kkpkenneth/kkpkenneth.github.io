@@ -2269,7 +2269,7 @@
       inspectingBase = false;
       renderTowerButtons();
       refreshUpgradePanel();
-      if (selectedTowerId && hoveredPad && !hoveredPad.userData.tower && gameStarted && !gameOver) {
+      if (selectedTowerId && hoveredPad && !hoveredPad.userData.tower && gameStarted && !gameOver && !gamePaused) {
         hoveredPad.material.color.setHex(0x22c55e);
         showRangePreview(hoveredPad.position.x, hoveredPad.position.z, t.upgrades[0].range, t.color);
       } else if (!selectedTowerId && hoveredPad && !hoveredPad.userData.tower) {
@@ -2750,6 +2750,12 @@
         return;
       }
 
+      if (gamePaused) {
+        statusMsg.textContent = 'Cannot build while the game is paused. Resume first.';
+        SFX.leak();
+        return;
+      }
+
       if (!selectedTowerId) {
         inspectedTower = null;
         refreshUpgradePanel();
@@ -2867,7 +2873,7 @@
         }
         hoveredPad = pad;
         const selDef = selectedTowerId ? TOWERS.find(t => t.id === selectedTowerId) : null;
-        if (hoveredPad && !hoveredPad.userData.tower && selDef && currentStage >= selDef.unlockStage && gameStarted && !gameOver) {
+        if (hoveredPad && !hoveredPad.userData.tower && selDef && currentStage >= selDef.unlockStage && gameStarted && !gameOver && !gamePaused) {
           hoveredPad.material.color.setHex(0x22c55e);
           showRangePreview(hoveredPad.position.x, hoveredPad.position.z, selDef.upgrades[0].range, selDef.color);
         } else if (inspectedTower) {
@@ -3508,6 +3514,10 @@
     function togglePause() {
       if (!gameStarted || gameOver) return;
       gamePaused = !gamePaused;
+      if (gamePaused) {
+        if (hoveredPad && !hoveredPad.userData.tower) hoveredPad.material.color.setHex(0x166534);
+        if (!inspectedTower) hideRangePreview();
+      }
       statusMsg.textContent = gamePaused ? 'Game paused. Click Resume (or press P) to continue.' : 'Game resumed.';
       updateHUD();
     }

@@ -321,6 +321,7 @@
       box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
     }
 
+    .hidden { display: none !important; }
     .upgrade-panel.hidden { display: none; }
 
     .up-head {
@@ -663,7 +664,7 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal-card">
       <h2 id="modalTitle">3D Shapes Tower Defense</h2>
-      <p id="modalDesc">Begin with only the Red Box tower and unlock 6 more 3D shape towers—including the Pink Prism—as you clear stages! Watch live damage &amp; money counters as you upgrade towers through 4 tonal shades.</p>
+      <p id="modalDesc">A rogue rift has torn open on the edge of the Workplane, unleashing 60 waves of rebellious polyhedra marching straight for the Emerald Core! As Chief Architect, build and upgrade your 3D defenses, unlock new geometric blueprints as the invasion escalates, and hold the grid against the Apex Polyhedron.</p>
       <div class="modal-actions">
         <button type="button" class="primary" id="modalActionBtn">Start Game</button>
       </div>
@@ -784,8 +785,8 @@
       {
         id: 'tor', unlockStage: 5, colorName: 'Cyan', hex: '#06b6d4', color: 0x06b6d4,
         shades: [0x67e8f9, 0x06b6d4, 0x0e7490, 0x164e63],
-        baseName: 'Cyan Torus', cost: 110, desc: 'Slows + Frost Aura',
-        passiveDesc: 'Passive Frost Aura: Chills & damages all nearby foes',
+        baseName: 'Cyan Torus', cost: 110, desc: 'Tank HP + Frost Aura',
+        passiveDesc: 'Fortified Frost Aura: Exceptionally high HP; chills & damages nearby foes',
         slow: true, aura: true,
         upgrades: [
           { name: 'Cyan Torus',          recipe: 'Base 3D Torus Ring',                   cost: 0,   dmg: 14, range: 3.9, rate: 0.95, auraDmg: 6 },
@@ -1609,7 +1610,7 @@
         skipBtn.disabled = true;
       } else {
         const secsLeft = Math.max(0, Math.ceil(countdown));
-        const earlyBonus = secsLeft * 2;
+        const earlyBonus = Math.round(secsLeft * 2 * gameSpeed);
         countdownPill.textContent = `Next Wave: ${secsLeft}s`;
         skipBtn.textContent = earlyBonus > 0 ? `Start Now (+$${earlyBonus})` : 'Start Now';
         skipBtn.disabled = false;
@@ -1656,6 +1657,20 @@
       });
     }
 
+    function getTowerMaxHp(def, level) {
+      const table = (def && def.id === 'tor') ? [400, 700, 1100, 1650] : [120, 200, 310, 460];
+      return table[level - 1] || table[table.length - 1];
+    }
+
+    function getRepairCost(t) {
+      if (!t) return 0;
+      const missingHp = Math.max(0, t.maxHp - t.hp);
+      if (missingHp <= 0) return 0;
+      const raw = Math.max(10, Math.round(missingHp * 0.25));
+      const maxCap = Math.max(10, Math.round(t.totalSpent * 0.5));
+      return Math.min(raw, maxCap);
+    }
+
     function refreshUpgradePanel() {
       if (!inspectedTower) {
         upgradePanel.classList.add('hidden');
@@ -1672,14 +1687,15 @@
       upName.textContent = cur.name;
       upLvl.textContent = `Lv ${t.level} / 4`;
       upStats.innerHTML = `HP: <b style="color:#38bdf8">${Math.ceil(t.hp)}/${t.maxHp}</b> &bull; DMG: <b>${cur.dmg}</b> &bull; Range: <b>${cur.range.toFixed(1)}</b><br>Speed: <b>${(1 / cur.rate).toFixed(1)}/s</b> &bull; Total DMG: <b style="color:#fb923c">${t.totalDamage.toLocaleString()}</b>`;
-      const missingHp = t.maxHp - t.hp;
-      if (missingHp > 0) {
-        const repCost = Math.max(10, Math.round(missingHp * 0.25));
+      const repCost = getRepairCost(t);
+      if (repCost > 0) {
         repairBtn.classList.remove('hidden');
         repairBtn.textContent = `Repair ($${repCost})`;
         repairBtn.disabled = gold < repCost;
       } else {
         repairBtn.classList.add('hidden');
+        repairBtn.textContent = 'Repair';
+        repairBtn.disabled = true;
       }
       upPassive.textContent = t.def.passiveDesc;
 
@@ -1741,7 +1757,7 @@
       const cfg = STAGES[currentStage - 1];
       let earlyBonus = 0;
       if (isEarlyStart && countdown > 0.5) {
-        earlyBonus = Math.ceil(countdown) * 2;
+        earlyBonus = Math.round(Math.ceil(countdown) * 2 * gameSpeed);
         gold += earlyBonus;
         totalGoldEarned += earlyBonus;
         spawnMoneyText(baseCore.position, earlyBonus);
@@ -1815,8 +1831,8 @@
         def,
         pad,
         level: 1,
-        hp: 120,
-        maxHp: 120,
+        hp: getTowerMaxHp(def, 1),
+        maxHp: getTowerMaxHp(def, 1),
         hpBar: createHpBar(false, true),
         totalSpent: def.cost,
         totalDamage: 0,
@@ -1945,8 +1961,7 @@
       gold -= next.cost;
       inspectedTower.level++;
       inspectedTower.totalSpent += next.cost;
-      const hpTable = [120, 200, 310, 460];
-      inspectedTower.maxHp = hpTable[inspectedTower.level - 1] || 460;
+      inspectedTower.maxHp = getTowerMaxHp(inspectedTower.def, inspectedTower.level);
       inspectedTower.hp = inspectedTower.maxHp;
 
       scene.remove(inspectedTower.mesh);
@@ -1964,10 +1979,8 @@
 
     repairBtn.addEventListener('click', () => {
       if (!inspectedTower) return;
-      const missing = inspectedTower.maxHp - inspectedTower.hp;
-      if (missing <= 0) return;
-      const repCost = Math.max(10, Math.round(missing * 0.25));
-      if (gold < repCost) return;
+      const repCost = getRepairCost(inspectedTower);
+      if (repCost <= 0 || gold < repCost) return;
       gold -= repCost;
       inspectedTower.hp = inspectedTower.maxHp;
       spawnMoneyText(new THREE.Vector3(inspectedTower.x, 0.6, inspectedTower.z), -repCost);
@@ -2005,7 +2018,7 @@
       let anyKilled = false;
       for (let j = enemies.length - 1; j >= 0; j--) {
         if (enemies[j].hp <= 0) {
-          const reward = enemies[j].reward;
+          const reward = Math.round(enemies[j].reward * gameSpeed);
           gold += reward;
           totalGoldEarned += reward;
           spawnMoneyText(enemies[j].mesh.position, reward);
@@ -2320,7 +2333,7 @@
           if (waveActive && spawnQueue === 0 && enemies.length === 0 && lives > 0) {
             waveActive = false;
             clearProjectiles();
-            const bonus = 30 + currentStage * 4;
+            const bonus = Math.round((30 + currentStage * 4) * gameSpeed);
             gold += bonus;
             totalGoldEarned += bonus;
             spawnMoneyText(baseCore.position, bonus);
@@ -2381,7 +2394,8 @@
       btn.addEventListener('click', () => {
         gameSpeed = parseFloat(btn.dataset.speed) || 1;
         document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b === btn));
-        statusMsg.textContent = `Game speed set to ${gameSpeed}x.`;
+        statusMsg.textContent = `Game speed set to ${gameSpeed}x (${gameSpeed}x money earned!).`;
+        updateHUD();
       });
     });
 

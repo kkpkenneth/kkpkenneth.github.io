@@ -802,7 +802,7 @@
     <div class="up-head">
       <div class="up-title">
         <span class="color-dot" style="background:#22c55e"></span>
-        <span>Emerald Core (Base)</span>
+        <span>Quasirhombicosidodecahedron</span>
       </div>
       <span class="up-lvl" id="baseLivesBadge">Lives: 15</span>
     </div>
@@ -831,7 +831,7 @@
         <span class="modal-enemy-label">Defeated By</span>
         <div class="modal-enemy-shape" id="modalEnemyShape">Sky Blue Tetrahedrons</div>
       </div>
-      <p id="modalDesc">A rogue rift has torn open on the edge of the Workplane, unleashing 60 waves of rebellious polyhedra marching straight for the Emerald Core! As Chief Architect, build and upgrade your 3D defenses, unlock new geometric blueprints as the invasion escalates, and hold the grid against the Apex Polyhedron.</p>
+      <p id="modalDesc">A rogue rift has torn open on the edge of the Workplane, unleashing 60 waves of rebellious polyhedra marching straight for your Emerald Quasirhombicosidodecahedron base! As Chief Architect, build and upgrade your 3D defenses, tap the Quasirhombicosidodecahedron to buy extra lives, and hold the grid against the Apex Polyhedron.</p>
       <div class="modal-actions">
         <button type="button" class="success hidden" id="retryStageBtn">Retry Stage 1</button>
         <button type="button" class="primary" id="modalActionBtn">Start Game</button>
@@ -1221,11 +1221,105 @@
     startPortal.rotation.y = Math.PI / 2;
     scene.add(startPortal);
 
-    const baseCore = new THREE.Mesh(
-      new THREE.OctahedronGeometry(0.75),
-      new THREE.MeshStandardMaterial({ color: 0x22c55e, emissive: 0x14532d })
-    );
-    baseCore.position.set(7.5, 0.9, -3);
+    // --- 3D Quasirhombicosidodecahedron (U67: 12 Pentagrams, 30 Squares, 20 Triangles) ---
+    function createQuasirhombicosidodecahedron(scale = 0.78) {
+      const grp = new THREE.Group();
+      const phi = (1 + Math.sqrt(5)) / 2;
+
+      const coreMat = new THREE.MeshStandardMaterial({
+        color: 0x22c55e,
+        emissive: 0x14532d,
+        emissiveIntensity: 0.55,
+        roughness: 0.28,
+        metalness: 0.25,
+        flatShading: true
+      });
+      const starMat = new THREE.MeshStandardMaterial({
+        color: 0x4ade80,
+        emissive: 0x15803d,
+        emissiveIntensity: 0.50,
+        roughness: 0.24,
+        metalness: 0.28,
+        flatShading: true
+      });
+      const edgeMat = new THREE.LineBasicMaterial({ color: 0xdcfce7, transparent: true, opacity: 0.65 });
+
+      // Inner emerald icosahedral core
+      const inner = new THREE.Mesh(new THREE.IcosahedronGeometry(0.56 * scale, 0), coreMat);
+      grp.add(inner);
+
+      // Helper to orient a flat prism/star face along a unit normal vector
+      const zAxis = new THREE.Vector3(0, 0, 1);
+      function placeFace(geo, mat, normal, dist) {
+        const m = new THREE.Mesh(geo, mat);
+        m.position.copy(normal).multiplyScalar(dist * scale);
+        m.quaternion.setFromUnitVectors(zAxis, normal);
+        m.add(new THREE.LineSegments(new THREE.EdgesGeometry(geo, 18), edgeMat));
+        grp.add(m);
+      }
+
+      // 12 Icosahedron vertex normals -> 12 Pentagrams {5/2}
+      const icoVerts = [
+        [0, 1, phi], [0, -1, phi], [0, 1, -phi], [0, -1, -phi],
+        [1, phi, 0], [-1, phi, 0], [1, -phi, 0], [-1, -phi, 0],
+        [phi, 0, 1], [-phi, 0, 1], [phi, 0, -1], [-phi, 0, -1]
+      ].map(v => new THREE.Vector3(v[0], v[1], v[2]).normalize());
+
+      const starShape = new THREE.Shape();
+      const outerR = 0.44 * scale, innerR = 0.17 * scale;
+      for (let i = 0; i < 10; i++) {
+        const r = i % 2 === 0 ? outerR : innerR;
+        const a = (i * Math.PI) / 5 - Math.PI / 2;
+        if (i === 0) starShape.moveTo(Math.cos(a) * r, Math.sin(a) * r);
+        else starShape.lineTo(Math.cos(a) * r, Math.sin(a) * r);
+      }
+      starShape.closePath();
+      const pentagramGeo = new THREE.ExtrudeGeometry(starShape, { depth: 0.05 * scale, bevelEnabled: false });
+      pentagramGeo.center();
+      icoVerts.forEach(n => placeFace(pentagramGeo, starMat, n, 0.56));
+
+      // 30 Icosahedron edge midpoints -> 30 Squares
+      const sqGeo = new THREE.BoxGeometry(0.32 * scale, 0.32 * scale, 0.05 * scale);
+      const edgeThresh = 1.15;
+      for (let i = 0; i < icoVerts.length; i++) {
+        for (let j = i + 1; j < icoVerts.length; j++) {
+          if (icoVerts[i].distanceTo(icoVerts[j]) < edgeThresh) {
+            const mid = new THREE.Vector3().addVectors(icoVerts[i], icoVerts[j]).normalize();
+            placeFace(sqGeo, coreMat, mid, 0.72);
+          }
+        }
+      }
+
+      // 20 Dodecahedron vertex normals -> 20 Equilateral Triangles
+      const triShape = new THREE.Shape();
+      const triR = 0.25 * scale;
+      for (let i = 0; i < 3; i++) {
+        const a = (i * Math.PI * 2) / 3 + Math.PI / 2;
+        if (i === 0) triShape.moveTo(Math.cos(a) * triR, Math.sin(a) * triR);
+        else triShape.lineTo(Math.cos(a) * triR, Math.sin(a) * triR);
+      }
+      triShape.closePath();
+      const triGeo = new THREE.ExtrudeGeometry(triShape, { depth: 0.045 * scale, bevelEnabled: false });
+      triGeo.center();
+
+      const invPhi = 1 / phi;
+      const dodecaVerts = [];
+      for (const sx of [-1, 1]) for (const sy of [-1, 1]) for (const sz of [-1, 1]) {
+        dodecaVerts.push(new THREE.Vector3(sx, sy, sz).normalize());
+      }
+      for (const s1 of [-1, 1]) for (const s2 of [-1, 1]) {
+        dodecaVerts.push(new THREE.Vector3(0, s1 * invPhi, s2 * phi).normalize());
+        dodecaVerts.push(new THREE.Vector3(s1 * invPhi, s2 * phi, 0).normalize());
+        dodecaVerts.push(new THREE.Vector3(s2 * phi, 0, s1 * invPhi).normalize());
+      }
+      dodecaVerts.forEach(n => placeFace(triGeo, starMat, n, 0.76));
+
+      grp.material = coreMat;
+      return grp;
+    }
+
+    const baseCore = createQuasirhombicosidodecahedron(0.84);
+    baseCore.position.set(7.5, 0.95, -3);
     scene.add(baseCore);
 
     const PAD_COORDS = [
@@ -2436,6 +2530,26 @@
       hideRangePreview();
     }
 
+    let stageSnapshot = null;
+
+    function saveStageSnapshot() {
+      stageSnapshot = {
+        gold,
+        totalGoldEarned,
+        lives,
+        totalDamageDealt,
+        towers: towers.map(t => ({
+          padIdx: t.pad.userData.padIdx,
+          defId: t.def.id,
+          level: t.level,
+          hp: t.hp,
+          maxHp: t.maxHp,
+          totalSpent: t.totalSpent,
+          totalDamage: t.totalDamage
+        }))
+      };
+    }
+
     function startNewGame() {
       clearBoard();
       gameStarted = true;
@@ -2457,33 +2571,68 @@
       renderTowerButtons();
       requestAnimationFrame(updateTutorialOverlay);
       const cfg = STAGES[0];
+      saveStageSnapshot();
       statusMsg.textContent = `Stage 1 (${cfg.colorName} ${cfg.shapeName}) auto-starts in 15s! Click Start Now early for bonus money.`;
       TTS.speak(`Game started. Stage 1, ${cfg.colorName} ${cfg.shapeName}, begins in 15 seconds.`);
       updateHUD();
     }
 
     function retryCurrentStage() {
-      enemies.forEach(e => { scene.remove(e.mesh); if (e.hpBar) e.hpBar.bar.remove(); });
-      enemies = [];
-      clearProjectiles();
-      explosionEffects.forEach(fx => { scene.remove(fx.grp); fx.dMat.dispose(); fx.rMat.dispose(); });
-      explosionEffects.length = 0;
-      towers.forEach(t => { t.hp = t.maxHp; });
+      clearBoard();
+
+      if (stageSnapshot) {
+        gold = stageSnapshot.gold;
+        totalGoldEarned = stageSnapshot.totalGoldEarned;
+        lives = Math.max(1, stageSnapshot.lives);
+        totalDamageDealt = stageSnapshot.totalDamageDealt;
+
+        stageSnapshot.towers.forEach(snap => {
+          const pad = pads[snap.padIdx];
+          const def = TOWERS.find(t => t.id === snap.defId);
+          if (!pad || !def) return;
+          const mesh = createUpgradedTowerMesh(def, snap.level);
+          mesh.position.set(pad.position.x, 0.12, pad.position.z);
+          scene.add(mesh);
+
+          const towerObj = {
+            mesh,
+            def,
+            pad,
+            level: snap.level,
+            hp: snap.hp,
+            maxHp: snap.maxHp,
+            hpBar: createHpBar(false, true),
+            totalSpent: snap.totalSpent,
+            totalDamage: snap.totalDamage,
+            x: pad.position.x,
+            z: pad.position.z,
+            cooldown: 0,
+            auraCooldown: 0.7,
+            healCooldown: 0.8
+          };
+          pad.userData.tower = towerObj;
+          pad.material.color.setHex(0x334155);
+          towers.push(towerObj);
+        });
+      } else {
+        lives = 15;
+      }
 
       gameOver = false;
-      lives = 15;
       waveActive = false;
       spawnQueue = 0;
       countdown = STAGE_COUNTDOWN;
       lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
+      selectedTowerId = null;
       inspectedTower = null;
       inspectingBase = false;
       modalBackdrop.classList.add('hidden');
       modalEnemyBanner.classList.add('hidden');
       retryStageBtn.classList.add('hidden');
+      renderTowerButtons();
 
       const cfg = STAGES[currentStage - 1];
-      statusMsg.textContent = `Retrying Stage ${currentStage} (${cfg.colorName} ${cfg.shapeName}) in 15s! All towers repaired and lives restored.`;
+      statusMsg.textContent = `Retrying Stage ${currentStage} (${cfg.colorName} ${cfg.shapeName}) in 15s! Restored tower layout & $${gold} from stage start.`;
       TTS.speak(`Retrying Stage ${currentStage}, ${cfg.colorName} ${cfg.shapeName}, in 15 seconds.`);
       updateHUD();
     }
@@ -2534,7 +2683,7 @@
       mouse.x = (clientX / window.innerWidth) * 2 - 1;
       mouse.y = -(clientY / window.innerHeight) * 2 + 1;
       raycaster.setFromCamera(mouse, camera);
-      return raycaster.intersectObject(baseCore).length > 0;
+      return raycaster.intersectObject(baseCore, true).length > 0;
     }
 
     renderer.domElement.addEventListener('contextmenu', e => e.preventDefault());
@@ -2553,7 +2702,7 @@
         renderTowerButtons();
         refreshUpgradePanel();
         refreshBasePanel();
-        statusMsg.textContent = `Emerald Core selected! Buy extra lives ($${LIFE_COST_1} each or 5 for $${LIFE_COST_5}).`;
+        statusMsg.textContent = `Quasirhombicosidodecahedron selected! Buy extra lives ($${LIFE_COST_1} each or 5 for $${LIFE_COST_5}).`;
         return;
       }
 
@@ -2806,7 +2955,8 @@
     }
 
     function stepSimulation(dt) {
-      baseCore.rotation.y += dt * 1.4;
+      baseCore.rotation.y += dt * 1.1;
+      baseCore.rotation.x += dt * 0.45;
       startPortal.rotation.z += dt * 1.8;
 
       towers.forEach(t => {
@@ -3258,6 +3408,7 @@
               currentStage++;
               countdown = STAGE_COUNTDOWN;
               lastCountdownInt = Math.ceil(STAGE_COUNTDOWN);
+              saveStageSnapshot();
               renderTowerButtons();
 
               const newlyUnlocked = TOWERS.find(t => t.unlockStage === currentStage);

@@ -293,6 +293,8 @@
     }
 
     #skipBtn { width: 132px; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: center; }
+    #pauseBtn { width: 78px; white-space: nowrap; text-align: center; }
+    #pauseBtn.paused { background: linear-gradient(135deg, #f59e0b, #ea580c); border: none; color: #ffffff; }
     #camBtn  { width: 82px;  white-space: nowrap; text-align: center; }
     #sfxBtn  { width: 72px;  white-space: nowrap; text-align: center; }
     #ttsBtn  { width: 72px;  white-space: nowrap; text-align: center; }
@@ -614,8 +616,9 @@
     }
 
     .modal-card h2 {
-      font-size: 1.45rem;
+      font-size: 1.4rem;
       font-weight: 900;
+      line-height: 1.3;
       color: #ffffff;
     }
 
@@ -695,6 +698,7 @@
       .hud-top button { padding: 5px 6px; font-size: 0.7rem; }
       .speed-btn { width: 32px; padding: 4px 4px; font-size: 0.68rem; }
       #skipBtn { width: 112px; }
+      #pauseBtn { width: 64px; }
       #camBtn  { width: 68px; }
       #sfxBtn, #ttsBtn { width: 60px; }
 
@@ -765,6 +769,7 @@
     </div>
     <div class="settings-row">
       <button type="button" class="success" id="skipBtn">Start Now</button>
+      <button type="button" id="pauseBtn" disabled>Pause</button>
       <div class="speed-group" id="speedGroup" aria-label="Game speed">
         <button type="button" class="speed-btn active" data-speed="1">1x</button>
         <button type="button" class="speed-btn" data-speed="1.5">1.5x</button>
@@ -808,8 +813,8 @@
     </div>
     <div class="up-stats" id="baseStats">Reinforce the Workplane Core by purchasing extra lives.</div>
     <div class="up-actions">
-      <button type="button" class="success" id="buyLife1Btn">+1 Life ($100)</button>
-      <button type="button" class="primary" id="buyLife5Btn">+5 Lives ($450)</button>
+      <button type="button" class="success" id="buyLife1Btn">+1 Life ($1,000)</button>
+      <button type="button" class="primary" id="buyLife5Btn">+5 Lives ($4,500)</button>
       <button type="button" id="baseCloseBtn" style="flex:0.35">X</button>
     </div>
   </div>
@@ -2047,6 +2052,7 @@
 
     let waveActive = false;
     let gameSpeed = 1;
+    let gamePaused = false;
     const STAGE_COUNTDOWN = 15.0;
     let countdown = STAGE_COUNTDOWN;
     let spawnQueue = 0;
@@ -2069,6 +2075,7 @@
     const earnedPill = document.getElementById('earnedPill');
     const livesPill = document.getElementById('livesPill');
     const skipBtn = document.getElementById('skipBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
     const statusMsg = document.getElementById('statusMsg');
 
     const upgradePanel = document.getElementById('upgradePanel');
@@ -2088,8 +2095,8 @@
     const buyLife5Btn = document.getElementById('buyLife5Btn');
     const baseCloseBtn = document.getElementById('baseCloseBtn');
     let inspectingBase = false;
-    const LIFE_COST_1 = 100;
-    const LIFE_COST_5 = 450;
+    const LIFE_COST_1 = 1000;
+    const LIFE_COST_5 = 4500;
 
     const modalBackdrop = document.getElementById('modalBackdrop');
     const modalTitle = document.getElementById('modalTitle');
@@ -2222,16 +2229,27 @@
         countdownPill.textContent = 'Ready';
         skipBtn.textContent = 'Start Now';
         skipBtn.disabled = true;
-      } else if (waveActive) {
-        countdownPill.textContent = 'Wave Active';
-        skipBtn.textContent = 'Wave Active';
-        skipBtn.disabled = true;
+        pauseBtn.disabled = true;
+        pauseBtn.textContent = 'Pause';
+        pauseBtn.classList.remove('paused');
       } else {
-        const secsLeft = Math.max(0, Math.ceil(countdown));
-        const earlyBonus = Math.round(secsLeft * 2 * gameSpeed);
-        countdownPill.textContent = `Next Wave: ${secsLeft}s`;
-        skipBtn.textContent = earlyBonus > 0 ? `Start Now (+$${earlyBonus})` : 'Start Now';
-        skipBtn.disabled = false;
+        pauseBtn.disabled = false;
+        pauseBtn.textContent = gamePaused ? 'Resume' : 'Pause';
+        pauseBtn.classList.toggle('paused', gamePaused);
+        if (gamePaused) {
+          countdownPill.textContent = 'Paused';
+          skipBtn.disabled = true;
+        } else if (waveActive) {
+          countdownPill.textContent = 'Wave Active';
+          skipBtn.textContent = 'Wave Active';
+          skipBtn.disabled = true;
+        } else {
+          const secsLeft = Math.max(0, Math.ceil(countdown));
+          const earlyBonus = Math.round(secsLeft * 2 * gameSpeed);
+          countdownPill.textContent = `Next Wave: ${secsLeft}s`;
+          skipBtn.textContent = earlyBonus > 0 ? `Start Now (+$${earlyBonus})` : 'Start Now';
+          skipBtn.disabled = false;
+        }
       }
       refreshUpgradePanel();
       refreshBasePanel();
@@ -2430,6 +2448,7 @@
     function buyLives(amount, cost) {
       if (!gameStarted || gameOver) return;
       if (gold < cost) {
+        spawnFloatText(baseCore.position, 'Not enough money!', 'spend', 1.35);
         statusMsg.textContent = `Not enough money to buy ${amount} ${amount === 1 ? 'life' : 'lives'} (need $${cost}).`;
         SFX.leak();
         TTS.speak('Not enough money');
@@ -2554,6 +2573,7 @@
       clearBoard();
       gameStarted = true;
       gameOver = false;
+      gamePaused = false;
       currentStage = 1;
       selectedTowerId = null;
       gold = 130;
@@ -2619,6 +2639,7 @@
       }
 
       gameOver = false;
+      gamePaused = false;
       waveActive = false;
       spawnQueue = 0;
       countdown = STAGE_COUNTDOWN;
@@ -2702,7 +2723,14 @@
         renderTowerButtons();
         refreshUpgradePanel();
         refreshBasePanel();
-        statusMsg.textContent = `Quasirhombicosidodecahedron selected! Buy extra lives ($${LIFE_COST_1} each or 5 for $${LIFE_COST_5}).`;
+        if (gold < LIFE_COST_1) {
+          spawnFloatText(baseCore.position, 'Not enough money!', 'spend', 1.35);
+          statusMsg.textContent = `Not enough money to buy a life (need $${LIFE_COST_1}).`;
+          SFX.leak();
+          TTS.speak('Not enough money');
+        } else {
+          statusMsg.textContent = `Quasirhombicosidodecahedron selected! Buy extra lives ($${LIFE_COST_1} each or 5 for $${LIFE_COST_5}).`;
+        }
         return;
       }
 
@@ -3073,12 +3101,13 @@
                   waveActive = false;
                   clearProjectiles();
                   SFX.lose();
-                  TTS.speak('Game over! Your Workplane was overrun.');
+                  const defeatText = 'Defeat! Say this word 10 times:';
+                  TTS.speak(`Defeat! Say this word 10 times: ${cfg.colorName} ${cfg.shapeName}`);
                   inspectingBase = false;
                   inspectedTower = null;
                   refreshBasePanel();
                   refreshUpgradePanel();
-                  modalTitle.textContent = 'Defeat!';
+                  modalTitle.textContent = defeatText;
                   modalEnemyShape.textContent = `${cfg.colorName} ${cfg.shapeName}`;
                   modalEnemyShape.style.color = cfg.hex;
                   modalEnemyBanner.style.borderColor = cfg.hex;
@@ -3452,11 +3481,13 @@
     function animate() {
       requestAnimationFrame(animate);
       const rawDt = Math.min(clock.getDelta(), 0.05);
-      const totalDt = rawDt * gameSpeed;
-      const steps = Math.max(1, Math.ceil(gameSpeed));
-      const subDt = totalDt / steps;
-      for (let s = 0; s < steps; s++) {
-        stepSimulation(subDt);
+      if (!gamePaused) {
+        const totalDt = rawDt * gameSpeed;
+        const steps = Math.max(1, Math.ceil(gameSpeed));
+        const subDt = totalDt / steps;
+        for (let s = 0; s < steps; s++) {
+          stepSimulation(subDt);
+        }
       }
 
       enemies.forEach(e => updateHpBar(e.hpBar, e.mesh.position, e.hp, e.maxHp, e.isBoss ? 1.15 : 0.85, false));
@@ -3474,6 +3505,13 @@
       refreshBasePanel();
     });
     skipBtn.addEventListener('click', () => launchCurrentStage(true));
+    function togglePause() {
+      if (!gameStarted || gameOver) return;
+      gamePaused = !gamePaused;
+      statusMsg.textContent = gamePaused ? 'Game paused. Click Resume (or press P) to continue.' : 'Game resumed.';
+      updateHUD();
+    }
+    pauseBtn.addEventListener('click', togglePause);
 
     document.querySelectorAll('.speed-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -3511,6 +3549,8 @@
         selectTowerByIndex(parseInt(e.key, 10) - 1, true);
       } else if (e.key === '0') {
         selectTowerByIndex(9, true);
+      } else if (e.key === 'p' || e.key === 'P') {
+        togglePause();
       } else if (e.key === 'Escape') {
         selectedTowerId = null;
         inspectedTower = null;

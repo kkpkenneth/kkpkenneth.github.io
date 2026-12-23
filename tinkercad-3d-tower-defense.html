@@ -88,7 +88,7 @@
     #dmgLayer {
       position: fixed;
       inset: 0;
-      z-index: 5;
+      z-index: 18;
       pointer-events: none;
       overflow: hidden;
     }
@@ -111,6 +111,15 @@
     .dmg-float.prism  { font-size: 0.68rem; color: #f472b6; }
     .dmg-float.money  { font-size: 0.72rem; color: #fde047; }
     .dmg-float.spend  { font-size: 0.68rem; color: #fca5a5; }
+    .dmg-float.no-money {
+      font-size: 0.88rem;
+      color: #fecaca;
+      background: rgba(127, 29, 29, 0.92);
+      border: 1px solid #f87171;
+      border-radius: 999px;
+      padding: 3px 10px;
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.65);
+    }
     .dmg-float.boss-hit { font-size: 0.70rem; color: #f43f5e; }
     .dmg-float.heal     { font-size: 0.68rem; color: #f8fafc; text-shadow: 0 0 6px rgba(255, 255, 255, 0.85), 0 1px 3px rgba(0, 0, 0, 0.92); }
     .dmg-float.elim     { font-size: 0.76rem; color: #e879f9; text-shadow: 0 0 8px rgba(168, 85, 247, 0.95), 0 1px 4px rgba(0, 0, 0, 0.95); }
@@ -169,6 +178,18 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+    }
+    .stage-badge .surface-hint {
+      font-size: 0.72rem;
+      color: var(--muted);
+      opacity: 0.65;
+      margin-left: 2px;
+      flex-shrink: 0;
+      transition: opacity 0.15s ease, color 0.15s ease;
+    }
+    .stage-badge:hover .surface-hint {
+      opacity: 1;
+      color: #38bdf8;
     }
     .immune-badge {
       display: inline-flex;
@@ -232,7 +253,10 @@
       font-size: 0.78rem;
       font-weight: 800;
       font-variant-numeric: tabular-nums;
-      white-space: nowrap;
+      max-width: min(92vw, 440px);
+      white-space: normal;
+      text-align: center;
+      line-height: 1.35;
       box-shadow: 0 10px 26px rgba(0, 0, 0, 0.65);
       pointer-events: none;
       opacity: 0;
@@ -631,6 +655,18 @@
       flex-direction: column;
       align-items: center;
       gap: 4px;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.14s ease, box-shadow 0.14s ease;
+    }
+    .modal-enemy-banner:hover {
+      background: rgba(30, 41, 59, 0.92);
+      box-shadow: 0 0 18px rgba(56, 189, 248, 0.25);
+    }
+    .modal-enemy-banner:active {
+      transform: scale(0.98);
+    }
+    .modal-enemy-banner.speaking {
+      box-shadow: 0 0 22px rgba(56, 189, 248, 0.55);
     }
     .modal-enemy-label {
       font-size: 0.72rem;
@@ -640,12 +676,37 @@
       color: #94a3b8;
     }
     .modal-enemy-shape {
+      background: transparent;
+      border: none;
+      padding: 2px 6px;
       font-size: 1.85rem;
       font-weight: 900;
       line-height: 1.18;
       letter-spacing: 0.01em;
       text-shadow: 0 2px 12px rgba(0, 0, 0, 0.75);
       word-break: break-word;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .modal-enemy-shape:hover {
+      filter: brightness(1.12);
+    }
+    .modal-enemy-play-hint {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #38bdf8;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .modal-enemy-surfaces {
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-top: 2px;
     }
     .dmg-float.life-up {
       font-size: 0.78rem;
@@ -750,9 +811,10 @@
   <div class="hud-top">
     <div class="brand">
       <h1>3D Shapes TD</h1>
-      <span class="stage-badge" id="stageBadge">
+      <span class="stage-badge has-tooltip" id="stageBadge">
         <span class="color-dot" id="stageDot" style="background:#38bdf8"></span>
-        <span id="stageText">Stage 1/60: Sky Blue Tetrahedrons</span>
+        <span id="stageText">Stage 1/60: Sky Blue Sphere</span>
+        <span class="surface-hint" aria-hidden="true">ⓘ</span>
       </span>
       <span class="immune-badge hidden" id="immuneBadge">
         <span class="color-dot" id="immuneDot" style="background:#ef4444"></span>
@@ -832,11 +894,13 @@
   <div class="modal-backdrop" id="modalBackdrop">
     <div class="modal-card">
       <h2 id="modalTitle">3D Shapes Tower Defense</h2>
-      <div class="modal-enemy-banner hidden" id="modalEnemyBanner">
+      <div class="modal-enemy-banner hidden" id="modalEnemyBanner" role="button" tabindex="0" title="Tap to hear enemy name">
         <span class="modal-enemy-label">Defeated By</span>
-        <div class="modal-enemy-shape" id="modalEnemyShape">Sky Blue Tetrahedrons</div>
+        <button type="button" class="modal-enemy-shape" id="modalEnemyShape" aria-label="Play enemy name">Sky Blue Sphere</button>
+        <div class="modal-enemy-surfaces" id="modalEnemySurfaces">1 surface • 1 curved surface</div>
+        <div class="modal-enemy-play-hint" aria-hidden="true">Tap name to hear it</div>
       </div>
-      <p id="modalDesc">A rogue rift has torn open on the edge of the Workplane, unleashing 60 waves of rebellious polyhedra marching straight for your Emerald Quasirhombicosidodecahedron base! As Chief Architect, build and upgrade your 3D defenses, tap the Quasirhombicosidodecahedron to buy extra lives, and hold the grid against the Apex Polyhedron.</p>
+      <p id="modalDesc">A rogue rift has torn open on the edge of the Workplane, unleashing 60 waves of rebellious polyhedra marching straight for your Emerald Quasirhombicosidodecahedron base! As Chief Architect, build and upgrade your 3D defenses, tap the Quasirhombicosidodecahedron to buy extra lives, and hold the grid against the 60-faced Pentagonal Hexecontahedron.</p>
       <div class="modal-actions">
         <button type="button" class="success hidden" id="continueSaveBtn">Continue</button>
         <button type="button" class="success hidden" id="retryStageBtn">Retry Stage 1</button>
@@ -896,15 +960,19 @@
     // --- Native Web Speech API TTS ---
     const TTS = {
       enabled: true,
-      speak(text) {
-        if (!this.enabled || !('speechSynthesis' in window)) return;
+      speak(text, { force = false, rate = 1.02, onStart = null, onEnd = null } = {}) {
+        if ((!this.enabled && !force) || !('speechSynthesis' in window)) return;
         try {
           window.speechSynthesis.cancel();
           const u = new SpeechSynthesisUtterance(text);
           u.lang = 'en-US';
-          u.rate = 1.02;
+          u.rate = rate;
+          if (onStart) u.onstart = onStart;
+          if (onEnd) { u.onend = onEnd; u.onerror = onEnd; }
           window.speechSynthesis.speak(u);
-        } catch (e) {}
+        } catch (e) {
+          if (onEnd) onEnd();
+        }
       }
     };
 
@@ -1074,66 +1142,66 @@
 
     // --- 10 Gradually Escalating Color-Named Stages ---
     const STAGES = [
-      { stage: 1, colorName: 'Sky Blue', hex: '#38bdf8', color: 0x38bdf8, shapeName: 'Tetrahedrons', shape: 'tetra', count: 11, hp: 82, speed: 2.18, reward: 14, gap: 0.88 },
-      { stage: 2, colorName: 'Amber', hex: '#f59e0b', color: 0xf59e0b, shapeName: 'Hexagonal Prisms', shape: 'hexprism', count: 13, hp: 128, speed: 2.42, reward: 16, gap: 0.8 },
-      { stage: 3, colorName: 'Crimson', hex: '#ef4444', color: 0xef4444, shapeName: 'Pentagonal Pyramids', shape: 'pentapyramid', count: 15, hp: 195, speed: 2.2, reward: 18, gap: 0.78 },
-      { stage: 4, colorName: 'Violet', hex: '#a855f7', color: 0xa855f7, shapeName: 'Octahedrons', shape: 'octa', count: 17, hp: 255, speed: 2.65, reward: 19, gap: 0.7 },
-      { stage: 5, colorName: 'Emerald', hex: '#10b981', color: 0x10b981, shapeName: 'Hexagonal Bipyramids', shape: 'bipyramid', count: 18, hp: 355, speed: 2.36, reward: 21, gap: 0.72 },
-      { stage: 6, colorName: 'Magenta', hex: '#ec4899', color: 0xec4899, shapeName: 'Octagonal Prisms', shape: 'octaprism', count: 20, hp: 445, speed: 2.72, reward: 22, gap: 0.62 },
-      { stage: 7, colorName: 'Tangerine', hex: '#f97316', color: 0xf97316, shapeName: 'Dodecahedrons', shape: 'dodeca', count: 22, hp: 580, speed: 2.28, reward: 25, gap: 0.66 , immuneTo: 'box' },
-      { stage: 8, colorName: 'Turquoise', hex: '#06b6d4', color: 0x06b6d4, shapeName: 'Star Prisms', shape: 'starprism', count: 25, hp: 680, speed: 2.92, reward: 24, gap: 0.5 },
-      { stage: 9, colorName: 'Indigo', hex: '#6366f1', color: 0x6366f1, shapeName: 'Icosahedrons', shape: 'icosa', count: 28, hp: 860, speed: 2.68, reward: 26, gap: 0.48 },
-      { stage: 10, colorName: 'Ruby', hex: '#f43f5e', color: 0xf43f5e, shapeName: 'Icosahedron Boss', shape: 'boss', count: 12, hp: 2450, speed: 1.98, reward: 55, gap: 0.85 },
-      { stage: 11, colorName: 'Coral', hex: '#fb7185', color: 0xfb7185, shapeName: 'Hexagram Prisms', shape: 'hexstar', count: 26, hp: 958, speed: 2.55, reward: 39, gap: 0.6 },
-      { stage: 12, colorName: 'Teal', hex: '#14b8a6', color: 0x14b8a6, shapeName: 'Stella Octangulas', shape: 'stellated', count: 27, hp: 1068, speed: 2.63, reward: 41, gap: 0.58 },
-      { stage: 13, colorName: 'Gold', hex: '#eab308', color: 0xeab308, shapeName: 'Cuboctahedrons', shape: 'cubocta', count: 28, hp: 1190, speed: 2.71, reward: 43, gap: 0.56 , immuneTo: 'cyl' },
-      { stage: 14, colorName: 'Orchid', hex: '#d946ef', color: 0xd946ef, shapeName: 'Twisted Antiprisms', shape: 'antiprism', count: 29, hp: 1326, speed: 2.79, reward: 45, gap: 0.54 },
-      { stage: 15, colorName: 'Cobalt', hex: '#2563eb', color: 0x2563eb, shapeName: 'Geodesic Polyhedra', shape: 'geodesic', count: 30, hp: 1478, speed: 2.87, reward: 47, gap: 0.52 },
-      { stage: 16, colorName: 'Lime', hex: '#84cc16', color: 0x84cc16, shapeName: 'Trefoil Knots', shape: 'torusknot', count: 31, hp: 1647, speed: 2.95, reward: 48, gap: 0.5 },
-      { stage: 17, colorName: 'Salmon', hex: '#f87171', color: 0xf87171, shapeName: 'Gyro-Dodecahedrons', shape: 'gyro_poly', count: 32, hp: 1836, speed: 3.03, reward: 50, gap: 0.48 },
-      { stage: 18, colorName: 'Aqua', hex: '#22d3ee', color: 0x22d3ee, shapeName: 'Cinquefoil Knots', shape: 'cinquefoil', count: 33, hp: 2047, speed: 3.11, reward: 52, gap: 0.46 , immuneTo: 'cone' },
-      { stage: 19, colorName: 'Plum', hex: '#9333ea', color: 0x9333ea, shapeName: 'Tetrahedrons', shape: 'tetra', count: 34, hp: 2282, speed: 3.19, reward: 54, gap: 0.44 },
-      { stage: 20, colorName: 'Scarlet', hex: '#dc2626', color: 0xdc2626, shapeName: 'Stellated Titan Boss', shape: 'boss', count: 16, hp: 6846, speed: 2.16, reward: 91, gap: 0.78 },
-      { stage: 21, colorName: 'Mint', hex: '#34d399', color: 0x34d399, shapeName: 'Hexagonal Prisms', shape: 'hexprism', count: 30, hp: 2544, speed: 2.75, reward: 57, gap: 0.52 },
-      { stage: 22, colorName: 'Peach', hex: '#fb923c', color: 0xfb923c, shapeName: 'Pentagonal Pyramids', shape: 'pentapyramid', count: 31, hp: 2836, speed: 2.83, reward: 59, gap: 0.5 },
-      { stage: 23, colorName: 'Cerulean', hex: '#0284c7', color: 0x0284c7, shapeName: 'Octahedrons', shape: 'octa', count: 32, hp: 3162, speed: 2.91, reward: 61, gap: 0.48 },
-      { stage: 24, colorName: 'Lavender', hex: '#a78bfa', color: 0xa78bfa, shapeName: 'Hexagonal Bipyramids', shape: 'bipyramid', count: 33, hp: 3525, speed: 2.99, reward: 63, gap: 0.46 , immuneTo: 'pyr' },
-      { stage: 25, colorName: 'Rose', hex: '#f43f5e', color: 0xf43f5e, shapeName: 'Octagonal Prisms', shape: 'octaprism', count: 34, hp: 3930, speed: 3.07, reward: 65, gap: 0.44 },
-      { stage: 26, colorName: 'Chartreuse', hex: '#a3e635', color: 0xa3e635, shapeName: 'Dodecahedrons', shape: 'dodeca', count: 35, hp: 4381, speed: 3.15, reward: 66, gap: 0.42 },
-      { stage: 27, colorName: 'Cyan', hex: '#06b6d4', color: 0x06b6d4, shapeName: 'Star Prisms', shape: 'starprism', count: 36, hp: 4884, speed: 3.23, reward: 68, gap: 0.4 },
-      { stage: 28, colorName: 'Bronze', hex: '#d97706', color: 0xd97706, shapeName: 'Icosahedrons', shape: 'icosa', count: 37, hp: 5445, speed: 3.31, reward: 70, gap: 0.38 },
-      { stage: 29, colorName: 'Fuchsia', hex: '#e879f9', color: 0xe879f9, shapeName: 'Hexagram Prisms', shape: 'hexstar', count: 38, hp: 6071, speed: 3.39, reward: 72, gap: 0.36 , immuneTo: 'tor' },
-      { stage: 30, colorName: 'Garnet', hex: '#be123c', color: 0xbe123c, shapeName: 'Geodesic Overlord Boss', shape: 'boss', count: 18, hp: 18213, speed: 2.34, reward: 109, gap: 0.71 },
-      { stage: 31, colorName: 'Jade', hex: '#059669', color: 0x059669, shapeName: 'Stella Octangulas', shape: 'stellated', count: 34, hp: 6769, speed: 2.95, reward: 75, gap: 0.44 },
-      { stage: 32, colorName: 'Periwinkle', hex: '#818cf8', color: 0x818cf8, shapeName: 'Cuboctahedrons', shape: 'cubocta', count: 35, hp: 7547, speed: 3.03, reward: 77, gap: 0.42 },
-      { stage: 33, colorName: 'Marigold', hex: '#f59e0b', color: 0xf59e0b, shapeName: 'Twisted Antiprisms', shape: 'antiprism', count: 36, hp: 8414, speed: 3.11, reward: 79, gap: 0.4 },
-      { stage: 34, colorName: 'Berry', hex: '#db2777', color: 0xdb2777, shapeName: 'Geodesic Polyhedra', shape: 'geodesic', count: 37, hp: 9381, speed: 3.19, reward: 81, gap: 0.38 },
-      { stage: 35, colorName: 'Azure', hex: '#3b82f6', color: 0x3b82f6, shapeName: 'Trefoil Knots', shape: 'torusknot', count: 38, hp: 10459, speed: 3.27, reward: 83, gap: 0.36 , immuneTo: 'prism' },
-      { stage: 36, colorName: 'Pistachio', hex: '#4ade80', color: 0x4ade80, shapeName: 'Gyro-Dodecahedrons', shape: 'gyro_poly', count: 39, hp: 11661, speed: 3.35, reward: 84, gap: 0.34 },
-      { stage: 37, colorName: 'Apricot', hex: '#fdba74', color: 0xfdba74, shapeName: 'Cinquefoil Knots', shape: 'cinquefoil', count: 40, hp: 13002, speed: 3.43, reward: 86, gap: 0.32 },
-      { stage: 38, colorName: 'Amethyst', hex: '#c084fc', color: 0xc084fc, shapeName: 'Tetrahedrons', shape: 'tetra', count: 41, hp: 14497, speed: 3.51, reward: 88, gap: 0.3 },
-      { stage: 39, colorName: 'Cyanide', hex: '#0891b2', color: 0x0891b2, shapeName: 'Hexagonal Prisms', shape: 'hexprism', count: 42, hp: 16164, speed: 3.59, reward: 90, gap: 0.28 },
-      { stage: 40, colorName: 'Carmine', hex: '#e11d48', color: 0xe11d48, shapeName: 'Torus-Knot Colossus Boss', shape: 'boss', count: 20, hp: 48492, speed: 2.52, reward: 127, gap: 0.64 },
-      { stage: 41, colorName: 'Seafoam', hex: '#2dd4bf', color: 0x2dd4bf, shapeName: 'Pentagonal Pyramids', shape: 'pentapyramid', count: 38, hp: 18022, speed: 3.15, reward: 93, gap: 0.36 , immuneTo: 'sph' },
-      { stage: 42, colorName: 'Saffron', hex: '#facc15', color: 0xfacc15, shapeName: 'Octahedrons', shape: 'octa', count: 39, hp: 20094, speed: 3.23, reward: 95, gap: 0.34 },
-      { stage: 43, colorName: 'Lilac', hex: '#c4b5fd', color: 0xc4b5fd, shapeName: 'Hexagonal Bipyramids', shape: 'bipyramid', count: 40, hp: 22404, speed: 3.31, reward: 97, gap: 0.32 },
-      { stage: 44, colorName: 'Vermilion', hex: '#ea580c', color: 0xea580c, shapeName: 'Octagonal Prisms', shape: 'octaprism', count: 41, hp: 24980, speed: 3.39, reward: 99, gap: 0.3 },
-      { stage: 45, colorName: 'Sapphire', hex: '#1d4ed8', color: 0x1d4ed8, shapeName: 'Dodecahedrons', shape: 'dodeca', count: 42, hp: 27852, speed: 3.47, reward: 101, gap: 0.28 },
-      { stage: 46, colorName: 'Olive', hex: '#65a30d', color: 0x65a30d, shapeName: 'Star Prisms', shape: 'starprism', count: 43, hp: 31054, speed: 3.55, reward: 102, gap: 0.26 },
-      { stage: 47, colorName: 'Flamingo', hex: '#f472b6', color: 0xf472b6, shapeName: 'Icosahedrons', shape: 'icosa', count: 44, hp: 34625, speed: 3.63, reward: 104, gap: 0.24 , immuneTo: 'heal' },
-      { stage: 48, colorName: 'Turquoise', hex: '#0d9488', color: 0x0d9488, shapeName: 'Hexagram Prisms', shape: 'hexstar', count: 45, hp: 38606, speed: 3.71, reward: 106, gap: 0.24 },
-      { stage: 49, colorName: 'Ochre', hex: '#ca8a04', color: 0xca8a04, shapeName: 'Stella Octangulas', shape: 'stellated', count: 46, hp: 43045, speed: 3.79, reward: 108, gap: 0.24 },
-      { stage: 50, colorName: 'Obsidian', hex: '#475569', color: 0x475569, shapeName: 'Hyper-Polyhedron Emperor', shape: 'boss', count: 22, hp: 129135, speed: 2.7, reward: 145, gap: 0.57 },
-      { stage: 51, colorName: 'Spring Green', hex: '#10b981', color: 0x10b981, shapeName: 'Cuboctahedrons', shape: 'cubocta', count: 42, hp: 47995, speed: 3.35, reward: 111, gap: 0.28 },
-      { stage: 52, colorName: 'Tangerine', hex: '#f97316', color: 0xf97316, shapeName: 'Twisted Antiprisms', shape: 'antiprism', count: 43, hp: 53514, speed: 3.43, reward: 113, gap: 0.26 },
-      { stage: 53, colorName: 'Royal Blue', hex: '#4f46e5', color: 0x4f46e5, shapeName: 'Geodesic Polyhedra', shape: 'geodesic', count: 44, hp: 59668, speed: 3.51, reward: 115, gap: 0.24 , immuneTo: 'buff' },
-      { stage: 54, colorName: 'Heliotrope', hex: '#a855f7', color: 0xa855f7, shapeName: 'Trefoil Knots', shape: 'torusknot', count: 45, hp: 66529, speed: 3.59, reward: 117, gap: 0.24 },
-      { stage: 55, colorName: 'Blush', hex: '#fda4af', color: 0xfda4af, shapeName: 'Gyro-Dodecahedrons', shape: 'gyro_poly', count: 46, hp: 74179, speed: 3.67, reward: 119, gap: 0.24 },
-      { stage: 56, colorName: 'Emerald', hex: '#16a34a', color: 0x16a34a, shapeName: 'Cinquefoil Knots', shape: 'cinquefoil', count: 47, hp: 82709, speed: 3.75, reward: 120, gap: 0.24 },
-      { stage: 57, colorName: 'Copper', hex: '#b45309', color: 0xb45309, shapeName: 'Tetrahedrons', shape: 'tetra', count: 48, hp: 92220, speed: 3.83, reward: 122, gap: 0.24 },
-      { stage: 58, colorName: 'Electric Blue', hex: '#0ea5e9', color: 0x0ea5e9, shapeName: 'Hexagonal Prisms', shape: 'hexprism', count: 48, hp: 102825, speed: 3.91, reward: 124, gap: 0.24 , immuneTo: 'rapid' },
-      { stage: 59, colorName: 'Neon Pink', hex: '#ec4899', color: 0xec4899, shapeName: 'Pentagonal Pyramids', shape: 'pentapyramid', count: 48, hp: 114649, speed: 3.95, reward: 126, gap: 0.24 },
-      { stage: 60, colorName: 'Diamond', hex: '#f8fafc', color: 0xf8fafc, shapeName: 'Apex Polyhedron Boss', shape: 'boss', count: 24, hp: 343947, speed: 2.88, reward: 163, gap: 0.5 }
+      { stage: 1, colorName: 'Sky Blue', hex: '#38bdf8', color: 0x38bdf8, shapeName: 'Sphere', shape: 'sphere', count: 11, hp: 82, speed: 2.18, reward: 14, gap: 0.88, sides: 0, surfaces: '1 curved surface' },
+      { stage: 2, colorName: 'Amber', hex: '#f59e0b', color: 0xf59e0b, shapeName: 'Hemisphere', shape: 'hemisphere', count: 13, hp: 128, speed: 2.42, reward: 16, gap: 0.8, sides: 0, surfaces: '1 curved dome + 1 flat circle' },
+      { stage: 3, colorName: 'Crimson', hex: '#ef4444', color: 0xef4444, shapeName: 'Frustum', shape: 'frustum', count: 15, hp: 195, speed: 2.2, reward: 18, gap: 0.78, sides: 0, surfaces: '2 flat circles + 1 curved side' },
+      { stage: 4, colorName: 'Violet', hex: '#a855f7', color: 0xa855f7, shapeName: 'Tetrahedron', shape: 'tetra', count: 17, hp: 255, speed: 2.65, reward: 19, gap: 0.7, sides: 0, surfaces: '4 triangles' },
+      { stage: 5, colorName: 'Emerald', hex: '#10b981', color: 0x10b981, shapeName: 'Triangular Prism', shape: 'prism', count: 18, hp: 355, speed: 2.36, reward: 21, gap: 0.72, sides: 3, surfaces: '2 triangles + 3 squares' },
+      { stage: 6, colorName: 'Magenta', hex: '#ec4899', color: 0xec4899, shapeName: 'Triangular Bipyramid', shape: 'bipyramid', count: 20, hp: 445, speed: 2.72, reward: 22, gap: 0.62, sides: 3, surfaces: '6 triangles' },
+      { stage: 7, colorName: 'Tangerine', hex: '#f97316', color: 0xf97316, shapeName: 'Pentagonal Prism', shape: 'prism', count: 22, hp: 580, speed: 2.28, reward: 25, gap: 0.66 , immuneTo: 'box', sides: 5, surfaces: '2 pentagons + 5 squares' },
+      { stage: 8, colorName: 'Turquoise', hex: '#06b6d4', color: 0x06b6d4, shapeName: 'Hexagonal Prism', shape: 'prism', count: 25, hp: 680, speed: 2.92, reward: 24, gap: 0.5, sides: 6, surfaces: '2 hexagons + 6 squares' },
+      { stage: 9, colorName: 'Indigo', hex: '#6366f1', color: 0x6366f1, shapeName: 'Octagonal Pyramid', shape: 'pyramid', count: 28, hp: 860, speed: 2.68, reward: 26, gap: 0.48, sides: 8, surfaces: '1 octagon + 8 triangles' },
+      { stage: 10, colorName: 'Ruby', hex: '#f43f5e', color: 0xf43f5e, shapeName: 'Pentagonal Trapezohedron (Boss)', shape: 'trapezohedron', count: 12, hp: 2450, speed: 1.98, reward: 55, gap: 0.85, sides: 5, surfaces: '10 kites', isBoss: true },
+      { stage: 11, colorName: 'Coral', hex: '#fb7185', color: 0xfb7185, shapeName: 'Elongated Pentagonal Pyramid', shape: 'elongated_pyramid', count: 26, hp: 958, speed: 2.55, reward: 39, gap: 0.6, sides: 5, surfaces: '1 pentagon + 5 squares + 5 triangles' },
+      { stage: 12, colorName: 'Teal', hex: '#14b8a6', color: 0x14b8a6, shapeName: 'Dodecahedron', shape: 'dodeca', count: 27, hp: 1068, speed: 2.63, reward: 41, gap: 0.58, sides: 0, surfaces: '12 pentagons' },
+      { stage: 13, colorName: 'Gold', hex: '#eab308', color: 0xeab308, shapeName: 'Gyroelongated Square Pyramid', shape: 'gyro_pyramid', count: 28, hp: 1190, speed: 2.71, reward: 43, gap: 0.56 , immuneTo: 'cyl', sides: 4, surfaces: '1 square + 12 triangles' },
+      { stage: 14, colorName: 'Orchid', hex: '#d946ef', color: 0xd946ef, shapeName: 'Cuboctahedron', shape: 'cubocta', count: 29, hp: 1326, speed: 2.79, reward: 45, gap: 0.54, sides: 0, surfaces: '8 triangles + 6 squares' },
+      { stage: 15, colorName: 'Cobalt', hex: '#2563eb', color: 0x2563eb, shapeName: 'Elongated Pentagonal Bipyramid', shape: 'elongated_bipyramid', count: 30, hp: 1478, speed: 2.87, reward: 47, gap: 0.52, sides: 5, surfaces: '5 squares + 10 triangles' },
+      { stage: 16, colorName: 'Lime', hex: '#84cc16', color: 0x84cc16, shapeName: 'Gyroelongated Pentagonal Pyramid', shape: 'gyro_pyramid', count: 31, hp: 1647, speed: 2.95, reward: 48, gap: 0.5, sides: 5, surfaces: '1 pentagon + 15 triangles' },
+      { stage: 17, colorName: 'Salmon', hex: '#f87171', color: 0xf87171, shapeName: 'Pentagonal Rotunda', shape: 'rotunda', count: 32, hp: 1836, speed: 3.03, reward: 50, gap: 0.48, sides: 5, surfaces: '1 decagon + 6 pentagons + 10 triangles' },
+      { stage: 18, colorName: 'Aqua', hex: '#22d3ee', color: 0x22d3ee, shapeName: 'Octagonal Antiprism', shape: 'antiprism', count: 33, hp: 2047, speed: 3.11, reward: 52, gap: 0.46 , immuneTo: 'cone', sides: 8, surfaces: '2 octagons + 16 triangles' },
+      { stage: 19, colorName: 'Plum', hex: '#9333ea', color: 0x9333ea, shapeName: 'Octadecagonal Pyramid', shape: 'pyramid', count: 34, hp: 2282, speed: 3.19, reward: 54, gap: 0.44, sides: 18, surfaces: '1 18-gon + 18 triangles' },
+      { stage: 20, colorName: 'Scarlet', hex: '#dc2626', color: 0xdc2626, shapeName: 'Icosahedron (Boss)', shape: 'icosa', count: 16, hp: 6846, speed: 2.16, reward: 91, gap: 0.78, sides: 0, surfaces: '20 triangles', isBoss: true },
+      { stage: 21, colorName: 'Mint', hex: '#34d399', color: 0x34d399, shapeName: 'Elongated Heptagonal Bipyramid', shape: 'elongated_bipyramid', count: 30, hp: 2544, speed: 2.75, reward: 57, gap: 0.52, sides: 7, surfaces: '7 squares + 14 triangles' },
+      { stage: 22, colorName: 'Peach', hex: '#fb923c', color: 0xfb923c, shapeName: 'Decagonal Antiprism', shape: 'antiprism', count: 31, hp: 2836, speed: 2.83, reward: 59, gap: 0.5, sides: 10, surfaces: '2 decagons + 20 triangles' },
+      { stage: 23, colorName: 'Cerulean', hex: '#0284c7', color: 0x0284c7, shapeName: 'Henicosagonal Prism', shape: 'prism', count: 32, hp: 3162, speed: 2.91, reward: 61, gap: 0.48, sides: 21, surfaces: '2 21-gons + 21 squares' },
+      { stage: 24, colorName: 'Lavender', hex: '#a78bfa', color: 0xa78bfa, shapeName: 'Deltoidal Icositetrahedron', shape: 'deltoidal24', count: 33, hp: 3525, speed: 2.99, reward: 63, gap: 0.46 , immuneTo: 'pyr', sides: 0, surfaces: '24 kites' },
+      { stage: 25, colorName: 'Rose', hex: '#f43f5e', color: 0xf43f5e, shapeName: 'Tetracosagonal Pyramid', shape: 'pyramid', count: 34, hp: 3930, speed: 3.07, reward: 65, gap: 0.44, sides: 24, surfaces: '1 24-gon + 24 triangles' },
+      { stage: 26, colorName: 'Chartreuse', hex: '#a3e635', color: 0xa3e635, shapeName: 'Rhombicuboctahedron', shape: 'rhombicubocta', count: 35, hp: 4381, speed: 3.15, reward: 66, gap: 0.42, sides: 0, surfaces: '8 triangles + 18 squares' },
+      { stage: 27, colorName: 'Cyan', hex: '#06b6d4', color: 0x06b6d4, shapeName: 'Elongated Pentagonal Rotunda', shape: 'elongated_rotunda', count: 36, hp: 4884, speed: 3.23, reward: 68, gap: 0.4, sides: 5, surfaces: '1 decagon + 6 pentagons + 10 squares + 10 triangles' },
+      { stage: 28, colorName: 'Bronze', hex: '#d97706', color: 0xd97706, shapeName: 'Gyroelongated Heptagonal Bipyramid', shape: 'gyro_bipyramid', count: 37, hp: 5445, speed: 3.31, reward: 70, gap: 0.38, sides: 7, surfaces: '28 triangles' },
+      { stage: 29, colorName: 'Fuchsia', hex: '#e879f9', color: 0xe879f9, shapeName: 'Octacosagonal Pyramid', shape: 'pyramid', count: 38, hp: 6071, speed: 3.39, reward: 72, gap: 0.36 , immuneTo: 'tor', sides: 28, surfaces: '1 28-gon + 28 triangles' },
+      { stage: 30, colorName: 'Garnet', hex: '#be123c', color: 0xbe123c, shapeName: 'Rhombic Triacontahedron (Boss)', shape: 'rhombic30', count: 18, hp: 18213, speed: 2.34, reward: 109, gap: 0.71, sides: 0, surfaces: '30 rhombuses', isBoss: true },
+      { stage: 31, colorName: 'Jade', hex: '#059669', color: 0x059669, shapeName: 'Triacontagonal Pyramid', shape: 'pyramid', count: 34, hp: 6769, speed: 2.95, reward: 75, gap: 0.44, sides: 30, surfaces: '1 30-gon + 30 triangles' },
+      { stage: 32, colorName: 'Periwinkle', hex: '#818cf8', color: 0x818cf8, shapeName: 'Truncated Icosahedron', shape: 'trunc_icosa', count: 35, hp: 7547, speed: 3.03, reward: 77, gap: 0.42, sides: 0, surfaces: '12 pentagons + 20 hexagons' },
+      { stage: 33, colorName: 'Marigold', hex: '#f59e0b', color: 0xf59e0b, shapeName: 'Elongated Hendecagonal Bipyramid', shape: 'elongated_bipyramid', count: 36, hp: 8414, speed: 3.11, reward: 79, gap: 0.4, sides: 11, surfaces: '11 squares + 22 triangles' },
+      { stage: 34, colorName: 'Berry', hex: '#db2777', color: 0xdb2777, shapeName: 'Hexadecagonal Antiprism', shape: 'antiprism', count: 37, hp: 9381, speed: 3.19, reward: 81, gap: 0.38, sides: 16, surfaces: '2 16-gons + 32 triangles' },
+      { stage: 35, colorName: 'Azure', hex: '#3b82f6', color: 0x3b82f6, shapeName: 'Tetratriacontagonal Pyramid', shape: 'pyramid', count: 38, hp: 10459, speed: 3.27, reward: 83, gap: 0.36 , immuneTo: 'prism', sides: 34, surfaces: '1 34-gon + 34 triangles' },
+      { stage: 36, colorName: 'Pistachio', hex: '#4ade80', color: 0x4ade80, shapeName: 'Elongated Dodecagonal Bipyramid', shape: 'elongated_bipyramid', count: 39, hp: 11661, speed: 3.35, reward: 84, gap: 0.34, sides: 12, surfaces: '12 squares + 24 triangles' },
+      { stage: 37, colorName: 'Apricot', hex: '#fdba74', color: 0xfdba74, shapeName: 'Gyroelongated Pentagonal Rotunda', shape: 'gyro_rotunda', count: 40, hp: 13002, speed: 3.43, reward: 86, gap: 0.32, sides: 5, surfaces: '1 decagon + 6 pentagons + 30 triangles' },
+      { stage: 38, colorName: 'Amethyst', hex: '#c084fc', color: 0xc084fc, shapeName: 'Snub Cube', shape: 'snub_cube', count: 41, hp: 14497, speed: 3.51, reward: 88, gap: 0.3, sides: 0, surfaces: '32 triangles + 6 squares' },
+      { stage: 39, colorName: 'Cyanide', hex: '#0891b2', color: 0x0891b2, shapeName: 'Elongated Tridecagonal Bipyramid', shape: 'elongated_bipyramid', count: 42, hp: 16164, speed: 3.59, reward: 90, gap: 0.28, sides: 13, surfaces: '13 squares + 26 triangles' },
+      { stage: 40, colorName: 'Carmine', hex: '#e11d48', color: 0xe11d48, shapeName: 'Icosagonal Trapezohedron (Boss)', shape: 'trapezohedron', count: 20, hp: 48492, speed: 2.52, reward: 127, gap: 0.64, sides: 20, surfaces: '40 kites', isBoss: true },
+      { stage: 41, colorName: 'Seafoam', hex: '#2dd4bf', color: 0x2dd4bf, shapeName: 'Tetracontagonal Pyramid', shape: 'pyramid', count: 38, hp: 18022, speed: 3.15, reward: 93, gap: 0.36 , immuneTo: 'sph', sides: 40, surfaces: '1 40-gon + 40 triangles' },
+      { stage: 42, colorName: 'Saffron', hex: '#facc15', color: 0xfacc15, shapeName: 'Elongated Pentagonal Birotunda', shape: 'elongated_birotunda', count: 39, hp: 20094, speed: 3.23, reward: 95, gap: 0.34, sides: 5, surfaces: '12 pentagons + 10 squares + 20 triangles' },
+      { stage: 43, colorName: 'Lilac', hex: '#c4b5fd', color: 0xc4b5fd, shapeName: 'Tetracontadigonal Pyramid', shape: 'pyramid', count: 40, hp: 22404, speed: 3.31, reward: 97, gap: 0.32, sides: 42, surfaces: '1 42-gon + 42 triangles' },
+      { stage: 44, colorName: 'Vermilion', hex: '#ea580c', color: 0xea580c, shapeName: 'Gyroelongated Hendecagonal Bipyramid', shape: 'gyro_bipyramid', count: 41, hp: 24980, speed: 3.39, reward: 99, gap: 0.3, sides: 11, surfaces: '44 triangles' },
+      { stage: 45, colorName: 'Sapphire', hex: '#1d4ed8', color: 0x1d4ed8, shapeName: 'Elongated Pentadecagonal Bipyramid', shape: 'elongated_bipyramid', count: 42, hp: 27852, speed: 3.47, reward: 101, gap: 0.28, sides: 15, surfaces: '15 squares + 30 triangles' },
+      { stage: 46, colorName: 'Olive', hex: '#65a30d', color: 0x65a30d, shapeName: 'Docosagonal Antiprism', shape: 'antiprism', count: 43, hp: 31054, speed: 3.55, reward: 102, gap: 0.26, sides: 22, surfaces: '2 22-gons + 44 triangles' },
+      { stage: 47, colorName: 'Flamingo', hex: '#f472b6', color: 0xf472b6, shapeName: 'Tetracontahexagonal Pyramid', shape: 'pyramid', count: 44, hp: 34625, speed: 3.63, reward: 104, gap: 0.24 , immuneTo: 'heal', sides: 46, surfaces: '1 46-gon + 46 triangles' },
+      { stage: 48, colorName: 'Turquoise', hex: '#0d9488', color: 0x0d9488, shapeName: 'Disdyakis Dodecahedron', shape: 'disdyakis48', count: 45, hp: 38606, speed: 3.71, reward: 106, gap: 0.24, sides: 0, surfaces: '48 triangles' },
+      { stage: 49, colorName: 'Ochre', hex: '#ca8a04', color: 0xca8a04, shapeName: 'Tetracontaoctagonal Pyramid', shape: 'pyramid', count: 46, hp: 43045, speed: 3.79, reward: 108, gap: 0.24, sides: 48, surfaces: '1 48-gon + 48 triangles' },
+      { stage: 50, colorName: 'Obsidian', hex: '#475569', color: 0x475569, shapeName: 'Pentacosagonal Trapezohedron (Boss)', shape: 'trapezohedron', count: 22, hp: 129135, speed: 2.7, reward: 145, gap: 0.57, sides: 25, surfaces: '50 kites', isBoss: true },
+      { stage: 51, colorName: 'Spring Green', hex: '#10b981', color: 0x10b981, shapeName: 'Elongated Heptadecagonal Bipyramid', shape: 'elongated_bipyramid', count: 42, hp: 47995, speed: 3.35, reward: 111, gap: 0.28, sides: 17, surfaces: '17 squares + 34 triangles' },
+      { stage: 52, colorName: 'Tangerine', hex: '#f97316', color: 0xf97316, shapeName: 'Gyroelongated Pentagonal Birotunda', shape: 'gyro_birotunda', count: 43, hp: 53514, speed: 3.43, reward: 113, gap: 0.26, sides: 5, surfaces: '12 pentagons + 40 triangles' },
+      { stage: 53, colorName: 'Royal Blue', hex: '#4f46e5', color: 0x4f46e5, shapeName: 'Pentacontadigonal Pyramid', shape: 'pyramid', count: 44, hp: 59668, speed: 3.51, reward: 115, gap: 0.24 , immuneTo: 'buff', sides: 52, surfaces: '1 52-gon + 52 triangles' },
+      { stage: 54, colorName: 'Heliotrope', hex: '#a855f7', color: 0xa855f7, shapeName: 'Elongated Octadecagonal Bipyramid', shape: 'elongated_bipyramid', count: 45, hp: 66529, speed: 3.59, reward: 117, gap: 0.24, sides: 18, surfaces: '18 squares + 36 triangles' },
+      { stage: 55, colorName: 'Blush', hex: '#fda4af', color: 0xfda4af, shapeName: 'Pentacontatetragonal Pyramid', shape: 'pyramid', count: 46, hp: 74179, speed: 3.67, reward: 119, gap: 0.24, sides: 54, surfaces: '1 54-gon + 54 triangles' },
+      { stage: 56, colorName: 'Emerald', hex: '#16a34a', color: 0x16a34a, shapeName: 'Gyroelongated Tetradecagonal Bipyramid', shape: 'gyro_bipyramid', count: 47, hp: 82709, speed: 3.75, reward: 120, gap: 0.24, sides: 14, surfaces: '56 triangles' },
+      { stage: 57, colorName: 'Copper', hex: '#b45309', color: 0xb45309, shapeName: 'Elongated Nonadecagonal Bipyramid', shape: 'elongated_bipyramid', count: 48, hp: 92220, speed: 3.83, reward: 122, gap: 0.24, sides: 19, surfaces: '19 squares + 38 triangles' },
+      { stage: 58, colorName: 'Electric Blue', hex: '#0ea5e9', color: 0x0ea5e9, shapeName: 'Octacosagonal Antiprism', shape: 'antiprism', count: 48, hp: 102825, speed: 3.91, reward: 124, gap: 0.24 , immuneTo: 'rapid', sides: 28, surfaces: '2 28-gons + 56 triangles' },
+      { stage: 59, colorName: 'Neon Pink', hex: '#ec4899', color: 0xec4899, shapeName: 'Pentacontaoctagonal Pyramid', shape: 'pyramid', count: 48, hp: 114649, speed: 3.95, reward: 126, gap: 0.24, sides: 58, surfaces: '1 58-gon + 58 triangles' },
+      { stage: 60, colorName: 'Diamond', hex: '#f8fafc', color: 0xf8fafc, shapeName: 'Pentagonal Hexecontahedron (Final Boss)', shape: 'hexeconta60', count: 24, hp: 343947, speed: 2.88, reward: 163, gap: 0.5, sides: 0, surfaces: '60 pentagons', isBoss: true }
     ];
 
     // --- Three.js Scene ---
@@ -1489,12 +1557,18 @@
       el.className = 'dmg-float' + (kind !== 'normal' ? ` ${kind}` : '');
       el.textContent = text;
       dmgLayer.appendChild(el);
-      const aboveBarY = Math.max(yOffset, (kind === 'money' || kind === 'spend') ? 1.65 : 1.32);
+      const aboveBarY = Math.max(yOffset, (kind === 'money' || kind === 'spend' || kind === 'no-money') ? 1.65 : 1.32);
+      const pos = worldPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.35, aboveBarY, (Math.random() - 0.5) * 0.35));
+      const proj = pos.clone().project(camera);
+      const sx = Math.max(84, Math.min(window.innerWidth - 84, (proj.x * 0.5 + 0.5) * window.innerWidth));
+      const sy = Math.max(28, Math.min(window.innerHeight - 28, (-proj.y * 0.5 + 0.5) * window.innerHeight));
+      el.style.left = `${sx}px`;
+      el.style.top = `${sy}px`;
       floatingTexts.push({
         el,
-        pos: worldPos.clone().add(new THREE.Vector3((Math.random() - 0.5) * 0.35, aboveBarY, (Math.random() - 0.5) * 0.35)),
+        pos,
         age: 0,
-        life: kind === 'money' || kind === 'spend' ? 1.05 : 0.85
+        life: kind === 'no-money' ? 1.5 : (kind === 'money' || kind === 'spend' ? 1.05 : 0.85)
       });
     }
 
@@ -1527,8 +1601,8 @@
         }
         ft.pos.y += dt * 1.45;
         proj.copy(ft.pos).project(camera);
-        const sx = (proj.x * 0.5 + 0.5) * window.innerWidth;
-        const sy = (-proj.y * 0.5 + 0.5) * window.innerHeight;
+        const sx = Math.max(84, Math.min(window.innerWidth - 84, (proj.x * 0.5 + 0.5) * window.innerWidth));
+        const sy = Math.max(28, Math.min(window.innerHeight - 28, (-proj.y * 0.5 + 0.5) * window.innerHeight));
         ft.el.style.left = `${sx}px`;
         ft.el.style.top = `${sy}px`;
         ft.el.style.opacity = String(Math.max(0, 1 - ft.age / ft.life));
@@ -1951,7 +2025,7 @@
         color: cfg.color,
         roughness: 0.32,
         metalness: 0.22,
-        flatShading: true
+        flatShading: cfg.shape !== 'sphere' && cfg.shape !== 'hemisphere' && cfg.shape !== 'frustum'
       });
       const altMat = new THREE.MeshStandardMaterial({
         color: cfg.color,
@@ -1964,64 +2038,103 @@
       const edgeMat = new THREE.LineBasicMaterial({ color: 0xf8fafc, transparent: true, opacity: 0.45 });
 
       const s = cfg.shape;
-      if (s === 'tetra') {
+      const n = Math.min(28, Math.max(3, cfg.sides || 6));
+
+      if (s === 'sphere') {
+        addFacetedPart(group, new THREE.SphereGeometry(0.46, 22, 16), mat, null);
+      } else if (s === 'hemisphere') {
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.48, 22, 14, 0, Math.PI * 2, 0, Math.PI / 2), mat);
+        dome.position.y = -0.14;
+        group.add(dome);
+        const cap = new THREE.Mesh(new THREE.CircleGeometry(0.48, 22), altMat);
+        cap.rotation.x = Math.PI / 2;
+        cap.position.y = -0.14;
+        group.add(cap);
+      } else if (s === 'frustum') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.24, 0.48, 0.68, 22), mat, edgeMat);
+      } else if (s === 'tetra') {
         addFacetedPart(group, new THREE.TetrahedronGeometry(0.54, 0), mat, edgeMat);
-      } else if (s === 'hexprism') {
-        addFacetedPart(group, new THREE.CylinderGeometry(0.42, 0.42, 0.72, 6), mat, edgeMat);
-      } else if (s === 'pentapyramid') {
-        addFacetedPart(group, new THREE.ConeGeometry(0.48, 0.88, 5), mat, edgeMat);
-      } else if (s === 'octa') {
-        addFacetedPart(group, new THREE.OctahedronGeometry(0.50, 0), mat, edgeMat);
+      } else if (s === 'prism') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.44, 0.44, 0.68, n), mat, edgeMat);
+      } else if (s === 'pyramid') {
+        addFacetedPart(group, new THREE.ConeGeometry(0.48, 0.84, n), mat, edgeMat);
       } else if (s === 'bipyramid') {
-        // 12-faced Hexagonal Bipyramid (two 6-sided cones joined at base)
-        addFacetedPart(group, new THREE.ConeGeometry(0.44, 0.50, 6), mat, edgeMat, 0.25);
-        addFacetedPart(group, new THREE.ConeGeometry(0.44, 0.50, 6), altMat, edgeMat, -0.25, Math.PI);
-      } else if (s === 'octaprism') {
-        addFacetedPart(group, new THREE.CylinderGeometry(0.44, 0.44, 0.70, 8), mat, edgeMat);
+        addFacetedPart(group, new THREE.ConeGeometry(0.44, 0.48, n), mat, edgeMat, 0.24);
+        addFacetedPart(group, new THREE.ConeGeometry(0.44, 0.48, n), altMat, edgeMat, -0.24, Math.PI);
+      } else if (s === 'trapezohedron') {
+        addFacetedPart(group, new THREE.ConeGeometry(0.48, 0.52, n), mat, edgeMat, 0.22);
+        addFacetedPart(group, new THREE.ConeGeometry(0.48, 0.52, n), altMat, edgeMat, -0.22, Math.PI, Math.PI / n);
+      } else if (s === 'elongated_pyramid') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.42, 0.42, 0.42, n), mat, edgeMat, -0.16);
+        addFacetedPart(group, new THREE.ConeGeometry(0.42, 0.46, n), altMat, edgeMat, 0.28);
       } else if (s === 'dodeca') {
         addFacetedPart(group, new THREE.DodecahedronGeometry(0.48, 0), mat, edgeMat);
-      } else if (s === 'starprism') {
-        const geo = new THREE.ExtrudeGeometry(makeStarShape(5, 0.52, 0.23), { depth: 0.34, bevelEnabled: false });
-        geo.center();
-        addFacetedPart(group, geo, mat, edgeMat, 0, Math.PI / 2);
-      } else if (s === 'icosa') {
-        addFacetedPart(group, new THREE.IcosahedronGeometry(0.50, 0), mat, edgeMat);
-      } else if (s === 'hexstar') {
-        const geo = new THREE.ExtrudeGeometry(makeStarShape(6, 0.52, 0.26), { depth: 0.36, bevelEnabled: false });
-        geo.center();
-        addFacetedPart(group, geo, mat, edgeMat, 0, Math.PI / 2);
-      } else if (s === 'stellated') {
-        // Stella Octangula: compound of two dual interlocking tetrahedra
-        addFacetedPart(group, new THREE.TetrahedronGeometry(0.54, 0), mat, edgeMat);
-        addFacetedPart(group, new THREE.TetrahedronGeometry(0.54, 0), altMat, edgeMat, 0, Math.PI, Math.PI / 3);
+      } else if (s === 'gyro_pyramid') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.42, 0.46, 0.36, n), mat, edgeMat, -0.18, 0, Math.PI / n);
+        addFacetedPart(group, new THREE.ConeGeometry(0.42, 0.46, n), altMat, edgeMat, 0.23);
       } else if (s === 'cubocta') {
-        // Compound Cube + Octahedron
-        addFacetedPart(group, new THREE.BoxGeometry(0.58, 0.58, 0.58), mat, edgeMat);
-        addFacetedPart(group, new THREE.OctahedronGeometry(0.54, 0), altMat, edgeMat);
+        addFacetedPart(group, new THREE.BoxGeometry(0.56, 0.56, 0.56), mat, edgeMat);
+        addFacetedPart(group, new THREE.OctahedronGeometry(0.52, 0), altMat, edgeMat);
+      } else if (s === 'elongated_bipyramid') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.38, 0.38, 0.40, n), mat, edgeMat, 0);
+        addFacetedPart(group, new THREE.ConeGeometry(0.38, 0.34, n), altMat, edgeMat, 0.37);
+        addFacetedPart(group, new THREE.ConeGeometry(0.38, 0.34, n), altMat, edgeMat, -0.37, Math.PI);
+      } else if (s === 'gyro_bipyramid') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.40, 0.40, 0.34, n), mat, edgeMat, 0, 0, Math.PI / n);
+        addFacetedPart(group, new THREE.ConeGeometry(0.40, 0.36, n), altMat, edgeMat, 0.35);
+        addFacetedPart(group, new THREE.ConeGeometry(0.40, 0.36, n), altMat, edgeMat, -0.35, Math.PI, Math.PI / n);
+      } else if (s === 'rotunda') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.30, 0.48, 0.32, 10), mat, edgeMat, -0.10);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.32, 0), altMat, edgeMat, 0.14);
+      } else if (s === 'elongated_rotunda') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.46, 0.46, 0.28, 10), mat, edgeMat, -0.22);
+        addFacetedPart(group, new THREE.CylinderGeometry(0.30, 0.46, 0.26, 10), altMat, edgeMat, 0.05);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.30, 0), mat, edgeMat, 0.24);
+      } else if (s === 'gyro_rotunda') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.44, 0.48, 0.28, 10), mat, edgeMat, -0.22, 0, Math.PI / 10);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.34, 0), altMat, edgeMat, 0.14);
+      } else if (s === 'elongated_birotunda') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.44, 0.44, 0.28, 10), mat, edgeMat, 0);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.32, 0), altMat, edgeMat, 0.24);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.32, 0), altMat, edgeMat, -0.24);
+      } else if (s === 'gyro_birotunda') {
+        addFacetedPart(group, new THREE.CylinderGeometry(0.44, 0.44, 0.26, 10), mat, edgeMat, 0, 0, Math.PI / 10);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.32, 0), altMat, edgeMat, 0.24);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.32, 0), altMat, edgeMat, -0.24, 0, Math.PI / 5);
       } else if (s === 'antiprism') {
-        // Counter-rotated stacked pentagonal prisms + pyramid caps
-        addFacetedPart(group, new THREE.CylinderGeometry(0.40, 0.46, 0.34, 5), mat, edgeMat, -0.16);
-        addFacetedPart(group, new THREE.CylinderGeometry(0.46, 0.40, 0.34, 5), altMat, edgeMat, 0.16, 0, Math.PI / 5);
-      } else if (s === 'geodesic') {
-        // 80-faced Geodesic Polyhedron
+        addFacetedPart(group, new THREE.CylinderGeometry(0.40, 0.46, 0.32, n), mat, edgeMat, -0.15);
+        addFacetedPart(group, new THREE.CylinderGeometry(0.46, 0.40, 0.32, n), altMat, edgeMat, 0.15, 0, Math.PI / n);
+      } else if (s === 'icosa') {
+        addFacetedPart(group, new THREE.IcosahedronGeometry(0.54, 0), mat, edgeMat);
+      } else if (s === 'deltoidal24') {
+        addFacetedPart(group, new THREE.IcosahedronGeometry(0.46, 0), mat, edgeMat);
+        addFacetedPart(group, new THREE.OctahedronGeometry(0.52, 0), altMat, edgeMat, 0, 0.4, 0.4);
+      } else if (s === 'rhombicubocta') {
+        addFacetedPart(group, new THREE.BoxGeometry(0.60, 0.60, 0.60), mat, edgeMat);
+        addFacetedPart(group, new THREE.IcosahedronGeometry(0.46, 0), altMat, edgeMat);
+      } else if (s === 'rhombic30') {
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.52, 0), mat, edgeMat);
+        addFacetedPart(group, new THREE.IcosahedronGeometry(0.52, 0), altMat, edgeMat);
+      } else if (s === 'trunc_icosa') {
         addFacetedPart(group, new THREE.IcosahedronGeometry(0.50, 1), mat, edgeMat);
-      } else if (s === 'torusknot') {
-        // Faceted (2,3) Trefoil Torus Knot
-        addFacetedPart(group, new THREE.TorusKnotGeometry(0.32, 0.11, 48, 6, 2, 3), mat, null);
-      } else if (s === 'gyro_poly') {
-        // Dodecahedron core surrounded by an angled polygonal ring
-        addFacetedPart(group, new THREE.DodecahedronGeometry(0.38, 0), altMat, edgeMat);
-        addFacetedPart(group, new THREE.TorusGeometry(0.52, 0.08, 5, 8), mat, edgeMat, 0, 1.05);
-      } else if (s === 'cinquefoil') {
-        // Complex (3,5) Cinquefoil Star Knot
-        addFacetedPart(group, new THREE.TorusKnotGeometry(0.30, 0.09, 64, 5, 3, 5), altMat, null);
+      } else if (s === 'snub_cube') {
+        addFacetedPart(group, new THREE.BoxGeometry(0.58, 0.58, 0.58), mat, edgeMat, 0, 0.3, 0.3);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.46, 0), altMat, edgeMat);
+      } else if (s === 'disdyakis48') {
+        addFacetedPart(group, new THREE.OctahedronGeometry(0.52, 1), mat, edgeMat);
+        addFacetedPart(group, new THREE.BoxGeometry(0.54, 0.54, 0.54), altMat, edgeMat, 0, Math.PI / 4, Math.PI / 4);
       } else {
-        // Multi-layered Boss Polyhedron (Icosahedron + Stellated Cage + Polygonal Halo)
-        addFacetedPart(group, new THREE.IcosahedronGeometry(0.66, 0), altMat, edgeMat);
-        addFacetedPart(group, new THREE.OctahedronGeometry(0.84, 0), new THREE.MeshStandardMaterial({
+        // Stage 60: Pentagonal Hexecontahedron (60 pentagons)
+        addFacetedPart(group, new THREE.IcosahedronGeometry(0.56, 1), altMat, edgeMat);
+        addFacetedPart(group, new THREE.DodecahedronGeometry(0.54, 0), mat, edgeMat, 0, 0.35, 0.35);
+      }
+
+      if (cfg.isBoss) {
+        group.scale.setScalar(1.22);
+        addFacetedPart(group, new THREE.OctahedronGeometry(0.76, 0), new THREE.MeshStandardMaterial({
           color: cfg.color, wireframe: true
         }), null, 0, 0.4, 0.4);
-        addFacetedPart(group, new THREE.TorusGeometry(0.82, 0.09, 5, 10), mat, edgeMat, 0, Math.PI / 2.5);
+        addFacetedPart(group, new THREE.TorusGeometry(0.74, 0.075, 5, 10), mat, edgeMat, 0, Math.PI / 2.5);
       }
 
       if (cfg.immuneTo) {
@@ -2103,6 +2216,7 @@
     const modalTitle = document.getElementById('modalTitle');
     const modalEnemyBanner = document.getElementById('modalEnemyBanner');
     const modalEnemyShape = document.getElementById('modalEnemyShape');
+    const modalEnemySurfaces = document.getElementById('modalEnemySurfaces');
     const modalDesc = document.getElementById('modalDesc');
     const continueSaveBtn = document.getElementById('continueSaveBtn');
     const retryStageBtn = document.getElementById('retryStageBtn');
@@ -2211,15 +2325,12 @@
       } else {
         immuneBadge.classList.add('hidden');
       }
-      if (stageText.scrollWidth > stageText.clientWidth + 1) {
-        stageBadgeEl.dataset.tooltip = fullStage;
-        stageBadgeEl.title = fullStage;
-        stageBadgeEl.classList.add('has-tooltip');
-      } else {
-        delete stageBadgeEl.dataset.tooltip;
-        stageBadgeEl.removeAttribute('title');
-        stageBadgeEl.classList.remove('has-tooltip');
-      }
+      const unit = cfg.stage === 1 ? 'surface' : (cfg.stage <= 3 ? 'surfaces' : 'faces');
+      const surfaceBreakdown = `${cfg.stage} ${unit}: ${cfg.surfaces}`;
+      const badgeTip = `${fullStage} — ${surfaceBreakdown}`;
+      stageBadgeEl.dataset.tooltip = badgeTip;
+      stageBadgeEl.title = badgeTip;
+      stageBadgeEl.classList.add('has-tooltip');
 
       setPillNumber(wavePill, 'Enemies: ', spawnQueue + enemies.length, 3);
       setPillNumber(totalDmgPill, 'DMG: ', totalDamageDealt, 3);
@@ -2452,7 +2563,7 @@
     function buyLives(amount, cost) {
       if (!gameStarted || gameOver) return;
       if (gold < cost) {
-        spawnFloatText(baseCore.position, 'Not enough money!', 'spend', 1.35);
+        spawnFloatText(baseCore.position, 'Not enough money!', 'no-money', 1.45);
         statusMsg.textContent = `Not enough money to buy ${amount} ${amount === 1 ? 'life' : 'lives'} (need $${cost}).`;
         SFX.leak();
         TTS.speak('Not enough money');
@@ -3150,12 +3261,12 @@
               spawnTimer = cfg.gap;
               enemies.push({
                 mesh: createEnemyMesh(cfg),
-                isBoss: cfg.shape === 'boss',
+                isBoss: Boolean(cfg.isBoss),
                 immuneTo: cfg.immuneTo || null,
                 immuneMsgCd: 0,
                 hp: cfg.hp,
                 maxHp: cfg.hp,
-                hpBar: createHpBar(cfg.shape === 'boss', false),
+                hpBar: createHpBar(Boolean(cfg.isBoss), false),
                 bossAttackCd: 1.15,
                 bossDmg: Math.round((48 + Math.floor(currentStage * 2.4)) * 0.5),
                 speed: cfg.speed,
@@ -3234,7 +3345,11 @@
                   refreshBasePanel();
                   refreshUpgradePanel();
                   modalTitle.textContent = defeatText;
+                  const cleanShapeName = cfg.shapeName.replace(/\s*\([^)]*\)\s*/g, ' ').trim();
                   modalEnemyShape.textContent = `${cfg.colorName} ${cfg.shapeName}`;
+                  modalEnemyShape.dataset.speakText = `${cfg.colorName} ${cleanShapeName}`;
+                  const dUnit = cfg.stage === 1 ? 'surface' : (cfg.stage <= 3 ? 'surfaces' : 'faces');
+                  modalEnemySurfaces.textContent = `${cfg.stage} ${dUnit} • ${cfg.surfaces}`;
                   modalEnemyShape.style.color = cfg.hex;
                   modalEnemyBanner.style.borderColor = cfg.hex;
                   modalEnemyBanner.classList.remove('hidden');
@@ -3589,7 +3704,7 @@
               updateHUD();
             } else {
               gameOver = true;
-              TTS.speak('Victory! You conquered all 60 stages and defeated the Diamond Apex Polyhedron Boss!');
+              TTS.speak('Victory! You conquered all 60 stages and defeated the Diamond Pentagonal Hexecontahedron Final Boss!');
               clearSavedProgress();
               modalEnemyBanner.classList.add('hidden');
               continueSaveBtn.classList.add('hidden');
@@ -3605,7 +3720,6 @@
       }
 
       updateExplosionEffects(dt);
-      updateFloatingTexts(dt);
     }
 
     function animate() {
@@ -3620,6 +3734,7 @@
         }
       }
 
+      updateFloatingTexts(rawDt);
       enemies.forEach(e => updateHpBar(e.hpBar, e.mesh.position, e.hp, e.maxHp, e.isBoss ? 1.15 : 0.85, false));
       towers.forEach(t => updateHpBar(t.hpBar, new THREE.Vector3(t.x, 0.3, t.z), t.hp, t.maxHp, 1.35, true));
       renderer.render(scene, camera);
@@ -3629,6 +3744,23 @@
     modalActionBtn.addEventListener('click', startNewGame);
     continueSaveBtn.addEventListener('click', loadSavedGame);
     retryStageBtn.addEventListener('click', retryCurrentStage);
+    function playDefeatEnemyName() {
+      const text = modalEnemyShape.dataset.speakText || modalEnemyShape.textContent.trim();
+      if (!text) return;
+      modalEnemyBanner.classList.add('speaking');
+      TTS.speak(text, {
+        force: true,
+        rate: 0.94,
+        onEnd: () => modalEnemyBanner.classList.remove('speaking')
+      });
+    }
+    modalEnemyBanner.addEventListener('click', playDefeatEnemyName);
+    modalEnemyBanner.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        playDefeatEnemyName();
+      }
+    });
     buyLife1Btn.addEventListener('click', () => buyLives(1, LIFE_COST_1));
     buyLife5Btn.addEventListener('click', () => buyLives(5, LIFE_COST_5));
     baseCloseBtn.addEventListener('click', () => {

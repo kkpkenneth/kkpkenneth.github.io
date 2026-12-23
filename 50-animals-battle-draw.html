@@ -1,0 +1,3747 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>50 Animals Battle Draw</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='32' cy='34' r='18' fill='%2322c55e'/%3E%3Ccircle cx='49' cy='34' r='7' fill='%2386efac'/%3E%3Ccircle cx='51' cy='32' r='2' fill='%230f172a'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: rgba(15, 23, 42, 0.94);
+      --card: #1e293b;
+      --border: #334155;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --blue: #3b82f6;
+      --red: #ef4444;
+      --green: #22c55e;
+      --amber: #f59e0b;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      height: 100dvh;
+      width: 100vw;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      user-select: none;
+      -webkit-user-select: none;
+      overscroll-behavior: none;
+    }
+
+    /* Top Bar */
+    .topbar {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      z-index: 10;
+    }
+
+    .title-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .title-group h1 {
+      font-size: 1rem;
+      font-weight: 900;
+      letter-spacing: 0.02em;
+      white-space: nowrap;
+    }
+
+    .tug-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex: 1;
+      min-width: 180px;
+      max-width: 360px;
+    }
+
+    .team-count {
+      font-size: 0.78rem;
+      font-weight: 800;
+      font-variant-numeric: tabular-nums;
+      min-width: 58px;
+      text-align: center;
+      padding: 3px 7px;
+      border-radius: 999px;
+    }
+    .team-count.blue { background: rgba(59, 130, 246, 0.2); color: #93c5fd; border: 1px solid rgba(59, 130, 246, 0.5); }
+    .team-count.red  { background: rgba(239, 68, 68, 0.2); color: #fca5a5; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+    .tug-bar {
+      flex: 1;
+      height: 10px;
+      background: #ef4444;
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+    }
+    .tug-fill {
+      height: 100%;
+      width: 50%;
+      background: #3b82f6;
+      transition: width 0.15s ease;
+    }
+
+    .controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    button {
+      background: var(--card);
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 0.76rem;
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.1s ease, filter 0.12s ease, background 0.12s ease;
+      white-space: nowrap;
+    }
+    button:hover:not(:disabled) { filter: brightness(1.12); }
+    button:active:not(:disabled) { transform: scale(0.96); }
+    button:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    button.fight-btn {
+      background: linear-gradient(135deg, #22c55e, #16a34a);
+      border: none;
+      color: #052e16;
+      padding: 6px 16px;
+      font-size: 0.82rem;
+    }
+    button.fight-btn.running {
+      background: linear-gradient(135deg, #f59e0b, #ea580c);
+      color: #ffffff;
+    }
+    button.active {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.22);
+    }
+
+    /* Battlefield Area */
+    .arena-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 0;
+      overflow: hidden;
+      background: #14221a;
+    }
+
+    #arenaCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    .winner-banner {
+      position: absolute;
+      top: 14px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(2, 6, 23, 0.92);
+      border: 2px solid #38bdf8;
+      border-radius: 14px;
+      padding: 10px 22px;
+      font-size: 1.1rem;
+      font-weight: 900;
+      text-align: center;
+      box-shadow: 0 12px 34px rgba(0, 0, 0, 0.6);
+      z-index: 8;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .winner-banner.hidden { display: none; }
+
+    .arena-hint {
+      position: absolute;
+      bottom: 8px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 0.7rem;
+      color: var(--muted);
+      pointer-events: none;
+      white-space: nowrap;
+    }
+
+    /* Bottom Drawer */
+    .drawer {
+      background: var(--panel);
+      border-top: 1px solid var(--border);
+      padding: 8px 10px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+      z-index: 10;
+      max-height: 38vh;
+    }
+
+    .drawer-tools {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .tool-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+
+    .team-btn.blue.active { background: #2563eb; border-color: #93c5fd; color: #fff; }
+    .team-btn.red.active  { background: #dc2626; border-color: #fca5a5; color: #fff; }
+
+    .cat-btn {
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      border-radius: 999px;
+    }
+    .cat-btn.active {
+      background: #0ea5e9;
+      border-color: #7dd3fc;
+      color: #082f49;
+    }
+
+    #searchInput {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 4px 9px;
+      font-size: 0.74rem;
+      width: 135px;
+      outline: none;
+    }
+    #searchInput:focus { border-color: #38bdf8; }
+
+    .selected-info {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 5px 10px;
+      font-size: 0.74rem;
+      flex-wrap: wrap;
+    }
+    .selected-info strong { color: #38bdf8; }
+    .selected-info .ability { color: #4ade80; font-weight: 700; }
+
+    .roster-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(112px, 1fr));
+      gap: 5px;
+      overflow-y: auto;
+      padding-right: 2px;
+      max-height: 158px;
+      scrollbar-width: thin;
+      scrollbar-color: #334155 transparent;
+    }
+
+    .animal-card {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 7px;
+      border-radius: 9px;
+      background: #0f172a;
+      border: 2px solid var(--border);
+      text-align: left;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .animal-card.selected {
+      border-color: #38bdf8;
+      background: rgba(14, 165, 233, 0.18);
+    }
+    .animal-icon {
+      width: 28px;
+      height: 28px;
+      flex-shrink: 0;
+      border-radius: 6px;
+      background: rgba(30, 41, 59, 0.8);
+    }
+    .animal-meta {
+      min-width: 0;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 1px;
+    }
+    .animal-name {
+      font-size: 0.7rem;
+      font-weight: 800;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .animal-tag {
+      font-size: 0.6rem;
+      color: var(--muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    button.studio-btn {
+      background: linear-gradient(135deg, #8b5cf6, #0ea5e9);
+      border: none;
+      color: #ffffff;
+    }
+
+    /* Animal Studio Modal */
+    .studio-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      background: rgba(2, 6, 23, 0.82);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+    }
+    .studio-backdrop.hidden { display: none; }
+
+    .studio-modal {
+      width: 100%;
+      max-width: 920px;
+      max-height: 92dvh;
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .studio-header {
+      background: #1e293b;
+      border-bottom: 1px solid var(--border);
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .studio-header h2 {
+      font-size: 1rem;
+      font-weight: 900;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .studio-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .studio-body {
+      display: grid;
+      grid-template-columns: 270px 1fr;
+      gap: 12px;
+      padding: 12px 14px;
+      overflow-y: auto;
+      min-height: 0;
+    }
+
+    .studio-left {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .studio-preview-box {
+      background: #182b20;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 8px;
+      gap: 6px;
+    }
+    #studioPreviewCanvas {
+      width: 240px;
+      height: 170px;
+      border-radius: 8px;
+      background: #14221a;
+      display: block;
+    }
+    .studio-preview-bar {
+      display: flex;
+      gap: 4px;
+      flex-wrap: wrap;
+      justify-content: center;
+    }
+    .studio-preview-bar button {
+      padding: 3px 7px;
+      font-size: 0.68rem;
+    }
+
+    .studio-select-row {
+      display: flex;
+      gap: 5px;
+    }
+    .studio-select-row select {
+      flex: 1;
+      min-width: 0;
+    }
+
+    .studio-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .studio-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .s-field {
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 6px 8px;
+    }
+    .s-field.full { grid-column: 1 / -1; }
+    .s-field label {
+      font-size: 0.68rem;
+      font-weight: 800;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .s-field label span { color: #38bdf8; font-variant-numeric: tabular-nums; }
+
+    .studio-modal input[type="text"],
+    .studio-modal input[type="number"],
+    .studio-modal select,
+    .studio-modal textarea {
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 5px 7px;
+      font-size: 0.76rem;
+      font-family: inherit;
+      outline: none;
+    }
+    .studio-modal input[type="text"]:focus,
+    .studio-modal select:focus,
+    .studio-modal textarea:focus {
+      border-color: #38bdf8;
+    }
+    .studio-modal input[type="color"] {
+      width: 100%;
+      height: 28px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: #1e293b;
+      cursor: pointer;
+      padding: 1px;
+    }
+    .studio-modal input[type="range"] {
+      width: 100%;
+      accent-color: #38bdf8;
+    }
+
+    .s-check-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding-top: 2px;
+    }
+
+    .studio-retrofit {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+    }
+    .studio-retrofit-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .studio-retrofit-head span {
+      font-size: 0.74rem;
+      font-weight: 800;
+      color: #4ade80;
+    }
+    .studio-retrofit-actions {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+    #studioCodeOut {
+      width: 100%;
+      height: 82px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 0.68rem;
+      resize: vertical;
+      color: #cbd5e1;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .studio-toast {
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #fde047;
+      min-height: 16px;
+    }
+
+    button.online-btn {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      border: none;
+      color: #ffffff;
+    }
+    button.online-btn.connected {
+      background: linear-gradient(135deg, #16a34a, #0ea5e9);
+    }
+
+    .p2-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0b1120;
+      border: 1px solid #38bdf8;
+      border-radius: 999px;
+      padding: 3px 10px;
+      font-size: 0.72rem;
+      font-weight: 800;
+      color: #e0f2fe;
+      white-space: nowrap;
+    }
+    .p2-pill.hidden { display: none; }
+    .p2-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      display: inline-block;
+    }
+    .p2-dot.live { background: #22c55e; }
+
+    /* Online 2P Lobby Modal */
+    .lobby-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .lobby-backdrop.hidden { display: none; }
+
+    .lobby-card {
+      width: 100%;
+      max-width: 460px;
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lobby-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lobby-head h2 { font-size: 1.08rem; font-weight: 900; }
+    .lobby-sub { font-size: 0.76rem; color: var(--muted); line-height: 1.45; }
+
+    .lobby-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .lobby-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lobby-row input, .lobby-row select {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-size: 0.85rem;
+      font-weight: 800;
+      outline: none;
+    }
+    .lobby-row input:focus, .lobby-row select:focus { border-color: #38bdf8; }
+    .lobby-code-input {
+      text-transform: uppercase;
+      letter-spacing: 0.22em;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.05rem !important;
+    }
+    .lobby-code-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.26em;
+      color: #38bdf8;
+      text-align: center;
+      background: #1e293b;
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      padding: 8px 12px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .lobby-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde047;
+      text-align: center;
+      min-height: 18px;
+    }
+    .lobby-status.ok { color: #4ade80; }
+    .lobby-status.err { color: #f87171; }
+
+    /* Studio Tabs & Image Editor */
+    .studio-tabs {
+      display: flex;
+      gap: 6px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+    }
+    .studio-tab {
+      padding: 6px 12px;
+      font-size: 0.76rem;
+      border-radius: 8px;
+    }
+    .studio-tab.active {
+      background: linear-gradient(135deg, #0ea5e9, #6366f1);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .studio-pane.hidden { display: none; }
+
+    .img-editor-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px;
+    }
+    .img-editor-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .img-editor-stage {
+      display: flex;
+      gap: 12px;
+      align-items: flex-start;
+      flex-wrap: wrap;
+    }
+    .img-canvas-frame {
+      position: relative;
+      width: 256px;
+      height: 256px;
+      border: 2px solid #38bdf8;
+      border-radius: 10px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background-image:
+        linear-gradient(45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(-45deg, #1e293b 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, #1e293b 75%),
+        linear-gradient(-45deg, transparent 75%, #1e293b 75%);
+      background-size: 16px 16px;
+      background-position: 0 0, 0 8px, 8px -8px, -8px 0;
+      background-color: #0f172a;
+    }
+    #spriteEditorCanvas {
+      width: 256px;
+      height: 256px;
+      display: block;
+      image-rendering: pixelated;
+      cursor: crosshair;
+      touch-action: none;
+    }
+    .img-tools-col {
+      flex: 1;
+      min-width: 190px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .img-tool-row {
+      display: flex;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .img-tool-row button.active {
+      background: #0ea5e9;
+      border-color: #7dd3fc;
+      color: #082f49;
+    }
+    .img-swatches {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+    }
+    .img-swatch {
+      width: 100%;
+      aspect-ratio: 1;
+      border-radius: 5px;
+      border: 2px solid rgba(255,255,255,0.2);
+      padding: 0;
+      min-height: 22px;
+    }
+    .img-swatch.active {
+      border-color: #ffffff;
+      transform: scale(1.08);
+    }
+
+    @media (max-width: 740px) {
+      .studio-body { grid-template-columns: 1fr; }
+      .studio-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 680px) {
+      .topbar { padding: 6px 8px; gap: 6px; }
+      .title-group h1 { font-size: 0.88rem; }
+      .tug-wrap { order: 3; max-width: 100%; width: 100%; }
+      .drawer { max-height: 44vh; padding: 6px 8px; }
+      .roster-grid { grid-template-columns: repeat(auto-fill, minmax(98px, 1fr)); max-height: 132px; }
+      .arena-hint { display: none; }
+      #searchInput { width: 105px; }
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div class="title-group">
+      <h1>50 Animals Battle Draw</h1>
+      <span class="p2-pill hidden" id="p2StatusPill">
+        <span class="p2-dot" id="p2Dot"></span>
+        <span id="p2PillText">Room: ----</span>
+      </span>
+    </div>
+    <div class="tug-wrap">
+      <span class="team-count blue" id="blueCount">Blue: 0</span>
+      <div class="tug-bar"><div class="tug-fill" id="tugFill"></div></div>
+      <span class="team-count red" id="redCount">Red: 0</span>
+    </div>
+    <div class="controls">
+      <button type="button" class="fight-btn" id="fightBtn">FIGHT!</button>
+      <button type="button" id="speedBtn">1x</button>
+      <button type="button" id="resetBtn">Rematch</button>
+      <button type="button" id="randomBtn">Random</button>
+      <button type="button" id="clearBtn">Clear</button>
+      <button type="button" class="online-btn" id="onlineBtn">Online 2P</button>
+      <button type="button" class="studio-btn" id="studioBtn">Studio</button>
+      <button type="button" id="sfxBtn">SFX: ON</button>
+    </div>
+  </div>
+
+  <div class="arena-wrap">
+    <canvas id="arenaCanvas"></canvas>
+    <div class="winner-banner hidden" id="winnerBanner">
+      <span id="winnerText">Blue Team Wins!</span>
+      <button type="button" class="fight-btn" id="bannerRematchBtn">Rematch</button>
+    </div>
+    <div class="arena-hint" id="arenaHint">Draw on the left for Blue or right for Red (or switch teams below) • Hit FIGHT!</div>
+  </div>
+
+  <div class="drawer">
+    <div class="drawer-tools">
+      <div class="tool-group">
+        <button type="button" class="team-btn blue active" id="teamBlueBtn">Blue</button>
+        <button type="button" class="team-btn red" id="teamRedBtn">Red</button>
+        <button type="button" id="brushBtn" title="Draw density">Brush: Draw</button>
+        <button type="button" id="mirrorBtn" title="Mirror strokes to both teams">Mirror: OFF</button>
+      </div>
+      <div class="tool-group" id="catRow"></div>
+      <input type="text" id="searchInput" placeholder="Search 50 animals..." aria-label="Search animals" />
+    </div>
+    <div class="selected-info" id="selectedInfo">
+      <span><strong id="selName">Turtle</strong> &bull; <span id="selStats">HP 180 • DMG 14 • SPD 45</span></span>
+      <span class="ability" id="selAbility">Shell Guard: 60% damage reduction &amp; reflects melee</span>
+    </div>
+    <div class="roster-grid" id="rosterGrid"></div>
+  </div>
+
+  <!-- Animal Studio Modal -->
+  <div class="studio-backdrop hidden" id="studioBackdrop">
+    <div class="studio-modal" role="dialog" aria-label="Animal Studio">
+      <div class="studio-header">
+        <h2>Animal Studio <span style="font-size:0.74rem;color:#94a3b8;font-weight:600">Modify &amp; Retrofit into Code</span></h2>
+        <div class="studio-header-actions">
+          <button type="button" id="studioCloneBtn">+ Clone New</button>
+          <button type="button" id="studioResetOneBtn">Reset Animal</button>
+          <button type="button" id="studioResetAllBtn" style="color:#fca5a5;border-color:rgba(239,68,68,0.45)">Reset All</button>
+          <button type="button" class="fight-btn" id="studioCloseBtn">Done</button>
+        </div>
+      </div>
+
+      <div class="studio-body">
+        <div class="studio-left">
+          <div class="studio-select-row">
+            <select id="studioAnimalSelect" aria-label="Select animal to edit"></select>
+          </div>
+          <div class="studio-preview-box">
+            <canvas id="studioPreviewCanvas" width="240" height="170"></canvas>
+            <div class="studio-preview-bar">
+              <button type="button" class="active" data-anim="walk">Walk</button>
+              <button type="button" data-anim="idle">Idle</button>
+              <button type="button" data-anim="attack">Attack</button>
+              <button type="button" data-anim="hit">Hit</button>
+              <button type="button" id="studioTeamToggle">Blue</button>
+            </div>
+          </div>
+          <div class="studio-retrofit">
+            <div class="studio-retrofit-head">
+              <span>Retrofit Back Into Code</span>
+            </div>
+            <div class="studio-retrofit-actions">
+              <button type="button" class="fight-btn" id="studioDownloadHtmlBtn" style="width:100%">Download Retrofitted HTML</button>
+              <button type="button" id="studioCopyAllBtn" style="flex:1">Copy ANIMALS[]</button>
+              <button type="button" id="studioCopyOneBtn" style="flex:1">Copy 1 Animal</button>
+            </div>
+            <textarea id="studioCodeOut" readonly aria-label="Generated animal code"></textarea>
+            <div class="studio-toast" id="studioToast">Edits apply live &amp; auto-save. Download HTML to bake changes permanently into the file.</div>
+          </div>
+        </div>
+
+        <div class="studio-right">
+          <div class="studio-tabs">
+            <button type="button" class="studio-tab active" id="tabStatsBtn">Stats &amp; Procedural</button>
+            <button type="button" class="studio-tab" id="tabImageBtn">Sprite Image Editor</button>
+          </div>
+
+          <div class="studio-pane" id="paneStats">
+          <div class="studio-grid">
+            <div class="s-field">
+              <label for="stName">Name</label>
+              <input type="text" id="stName" />
+            </div>
+            <div class="s-field">
+              <label for="stCat">Category</label>
+              <select id="stCat">
+                <option value="Mammals">Mammals</option>
+                <option value="Birds">Birds</option>
+                <option value="Reptiles">Reptiles</option>
+                <option value="Aquatic">Aquatic</option>
+                <option value="Bugs">Bugs</option>
+              </select>
+            </div>
+
+            <div class="s-field">
+              <label for="stBody">Body Archetype</label>
+              <select id="stBody">
+                <option value="quad">Quadruped</option>
+                <option value="bird">Bird / Winged</option>
+                <option value="turtle">Turtle Shell</option>
+                <option value="croc">Reptile / Croc</option>
+                <option value="snake">Snake / Eel</option>
+                <option value="fish">Fish / Shark</option>
+                <option value="octo">Octopus</option>
+                <option value="crab">Crab / Scorpion</option>
+                <option value="spider">Spider</option>
+                <option value="round">Round / Spiky</option>
+                <option value="giraffe">Long-Neck</option>
+                <option value="biped">Biped</option>
+                <option value="bug">Bug / Mantis</option>
+              </select>
+            </div>
+            <div class="s-field">
+              <label for="stFeat">Visual Feature</label>
+              <select id="stFeat">
+                <option value="none">None</option>
+                <option value="mane">Lion Mane</option>
+                <option value="stripes">Tiger Stripes</option>
+                <option value="spots">Spots</option>
+                <option value="trunk">Elephant Trunk</option>
+                <option value="horn">Rhino Horn</option>
+                <option value="horns">Bison Horns</option>
+                <option value="antlers">Moose Antlers</option>
+                <option value="tusks">Boar Tusks</option>
+                <option value="flufftail">Fluffy Tail</option>
+                <option value="skunk">Skunk Tail</option>
+                <option value="quills">Quills / Spikes</option>
+                <option value="frog">Frog Eyes</option>
+                <option value="peacock">Peacock Fan</option>
+                <option value="crest">Head Crest</option>
+                <option value="pelican">Pelican Beak</option>
+                <option value="bee">Bee Stripes</option>
+                <option value="hood">Cobra Hood</option>
+                <option value="spark">Electric Sparks</option>
+                <option value="orca">Orca Patch</option>
+                <option value="stinger">Scorpion Stinger</option>
+                <option value="claws">Crab Claws</option>
+                <option value="scythes">Mantis Scythes</option>
+                <option value="penguin">Belly Patch</option>
+                <option value="birdneck">Beak (Long-Neck)</option>
+                <option value="shell">Turtle Shell</option>
+              </select>
+            </div>
+
+            <div class="s-field">
+              <label for="stColor">Main Color <span id="stColorVal">#16a34a</span></label>
+              <input type="color" id="stColor" />
+            </div>
+            <div class="s-field">
+              <label for="stAccent">Accent Color <span id="stAccentVal">#86efac</span></label>
+              <input type="color" id="stAccent" />
+            </div>
+
+            <div class="s-field">
+              <label for="stHp">HP <span id="stHpVal">220</span></label>
+              <input type="range" id="stHp" min="20" max="800" step="5" />
+            </div>
+            <div class="s-field">
+              <label for="stDmg">Damage <span id="stDmgVal">14</span></label>
+              <input type="range" id="stDmg" min="4" max="120" step="1" />
+            </div>
+
+            <div class="s-field">
+              <label for="stSpd">Speed <span id="stSpdVal">48</span></label>
+              <input type="range" id="stSpd" min="20" max="200" step="2" />
+            </div>
+            <div class="s-field">
+              <label for="stRng">Range <span id="stRngVal">20</span></label>
+              <input type="range" id="stRng" min="14" max="200" step="2" />
+            </div>
+
+            <div class="s-field">
+              <label for="stCd">Attack Cooldown (s) <span id="stCdVal">0.95</span></label>
+              <input type="range" id="stCd" min="0.2" max="2.2" step="0.05" />
+            </div>
+            <div class="s-field">
+              <label for="stSize">Sprite Size <span id="stSizeVal">14</span></label>
+              <input type="range" id="stSize" min="7" max="28" step="1" />
+            </div>
+
+            <div class="s-field">
+              <label for="stAbility">Special Ability</label>
+              <select id="stAbility"></select>
+            </div>
+            <div class="s-field">
+              <label>Movement Type</label>
+              <label class="s-check-row"><input type="checkbox" id="stFlying" /> Flying (hovers above ground)</label>
+            </div>
+
+            <div class="s-field full">
+              <label for="stDesc">Ability Description</label>
+              <input type="text" id="stDesc" />
+            </div>
+          </div>
+          </div>
+
+          <div class="studio-pane hidden" id="paneImage">
+            <div class="img-editor-wrap">
+              <div class="img-editor-top">
+                <label class="s-check-row" style="padding:0">
+                  <input type="checkbox" id="stUseCustomImg" /> Use Custom Sprite Image
+                </label>
+                <div class="img-tool-row">
+                  <button type="button" id="ieTraceBtn" title="Stamp the current procedural sprite onto the canvas to edit">Trace Procedural</button>
+                  <button type="button" id="ieUploadBtn">Upload PNG/JPG</button>
+                  <input type="file" id="ieUploadInput" accept="image/*" style="display:none" />
+                </div>
+              </div>
+
+              <div class="img-editor-stage">
+                <div class="img-canvas-frame">
+                  <canvas id="spriteEditorCanvas" width="64" height="64"></canvas>
+                </div>
+
+                <div class="img-tools-col">
+                  <div class="img-tool-row">
+                    <button type="button" class="active" data-ietool="brush">Brush</button>
+                    <button type="button" data-ietool="eraser">Eraser</button>
+                    <button type="button" data-ietool="fill">Fill</button>
+                    <button type="button" data-ietool="picker">Pick</button>
+                  </div>
+                  <div class="s-field">
+                    <label for="ieColor">Paint Color <span id="ieColorVal">#22c55e</span></label>
+                    <input type="color" id="ieColor" value="#22c55e" />
+                  </div>
+                  <div class="img-swatches" id="ieSwatches"></div>
+                  <div class="s-field">
+                    <label for="ieSize">Brush Size <span id="ieSizeVal">3px</span></label>
+                    <input type="range" id="ieSize" min="1" max="10" step="1" value="3" />
+                  </div>
+                  <div class="img-tool-row">
+                    <button type="button" id="ieUndoBtn">Undo</button>
+                    <button type="button" id="ieFlipBtn">Flip H</button>
+                    <button type="button" id="ieClearBtn" style="color:#fca5a5">Clear</button>
+                  </div>
+                  <div style="font-size:0.68rem;color:var(--muted);line-height:1.35">
+                    Draw facing <b>right →</b>. Custom sprites animate automatically, sync in Online 2P, and bake into <b>Download Retrofitted HTML</b>.
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Online 2P Room-Code Lobby Modal -->
+  <div class="lobby-backdrop hidden" id="lobbyBackdrop">
+    <div class="lobby-card" role="dialog" aria-label="Online 2P Lobby">
+      <div class="lobby-head">
+        <h2>Online 2P Room Lobby</h2>
+        <button type="button" id="lobbyCloseBtn">X</button>
+      </div>
+      <p class="lobby-sub">Free serverless 2P (WebRTC). Create a room and share the 4-letter code with a friend. Both players secretly draft their armies, click <b>READY!</b>, and watch the exact same deterministic battle unfold!</p>
+
+      <div class="lobby-box" id="lobbyConnectBox">
+        <div class="lobby-row">
+          <label for="lobbyBudgetSel" style="font-size:0.76rem;font-weight:800;color:var(--muted)">Budget:</label>
+          <select id="lobbyBudgetSel">
+            <option value="1500">1,500 pts (Skirmish)</option>
+            <option value="3000" selected>3,000 pts (Standard)</option>
+            <option value="5000">5,000 pts (Mega War)</option>
+            <option value="0">Unlimited</option>
+          </select>
+        </div>
+        <button type="button" class="fight-btn" id="lobbyCreateBtn" style="width:100%;padding:9px">Create Room (Play as Blue)</button>
+        <div style="text-align:center;font-size:0.7rem;color:var(--muted);font-weight:800">— OR JOIN A FRIEND —</div>
+        <div class="lobby-row">
+          <input type="text" id="lobbyCodeInput" class="lobby-code-input" maxlength="6" placeholder="ABCD" aria-label="Room code" />
+          <button type="button" class="online-btn" id="lobbyJoinBtn" style="padding:9px 16px">Join (Red)</button>
+        </div>
+      </div>
+
+      <div class="lobby-box hidden" id="lobbyActiveBox">
+        <div style="font-size:0.72rem;font-weight:800;color:var(--muted);text-align:center">SHARE THIS ROOM CODE</div>
+        <div class="lobby-code-big" id="lobbyCodeDisplay">ABCD</div>
+        <div class="lobby-row">
+          <button type="button" id="lobbyCopyCodeBtn" style="flex:1">Copy Code</button>
+          <button type="button" class="fight-btn" id="lobbyPlayBtn" style="flex:1">Go to Arena</button>
+        </div>
+        <button type="button" id="lobbyLeaveBtn" style="width:100%;color:#fca5a5;border-color:rgba(239,68,68,0.45)">Leave Room (Back to Local Sandbox)</button>
+      </div>
+
+      <div class="lobby-status" id="lobbyStatus"></div>
+    </div>
+  </div>
+
+  <script>
+    // Capture pristine HTML source before runtime DOM rendering for clean code retrofitting
+    const INITIAL_DOC_HTML = '<!DOCTYPE html>\n' + document.documentElement.outerHTML;
+
+    // --- Web Audio API Synthesized SFX (Zero External Files) ---
+    const SFX = {
+      ctx: null,
+      enabled: true,
+      lastHit: 0,
+      init() {
+        if (!this.ctx) {
+          const AC = window.AudioContext || window.webkitAudioContext;
+          if (AC) this.ctx = new AC();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      tone(freq, dur, type = 'triangle', vol = 0.06, delay = 0) {
+        if (!this.enabled) return;
+        this.init();
+        if (!this.ctx) return;
+        const t = this.ctx.currentTime + delay;
+        const osc = this.ctx.createOscillator();
+        const g = this.ctx.createGain();
+        osc.type = type;
+        osc.frequency.setValueAtTime(freq, t);
+        g.gain.setValueAtTime(vol, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + dur);
+        osc.connect(g);
+        g.connect(this.ctx.destination);
+        osc.start(t);
+        osc.stop(t + dur);
+      },
+      place() { this.tone(380 + Math.random() * 140, 0.045, 'sine', 0.045); },
+      hit() {
+        const now = performance.now();
+        if (now - this.lastHit < 45) return;
+        this.lastHit = now;
+        this.tone(140 + Math.random() * 90, 0.05, 'triangle', 0.045);
+      },
+      shoot() {
+        const now = performance.now();
+        if (now - this.lastHit < 50) return;
+        this.lastHit = now;
+        this.tone(520 + Math.random() * 180, 0.05, 'sine', 0.035);
+      },
+      zap() { this.tone(760, 0.06, 'sawtooth', 0.045); this.tone(520, 0.06, 'sawtooth', 0.04, 0.03); },
+      boom() { this.tone(95, 0.16, 'sawtooth', 0.08); this.tone(60, 0.2, 'triangle', 0.07, 0.04); },
+      start() { [330, 440, 660].forEach((f, i) => this.tone(f, 0.1, 'triangle', 0.09, i * 0.07)); },
+      win() { [523, 659, 784, 1046].forEach((f, i) => this.tone(f, 0.18, 'triangle', 0.1, i * 0.09)); }
+    };
+
+    // --- 50 Unique Animals ---
+    // Categories: Mammals, Birds, Reptiles, Aquatic, Bugs
+    // __ANIMALS_START__
+    const ANIMALS = [
+      // MAMMALS (20)
+      { id: 'lion', name: 'Lion', cat: 'Mammals', hp: 175, dmg: 22, spd: 86, rng: 22, cd: 0.85, size: 15, color: '#d97706', accent: '#92400e', body: 'quad', feat: 'mane', ability: 'roar', desc: 'Roar aura boosts nearby allies +25% DMG' },
+      { id: 'tiger', name: 'Tiger', cat: 'Mammals', hp: 155, dmg: 26, spd: 102, rng: 22, cd: 0.72, size: 15, color: '#f97316', accent: '#1e293b', body: 'quad', feat: 'stripes', ability: 'pounce', desc: 'Leaps at prey with 30% crit chance' },
+      { id: 'bear', name: 'Bear', cat: 'Mammals', hp: 250, dmg: 28, spd: 66, rng: 25, cd: 1.05, size: 18, color: '#78350f', accent: '#451a03', body: 'quad', feat: 'ears', ability: 'cleave', desc: 'Heavy swipe cleaves & knocks back foes' },
+      { id: 'wolf', name: 'Wolf', cat: 'Mammals', hp: 105, dmg: 16, spd: 108, rng: 20, cd: 0.65, size: 12, color: '#94a3b8', accent: '#475569', body: 'quad', feat: 'snout', ability: 'pack', desc: 'Pack Hunter: stronger near other Wolves' },
+      { id: 'elephant', name: 'Elephant', cat: 'Mammals', hp: 430, dmg: 38, spd: 46, rng: 32, cd: 1.45, size: 24, color: '#64748b', accent: '#cbd5e1', body: 'quad', feat: 'trunk', ability: 'stomp', desc: 'Massive AoE stomp sends foes flying' },
+      { id: 'rhino', name: 'Rhino', cat: 'Mammals', hp: 310, dmg: 34, spd: 88, rng: 24, cd: 1.1, size: 19, color: '#6b7280', accent: '#e2e8f0', body: 'quad', feat: 'horn', ability: 'charge', desc: 'High-speed trample charge with knockback' },
+      { id: 'hippo', name: 'Hippo', cat: 'Mammals', hp: 340, dmg: 36, spd: 56, rng: 25, cd: 1.2, size: 20, color: '#8b5cf6', accent: '#c4b5fd', body: 'quad', feat: 'hippo', ability: 'chomp', desc: 'Crushing jaws with huge bite damage' },
+      { id: 'gorilla', name: 'Gorilla', cat: 'Mammals', hp: 230, dmg: 25, spd: 76, rng: 115, cd: 1.25, size: 17, color: '#334155', accent: '#94a3b8', body: 'biped', feat: 'gorilla', ability: 'boulder', desc: 'Hurls heavy AoE boulders from range' },
+      { id: 'cheetah', name: 'Cheetah', cat: 'Mammals', hp: 85, dmg: 17, spd: 155, rng: 19, cd: 0.52, size: 12, color: '#fbbf24', accent: '#1e293b', body: 'quad', feat: 'spots', ability: 'sprint', desc: 'Fastest sprinter on land' },
+      { id: 'kangaroo', name: 'Kangaroo', cat: 'Mammals', hp: 135, dmg: 21, spd: 96, rng: 24, cd: 0.85, size: 14, color: '#b45309', accent: '#fde68a', body: 'biped', feat: 'roo', ability: 'kick', desc: 'Hopping kick launches enemies far back' },
+      { id: 'fox', name: 'Fox', cat: 'Mammals', hp: 80, dmg: 14, spd: 118, rng: 19, cd: 0.58, size: 11, color: '#ea580c', accent: '#f8fafc', body: 'quad', feat: 'flufftail', ability: 'dodge', desc: 'Agile trickster with 35% dodge chance' },
+      { id: 'moose', name: 'Moose', cat: 'Mammals', hp: 210, dmg: 24, spd: 78, rng: 27, cd: 1.0, size: 17, color: '#573b26', accent: '#d6b48c', body: 'quad', feat: 'antlers', ability: 'cleave', desc: 'Wide antler sweep hits multiple foes' },
+      { id: 'boar', name: 'Boar', cat: 'Mammals', hp: 135, dmg: 20, spd: 98, rng: 20, cd: 0.78, size: 13, color: '#713f12', accent: '#fef3c7', body: 'quad', feat: 'tusks', ability: 'charge', desc: 'Furious tusk charge knocks foes back' },
+      { id: 'porcupine', name: 'Porcupine', cat: 'Mammals', hp: 115, dmg: 13, spd: 62, rng: 125, cd: 0.9, size: 12, color: '#78716c', accent: '#fef08a', body: 'round', feat: 'quills', ability: 'quills', desc: 'Fires sharp quills & reflects melee DMG' },
+      { id: 'skunk', name: 'Skunk', cat: 'Mammals', hp: 95, dmg: 11, spd: 74, rng: 95, cd: 1.25, size: 11, color: '#1e293b', accent: '#f8fafc', body: 'quad', feat: 'skunk', ability: 'stink', desc: 'Sprays toxic stink clouds that slow & poison' },
+      { id: 'honeybadger', name: 'Honey Badger', cat: 'Mammals', hp: 145, dmg: 19, spd: 92, rng: 20, cd: 0.65, size: 12, color: '#1f2937', accent: '#e5e7eb', body: 'quad', feat: 'badger', ability: 'berserk', desc: 'Fearless: 2x DMG & speed below 50% HP' },
+      { id: 'bison', name: 'Bison', cat: 'Mammals', hp: 275, dmg: 29, spd: 80, rng: 24, cd: 1.05, size: 19, color: '#451a03', accent: '#92400e', body: 'quad', feat: 'horns', ability: 'charge', desc: 'Armored stampede knocks enemies aside' },
+      { id: 'giraffe', name: 'Giraffe', cat: 'Mammals', hp: 200, dmg: 24, spd: 74, rng: 38, cd: 1.05, size: 16, color: '#facc15', accent: '#92400e', body: 'giraffe', feat: 'spots', ability: 'reach', desc: 'Towering neck & long-reach kick' },
+      { id: 'panda', name: 'Panda', cat: 'Mammals', hp: 215, dmg: 19, spd: 64, rng: 23, cd: 0.95, size: 16, color: '#f8fafc', accent: '#0f172a', body: 'biped', feat: 'panda', ability: 'regen', desc: 'Heals itself continuously in combat' },
+      { id: 'hedgehog', name: 'Hedgehog', cat: 'Mammals', hp: 90, dmg: 11, spd: 86, rng: 18, cd: 0.65, size: 10, color: '#92400e', accent: '#fde68a', body: 'round', feat: 'quills', ability: 'thorns', desc: 'Spiny ball reflects 50% melee damage' },
+
+      // BIRDS (10)
+      { id: 'eagle', name: 'Eagle', cat: 'Birds', hp: 115, dmg: 22, spd: 118, rng: 24, cd: 0.78, size: 13, color: '#78350f', accent: '#f8fafc', body: 'bird', feat: 'crest', ability: 'swoop', flying: true, desc: 'Flying predator with high-crit swoop' },
+      { id: 'owl', name: 'Owl', cat: 'Birds', hp: 95, dmg: 16, spd: 96, rng: 145, cd: 0.95, size: 12, color: '#a16207', accent: '#fef3c7', body: 'bird', feat: 'owl', ability: 'feather', flying: true, desc: 'Fires silent long-range feather darts' },
+      { id: 'falcon', name: 'Falcon', cat: 'Birds', hp: 85, dmg: 19, spd: 148, rng: 22, cd: 0.58, size: 11, color: '#475569', accent: '#facc15', body: 'bird', feat: 'sharp', ability: 'swoop', flying: true, desc: 'Fastest flier with rapid dive attacks' },
+      { id: 'penguin', name: 'Penguin', cat: 'Birds', hp: 110, dmg: 13, spd: 84, rng: 120, cd: 0.95, size: 12, color: '#0f172a', accent: '#f8fafc', body: 'biped', feat: 'penguin', ability: 'snowball', desc: 'Throws chilly snowballs that slow foes' },
+      { id: 'ostrich', name: 'Ostrich', cat: 'Birds', hp: 130, dmg: 21, spd: 126, rng: 25, cd: 0.75, size: 15, color: '#1e293b', accent: '#fda4af', body: 'giraffe', feat: 'birdneck', ability: 'kick', desc: 'Super-fast runner with knockback kick' },
+      { id: 'flamingo', name: 'Flamingo', cat: 'Birds', hp: 95, dmg: 11, spd: 82, rng: 24, cd: 0.9, size: 13, color: '#f472b6', accent: '#fbcfe8', body: 'giraffe', feat: 'birdneck', ability: 'haste', desc: 'Dance aura boosts nearby allies speed' },
+      { id: 'peacock', name: 'Peacock', cat: 'Birds', hp: 105, dmg: 13, spd: 76, rng: 95, cd: 1.35, size: 13, color: '#0284c7', accent: '#2dd4bf', body: 'bird', feat: 'peacock', ability: 'dazzle', desc: 'Dazzling feather fan stuns enemies' },
+      { id: 'pelican', name: 'Pelican', cat: 'Birds', hp: 130, dmg: 17, spd: 88, rng: 125, cd: 1.05, size: 14, color: '#f1f5f9', accent: '#f59e0b', body: 'bird', feat: 'pelican', ability: 'fish', flying: true, desc: 'Launches splashing fish from the air' },
+      { id: 'rooster', name: 'Rooster', cat: 'Birds', hp: 75, dmg: 13, spd: 96, rng: 18, cd: 0.55, size: 10, color: '#dc2626', accent: '#facc15', body: 'bird', feat: 'comb', ability: 'roar', desc: 'Crows to boost nearby allies + rapid peck' },
+      { id: 'swan', name: 'Swan', cat: 'Birds', hp: 125, dmg: 18, spd: 88, rng: 24, cd: 0.85, size: 13, color: '#ffffff', accent: '#f97316', body: 'bird', feat: 'swan', ability: 'kick', desc: 'Fierce wing-slap knocks enemies back' },
+
+      // REPTILES & AMPHIBIANS (10)
+      { id: 'turtle', name: 'Turtle', cat: 'Reptiles', hp: 220, dmg: 14, spd: 48, rng: 20, cd: 0.95, size: 14, color: '#16a34a', accent: '#86efac', body: 'turtle', feat: 'shell', ability: 'shell', desc: 'Shell Guard: 55% armor & reflects melee' },
+      { id: 'crocodile', name: 'Crocodile', cat: 'Reptiles', hp: 235, dmg: 30, spd: 68, rng: 26, cd: 1.05, size: 18, color: '#15803d', accent: '#4ade80', body: 'croc', feat: 'jaws', ability: 'bleed', desc: 'Death-roll jaws cause heavy bleed DoT' },
+      { id: 'komodo', name: 'Komodo Dragon', cat: 'Reptiles', hp: 195, dmg: 22, spd: 74, rng: 24, cd: 0.95, size: 16, color: '#4d7c0f', accent: '#a3e635', body: 'croc', feat: 'tongue', ability: 'poison', desc: 'Venomous bite poisons foes over time' },
+      { id: 'cobra', name: 'King Cobra', cat: 'Reptiles', hp: 95, dmg: 15, spd: 92, rng: 125, cd: 0.88, size: 12, color: '#854d0e', accent: '#fde047', body: 'snake', feat: 'hood', ability: 'venomspit', desc: 'Spits long-range venom that poisons' },
+      { id: 'chameleon', name: 'Chameleon', cat: 'Reptiles', hp: 90, dmg: 16, spd: 68, rng: 135, cd: 1.15, size: 11, color: '#10b981', accent: '#38bdf8', body: 'croc', feat: 'crest', ability: 'tongue', desc: 'Snaps long tongue to lash & pull foes' },
+      { id: 'frog', name: 'Frog', cat: 'Reptiles', hp: 70, dmg: 14, spd: 94, rng: 105, cd: 0.95, size: 10, color: '#22c55e', accent: '#bbf7d0', body: 'round', feat: 'frog', ability: 'tongue', desc: 'Hopping amphibian with whip tongue' },
+      { id: 'toad', name: 'Toad', cat: 'Reptiles', hp: 130, dmg: 15, spd: 62, rng: 24, cd: 1.05, size: 13, color: '#65a30d', accent: '#a16207', body: 'round', feat: 'frog', ability: 'stomp', desc: 'Toxic belly-flop shockwave AoE' },
+      { id: 'salamander', name: 'Salamander', cat: 'Reptiles', hp: 110, dmg: 16, spd: 86, rng: 130, cd: 1.0, size: 12, color: '#ef4444', accent: '#facc15', body: 'croc', feat: 'flame', ability: 'fireball', desc: 'Spits fireballs that explode & burn' },
+      { id: 'iguana', name: 'Iguana', cat: 'Reptiles', hp: 120, dmg: 17, spd: 82, rng: 25, cd: 0.82, size: 13, color: '#16a34a', accent: '#f97316', body: 'croc', feat: 'spines', ability: 'cleave', desc: 'Spiny tail whip sweeps nearby foes' },
+      { id: 'gecko', name: 'Gecko', cat: 'Reptiles', hp: 48, dmg: 9, spd: 128, rng: 16, cd: 0.45, size: 8, color: '#84cc16', accent: '#fef08a', body: 'croc', feat: 'tiny', ability: 'dodge', desc: 'Tiny nimble swarmer with quick bites' },
+
+      // AQUATIC (6)
+      { id: 'shark', name: 'Shark', cat: 'Aquatic', hp: 205, dmg: 29, spd: 96, rng: 24, cd: 0.82, size: 17, color: '#64748b', accent: '#f1f5f9', body: 'fish', feat: 'shark', ability: 'frenzy', desc: 'Blood Frenzy: heals & speeds up on kill' },
+      { id: 'orca', name: 'Orca', cat: 'Aquatic', hp: 360, dmg: 35, spd: 76, rng: 30, cd: 1.2, size: 22, color: '#0f172a', accent: '#ffffff', body: 'fish', feat: 'orca', ability: 'stomp', desc: 'Apex ocean titan with splash slam AoE' },
+      { id: 'octopus', name: 'Octopus', cat: 'Aquatic', hp: 150, dmg: 14, spd: 74, rng: 110, cd: 0.9, size: 14, color: '#ec4899', accent: '#f9a8d4', body: 'octo', feat: 'tentacles', ability: 'ink', desc: 'Sprays dark ink clouds that slow foes' },
+      { id: 'crab', name: 'Crab', cat: 'Aquatic', hp: 135, dmg: 16, spd: 76, rng: 20, cd: 0.72, size: 12, color: '#ef4444', accent: '#fca5a5', body: 'crab', feat: 'claws', ability: 'armor', desc: 'Armored shell reduces incoming damage 30%' },
+      { id: 'pufferfish', name: 'Pufferfish', cat: 'Aquatic', hp: 125, dmg: 14, spd: 66, rng: 22, cd: 0.95, size: 13, color: '#eab308', accent: '#fef9c3', body: 'round', feat: 'quills', ability: 'explode', desc: 'Explodes into a ring of spikes on KO!' },
+      { id: 'eel', name: 'Electric Eel', cat: 'Aquatic', hp: 105, dmg: 17, spd: 92, rng: 120, cd: 1.05, size: 13, color: '#06b6d4', accent: '#fde047', body: 'snake', feat: 'spark', ability: 'chain', desc: 'Chain lightning arcs to 3 enemies!' },
+
+      // BUGS & ARACHNIDS (4)
+      { id: 'mantis', name: 'Mantis', cat: 'Bugs', hp: 90, dmg: 15, spd: 98, rng: 22, cd: 0.38, size: 12, color: '#4ade80', accent: '#15803d', body: 'bug', feat: 'scythes', ability: 'rapid', desc: 'Blistering rapid scythe slashes' },
+      { id: 'scorpion', name: 'Scorpion', cat: 'Bugs', hp: 140, dmg: 19, spd: 82, rng: 22, cd: 0.85, size: 13, color: '#b45309', accent: '#f59e0b', body: 'crab', feat: 'stinger', ability: 'poison', desc: 'Armored pincers + venomous tail sting' },
+      { id: 'tarantula', name: 'Tarantula', cat: 'Bugs', hp: 115, dmg: 14, spd: 88, rng: 115, cd: 1.0, size: 13, color: '#3f3f46', accent: '#f97316', body: 'spider', feat: 'legs', ability: 'web', desc: 'Shoots sticky webs that heavily slow foes' },
+      { id: 'bee', name: 'Bee', cat: 'Bugs', hp: 38, dmg: 26, spd: 132, rng: 16, cd: 0.6, size: 8, color: '#facc15', accent: '#0f172a', body: 'bird', feat: 'bee', ability: 'kamikaze', flying: true, desc: 'Flying swarm: massive sting burst!' }
+    ];
+    // __ANIMALS_END__
+
+    // Verify 50 animals
+    const DEFAULT_ANIMALS = ANIMALS.map(a => ({ ...a }));
+    const STUDIO_STORAGE_KEY = 'animals50_studio_v1';
+    let ANIMAL_MAP = Object.fromEntries(ANIMALS.map(a => [a.id, a]));
+
+    function rebuildAnimalMap() {
+      ANIMAL_MAP = Object.fromEntries(ANIMALS.map(a => [a.id, a]));
+    }
+
+    function loadStudioOverrides() {
+      try {
+        const raw = localStorage.getItem(STUDIO_STORAGE_KEY);
+        if (!raw) return;
+        const arr = JSON.parse(raw);
+        if (!Array.isArray(arr) || arr.length === 0) return;
+        ANIMALS.length = 0;
+        arr.forEach(item => {
+          if (item && item.id && item.name) ANIMALS.push(item);
+        });
+        rebuildAnimalMap();
+      } catch (e) {}
+    }
+
+    function saveStudioOverrides() {
+      try {
+        localStorage.setItem(STUDIO_STORAGE_KEY, JSON.stringify(ANIMALS));
+      } catch (e) {}
+    }
+    loadStudioOverrides();
+    const CATEGORIES = ['All', 'Mammals', 'Birds', 'Reptiles', 'Aquatic', 'Bugs'];
+
+    // --- State ---
+    const canvas = document.getElementById('arenaCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const ARENA_W = 1000;
+    const ARENA_H = 600;
+    let cw = ARENA_W, ch = ARENA_H;
+    let viewScale = 1, viewOx = 0, viewOy = 0, canvasCssW = 800, canvasCssH = 500;
+
+    let units = [];
+    let projectiles = [];
+    let particles = [];
+    let effects = []; // clouds, rings, lightning, tongues
+    let savedSetup = [];
+
+    let battleState = 'setup'; // 'setup' | 'running' | 'paused' | 'ended'
+    let gameSpeed = 1;
+    let selectedAnimalId = 'turtle';
+    let selectedTeam = 'blue';
+    let brushMode = 'draw'; // 'single' | 'draw' | 'swarm'
+    let mirrorMode = false;
+    let activeCat = 'All';
+    let searchQuery = '';
+    let simTime = 0;
+
+    // Seeded deterministic PRNG for 100% synced Online 2P battles
+    let rngFn = Math.random;
+    function setDeterministicSeed(seed) {
+      let a = seed >>> 0;
+      rngFn = function() {
+        a |= 0; a = (a + 0x6D2B79F5) | 0;
+        let t = Math.imul(a ^ (a >>> 15), 1 | a);
+        t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t;
+        return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+      };
+    }
+    function resetLocalRandom() { rngFn = Math.random; }
+    function simRand() { return rngFn(); }
+
+    function getAnimalCost(def) {
+      return Math.max(10, Math.round(def.hp * 0.42 + def.dmg * 2.2 + (def.rng > 50 ? 22 : 0) + (def.flying ? 15 : 0)));
+    }
+
+    // Custom Sprite Image Cache (data URL -> HTMLImageElement)
+    const customImgCache = new Map();
+    function getCustomSpriteImage(dataUrl) {
+      if (!dataUrl) return null;
+      let entry = customImgCache.get(dataUrl);
+      if (!entry) {
+        const img = new Image();
+        entry = { img, loaded: false };
+        img.onload = () => {
+          entry.loaded = true;
+          renderRoster();
+        };
+        img.src = dataUrl;
+        customImgCache.set(dataUrl, entry);
+      }
+      return entry.loaded ? entry.img : null;
+    }
+
+    // Online 2P State
+    const mp = {
+      active: false,
+      connected: false,
+      role: null, // 'blue' (host) | 'red' (guest)
+      code: '',
+      budget: 3000,
+      room: null,
+      peerId: null,
+      myReady: false,
+      peerReady: false,
+      peerCount: 0,
+      peerArmy: null,
+      peerCustomDefs: null,
+      score: { blue: 0, red: 0 },
+      senders: {}
+    };
+
+    // --- Procedural Modular Canvas 2D Sprite Renderer ---
+    function drawAnimalSprite(c, def, team, phase, scale = 1, state = {}) {
+      c.save();
+      c.scale(scale, scale);
+
+      const s = def.size;
+      const isBlue = team === 'blue';
+      const teamHex = isBlue ? '#3b82f6' : '#ef4444';
+      const bob = state.moving ? Math.abs(Math.sin(phase)) * 2.8 : Math.sin(phase * 0.35) * 0.8;
+      const lean = state.moving ? Math.sin(phase) * 0.08 : 0;
+      const flyLift = def.flying ? 7 + Math.sin(phase * 1.2) * 3 : 0;
+
+      // Ground shadow + team ring
+      c.fillStyle = 'rgba(0, 0, 0, 0.28)';
+      c.beginPath();
+      c.ellipse(0, s * 0.48, s * 0.78, s * 0.3, 0, 0, Math.PI * 2);
+      c.fill();
+
+      c.strokeStyle = teamHex;
+      c.lineWidth = 2;
+      c.beginPath();
+      c.ellipse(0, s * 0.48, s * 0.84, s * 0.34, 0, 0, Math.PI * 2);
+      c.stroke();
+
+      // Apply facing, bounce, lean, flying lift
+      c.translate(0, -bob - flyLift);
+      c.scale(state.facing || 1, 1);
+      c.rotate(lean + (state.atkSwing || 0));
+
+      const flash = state.hitFlash > 0;
+      const mainCol = flash ? '#ffffff' : def.color;
+      const accCol = flash ? '#e2e8f0' : def.accent;
+
+      // Custom Image Sprite Override (from Studio Image Editor)
+      const customImgEl = (!state.forceProcedural && def.customImg) ? getCustomSpriteImage(def.customImg) : null;
+      if (customImgEl) {
+        const drawSz = s * 2.35;
+        c.save();
+        if (flash) c.filter = 'brightness(2.2)';
+        c.imageSmoothingEnabled = false;
+        c.drawImage(customImgEl, -drawSz / 2, -drawSz * 0.62, drawSz, drawSz);
+        c.restore();
+      } else if (def.body === '__never__') {
+      }
+      // Draw by body archetype (skipped if customImgEl was rendered)
+      if (!customImgEl) {
+      if (def.body === 'turtle') {
+        // Flippers
+        c.fillStyle = accCol;
+        const fl = Math.sin(phase) * 2.2;
+        c.beginPath(); c.ellipse(-s * 0.5, s * 0.25 + fl * 0.3, s * 0.3, s * 0.16, 0, 0, Math.PI * 2); c.fill();
+        c.beginPath(); c.ellipse(s * 0.45, s * 0.25 - fl * 0.3, s * 0.3, s * 0.16, 0, 0, Math.PI * 2); c.fill();
+        // Head (tucks in slightly if recently hit)
+        const tuck = state.hitFlash > 0 ? 0.55 : 0.92;
+        c.beginPath(); c.arc(s * tuck, 0, s * 0.34, 0, Math.PI * 2); c.fill();
+        // Domed Shell
+        c.fillStyle = mainCol;
+        c.beginPath();
+        c.arc(0, s * 0.15, s * 0.78, Math.PI, 0);
+        c.closePath();
+        c.fill();
+        // Shell ridge
+        c.strokeStyle = '#052e16';
+        c.lineWidth = 1.6;
+        c.stroke();
+        // Team stripe on shell
+        c.fillStyle = teamHex;
+        c.fillRect(-s * 0.22, -s * 0.52, s * 0.44, s * 0.22);
+        // Eye
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * (tuck + 0.12), -s * 0.08, 1.8, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'bird') {
+        // Peacock fan
+        if (def.feat === 'peacock') {
+          c.fillStyle = accCol;
+          for (let i = -2; i <= 2; i++) {
+            c.beginPath();
+            c.ellipse(-s * 0.65, -s * 0.2 + i * 3.5, s * 0.55, s * 0.18, i * 0.28, 0, Math.PI * 2);
+            c.fill();
+          }
+        }
+        // Body
+        c.fillStyle = mainCol;
+        c.beginPath(); c.ellipse(0, 0, s * 0.65, s * 0.45, 0, 0, Math.PI * 2); c.fill();
+        // Bee stripes
+        if (def.feat === 'bee') {
+          c.fillStyle = accCol;
+          c.fillRect(-s * 0.25, -s * 0.4, s * 0.18, s * 0.8);
+          c.fillRect(s * 0.08, -s * 0.4, s * 0.18, s * 0.8);
+        }
+        // Flapping Wing
+        const wingY = Math.sin(phase * 2.2) * s * 0.55;
+        c.fillStyle = accCol;
+        c.beginPath();
+        c.moveTo(-s * 0.15, -s * 0.1);
+        c.quadraticCurveTo(-s * 0.3, -s * 0.7 - wingY, s * 0.25, -s * 0.2 - wingY * 0.5);
+        c.closePath();
+        c.fill();
+        // Head & Beak
+        c.fillStyle = def.feat === 'crest' ? accCol : mainCol;
+        c.beginPath(); c.arc(s * 0.52, -s * 0.28, s * 0.32, 0, Math.PI * 2); c.fill();
+        c.fillStyle = '#f59e0b';
+        c.beginPath();
+        c.moveTo(s * 0.78, -s * 0.34);
+        c.lineTo(s * (def.feat === 'pelican' ? 1.35 : 1.15), -s * 0.22);
+        c.lineTo(s * 0.78, -s * 0.12);
+        c.closePath();
+        c.fill();
+        // Team collar
+        c.fillStyle = teamHex;
+        c.fillRect(s * 0.25, -s * 0.12, s * 0.32, 3);
+        // Eye
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.62, -s * 0.33, 1.8, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'snake') {
+        // Wavy segmented body
+        c.strokeStyle = mainCol;
+        c.lineWidth = s * 0.52;
+        c.lineCap = 'round';
+        c.beginPath();
+        c.moveTo(-s * 0.9, s * 0.2 + Math.sin(phase) * 3);
+        c.quadraticCurveTo(-s * 0.3, -s * 0.35 + Math.cos(phase) * 3, s * 0.35, 0);
+        c.stroke();
+        // Hood or sparks
+        if (def.feat === 'hood') {
+          c.fillStyle = accCol;
+          c.beginPath(); c.ellipse(s * 0.42, -s * 0.22, s * 0.36, s * 0.45, 0.2, 0, Math.PI * 2); c.fill();
+        } else if (def.feat === 'spark') {
+          c.strokeStyle = accCol;
+          c.lineWidth = 1.6;
+          c.beginPath(); c.moveTo(-s * 0.4, -s * 0.3); c.lineTo(0, -s * 0.55); c.lineTo(s * 0.3, -s * 0.25); c.stroke();
+        }
+        // Head
+        c.fillStyle = mainCol;
+        c.beginPath(); c.ellipse(s * 0.55, -s * 0.25, s * 0.34, s * 0.24, 0, 0, Math.PI * 2); c.fill();
+        c.fillStyle = teamHex;
+        c.fillRect(s * 0.15, -s * 0.18, s * 0.28, 3);
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.66, -s * 0.3, 1.8, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'fish') {
+        // Tail fin
+        const wag = Math.sin(phase * 1.8) * 3;
+        c.fillStyle = mainCol;
+        c.beginPath();
+        c.moveTo(-s * 0.6, 0);
+        c.lineTo(-s * 1.15, -s * 0.45 + wag);
+        c.lineTo(-s * 1.15, s * 0.45 + wag);
+        c.closePath();
+        c.fill();
+        // Dorsal fin
+        c.beginPath();
+        c.moveTo(-s * 0.15, -s * 0.32);
+        c.lineTo(s * 0.05, -s * 0.88);
+        c.lineTo(s * 0.28, -s * 0.32);
+        c.closePath();
+        c.fill();
+        // Body
+        c.beginPath(); c.ellipse(0, 0, s * 0.85, s * 0.42, 0, 0, Math.PI * 2); c.fill();
+        // Belly
+        c.fillStyle = accCol;
+        c.beginPath(); c.ellipse(s * 0.08, s * 0.16, s * 0.62, s * 0.18, 0, 0, Math.PI); c.fill();
+        if (def.feat === 'orca') {
+          c.beginPath(); c.ellipse(s * 0.42, -s * 0.12, s * 0.16, s * 0.09, -0.2, 0, Math.PI * 2); c.fill();
+        }
+        // Team fin stripe
+        c.fillStyle = teamHex;
+        c.fillRect(-s * 0.12, -s * 0.42, s * 0.24, 3.5);
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.55, -s * 0.08, 2.0, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'octo') {
+        // Tentacles
+        c.strokeStyle = mainCol;
+        c.lineWidth = 3;
+        c.lineCap = 'round';
+        for (let i = -2; i <= 2; i++) {
+          const tx = i * (s * 0.28);
+          c.beginPath();
+          c.moveTo(tx * 0.6, s * 0.1);
+          c.quadraticCurveTo(tx + Math.sin(phase + i) * 3, s * 0.45, tx * 1.1, s * 0.55);
+          c.stroke();
+        }
+        // Bulbous head
+        c.fillStyle = mainCol;
+        c.beginPath(); c.arc(0, -s * 0.18, s * 0.58, 0, Math.PI * 2); c.fill();
+        c.fillStyle = teamHex;
+        c.fillRect(-s * 0.42, s * 0.04, s * 0.84, 3);
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.22, -s * 0.12, 2.2, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'crab' || def.body === 'spider') {
+        // Legs
+        c.strokeStyle = accCol;
+        c.lineWidth = 2;
+        for (let i = -1; i <= 1; i++) {
+          const swing = Math.sin(phase + i * 1.5) * 2.5;
+          c.beginPath();
+          c.moveTo(i * 4, s * 0.1);
+          c.lineTo(i * 6 + swing, s * 0.52);
+          c.stroke();
+        }
+        // Stinger for scorpion
+        if (def.feat === 'stinger') {
+          c.strokeStyle = mainCol;
+          c.lineWidth = 3;
+          c.beginPath();
+          c.moveTo(-s * 0.55, 0);
+          c.quadraticCurveTo(-s * 0.95, -s * 0.75, -s * 0.25, -s * 0.82);
+          c.stroke();
+        }
+        // Shell / Abdomen
+        c.fillStyle = mainCol;
+        c.beginPath(); c.ellipse(0, 0, s * 0.68, s * 0.46, 0, 0, Math.PI * 2); c.fill();
+        // Claws
+        if (def.feat === 'claws' || def.feat === 'stinger') {
+          c.fillStyle = accCol;
+          c.beginPath(); c.arc(s * 0.75, -s * 0.24, s * 0.26, 0.4, Math.PI * 1.85); c.fill();
+          c.beginPath(); c.arc(s * 0.75, s * 0.22, s * 0.24, 0.4, Math.PI * 1.85); c.fill();
+        }
+        c.fillStyle = teamHex;
+        c.fillRect(-s * 0.3, -s * 0.1, s * 0.6, 3);
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.34, -s * 0.16, 1.8, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'round') {
+        // Spikes for porcupine / hedgehog / pufferfish
+        if (def.feat === 'quills') {
+          c.strokeStyle = accCol;
+          c.lineWidth = 2;
+          for (let a = 0; a < Math.PI * 2; a += Math.PI / 4) {
+            c.beginPath();
+            c.moveTo(Math.cos(a) * s * 0.5, Math.sin(a) * s * 0.5);
+            c.lineTo(Math.cos(a) * s * 0.95, Math.sin(a) * s * 0.95);
+            c.stroke();
+          }
+        }
+        c.fillStyle = mainCol;
+        c.beginPath(); c.arc(0, 0, s * 0.64, 0, Math.PI * 2); c.fill();
+        if (def.feat === 'frog') {
+          c.fillStyle = accCol;
+          c.beginPath(); c.arc(s * 0.28, -s * 0.48, s * 0.22, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(-s * 0.08, -s * 0.48, s * 0.22, 0, Math.PI * 2); c.fill();
+        }
+        c.fillStyle = teamHex;
+        c.fillRect(-s * 0.35, s * 0.15, s * 0.7, 3);
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.32, -s * (def.feat === 'frog' ? 0.48 : 0.12), 2, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'giraffe') {
+        // Legs
+        const lg = Math.sin(phase) * 3;
+        c.strokeStyle = mainCol;
+        c.lineWidth = 2.6;
+        c.beginPath(); c.moveTo(-s * 0.3, s * 0.05); c.lineTo(-s * 0.3 + lg, s * 0.48); c.stroke();
+        c.beginPath(); c.moveTo(s * 0.3, s * 0.05); c.lineTo(s * 0.3 - lg, s * 0.48); c.stroke();
+        // Body
+        c.fillStyle = mainCol;
+        c.beginPath(); c.ellipse(0, 0, s * 0.58, s * 0.36, 0, 0, Math.PI * 2); c.fill();
+        // Long neck
+        c.strokeStyle = mainCol;
+        c.lineWidth = s * 0.26;
+        c.beginPath(); c.moveTo(s * 0.32, -s * 0.1); c.lineTo(s * 0.52, -s * 1.15); c.stroke();
+        // Head
+        c.beginPath(); c.arc(s * 0.58, -s * 1.18, s * 0.24, 0, Math.PI * 2); c.fill();
+        if (def.feat === 'birdneck') {
+          c.fillStyle = '#f59e0b';
+          c.beginPath(); c.moveTo(s * 0.78, -s * 1.22); c.lineTo(s * 1.1, -s * 1.14); c.lineTo(s * 0.78, -s * 1.08); c.closePath(); c.fill();
+        }
+        c.fillStyle = teamHex;
+        c.fillRect(s * 0.24, -s * 0.55, s * 0.34, 3);
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.66, -s * 1.22, 1.8, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'biped' || def.body === 'bug') {
+        const lg = Math.sin(phase) * 3;
+        c.fillStyle = accCol;
+        c.fillRect(-s * 0.32 + lg * 0.3, s * 0.15, s * 0.24, s * 0.34);
+        c.fillRect(s * 0.08 - lg * 0.3, s * 0.15, s * 0.24, s * 0.34);
+        c.fillStyle = mainCol;
+        c.beginPath(); c.ellipse(0, -s * 0.1, s * 0.56, s * 0.52, 0, 0, Math.PI * 2); c.fill();
+        if (def.feat === 'penguin' || def.feat === 'panda') {
+          c.fillStyle = accCol;
+          c.beginPath(); c.ellipse(s * 0.12, -s * 0.05, s * 0.32, s * 0.36, 0, 0, Math.PI * 2); c.fill();
+        }
+        // Head
+        c.fillStyle = mainCol;
+        c.beginPath(); c.arc(s * 0.18, -s * 0.68, s * 0.36, 0, Math.PI * 2); c.fill();
+        if (def.feat === 'scythes') {
+          c.strokeStyle = accCol;
+          c.lineWidth = 2.6;
+          c.beginPath(); c.moveTo(s * 0.3, -s * 0.2); c.lineTo(s * 0.9, -s * 0.55); c.lineTo(s * 1.05, -s * 0.05); c.stroke();
+        }
+        c.fillStyle = teamHex;
+        c.fillRect(-s * 0.35, -s * 0.38, s * 0.7, 3.2);
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.34, -s * 0.72, 2, 0, Math.PI * 2); c.fill();
+      } else if (def.body === 'croc') {
+        // Long low reptile body + tail
+        c.fillStyle = mainCol;
+        c.beginPath();
+        c.moveTo(-s * 1.1, s * 0.12 + Math.sin(phase) * 2.5);
+        c.lineTo(-s * 0.4, -s * 0.24);
+        c.lineTo(s * 0.6, -s * 0.24);
+        c.lineTo(s * 1.05, -s * 0.02);
+        c.lineTo(s * 0.6, s * 0.25);
+        c.lineTo(-s * 0.4, s * 0.25);
+        c.closePath();
+        c.fill();
+        // Scales / back ridge
+        c.fillStyle = accCol;
+        c.fillRect(-s * 0.35, -s * 0.3, s * 0.7, 3.5);
+        // Team collar
+        c.fillStyle = teamHex;
+        c.fillRect(s * 0.3, -s * 0.24, 3.5, s * 0.48);
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.66, -s * 0.14, 1.8, 0, Math.PI * 2); c.fill();
+      } else {
+        // Default Quadruped (Lion, Tiger, Bear, Wolf, Elephant, Rhino, Hippo, Cheetah, Fox, Moose, Boar, Skunk, Badger, Bison)
+        const lg = Math.sin(phase) * 3;
+        c.strokeStyle = accCol;
+        c.lineWidth = Math.max(2.2, s * 0.2);
+        c.lineCap = 'round';
+        c.beginPath(); c.moveTo(-s * 0.42, s * 0.1); c.lineTo(-s * 0.42 + lg, s * 0.48); c.stroke();
+        c.beginPath(); c.moveTo(s * 0.38, s * 0.1); c.lineTo(s * 0.38 - lg, s * 0.48); c.stroke();
+
+        // Tail
+        if (def.feat === 'flufftail' || def.feat === 'skunk') {
+          c.fillStyle = accCol;
+          c.beginPath(); c.ellipse(-s * 0.82, -s * 0.25, s * 0.38, s * 0.22, -0.5, 0, Math.PI * 2); c.fill();
+        }
+
+        // Body
+        c.fillStyle = mainCol;
+        c.beginPath(); c.ellipse(0, 0, s * 0.72, s * 0.44, 0, 0, Math.PI * 2); c.fill();
+
+        // Stripes / spots / skunk stripe
+        if (def.feat === 'stripes') {
+          c.fillStyle = accCol;
+          c.fillRect(-s * 0.3, -s * 0.36, 2.5, s * 0.65);
+          c.fillRect(0, -s * 0.38, 2.5, s * 0.68);
+          c.fillRect(s * 0.25, -s * 0.34, 2.5, s * 0.6);
+        } else if (def.feat === 'spots') {
+          c.fillStyle = accCol;
+          c.beginPath(); c.arc(-s * 0.25, -s * 0.08, 2, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(s * 0.05, s * 0.08, 2, 0, Math.PI * 2); c.fill();
+          c.beginPath(); c.arc(s * 0.22, -s * 0.12, 1.8, 0, Math.PI * 2); c.fill();
+        }
+
+        // Mane for Lion
+        if (def.feat === 'mane') {
+          c.fillStyle = accCol;
+          c.beginPath(); c.arc(s * 0.52, -s * 0.2, s * 0.46, 0, Math.PI * 2); c.fill();
+        }
+
+        // Head
+        c.fillStyle = mainCol;
+        c.beginPath(); c.arc(s * 0.62, -s * 0.22, s * 0.34, 0, Math.PI * 2); c.fill();
+
+        // Special head features
+        if (def.feat === 'trunk') {
+          c.strokeStyle = mainCol;
+          c.lineWidth = s * 0.18;
+          c.beginPath(); c.moveTo(s * 0.85, -s * 0.18); c.quadraticCurveTo(s * 1.25, -s * 0.05, s * 1.15, s * 0.35); c.stroke();
+          c.strokeStyle = accCol;
+          c.lineWidth = 2.4;
+          c.beginPath(); c.moveTo(s * 0.82, -s * 0.06); c.lineTo(s * 1.18, -s * 0.02); c.stroke();
+        } else if (def.feat === 'horn') {
+          c.fillStyle = accCol;
+          c.beginPath(); c.moveTo(s * 0.85, -s * 0.25); c.lineTo(s * 1.25, -s * 0.52); c.lineTo(s * 0.92, -s * 0.12); c.closePath(); c.fill();
+        } else if (def.feat === 'antlers' || def.feat === 'horns') {
+          c.strokeStyle = accCol;
+          c.lineWidth = 2.2;
+          c.beginPath(); c.moveTo(s * 0.55, -s * 0.5); c.lineTo(s * 0.72, -s * 0.92); c.moveTo(s * 0.62, -s * 0.72); c.lineTo(s * 0.9, -s * 0.78); c.stroke();
+        } else if (def.feat === 'tusks') {
+          c.strokeStyle = accCol;
+          c.lineWidth = 2;
+          c.beginPath(); c.moveTo(s * 0.88, -s * 0.12); c.lineTo(s * 1.12, -s * 0.32); c.stroke();
+        }
+
+        // Team collar
+        c.fillStyle = teamHex;
+        c.fillRect(s * 0.28, -s * 0.36, 4, s * 0.58);
+
+        // Eye
+        c.fillStyle = '#0f172a';
+        c.beginPath(); c.arc(s * 0.74, -s * 0.28, 1.9, 0, Math.PI * 2); c.fill();
+      }
+
+      }
+
+      // Status indicators
+      if (state.stunTimer > 0) {
+        c.fillStyle = '#fde047';
+        c.font = 'bold 10px sans-serif';
+        c.textAlign = 'center';
+        c.fillText('★', 0, -s - 4);
+      } else if (state.poisonTimer > 0) {
+        c.fillStyle = '#4ade80';
+        c.beginPath(); c.arc(0, -s * 0.85, 3, 0, Math.PI * 2); c.fill();
+      } else if (state.burnTimer > 0) {
+        c.fillStyle = '#fb923c';
+        c.beginPath(); c.arc(0, -s * 0.85, 3.5, 0, Math.PI * 2); c.fill();
+      } else if (state.slowTimer > 0) {
+        c.strokeStyle = '#38bdf8';
+        c.lineWidth = 1.8;
+        c.beginPath(); c.arc(0, 0, s * 0.85, 0, Math.PI * 2); c.stroke();
+      }
+
+      c.restore();
+    }
+
+    // --- Unit Creation ---
+    function spawnUnit(defId, team, x, y, silent = false) {
+      const def = ANIMAL_MAP[defId];
+      if (!def) return null;
+      const clampedX = Math.max(18, Math.min(cw - 18, x));
+      const clampedY = Math.max(24, Math.min(ch - 20, y));
+      const u = {
+        id: simRand(),
+        def,
+        team,
+        x: clampedX,
+        y: clampedY,
+        vx: 0,
+        vy: 0,
+        hp: def.hp,
+        maxHp: def.hp,
+        facing: team === 'blue' ? 1 : -1,
+        cd: simRand() * 0.35,
+        phase: simRand() * Math.PI * 2,
+        hitFlash: 0,
+        atkSwing: 0,
+        moving: false,
+        poisonTimer: 0,
+        poisonTick: 0,
+        burnTimer: 0,
+        burnTick: 0,
+        slowTimer: 0,
+        stunTimer: 0,
+        buffDmg: 1,
+        buffSpd: 1,
+        auraCd: 0.4
+      };
+      units.push(u);
+      if (!silent) SFX.place();
+      return u;
+    }
+
+    function saveCurrentSetup() {
+      savedSetup = units.map(u => ({
+        defId: u.def.id,
+        team: u.team,
+        nx: u.x / Math.max(1, cw),
+        ny: u.y / Math.max(1, ch)
+      }));
+    }
+
+    function restoreSavedSetup() {
+      units = [];
+      projectiles = [];
+      particles = [];
+      effects = [];
+      savedSetup.forEach(s => {
+        spawnUnit(s.defId, s.team, s.nx * cw, s.ny * ch, true);
+      });
+      battleState = 'setup';
+      document.getElementById('winnerBanner').classList.add('hidden');
+      updateControlsUI();
+    }
+
+    function spawnParticles(x, y, color, count = 6, spd = 85) {
+      for (let i = 0; i < count; i++) {
+        const a = Math.random() * Math.PI * 2;
+        const v = spd * (0.4 + Math.random() * 0.8);
+        particles.push({
+          x, y,
+          vx: Math.cos(a) * v,
+          vy: Math.sin(a) * v,
+          r: 2 + Math.random() * 2.5,
+          color,
+          age: 0,
+          life: 0.28 + Math.random() * 0.24
+        });
+      }
+    }
+
+    function applyDamage(target, amount, attacker, knockback = 0) {
+      if (!target || target.hp <= 0) return;
+
+      // Dodge check (Fox / Gecko)
+      if (target.def.ability === 'dodge' && simRand() < 0.32) {
+        spawnParticles(target.x, target.y - 6, '#e2e8f0', 3, 50);
+        return;
+      }
+
+      let finalDmg = amount;
+      if (target.def.ability === 'shell') finalDmg *= 0.45;
+      else if (target.def.ability === 'armor') finalDmg *= 0.7;
+
+      finalDmg = Math.max(1, Math.round(finalDmg));
+      target.hp -= finalDmg;
+      target.hitFlash = 0.14;
+      SFX.hit();
+
+      // Knockback
+      if (knockback > 0 && attacker) {
+        const dx = target.x - attacker.x;
+        const dy = target.y - attacker.y;
+        const d = Math.hypot(dx, dy) || 1;
+        const resist = Math.max(0.35, 1 - target.def.size / 36);
+        target.vx += (dx / d) * knockback * resist;
+        target.vy += (dy / d) * knockback * resist;
+      }
+
+      // Thorns / Shell reflect on melee
+      if (attacker && attacker.hp > 0 && attacker.def.rng <= 45) {
+        if (target.def.ability === 'shell' || target.def.ability === 'thorns' || target.def.ability === 'quills') {
+          const ref = Math.max(2, Math.round(finalDmg * 0.35));
+          attacker.hp -= ref;
+          attacker.hitFlash = 0.1;
+        }
+      }
+
+      // Shark blood frenzy on kill
+      if (target.hp <= 0) {
+        spawnParticles(target.x, target.y, target.def.color, 9, 110);
+        if (attacker && attacker.hp > 0 && attacker.def.ability === 'frenzy') {
+          attacker.hp = Math.min(attacker.maxHp, attacker.hp + 35);
+          attacker.buffSpd = Math.min(1.8, attacker.buffSpd + 0.15);
+          spawnParticles(attacker.x, attacker.y, '#ef4444', 6, 70);
+        }
+        // Pufferfish spike explosion on KO!
+        if (target.def.ability === 'explode') {
+          SFX.boom();
+          effects.push({ type: 'ring', x: target.x, y: target.y, r: 68, color: '#facc15', age: 0, life: 0.32 });
+          units.forEach(o => {
+            if (o.team !== target.team && o.hp > 0 && Math.hypot(o.x - target.x, o.y - target.y) <= 68) {
+              o.hp -= 38;
+              o.hitFlash = 0.15;
+            }
+          });
+        }
+      }
+    }
+
+    // --- Simulation Step ---
+    function stepSimulation(dt) {
+      simTime += dt;
+
+      // Reset aura buffs each tick
+      for (const u of units) {
+        u.buffDmg = 1;
+        u.buffSpd = 1;
+        if (u.hitFlash > 0) u.hitFlash -= dt;
+        if (u.atkSwing > 0) u.atkSwing = Math.max(0, u.atkSwing - dt * 5);
+        if (u.slowTimer > 0) u.slowTimer -= dt;
+        if (u.stunTimer > 0) u.stunTimer -= dt;
+      }
+
+      // Passive auras & self-regen
+      for (const u of units) {
+        if (u.hp <= 0) continue;
+        if (u.def.ability === 'regen') {
+          u.hp = Math.min(u.maxHp, u.hp + 7 * dt);
+        }
+        if (u.def.ability === 'berserk' && u.hp < u.maxHp * 0.5) {
+          u.buffDmg *= 1.85;
+          u.buffSpd *= 1.65;
+        }
+        if (u.def.ability === 'roar' || u.def.ability === 'haste') {
+          for (const ally of units) {
+            if (ally.team === u.team && ally.hp > 0 && Math.hypot(ally.x - u.x, ally.y - u.y) <= 95) {
+              if (u.def.ability === 'roar') ally.buffDmg = Math.max(ally.buffDmg, 1.25);
+              if (u.def.ability === 'haste') ally.buffSpd = Math.max(ally.buffSpd, 1.3);
+            }
+          }
+        }
+        if (u.def.ability === 'pack') {
+          let packCount = 0;
+          for (const ally of units) {
+            if (ally !== u && ally.team === u.team && ally.def.id === 'wolf' && Math.hypot(ally.x - u.x, ally.y - u.y) <= 80) {
+              packCount++;
+            }
+          }
+          if (packCount > 0) {
+            u.buffDmg *= 1 + Math.min(0.6, packCount * 0.15);
+            u.buffSpd *= 1 + Math.min(0.35, packCount * 0.08);
+          }
+        }
+      }
+
+      // Status DoTs
+      for (const u of units) {
+        if (u.hp <= 0) continue;
+        if (u.poisonTimer > 0) {
+          u.poisonTimer -= dt;
+          u.poisonTick -= dt;
+          if (u.poisonTick <= 0) {
+            u.poisonTick = 0.55;
+            u.hp -= 7;
+            spawnParticles(u.x, u.y - 4, '#4ade80', 2, 35);
+          }
+        }
+        if (u.burnTimer > 0) {
+          u.burnTimer -= dt;
+          u.burnTick -= dt;
+          if (u.burnTick <= 0) {
+            u.burnTick = 0.45;
+            u.hp -= 10;
+            spawnParticles(u.x, u.y - 4, '#fb923c', 2, 45);
+          }
+        }
+      }
+
+      // Movement, separation & combat AI
+      for (let i = 0; i < units.length; i++) {
+        const u = units[i];
+        if (u.hp <= 0) continue;
+
+        // Knockback velocity decay
+        u.x += u.vx * dt;
+        u.y += u.vy * dt;
+        u.vx *= Math.pow(0.05, dt);
+        u.vy *= Math.pow(0.05, dt);
+
+        if (u.stunTimer > 0) {
+          u.moving = false;
+          continue;
+        }
+
+        // Find nearest enemy
+        let best = null, bestD = Infinity;
+        for (let j = 0; j < units.length; j++) {
+          const o = units[j];
+          if (o.team === u.team || o.hp <= 0) continue;
+          const d = Math.hypot(o.x - u.x, o.y - u.y);
+          if (d < bestD) { bestD = d; best = o; }
+        }
+
+        if (best) {
+          const dx = best.x - u.x;
+          const dy = best.y - u.y;
+          u.facing = dx >= 0 ? 1 : -1;
+          const effRange = u.def.rng + best.def.size * 0.65;
+
+          if (bestD > effRange) {
+            u.moving = true;
+            const slowMult = u.slowTimer > 0 ? 0.45 : 1;
+            const spd = u.def.spd * u.buffSpd * slowMult;
+            u.x += (dx / bestD) * spd * dt;
+            u.y += (dy / bestD) * spd * dt;
+            u.phase += dt * (8 + spd * 0.06);
+          } else {
+            u.moving = false;
+            u.phase += dt * 3;
+            u.cd -= dt;
+            if (u.cd <= 0) {
+              u.cd = u.def.cd / u.buffSpd;
+              u.atkSwing = 0.45;
+              performAttack(u, best);
+            }
+          }
+        } else {
+          u.moving = false;
+        }
+
+        // Soft separation from overlapping units
+        for (let j = i + 1; j < units.length; j++) {
+          const o = units[j];
+          if (o.hp <= 0) continue;
+          const sx = u.x - o.x;
+          const sy = u.y - o.y;
+          const d = Math.hypot(sx, sy);
+          const minD = (u.def.size + o.def.size) * 0.72;
+          if (d > 0.01 && d < minD) {
+            const push = (minD - d) * 0.45;
+            const nx = sx / d, ny = sy / d;
+            u.x += nx * push; u.y += ny * push;
+            o.x -= nx * push; o.y -= ny * push;
+          }
+        }
+
+        u.x = Math.max(16, Math.min(cw - 16, u.x));
+        u.y = Math.max(22, Math.min(ch - 18, u.y));
+      }
+
+      // Update projectiles
+      for (let i = projectiles.length - 1; i >= 0; i--) {
+        const p = projectiles[i];
+        p.age += dt;
+        if (p.age >= p.life) {
+          projectiles.splice(i, 1);
+          continue;
+        }
+        p.x += p.vx * dt;
+        p.y += p.vy * dt;
+
+        // Check collision with enemy
+        let hit = null;
+        for (const o of units) {
+          if (o.team === p.team || o.hp <= 0) continue;
+          if (Math.hypot(o.x - p.x, o.y - p.y) <= o.def.size + p.r + 3) {
+            hit = o;
+            break;
+          }
+        }
+        if (hit) {
+          if (p.aoe > 0) {
+            effects.push({ type: 'ring', x: p.x, y: p.y, r: p.aoe, color: p.color, age: 0, life: 0.28 });
+            if (p.kind === 'fireball' || p.kind === 'boulder') SFX.boom();
+            for (const o of units) {
+              if (o.team !== p.team && o.hp > 0 && Math.hypot(o.x - p.x, o.y - p.y) <= p.aoe) {
+                applyDamage(o, p.dmg, p.attacker, p.kb);
+                if (p.effect === 'poison') { o.poisonTimer = 3.2; o.poisonTick = 0.2; }
+                if (p.effect === 'burn')   { o.burnTimer = 2.8; o.burnTick = 0.2; }
+                if (p.effect === 'slow')   { o.slowTimer = Math.max(o.slowTimer, 2.5); }
+                if (p.effect === 'stink')  { o.slowTimer = Math.max(o.slowTimer, 2.4); o.poisonTimer = 2.6; }
+              }
+            }
+          } else {
+            applyDamage(hit, p.dmg, p.attacker, p.kb);
+            if (p.effect === 'poison') { hit.poisonTimer = 3.2; hit.poisonTick = 0.2; }
+            if (p.effect === 'slow')   { hit.slowTimer = Math.max(hit.slowTimer, 2.6); }
+            if (p.effect === 'web')    { hit.slowTimer = Math.max(hit.slowTimer, 3.4); }
+          }
+          spawnParticles(p.x, p.y, p.color, 5, 80);
+          projectiles.splice(i, 1);
+        }
+      }
+
+      // Remove dead units
+      units = units.filter(u => u.hp > 0);
+
+      // Update particles & effects
+      for (let i = particles.length - 1; i >= 0; i--) {
+        const pt = particles[i];
+        pt.age += dt;
+        if (pt.age >= pt.life) { particles.splice(i, 1); continue; }
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+      }
+      for (let i = effects.length - 1; i >= 0; i--) {
+        effects[i].age += dt;
+        if (effects[i].age >= effects[i].life) effects.splice(i, 1);
+      }
+
+      // Check win condition
+      let bCount = 0, rCount = 0;
+      for (const u of units) {
+        if (u.team === 'blue') bCount++;
+        else rCount++;
+      }
+      if (battleState === 'running' && (bCount === 0 || rCount === 0)) {
+        battleState = 'ended';
+        SFX.win();
+        const banner = document.getElementById('winnerBanner');
+        const txt = document.getElementById('winnerText');
+        if (bCount > 0) {
+          if (mp.active) mp.score.blue++;
+          txt.textContent = mp.active
+            ? `Blue Wins! (${mp.score.blue} - ${mp.score.red})`
+            : `Blue Team Wins! (${bCount} left)`;
+          txt.style.color = '#60a5fa';
+          banner.style.borderColor = '#3b82f6';
+        } else if (rCount > 0) {
+          if (mp.active) mp.score.red++;
+          txt.textContent = mp.active
+            ? `Red Wins! (${mp.score.blue} - ${mp.score.red})`
+            : `Red Team Wins! (${rCount} left)`;
+          txt.style.color = '#f87171';
+          banner.style.borderColor = '#ef4444';
+        } else {
+          txt.textContent = 'Double Knockout — Draw!';
+          txt.style.color = '#fde047';
+          banner.style.borderColor = '#f59e0b';
+        }
+        banner.classList.remove('hidden');
+        updateControlsUI();
+      }
+    }
+
+    function launchProjectile(u, target, opts) {
+      SFX.shoot();
+      const dx = target.x - u.x;
+      const dy = target.y - u.y;
+      const d = Math.hypot(dx, dy) || 1;
+      const spd = opts.spd || 240;
+      projectiles.push({
+        x: u.x,
+        y: u.y - 4,
+        vx: (dx / d) * spd,
+        vy: (dy / d) * spd,
+        r: opts.r || 4,
+        color: opts.color || '#f8fafc',
+        dmg: opts.dmg,
+        aoe: opts.aoe || 0,
+        kb: opts.kb || 0,
+        effect: opts.effect || null,
+        kind: opts.kind || 'dot',
+        team: u.team,
+        attacker: u,
+        age: 0,
+        life: 1.4
+      });
+    }
+
+    function performAttack(u, target) {
+      const ab = u.def.ability;
+      let dmg = u.def.dmg * u.buffDmg;
+
+      // Ranged abilities
+      if (ab === 'boulder') return launchProjectile(u, target, { dmg, spd: 210, r: 6.5, color: '#94a3b8', aoe: 44, kb: 160, kind: 'boulder' });
+      if (ab === 'quills') return launchProjectile(u, target, { dmg, spd: 290, r: 3.5, color: '#fef08a' });
+      if (ab === 'stink') return launchProjectile(u, target, { dmg, spd: 185, r: 6, color: '#4ade80', aoe: 54, effect: 'stink' });
+      if (ab === 'feather') return launchProjectile(u, target, { dmg: dmg * (simRand() < 0.25 ? 1.8 : 1), spd: 320, r: 3.5, color: '#fde68a' });
+      if (ab === 'snowball') return launchProjectile(u, target, { dmg, spd: 250, r: 5, color: '#e0f2fe', aoe: 34, effect: 'slow' });
+      if (ab === 'fish') return launchProjectile(u, target, { dmg, spd: 230, r: 5.5, color: '#38bdf8', aoe: 36, kb: 90 });
+      if (ab === 'venomspit') return launchProjectile(u, target, { dmg, spd: 270, r: 4.5, color: '#a3e635', effect: 'poison' });
+      if (ab === 'fireball') return launchProjectile(u, target, { dmg, spd: 250, r: 6, color: '#fb923c', aoe: 46, effect: 'burn', kind: 'fireball' });
+      if (ab === 'ink') return launchProjectile(u, target, { dmg, spd: 210, r: 6, color: '#334155', aoe: 56, effect: 'slow' });
+      if (ab === 'web') return launchProjectile(u, target, { dmg, spd: 245, r: 5.5, color: '#f8fafc', aoe: 36, effect: 'web' });
+
+      // Special instant effects
+      if (ab === 'tongue') {
+        effects.push({ type: 'line', x1: u.x, y1: u.y - 3, x2: target.x, y2: target.y - 3, color: '#f472b6', w: 3, age: 0, life: 0.16 });
+        applyDamage(target, dmg, u, 0);
+        // Pull enemy slightly closer
+        const dx = u.x - target.x, dy = u.y - target.y;
+        const d = Math.hypot(dx, dy) || 1;
+        target.vx += (dx / d) * 90;
+        target.vy += (dy / d) * 90;
+        return;
+      }
+
+      if (ab === 'chain') {
+        SFX.zap();
+        let cur = target;
+        const hitSet = new Set([cur]);
+        effects.push({ type: 'line', x1: u.x, y1: u.y - 4, x2: cur.x, y2: cur.y - 4, color: '#38bdf8', w: 2.6, age: 0, life: 0.18 });
+        applyDamage(cur, dmg, u, 0);
+        for (let b = 0; b < 2; b++) {
+          let nxt = null, bd = 85;
+          for (const o of units) {
+            if (o.team === u.team || o.hp <= 0 || hitSet.has(o)) continue;
+            const d = Math.hypot(o.x - cur.x, o.y - cur.y);
+            if (d < bd) { bd = d; nxt = o; }
+          }
+          if (!nxt) break;
+          hitSet.add(nxt);
+          effects.push({ type: 'line', x1: cur.x, y1: cur.y - 4, x2: nxt.x, y2: nxt.y - 4, color: '#fde047', w: 2.2, age: 0, life: 0.18 });
+          applyDamage(nxt, dmg * 0.78, u, 0);
+          cur = nxt;
+        }
+        return;
+      }
+
+      if (ab === 'dazzle') {
+        effects.push({ type: 'ring', x: u.x, y: u.y, r: 95, color: '#2dd4bf', age: 0, life: 0.3 });
+        for (const o of units) {
+          if (o.team !== u.team && o.hp > 0 && Math.hypot(o.x - u.x, o.y - u.y) <= 95) {
+            applyDamage(o, dmg, u, 40);
+            o.stunTimer = Math.max(o.stunTimer, 1.15);
+          }
+        }
+        return;
+      }
+
+      if (ab === 'stomp') {
+        SFX.boom();
+        effects.push({ type: 'ring', x: u.x, y: u.y, r: 56, color: u.def.accent, age: 0, life: 0.28 });
+        for (const o of units) {
+          if (o.team !== u.team && o.hp > 0 && Math.hypot(o.x - u.x, o.y - u.y) <= 56) {
+            applyDamage(o, dmg, u, 175);
+          }
+        }
+        return;
+      }
+
+      if (ab === 'cleave') {
+        for (const o of units) {
+          if (o.team !== u.team && o.hp > 0 && Math.hypot(o.x - u.x, o.y - u.y) <= u.def.rng + 26) {
+            applyDamage(o, dmg, u, 110);
+          }
+        }
+        return;
+      }
+
+      if (ab === 'kamikaze') {
+        applyDamage(target, dmg * 1.6, u, 80);
+        spawnParticles(u.x, u.y, '#facc15', 7, 100);
+        u.hp = 0;
+        return;
+      }
+
+      // Standard / Enhanced Melee
+      let kb = 25;
+      if (ab === 'kick' || ab === 'charge') kb = 210;
+      if ((ab === 'pounce' || ab === 'swoop') && simRand() < 0.32) {
+        dmg *= 1.85;
+        spawnParticles(target.x, target.y - 6, '#fde047', 4, 70);
+      }
+      applyDamage(target, dmg, u, kb);
+      if (ab === 'poison' || ab === 'bleed') {
+        target.poisonTimer = 3.0;
+        target.poisonTick = 0.25;
+      }
+    }
+
+    // --- Render Battlefield ---
+    function renderArena() {
+      ctx.save();
+      ctx.fillStyle = '#0d1912';
+      ctx.fillRect(0, 0, canvasCssW, canvasCssH);
+      ctx.translate(viewOx, viewOy);
+      ctx.scale(viewScale, viewScale);
+
+      // Grassy battlefield background (1000x600 logical arena)
+      ctx.fillStyle = '#182b20';
+      ctx.fillRect(0, 0, cw, ch);
+      ctx.strokeStyle = 'rgba(56, 189, 248, 0.25)';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(0, 0, cw, ch);
+
+      // Subtle grid
+      ctx.strokeStyle = 'rgba(255, 255, 255, 0.04)';
+      ctx.lineWidth = 1;
+      for (let x = 0; x < cw; x += 36) {
+        ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, ch); ctx.stroke();
+      }
+      for (let y = 0; y < ch; y += 36) {
+        ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(cw, y); ctx.stroke();
+      }
+
+      // Team zones tint during setup
+      if (battleState === 'setup') {
+        ctx.fillStyle = 'rgba(59, 130, 246, 0.06)';
+        ctx.fillRect(0, 0, cw / 2, ch);
+        ctx.fillStyle = 'rgba(239, 68, 68, 0.06)';
+        ctx.fillRect(cw / 2, 0, cw / 2, ch);
+
+        ctx.setLineDash([8, 8]);
+        ctx.strokeStyle = 'rgba(148, 163, 184, 0.38)';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(cw / 2, 0);
+        ctx.lineTo(cw / 2, ch);
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Ground effects (rings)
+      for (const fx of effects) {
+        const t = fx.age / fx.life;
+        if (fx.type === 'ring') {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - t);
+          ctx.strokeStyle = fx.color;
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.arc(fx.x, fx.y, fx.r * (0.25 + 0.75 * t), 0, Math.PI * 2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Sort units by Y for clean 2.5D depth
+      units.sort((a, b) => a.y - b.y);
+      for (const u of units) {
+        ctx.save();
+        ctx.translate(u.x, u.y);
+        drawAnimalSprite(ctx, u.def, u.team, u.phase, 1, u);
+
+        // Mini HP bar when damaged
+        if (u.hp < u.maxHp) {
+          const bw = Math.max(18, u.def.size * 1.45);
+          const by = -u.def.size - (u.def.flying ? 16 : 9);
+          ctx.fillStyle = 'rgba(15, 23, 42, 0.85)';
+          ctx.fillRect(-bw / 2, by, bw, 4);
+          const ratio = Math.max(0, u.hp / u.maxHp);
+          ctx.fillStyle = ratio > 0.5 ? '#22c55e' : (ratio > 0.25 ? '#f59e0b' : '#ef4444');
+          ctx.fillRect(-bw / 2, by, bw * ratio, 4);
+        }
+        ctx.restore();
+      }
+
+      // Line effects (tongues, lightning)
+      for (const fx of effects) {
+        if (fx.type === 'line') {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, 1 - fx.age / fx.life);
+          ctx.strokeStyle = fx.color;
+          ctx.lineWidth = fx.w || 2.5;
+          ctx.beginPath();
+          ctx.moveTo(fx.x1, fx.y1);
+          ctx.lineTo(fx.x2, fx.y2);
+          ctx.stroke();
+          ctx.restore();
+        }
+      }
+
+      // Projectiles
+      for (const p of projectiles) {
+        ctx.fillStyle = p.color;
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+
+      // Particles
+      for (const pt of particles) {
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, 1 - pt.age / pt.life);
+        ctx.fillStyle = pt.color;
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, pt.r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // Online 2P Fog of War over opponent's half during secret drafting
+      if (mp.active && battleState === 'setup') {
+        const oppIsRight = mp.role === 'blue';
+        const fx = oppIsRight ? cw / 2 : 0;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.72)';
+        ctx.fillRect(fx, 0, cw / 2, ch);
+        ctx.fillStyle = '#cbd5e1';
+        ctx.font = '800 20px sans-serif';
+        ctx.textAlign = 'center';
+        const oppLabel = oppIsRight ? 'Red (Guest)' : 'Blue (Host)';
+        const oppStatus = !mp.connected
+          ? 'Waiting for Player 2...'
+          : (mp.peerReady ? `${oppLabel} is READY! (${mp.peerCount} units)` : `${oppLabel} is drafting... (${mp.peerCount} units)`);
+        ctx.fillText(oppStatus, fx + cw / 4, ch / 2 - 6);
+        ctx.fillStyle = '#94a3b8';
+        ctx.font = '600 13px sans-serif';
+        ctx.fillText('Armies reveal when both players click READY!', fx + cw / 4, ch / 2 + 18);
+      }
+
+      ctx.restore();
+      updateHUDCounts();
+    }
+
+    function updateHUDCounts() {
+      let b = 0, r = 0, bHp = 0, rHp = 0;
+      for (const u of units) {
+        if (u.team === 'blue') { b++; bHp += Math.max(0, u.hp); }
+        else { r++; rHp += Math.max(0, u.hp); }
+      }
+      if (mp.active && battleState === 'setup') {
+        const mySpent = getTeamSpent(mp.role);
+        const budgetTag = mp.budget > 0 ? ` • ${mySpent}/${mp.budget}pt` : '';
+        if (mp.role === 'blue') {
+          document.getElementById('blueCount').textContent = `Blue: ${b}${budgetTag}`;
+          document.getElementById('redCount').textContent = `Red: ${mp.peerCount}${mp.peerReady ? ' ✓' : ''}`;
+        } else {
+          document.getElementById('blueCount').textContent = `Blue: ${mp.peerCount}${mp.peerReady ? ' ✓' : ''}`;
+          document.getElementById('redCount').textContent = `Red: ${r}${budgetTag}`;
+        }
+      } else {
+        document.getElementById('blueCount').textContent = `Blue: ${b}`;
+        document.getElementById('redCount').textContent = `Red: ${r}`;
+      }
+      const tot = bHp + rHp;
+      const pct = tot > 0 ? (bHp / tot) * 100 : 50;
+      document.getElementById('tugFill').style.width = `${pct.toFixed(1)}%`;
+    }
+
+    // --- Drawing / Painting Units onto Canvas ---
+    let isDrawing = false;
+    let lastDrawX = -999, lastDrawY = -999;
+
+    function getTeamSpent(team) {
+      let sum = 0;
+      for (const u of units) {
+        if (u.team === team) sum += getAnimalCost(u.def);
+      }
+      return sum;
+    }
+
+    function placeBrushAt(x, y) {
+      if (battleState === 'ended') return;
+      if (mp.active && (battleState !== 'setup' || mp.myReady)) return;
+      const def = ANIMAL_MAP[selectedAnimalId];
+      if (!def) return;
+
+      const team = mp.active ? mp.role : selectedTeam;
+      let px = x, py = y;
+      if (mp.active) {
+        if (team === 'blue') px = Math.min(cw / 2 - 20, Math.max(18, px));
+        else px = Math.max(cw / 2 + 20, Math.min(cw - 18, px));
+      }
+
+      const count = brushMode === 'swarm' ? 4 : 1;
+      let placedAny = false;
+      for (let i = 0; i < count; i++) {
+        if (mp.active && mp.budget > 0 && getTeamSpent(team) + getAnimalCost(def) > mp.budget) {
+          break;
+        }
+        const ox = count > 1 ? (Math.random() - 0.5) * 32 : 0;
+        const oy = count > 1 ? (Math.random() - 0.5) * 32 : 0;
+        let ux = px + ox;
+        if (mp.active) {
+          ux = team === 'blue' ? Math.min(cw / 2 - 20, Math.max(18, ux)) : Math.max(cw / 2 + 20, Math.min(cw - 18, ux));
+        }
+        spawnUnit(selectedAnimalId, team, ux, py + oy, i > 0);
+        placedAny = true;
+        if (!mp.active && mirrorMode) {
+          const otherTeam = team === 'blue' ? 'red' : 'blue';
+          spawnUnit(selectedAnimalId, otherTeam, cw - ux, py + oy, true);
+        }
+      }
+      if (mp.active && placedAny) mpBroadcastDraftCount();
+    }
+
+    function getCanvasPos(e) {
+      const r = canvas.getBoundingClientRect();
+      return {
+        x: (e.clientX - r.left - viewOx) / viewScale,
+        y: (e.clientY - r.top - viewOy) / viewScale
+      };
+    }
+
+    canvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      canvas.setPointerCapture(e.pointerId);
+      const { x, y } = getCanvasPos(e);
+      if (battleState === 'setup') {
+        // Quick convenience: right-click or drawing on opposite half? Keep explicit team buttons,
+        // but if user taps left/right in setup with default, let them draw freely on their chosen team.
+      }
+      isDrawing = true;
+      lastDrawX = x;
+      lastDrawY = y;
+      placeBrushAt(x, y);
+    });
+
+    canvas.addEventListener('pointermove', (e) => {
+      if (!isDrawing || brushMode === 'single') return;
+      const { x, y } = getCanvasPos(e);
+      const spacing = brushMode === 'swarm' ? 28 : Math.max(22, (ANIMAL_MAP[selectedAnimalId]?.size || 14) * 1.9);
+      if (Math.hypot(x - lastDrawX, y - lastDrawY) >= spacing) {
+        lastDrawX = x;
+        lastDrawY = y;
+        placeBrushAt(x, y);
+      }
+    });
+
+    function stopDrawing() { isDrawing = false; }
+    canvas.addEventListener('pointerup', stopDrawing);
+    canvas.addEventListener('pointercancel', stopDrawing);
+
+    // --- UI Builders ---
+    function renderCategories() {
+      const row = document.getElementById('catRow');
+      row.innerHTML = '';
+      CATEGORIES.forEach(cat => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'cat-btn' + (cat === activeCat ? ' active' : '');
+        const count = cat === 'All' ? ANIMALS.length : ANIMALS.filter(a => a.cat === cat).length;
+        btn.textContent = `${cat} (${count})`;
+        btn.addEventListener('click', () => {
+          activeCat = cat;
+          renderCategories();
+          renderRoster();
+        });
+        row.appendChild(btn);
+      });
+    }
+
+    function updateSelectedInfo() {
+      const d = ANIMAL_MAP[selectedAnimalId];
+      if (!d) return;
+      document.getElementById('selName').textContent = d.name;
+      document.getElementById('selStats').textContent = `${getAnimalCost(d)}pt • HP ${d.hp} • DMG ${d.dmg} • SPD ${d.spd}${d.rng > 50 ? ' • Ranged' : ''}${d.flying ? ' • Flying' : ''}`;
+      document.getElementById('selAbility').textContent = d.desc;
+    }
+
+    function renderRoster() {
+      const grid = document.getElementById('rosterGrid');
+      grid.innerHTML = '';
+      const q = searchQuery.trim().toLowerCase();
+      const filtered = ANIMALS.filter(a => {
+        if (activeCat !== 'All' && a.cat !== activeCat) return false;
+        if (q && !a.name.toLowerCase().includes(q) && !a.desc.toLowerCase().includes(q)) return false;
+        return true;
+      });
+
+      filtered.forEach(a => {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'animal-card' + (a.id === selectedAnimalId ? ' selected' : '');
+
+        const icon = document.createElement('canvas');
+        icon.width = 44;
+        icon.height = 44;
+        icon.className = 'animal-icon';
+        const ictx = icon.getContext('2d');
+        ictx.save();
+        ictx.translate(22, 26);
+        const sc = Math.min(1.05, 13 / a.size);
+        drawAnimalSprite(ictx, a, selectedTeam, 0, sc, { facing: 1 });
+        ictx.restore();
+
+        const meta = document.createElement('div');
+        meta.className = 'animal-meta';
+        meta.innerHTML = `<div class="animal-name">${a.name}</div><div class="animal-tag">${getAnimalCost(a)}pt • ${a.ability}</div>`;
+
+        card.appendChild(icon);
+        card.appendChild(meta);
+        card.addEventListener('click', () => {
+          selectedAnimalId = a.id;
+          renderRoster();
+          updateSelectedInfo();
+        });
+        grid.appendChild(card);
+      });
+    }
+
+    function updateControlsUI() {
+      const fightBtn = document.getElementById('fightBtn');
+      const onlineBtn = document.getElementById('onlineBtn');
+      const p2Pill = document.getElementById('p2StatusPill');
+      const p2Dot = document.getElementById('p2Dot');
+      const p2Text = document.getElementById('p2PillText');
+
+      if (mp.active) {
+        onlineBtn.textContent = `2P: ${mp.code}`;
+        onlineBtn.classList.toggle('connected', mp.connected);
+        p2Pill.classList.remove('hidden');
+        p2Dot.classList.toggle('live', mp.connected);
+        p2Text.textContent = `${mp.role === 'blue' ? 'Blue' : 'Red'} • ${mp.score.blue}-${mp.score.red}`;
+
+        document.getElementById('teamBlueBtn').disabled = mp.role !== 'blue';
+        document.getElementById('teamRedBtn').disabled = mp.role !== 'red';
+        document.getElementById('mirrorBtn').disabled = true;
+        document.getElementById('randomBtn').disabled = battleState !== 'setup' || mp.myReady;
+
+        if (battleState === 'setup') {
+          if (!mp.connected) {
+            fightBtn.textContent = 'WAITING P2...';
+            fightBtn.disabled = true;
+            fightBtn.classList.remove('running');
+          } else if (mp.myReady) {
+            fightBtn.textContent = 'READY ✓';
+            fightBtn.disabled = false;
+            fightBtn.classList.add('running');
+          } else {
+            fightBtn.textContent = 'READY!';
+            fightBtn.disabled = false;
+            fightBtn.classList.remove('running');
+          }
+        } else if (battleState === 'running') {
+          fightBtn.textContent = 'BATTLING...';
+          fightBtn.disabled = true;
+          fightBtn.classList.add('running');
+        } else {
+          fightBtn.textContent = 'NEXT ROUND';
+          fightBtn.disabled = false;
+          fightBtn.classList.remove('running');
+        }
+        document.getElementById('resetBtn').disabled = battleState === 'running';
+        return;
+      }
+
+      onlineBtn.textContent = 'Online 2P';
+      onlineBtn.classList.remove('connected');
+      p2Pill.classList.add('hidden');
+      document.getElementById('teamBlueBtn').disabled = false;
+      document.getElementById('teamRedBtn').disabled = false;
+      document.getElementById('mirrorBtn').disabled = false;
+      document.getElementById('randomBtn').disabled = false;
+      fightBtn.disabled = false;
+
+      if (battleState === 'running') {
+        fightBtn.textContent = 'PAUSE';
+        fightBtn.classList.add('running');
+      } else if (battleState === 'paused') {
+        fightBtn.textContent = 'RESUME';
+        fightBtn.classList.remove('running');
+      } else {
+        fightBtn.textContent = 'FIGHT!';
+        fightBtn.classList.remove('running');
+      }
+      document.getElementById('resetBtn').disabled = savedSetup.length === 0;
+    }
+
+    function spawnRandomBattle() {
+      units = [];
+      projectiles = [];
+      particles = [];
+      effects = [];
+      battleState = 'setup';
+      document.getElementById('winnerBanner').classList.add('hidden');
+
+      const pickN = () => ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+      for (let t = 0; t < 2; t++) {
+        const team = t === 0 ? 'blue' : 'red';
+        const groups = 3 + Math.floor(Math.random() * 2);
+        for (let g = 0; g < groups; g++) {
+          const animal = pickN();
+          const count = Math.max(2, Math.round(140 / Math.max(35, animal.hp) * 4));
+          const cx = team === 'blue' ? cw * (0.14 + Math.random() * 0.28) : cw * (0.58 + Math.random() * 0.28);
+          const cy = ch * (0.16 + Math.random() * 0.68);
+          for (let k = 0; k < count; k++) {
+            spawnUnit(animal.id, team, cx + (Math.random() - 0.5) * 70, cy + (Math.random() - 0.5) * 70, true);
+          }
+        }
+      }
+      saveCurrentSetup();
+      updateControlsUI();
+      SFX.start();
+    }
+
+    // --- Wire Buttons ---
+    document.getElementById('fightBtn').addEventListener('click', () => {
+      if (mp.active) {
+        if (battleState === 'setup') {
+          mpToggleReady();
+        } else if (battleState === 'ended') {
+          mpTriggerNextRound(true);
+        }
+        return;
+      }
+      if (battleState === 'setup') {
+        const hasB = units.some(u => u.team === 'blue');
+        const hasR = units.some(u => u.team === 'red');
+        if (!hasB || !hasR) {
+          spawnRandomBattle();
+        }
+        resetLocalRandom();
+        saveCurrentSetup();
+        battleState = 'running';
+        SFX.start();
+      } else if (battleState === 'running') {
+        battleState = 'paused';
+      } else if (battleState === 'paused') {
+        battleState = 'running';
+      } else if (battleState === 'ended') {
+        restoreSavedSetup();
+        resetLocalRandom();
+        battleState = 'running';
+        SFX.start();
+      }
+      updateControlsUI();
+    });
+
+    document.getElementById('speedBtn').addEventListener('click', (e) => {
+      gameSpeed = gameSpeed === 1 ? 2 : (gameSpeed === 2 ? 3 : 1);
+      e.target.textContent = `${gameSpeed}x`;
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      if (mp.active) mpTriggerNextRound(true);
+      else restoreSavedSetup();
+    });
+    document.getElementById('bannerRematchBtn').addEventListener('click', () => {
+      if (mp.active) mpTriggerNextRound(true);
+      else restoreSavedSetup();
+    });
+    document.getElementById('randomBtn').addEventListener('click', () => {
+      if (mp.active) mpSpawnRandomMySide();
+      else spawnRandomBattle();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', () => {
+      if (mp.active) {
+        if (battleState !== 'setup' || mp.myReady) return;
+        units = units.filter(u => u.team !== mp.role);
+        mpBroadcastDraftCount();
+        updateControlsUI();
+        return;
+      }
+      units = [];
+      projectiles = [];
+      particles = [];
+      effects = [];
+      battleState = 'setup';
+      document.getElementById('winnerBanner').classList.add('hidden');
+      updateControlsUI();
+    });
+
+    document.getElementById('sfxBtn').addEventListener('click', (e) => {
+      SFX.enabled = !SFX.enabled;
+      e.target.textContent = SFX.enabled ? 'SFX: ON' : 'SFX: OFF';
+    });
+
+    document.getElementById('teamBlueBtn').addEventListener('click', () => {
+      selectedTeam = 'blue';
+      document.getElementById('teamBlueBtn').classList.add('active');
+      document.getElementById('teamRedBtn').classList.remove('active');
+      renderRoster();
+    });
+
+    document.getElementById('teamRedBtn').addEventListener('click', () => {
+      selectedTeam = 'red';
+      document.getElementById('teamRedBtn').classList.add('active');
+      document.getElementById('teamBlueBtn').classList.remove('active');
+      renderRoster();
+    });
+
+    document.getElementById('brushBtn').addEventListener('click', (e) => {
+      brushMode = brushMode === 'draw' ? 'swarm' : (brushMode === 'swarm' ? 'single' : 'draw');
+      e.target.textContent = `Brush: ${brushMode[0].toUpperCase() + brushMode.slice(1)}`;
+    });
+
+    document.getElementById('mirrorBtn').addEventListener('click', (e) => {
+      mirrorMode = !mirrorMode;
+      e.target.textContent = mirrorMode ? 'Mirror: ON' : 'Mirror: OFF';
+      e.target.classList.toggle('active', mirrorMode);
+    });
+
+    document.getElementById('searchInput').addEventListener('input', (e) => {
+      searchQuery = e.target.value;
+      renderRoster();
+    });
+
+    // --- Resize & Main Loop (Fixed 1000x600 Logical Arena + Fixed 60Hz Step) ---
+    function resizeCanvas() {
+      const wrap = canvas.parentElement;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      canvasCssW = wrap.clientWidth;
+      canvasCssH = wrap.clientHeight;
+      cw = ARENA_W;
+      ch = ARENA_H;
+      viewScale = Math.min(canvasCssW / ARENA_W, canvasCssH / ARENA_H);
+      viewOx = (canvasCssW - ARENA_W * viewScale) / 2;
+      viewOy = (canvasCssH - ARENA_H * viewScale) / 2;
+      canvas.width = Math.floor(canvasCssW * dpr);
+      canvas.height = Math.floor(canvasCssH * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resizeCanvas);
+
+    const FIXED_DT = 1 / 60;
+    let simAccum = 0;
+    let lastTs = performance.now();
+    function loop(ts) {
+      requestAnimationFrame(loop);
+      const rawDt = Math.min((ts - lastTs) / 1000, 0.05);
+      lastTs = ts;
+
+      if (battleState === 'running') {
+        simAccum += rawDt * gameSpeed;
+        let safety = 0;
+        while (simAccum >= FIXED_DT && safety < 12) {
+          stepSimulation(FIXED_DT);
+          simAccum -= FIXED_DT;
+          safety++;
+          if (battleState !== 'running') { simAccum = 0; break; }
+        }
+      } else {
+        simAccum = 0;
+        for (const u of units) u.phase += rawDt * 2.2;
+      }
+
+      renderArena();
+      renderStudioPreview(rawDt);
+    }
+
+    // --- Animal Studio & Code Retrofit Engine ---
+    const ABILITY_LIST = [
+      ['roar', 'roar — Aura +25% Ally DMG'],
+      ['haste', 'haste — Aura +30% Ally Speed'],
+      ['pounce', 'pounce — 32% Crit Melee'],
+      ['swoop', 'swoop — Flying 32% Crit'],
+      ['cleave', 'cleave — Multi-Target Sweep'],
+      ['stomp', 'stomp — Heavy AoE Shockwave'],
+      ['charge', 'charge — High-Knockback Charge'],
+      ['kick', 'kick — Long-Distance Knockback'],
+      ['chomp', 'chomp — Heavy Bite'],
+      ['pack', 'pack — Stronger Near Same Kind'],
+      ['berserk', 'berserk — 2x Power Below 50% HP'],
+      ['regen', 'regen — Continuous Self-Heal'],
+      ['frenzy', 'frenzy — Heal & Speed Up on Kill'],
+      ['dodge', 'dodge — 32% Dodge Chance'],
+      ['shell', 'shell — 55% Armor & Melee Reflect'],
+      ['armor', 'armor — 30% Damage Reduction'],
+      ['thorns', 'thorns — Reflects Melee Damage'],
+      ['poison', 'poison — Melee Poison DoT'],
+      ['bleed', 'bleed — Melee Bleed DoT'],
+      ['explode', 'explode — Spike Burst on KO'],
+      ['kamikaze', 'kamikaze — Massive Suicide Burst'],
+      ['rapid', 'rapid — Blistering Fast Strikes'],
+      ['sprint', 'sprint — High Speed Sprinter'],
+      ['reach', 'reach — Long Melee Reach'],
+      ['boulder', 'boulder — Ranged AoE Boulder'],
+      ['fireball', 'fireball — Ranged Burn Explosion'],
+      ['quills', 'quills — Ranged Quills + Reflect'],
+      ['feather', 'feather — Ranged Crit Darts'],
+      ['venomspit', 'venomspit — Ranged Poison Spit'],
+      ['snowball', 'snowball — Ranged Slow AoE'],
+      ['stink', 'stink — Ranged Slow + Poison Cloud'],
+      ['ink', 'ink — Ranged Slow Ink Cloud'],
+      ['web', 'web — Ranged Heavy Slow Web'],
+      ['fish', 'fish — Ranged Knockback Splash'],
+      ['tongue', 'tongue — Instant Whip & Pull'],
+      ['chain', 'chain — 3-Target Chain Lightning'],
+      ['dazzle', 'dazzle — AoE Stun Flash']
+    ];
+
+    const studioBackdrop = document.getElementById('studioBackdrop');
+    const studioAnimalSelect = document.getElementById('studioAnimalSelect');
+    const studioPreviewCanvas = document.getElementById('studioPreviewCanvas');
+    const sctx = studioPreviewCanvas.getContext('2d');
+    const studioCodeOut = document.getElementById('studioCodeOut');
+    const studioToast = document.getElementById('studioToast');
+
+    let studioOpen = false;
+    let studioAnimalId = selectedAnimalId;
+    let studioAnimMode = 'walk';
+    let studioPreviewTeam = 'blue';
+    let studioPhase = 0;
+
+    // Populate ability dropdown
+    const stAbilityEl = document.getElementById('stAbility');
+    ABILITY_LIST.forEach(([val, label]) => {
+      const opt = document.createElement('option');
+      opt.value = val;
+      opt.textContent = label;
+      stAbilityEl.appendChild(opt);
+    });
+
+    function formatAnimalLine(a) {
+      const esc = s => String(s).replace(/\\/g, '\\\\').replace(/'/g, "\\'");
+      const parts = [
+        `id: '${esc(a.id)}'`,
+        `name: '${esc(a.name)}'`,
+        `cat: '${esc(a.cat)}'`,
+        `hp: ${Math.round(a.hp)}`,
+        `dmg: ${Math.round(a.dmg)}`,
+        `spd: ${Math.round(a.spd)}`,
+        `rng: ${Math.round(a.rng)}`,
+        `cd: ${Number(a.cd.toFixed(2))}`,
+        `size: ${Math.round(a.size)}`,
+        `color: '${esc(a.color)}'`,
+        `accent: '${esc(a.accent)}'`,
+        `body: '${esc(a.body)}'`,
+        `feat: '${esc(a.feat || 'none')}'`,
+        `ability: '${esc(a.ability)}'`
+      ];
+      if (a.flying) parts.push('flying: true');
+      if (a.customImg) parts.push(`customImg: '${esc(a.customImg)}'`);
+      parts.push(`desc: '${esc(a.desc || '')}'`);
+      return `      { ${parts.join(', ')} }`;
+    }
+
+    function generateAnimalsCodeBlock() {
+      const lines = ANIMALS.map(formatAnimalLine);
+      return `    const ANIMALS = [\n${lines.join(',\n')}\n    ];`;
+    }
+
+    function refreshStudioSelect() {
+      studioAnimalSelect.innerHTML = '';
+      ANIMALS.forEach((a, i) => {
+        const opt = document.createElement('option');
+        opt.value = a.id;
+        opt.textContent = `${i + 1}. ${a.name} (${a.cat})`;
+        if (a.id === studioAnimalId) opt.selected = true;
+        studioAnimalSelect.appendChild(opt);
+      });
+    }
+
+    function populateStudioFields() {
+      const a = ANIMAL_MAP[studioAnimalId] || ANIMALS[0];
+      if (!a) return;
+      studioAnimalId = a.id;
+      document.getElementById('stName').value = a.name;
+      document.getElementById('stCat').value = a.cat;
+      document.getElementById('stBody').value = a.body;
+      const featSel = document.getElementById('stFeat');
+      if (!Array.from(featSel.options).some(o => o.value === a.feat)) {
+        const opt = document.createElement('option');
+        opt.value = a.feat || 'none';
+        opt.textContent = a.feat || 'none';
+        featSel.appendChild(opt);
+      }
+      featSel.value = a.feat || 'none';
+
+      document.getElementById('stColor').value = a.color;
+      document.getElementById('stColorVal').textContent = a.color;
+      document.getElementById('stAccent').value = a.accent;
+      document.getElementById('stAccentVal').textContent = a.accent;
+
+      document.getElementById('stHp').value = a.hp;
+      document.getElementById('stHpVal').textContent = a.hp;
+      document.getElementById('stDmg').value = a.dmg;
+      document.getElementById('stDmgVal').textContent = a.dmg;
+      document.getElementById('stSpd').value = a.spd;
+      document.getElementById('stSpdVal').textContent = a.spd;
+      document.getElementById('stRng').value = a.rng;
+      document.getElementById('stRngVal').textContent = a.rng;
+      document.getElementById('stCd').value = a.cd;
+      document.getElementById('stCdVal').textContent = Number(a.cd).toFixed(2);
+      document.getElementById('stSize').value = a.size;
+      document.getElementById('stSizeVal').textContent = a.size;
+
+      stAbilityEl.value = a.ability;
+      document.getElementById('stFlying').checked = Boolean(a.flying);
+      document.getElementById('stDesc').value = a.desc || '';
+      studioCodeOut.value = formatAnimalLine(a).trim();
+      loadAnimalIntoSpriteEditor(a);
+    }
+
+    function applyStudioChange() {
+      const a = ANIMAL_MAP[studioAnimalId];
+      if (!a) return;
+      a.name = document.getElementById('stName').value.trim() || a.name;
+      a.cat = document.getElementById('stCat').value;
+      a.body = document.getElementById('stBody').value;
+      a.feat = document.getElementById('stFeat').value;
+      a.color = document.getElementById('stColor').value;
+      a.accent = document.getElementById('stAccent').value;
+      a.hp = parseInt(document.getElementById('stHp').value, 10) || 100;
+      a.dmg = parseInt(document.getElementById('stDmg').value, 10) || 10;
+      a.spd = parseInt(document.getElementById('stSpd').value, 10) || 80;
+      a.rng = parseInt(document.getElementById('stRng').value, 10) || 20;
+      a.cd = parseFloat(document.getElementById('stCd').value) || 0.85;
+      a.size = parseInt(document.getElementById('stSize').value, 10) || 13;
+      a.ability = stAbilityEl.value;
+      a.flying = document.getElementById('stFlying').checked;
+      a.desc = document.getElementById('stDesc').value.trim();
+
+      document.getElementById('stColorVal').textContent = a.color;
+      document.getElementById('stAccentVal').textContent = a.accent;
+      document.getElementById('stHpVal').textContent = a.hp;
+      document.getElementById('stDmgVal').textContent = a.dmg;
+      document.getElementById('stSpdVal').textContent = a.spd;
+      document.getElementById('stRngVal').textContent = a.rng;
+      document.getElementById('stCdVal').textContent = a.cd.toFixed(2);
+      document.getElementById('stSizeVal').textContent = a.size;
+
+      // Live-update any active units of this animal on the arena
+      units.forEach(u => {
+        if (u.def.id === a.id) {
+          u.def = a;
+          const ratio = u.maxHp > 0 ? u.hp / u.maxHp : 1;
+          u.maxHp = a.hp;
+          u.hp = battleState === 'setup' ? a.hp : Math.max(1, Math.round(a.hp * ratio));
+        }
+      });
+
+      saveStudioOverrides();
+      renderCategories();
+      renderRoster();
+      updateSelectedInfo();
+      refreshStudioSelect();
+      studioCodeOut.value = formatAnimalLine(a).trim();
+    }
+
+    function openStudio() {
+      studioOpen = true;
+      studioAnimalId = selectedAnimalId;
+      refreshStudioSelect();
+      populateStudioFields();
+      studioBackdrop.classList.remove('hidden');
+    }
+
+    function closeStudio() {
+      studioOpen = false;
+      studioBackdrop.classList.add('hidden');
+      selectedAnimalId = studioAnimalId;
+      renderRoster();
+      updateSelectedInfo();
+    }
+
+    function renderStudioPreview(dt) {
+      if (!studioOpen) return;
+      const a = ANIMAL_MAP[studioAnimalId];
+      if (!a) return;
+      studioPhase += dt * (studioAnimMode === 'walk' ? 9 : 4);
+
+      sctx.clearRect(0, 0, 240, 170);
+      sctx.fillStyle = '#182b20';
+      sctx.fillRect(0, 0, 240, 170);
+
+      // Subtle preview grid
+      sctx.strokeStyle = 'rgba(255,255,255,0.05)';
+      sctx.lineWidth = 1;
+      for (let x = 0; x < 240; x += 24) { sctx.beginPath(); sctx.moveTo(x, 0); sctx.lineTo(x, 170); sctx.stroke(); }
+      for (let y = 0; y < 170; y += 24) { sctx.beginPath(); sctx.moveTo(0, y); sctx.lineTo(240, y); sctx.stroke(); }
+
+      const previewState = {
+        facing: 1,
+        moving: studioAnimMode === 'walk',
+        atkSwing: studioAnimMode === 'attack' ? Math.abs(Math.sin(studioPhase * 1.4)) * 0.45 : 0,
+        hitFlash: studioAnimMode === 'hit' && Math.sin(studioPhase * 2) > 0.25 ? 0.14 : 0
+      };
+
+      sctx.save();
+      sctx.translate(120, 102);
+      const previewScale = Math.min(2.8, 38 / Math.max(8, a.size));
+      drawAnimalSprite(sctx, a, studioPreviewTeam, studioPhase, previewScale, previewState);
+      sctx.restore();
+    }
+
+    // Wire Studio UI
+    document.getElementById('studioBtn').addEventListener('click', openStudio);
+    document.getElementById('studioCloseBtn').addEventListener('click', closeStudio);
+    studioBackdrop.addEventListener('click', (e) => { if (e.target === studioBackdrop) closeStudio(); });
+
+    studioAnimalSelect.addEventListener('change', (e) => {
+      studioAnimalId = e.target.value;
+      selectedAnimalId = studioAnimalId;
+      populateStudioFields();
+      renderRoster();
+      updateSelectedInfo();
+    });
+
+    ['stName', 'stCat', 'stBody', 'stFeat', 'stColor', 'stAccent', 'stHp', 'stDmg', 'stSpd', 'stRng', 'stCd', 'stSize', 'stAbility', 'stFlying', 'stDesc'].forEach(id => {
+      const el = document.getElementById(id);
+      el.addEventListener('input', applyStudioChange);
+      el.addEventListener('change', applyStudioChange);
+    });
+
+    document.querySelectorAll('.studio-preview-bar button[data-anim]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        studioAnimMode = btn.dataset.anim;
+        document.querySelectorAll('.studio-preview-bar button[data-anim]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    document.getElementById('studioTeamToggle').addEventListener('click', (e) => {
+      studioPreviewTeam = studioPreviewTeam === 'blue' ? 'red' : 'blue';
+      e.target.textContent = studioPreviewTeam === 'blue' ? 'Blue' : 'Red';
+    });
+
+    document.getElementById('studioCloneBtn').addEventListener('click', () => {
+      const base = ANIMAL_MAP[studioAnimalId] || ANIMALS[0];
+      const newId = `${base.id}_custom_${Date.now().toString(36).slice(-4)}`;
+      const clone = { ...base, id: newId, name: `${base.name} II` };
+      ANIMALS.push(clone);
+      rebuildAnimalMap();
+      studioAnimalId = newId;
+      selectedAnimalId = newId;
+      saveStudioOverrides();
+      refreshStudioSelect();
+      populateStudioFields();
+      renderCategories();
+      renderRoster();
+      updateSelectedInfo();
+      studioToast.textContent = `Cloned "${clone.name}"! Total animals: ${ANIMALS.length}.`;
+    });
+
+    document.getElementById('studioResetOneBtn').addEventListener('click', () => {
+      const orig = DEFAULT_ANIMALS.find(a => a.id === studioAnimalId);
+      const idx = ANIMALS.findIndex(a => a.id === studioAnimalId);
+      if (orig && idx !== -1) {
+        ANIMALS[idx] = { ...orig };
+        rebuildAnimalMap();
+        saveStudioOverrides();
+        populateStudioFields();
+        renderCategories();
+        renderRoster();
+        updateSelectedInfo();
+        studioToast.textContent = `Reset ${orig.name} to default stats & look.`;
+      } else if (idx !== -1 && ANIMALS.length > 1) {
+        const removed = ANIMALS.splice(idx, 1)[0];
+        rebuildAnimalMap();
+        studioAnimalId = ANIMALS[0].id;
+        selectedAnimalId = studioAnimalId;
+        saveStudioOverrides();
+        refreshStudioSelect();
+        populateStudioFields();
+        renderCategories();
+        renderRoster();
+        updateSelectedInfo();
+        studioToast.textContent = `Deleted custom animal "${removed.name}".`;
+      }
+    });
+
+    document.getElementById('studioResetAllBtn').addEventListener('click', () => {
+      ANIMALS.length = 0;
+      DEFAULT_ANIMALS.forEach(a => ANIMALS.push({ ...a }));
+      rebuildAnimalMap();
+      try { localStorage.removeItem(STUDIO_STORAGE_KEY); } catch (e) {}
+      if (!ANIMAL_MAP[studioAnimalId]) studioAnimalId = ANIMALS[0].id;
+      selectedAnimalId = studioAnimalId;
+      refreshStudioSelect();
+      populateStudioFields();
+      renderCategories();
+      renderRoster();
+      updateSelectedInfo();
+      studioToast.textContent = 'All 50 animals restored to factory defaults.';
+    });
+
+    async function copyText(str, msg) {
+      studioCodeOut.value = str;
+      try {
+        await navigator.clipboard.writeText(str);
+        studioToast.textContent = msg;
+      } catch (e) {
+        studioCodeOut.select();
+        document.execCommand('copy');
+        studioToast.textContent = msg;
+      }
+    }
+
+    document.getElementById('studioCopyAllBtn').addEventListener('click', () => {
+      copyText(generateAnimalsCodeBlock(), `Copied all ${ANIMALS.length} animals (const ANIMALS = [...]) to clipboard!`);
+    });
+
+    document.getElementById('studioCopyOneBtn').addEventListener('click', () => {
+      const a = ANIMAL_MAP[studioAnimalId];
+      if (a) copyText(formatAnimalLine(a).trim(), `Copied ${a.name} definition to clipboard!`);
+    });
+
+    document.getElementById('studioDownloadHtmlBtn').addEventListener('click', () => {
+      const startMarker = '// __ANIMALS_START__';
+      const endMarker = '// __ANIMALS_END__';
+      const sIdx = INITIAL_DOC_HTML.indexOf(startMarker);
+      const eIdx = INITIAL_DOC_HTML.indexOf(endMarker);
+      if (sIdx === -1 || eIdx === -1) {
+        studioToast.textContent = 'Could not locate ANIMALS markers in source.';
+        return;
+      }
+      const newBlock = `${startMarker}\n${generateAnimalsCodeBlock()}\n    ${endMarker}`;
+      const retrofittedHtml = INITIAL_DOC_HTML.slice(0, sIdx) + newBlock + INITIAL_DOC_HTML.slice(eIdx + endMarker.length);
+      const blob = new Blob([retrofittedHtml], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = '50-animals-battle-draw.html';
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      studioCodeOut.value = generateAnimalsCodeBlock();
+      studioToast.textContent = `Downloaded retrofitted 50-animals-battle-draw.html with all ${ANIMALS.length} animals baked in!`;
+    });
+
+    // --- Studio Sprite Image Editor (64x64 Pixel / Freehand Canvas) ---
+    const tabStatsBtn = document.getElementById('tabStatsBtn');
+    const tabImageBtn = document.getElementById('tabImageBtn');
+    const paneStats = document.getElementById('paneStats');
+    const paneImage = document.getElementById('paneImage');
+
+    tabStatsBtn.addEventListener('click', () => {
+      tabStatsBtn.classList.add('active');
+      tabImageBtn.classList.remove('active');
+      paneStats.classList.remove('hidden');
+      paneImage.classList.add('hidden');
+    });
+    tabImageBtn.addEventListener('click', () => {
+      tabImageBtn.classList.add('active');
+      tabStatsBtn.classList.remove('active');
+      paneImage.classList.remove('hidden');
+      paneStats.classList.add('hidden');
+    });
+
+    const ieCanvas = document.getElementById('spriteEditorCanvas');
+    const iectx = ieCanvas.getContext('2d', { willReadFrequently: true });
+    const stUseCustomImg = document.getElementById('stUseCustomImg');
+    const ieColorInput = document.getElementById('ieColor');
+    const ieSizeInput = document.getElementById('ieSize');
+    const ieSwatches = document.getElementById('ieSwatches');
+
+    let ieTool = 'brush';
+    let ieColor = '#22c55e';
+    let ieSize = 3;
+    let ieDrawing = false;
+    let ieLastX = 0, ieLastY = 0;
+    let ieUndoStack = [];
+
+    const IE_PALETTE = [
+      '#0f172a', '#ffffff', '#ef4444', '#f97316', '#facc15', '#22c55e', '#06b6d4', '#3b82f6',
+      '#8b5cf6', '#ec4899', '#78350f', '#d97706', '#86efac', '#93c5fd', '#94a3b8', '#475569'
+    ];
+    IE_PALETTE.forEach(hex => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'img-swatch' + (hex === ieColor ? ' active' : '');
+      b.style.background = hex;
+      b.title = hex;
+      b.addEventListener('click', () => {
+        ieColor = hex;
+        ieColorInput.value = hex;
+        document.getElementById('ieColorVal').textContent = hex;
+        document.querySelectorAll('.img-swatch').forEach(s => s.classList.toggle('active', s === b));
+      });
+      ieSwatches.appendChild(b);
+    });
+
+    function pushIeUndo() {
+      ieUndoStack.push(iectx.getImageData(0, 0, 64, 64));
+      if (ieUndoStack.length > 25) ieUndoStack.shift();
+    }
+
+    function commitSpriteEditorToAnimal(enableCustom = true) {
+      const a = ANIMAL_MAP[studioAnimalId];
+      if (!a) return;
+      if (enableCustom) {
+        stUseCustomImg.checked = true;
+      }
+      if (stUseCustomImg.checked) {
+        const dataUrl = ieCanvas.toDataURL('image/png');
+        a.customImg = dataUrl;
+        // Preload immediately into cache
+        const img = new Image();
+        img.onload = () => {
+          customImgCache.set(dataUrl, { img, loaded: true });
+          renderRoster();
+        };
+        img.src = dataUrl;
+      } else {
+        delete a.customImg;
+      }
+      saveStudioOverrides();
+      renderRoster();
+      studioCodeOut.value = formatAnimalLine(a).trim();
+    }
+
+    function loadAnimalIntoSpriteEditor(a) {
+      ieUndoStack = [];
+      iectx.clearRect(0, 0, 64, 64);
+      stUseCustomImg.checked = Boolean(a.customImg);
+      if (a.customImg) {
+        const img = new Image();
+        img.onload = () => {
+          iectx.clearRect(0, 0, 64, 64);
+          iectx.imageSmoothingEnabled = false;
+          iectx.drawImage(img, 0, 0, 64, 64);
+        };
+        img.src = a.customImg;
+      }
+    }
+
+    function ieFloodFill(startX, startY, fillHex) {
+      const imgData = iectx.getImageData(0, 0, 64, 64);
+      const d = imgData.data;
+      const sx = Math.floor(startX), sy = Math.floor(startY);
+      if (sx < 0 || sx >= 64 || sy < 0 || sy >= 64) return;
+      const idx0 = (sy * 64 + sx) * 4;
+      const sr = d[idx0], sg = d[idx0 + 1], sb = d[idx0 + 2], sa = d[idx0 + 3];
+      const fr = parseInt(fillHex.slice(1, 3), 16);
+      const fg = parseInt(fillHex.slice(3, 5), 16);
+      const fb = parseInt(fillHex.slice(5, 7), 16);
+      if (sr === fr && sg === fg && sb === fb && sa === 255) return;
+
+      const stack = [[sx, sy]];
+      const seen = new Uint8Array(64 * 64);
+      while (stack.length) {
+        const [x, y] = stack.pop();
+        if (x < 0 || x >= 64 || y < 0 || y >= 64) continue;
+        const p = y * 64 + x;
+        if (seen[p]) continue;
+        const i = p * 4;
+        if (Math.abs(d[i] - sr) > 12 || Math.abs(d[i + 1] - sg) > 12 || Math.abs(d[i + 2] - sb) > 12 || Math.abs(d[i + 3] - sa) > 12) continue;
+        seen[p] = 1;
+        d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
+        stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
+      }
+      iectx.putImageData(imgData, 0, 0);
+    }
+
+    function ieGetPixelPos(e) {
+      const r = ieCanvas.getBoundingClientRect();
+      return {
+        x: Math.floor(((e.clientX - r.left) / r.width) * 64),
+        y: Math.floor(((e.clientY - r.top) / r.height) * 64)
+      };
+    }
+
+    function ieStampLine(x0, y0, x1, y1) {
+      const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2));
+      const half = Math.floor(ieSize / 2);
+      for (let i = 0; i <= steps; i++) {
+        const x = Math.round(x0 + ((x1 - x0) * i) / steps);
+        const y = Math.round(y0 + ((y1 - y0) * i) / steps);
+        if (ieTool === 'eraser') {
+          iectx.clearRect(x - half, y - half, ieSize, ieSize);
+        } else {
+          iectx.fillStyle = ieColor;
+          iectx.fillRect(x - half, y - half, ieSize, ieSize);
+        }
+      }
+    }
+
+    ieCanvas.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      ieCanvas.setPointerCapture(e.pointerId);
+      const { x, y } = ieGetPixelPos(e);
+      if (ieTool === 'picker') {
+        const px = iectx.getImageData(Math.max(0, Math.min(63, x)), Math.max(0, Math.min(63, y)), 1, 1).data;
+        if (px[3] > 0) {
+          const hex = '#' + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+          ieColor = hex;
+          ieColorInput.value = hex;
+          document.getElementById('ieColorVal').textContent = hex;
+        }
+        return;
+      }
+      pushIeUndo();
+      if (ieTool === 'fill') {
+        ieFloodFill(x, y, ieColor);
+        commitSpriteEditorToAnimal(true);
+        return;
+      }
+      ieDrawing = true;
+      ieLastX = x; ieLastY = y;
+      ieStampLine(x, y, x, y);
+      commitSpriteEditorToAnimal(true);
+    });
+
+    ieCanvas.addEventListener('pointermove', (e) => {
+      if (!ieDrawing) return;
+      const { x, y } = ieGetPixelPos(e);
+      ieStampLine(ieLastX, ieLastY, x, y);
+      ieLastX = x; ieLastY = y;
+    });
+
+    function ieStopDraw() {
+      if (!ieDrawing) return;
+      ieDrawing = false;
+      commitSpriteEditorToAnimal(true);
+    }
+    ieCanvas.addEventListener('pointerup', ieStopDraw);
+    ieCanvas.addEventListener('pointercancel', ieStopDraw);
+
+    document.querySelectorAll('[data-ietool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ieTool = btn.dataset.ietool;
+        document.querySelectorAll('[data-ietool]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+
+    ieColorInput.addEventListener('input', (e) => {
+      ieColor = e.target.value;
+      document.getElementById('ieColorVal').textContent = ieColor;
+    });
+    ieSizeInput.addEventListener('input', (e) => {
+      ieSize = parseInt(e.target.value, 10) || 2;
+      document.getElementById('ieSizeVal').textContent = `${ieSize}px`;
+    });
+
+    stUseCustomImg.addEventListener('change', () => commitSpriteEditorToAnimal(false));
+
+    document.getElementById('ieUndoBtn').addEventListener('click', () => {
+      if (!ieUndoStack.length) return;
+      iectx.putImageData(ieUndoStack.pop(), 0, 0);
+      commitSpriteEditorToAnimal(false);
+    });
+
+    document.getElementById('ieFlipBtn').addEventListener('click', () => {
+      pushIeUndo();
+      const tmp = document.createElement('canvas');
+      tmp.width = 64; tmp.height = 64;
+      tmp.getContext('2d').drawImage(ieCanvas, 0, 0);
+      iectx.clearRect(0, 0, 64, 64);
+      iectx.save();
+      iectx.translate(64, 0);
+      iectx.scale(-1, 1);
+      iectx.drawImage(tmp, 0, 0);
+      iectx.restore();
+      commitSpriteEditorToAnimal(true);
+    });
+
+    document.getElementById('ieClearBtn').addEventListener('click', () => {
+      pushIeUndo();
+      iectx.clearRect(0, 0, 64, 64);
+      commitSpriteEditorToAnimal(false);
+    });
+
+    document.getElementById('ieTraceBtn').addEventListener('click', () => {
+      const a = ANIMAL_MAP[studioAnimalId];
+      if (!a) return;
+      pushIeUndo();
+      iectx.clearRect(0, 0, 64, 64);
+      iectx.save();
+      iectx.translate(32, 40);
+      const sc = Math.min(1.65, 22 / Math.max(8, a.size));
+      drawAnimalSprite(iectx, a, studioPreviewTeam, 0, sc, { facing: 1, forceProcedural: true });
+      iectx.restore();
+      commitSpriteEditorToAnimal(true);
+      studioToast.textContent = `Traced ${a.name} onto the 64×64 sprite canvas — paint over it!`;
+    });
+
+    document.getElementById('ieUploadBtn').addEventListener('click', () => {
+      document.getElementById('ieUploadInput').click();
+    });
+    document.getElementById('ieUploadInput').addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        const img = new Image();
+        img.onload = () => {
+          pushIeUndo();
+          iectx.clearRect(0, 0, 64, 64);
+          const scale = Math.min(60 / img.width, 60 / img.height);
+          const dw = img.width * scale;
+          const dh = img.height * scale;
+          iectx.imageSmoothingEnabled = true;
+          iectx.drawImage(img, (64 - dw) / 2, (64 - dh) / 2, dw, dh);
+          commitSpriteEditorToAnimal(true);
+          studioToast.textContent = `Imported "${file.name}" into custom sprite!`;
+        };
+        img.src = reader.result;
+      };
+      reader.readAsDataURL(file);
+      e.target.value = '';
+    });
+
+    // --- Online 2P Room-Code Lobby (Serverless WebRTC via Trystero) ---
+    const lobbyBackdrop = document.getElementById('lobbyBackdrop');
+    const lobbyConnectBox = document.getElementById('lobbyConnectBox');
+    const lobbyActiveBox = document.getElementById('lobbyActiveBox');
+    const lobbyCodeDisplay = document.getElementById('lobbyCodeDisplay');
+    const lobbyCodeInput = document.getElementById('lobbyCodeInput');
+    const lobbyBudgetSel = document.getElementById('lobbyBudgetSel');
+    const lobbyStatus = document.getElementById('lobbyStatus');
+
+    let trysteroMod = null;
+    async function loadTrystero() {
+      if (trysteroMod) return trysteroMod;
+      try {
+        trysteroMod = await import('https://esm.run/trystero/torrent');
+      } catch (e1) {
+        trysteroMod = await import('https://esm.run/trystero');
+      }
+      return trysteroMod;
+    }
+
+    function genRoomCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function setLobbyStatus(msg, cls = '') {
+      lobbyStatus.textContent = msg;
+      lobbyStatus.className = 'lobby-status' + (cls ? ` ${cls}` : '');
+    }
+
+    function mpExportMyArmy() {
+      const myUnits = units.filter(u => u.team === mp.role);
+      const usedIds = new Set(myUnits.map(u => u.def.id));
+      const customDefs = [];
+      usedIds.forEach(id => {
+        const a = ANIMAL_MAP[id];
+        if (!a) return;
+        const defOrig = DEFAULT_ANIMALS.find(d => d.id === id);
+        if (!defOrig || JSON.stringify(a) !== JSON.stringify(defOrig)) {
+          customDefs.push({ ...a });
+        }
+      });
+      return {
+        army: myUnits.map(u => ({ defId: u.def.id, x: Math.round(u.x), y: Math.round(u.y) })),
+        customDefs
+      };
+    }
+
+    function mpMergeCustomDefs(defs) {
+      if (!Array.isArray(defs)) return;
+      defs.forEach(d => {
+        if (!d || !d.id) return;
+        const idx = ANIMALS.findIndex(a => a.id === d.id);
+        if (idx !== -1) ANIMALS[idx] = { ...d };
+        else ANIMALS.push({ ...d });
+        if (d.customImg) getCustomSpriteImage(d.customImg);
+      });
+      rebuildAnimalMap();
+      renderRoster();
+    }
+
+    function mpBroadcastDraftCount() {
+      if (!mp.active || !mp.senders.draft) return;
+      const count = units.filter(u => u.team === mp.role).length;
+      mp.senders.draft({ count, ready: mp.myReady });
+    }
+
+    function mpLaunchSyncedBattle(payload) {
+      mpMergeCustomDefs(payload.customDefs);
+      setDeterministicSeed(payload.seed);
+      units = [];
+      projectiles = [];
+      particles = [];
+      effects = [];
+      document.getElementById('winnerBanner').classList.add('hidden');
+
+      payload.blueArmy.forEach(s => spawnUnit(s.defId, 'blue', s.x, s.y, true));
+      payload.redArmy.forEach(s => spawnUnit(s.defId, 'red', s.x, s.y, true));
+      saveCurrentSetup();
+      battleState = 'running';
+      SFX.start();
+      updateControlsUI();
+    }
+
+    function mpTryHostStart() {
+      if (mp.role !== 'blue' || !mp.myReady || !mp.peerReady || !mp.peerArmy) return;
+      const myData = mpExportMyArmy();
+      const seed = (Date.now() ^ Math.floor(Math.random() * 1e9)) >>> 0;
+      const customDefs = [...myData.customDefs, ...(mp.peerCustomDefs || [])];
+      const payload = {
+        seed,
+        blueArmy: myData.army,
+        redArmy: mp.peerArmy,
+        customDefs
+      };
+      if (mp.senders.start) mp.senders.start(payload);
+      mpLaunchSyncedBattle(payload);
+    }
+
+    function mpToggleReady() {
+      if (!mp.active || !mp.connected || battleState !== 'setup') return;
+      const myCount = units.filter(u => u.team === mp.role).length;
+      if (!mp.myReady && myCount === 0) {
+        mpSpawnRandomMySide();
+      }
+      mp.myReady = !mp.myReady;
+      const data = mpExportMyArmy();
+      if (mp.senders.ready) {
+        mp.senders.ready({
+          ready: mp.myReady,
+          count: data.army.length,
+          army: mp.myReady ? data.army : null,
+          customDefs: mp.myReady ? data.customDefs : null
+        });
+      }
+      updateControlsUI();
+      if (mp.role === 'blue') mpTryHostStart();
+    }
+
+    function mpTriggerNextRound(broadcast = true) {
+      units = [];
+      projectiles = [];
+      particles = [];
+      effects = [];
+      battleState = 'setup';
+      mp.myReady = false;
+      mp.peerReady = false;
+      mp.peerCount = 0;
+      mp.peerArmy = null;
+      mp.peerCustomDefs = null;
+      document.getElementById('winnerBanner').classList.add('hidden');
+      if (broadcast && mp.senders.nextRound) mp.senders.nextRound({ budget: mp.budget });
+      updateControlsUI();
+    }
+
+    function mpSpawnRandomMySide() {
+      if (!mp.active || battleState !== 'setup' || mp.myReady) return;
+      units = units.filter(u => u.team !== mp.role);
+      const limit = mp.budget > 0 ? mp.budget : 3000;
+      let spent = 0;
+      for (let g = 0; g < 4; g++) {
+        const a = ANIMALS[Math.floor(Math.random() * ANIMALS.length)];
+        const cost = getAnimalCost(a);
+        const cx = mp.role === 'blue' ? cw * (0.12 + Math.random() * 0.30) : cw * (0.58 + Math.random() * 0.30);
+        const cy = ch * (0.16 + Math.random() * 0.68);
+        const count = Math.max(1, Math.min(8, Math.floor((limit / 4) / cost)));
+        for (let k = 0; k < count; k++) {
+          if (spent + cost > limit) break;
+          let ux = cx + (Math.random() - 0.5) * 70;
+          ux = mp.role === 'blue' ? Math.min(cw / 2 - 20, Math.max(18, ux)) : Math.max(cw / 2 + 20, Math.min(cw - 18, ux));
+          spawnUnit(a.id, mp.role, ux, cy + (Math.random() - 0.5) * 70, true);
+          spent += cost;
+        }
+      }
+      mpBroadcastDraftCount();
+      SFX.place();
+    }
+
+    async function mpConnectRoom(code, role) {
+      setLobbyStatus('Connecting to serverless WebRTC lobby...');
+      try {
+        const mod = await loadTrystero();
+        if (mp.room) { try { mp.room.leave(); } catch (e) {} }
+
+        mp.active = true;
+        mp.connected = false;
+        mp.role = role;
+        mp.code = code.toUpperCase();
+        mp.budget = role === 'blue' ? parseInt(lobbyBudgetSel.value, 10) || 0 : 3000;
+        mp.myReady = false;
+        mp.peerReady = false;
+        mp.peerCount = 0;
+        mp.peerArmy = null;
+        mp.peerCustomDefs = null;
+        mp.score = { blue: 0, red: 0 };
+
+        selectedTeam = role;
+        document.getElementById('teamBlueBtn').classList.toggle('active', role === 'blue');
+        document.getElementById('teamRedBtn').classList.toggle('active', role === 'red');
+
+        const room = mod.joinRoom({ appId: '50-animals-battle-draw-2p-v1' }, `room-${mp.code}`);
+        mp.room = room;
+
+        const [sendConfig, onConfig] = room.makeAction('cfg');
+        const [sendDraft, onDraft] = room.makeAction('draft');
+        const [sendReady, onReady] = room.makeAction('ready');
+        const [sendStart, onStart] = room.makeAction('start');
+        const [sendNext, onNext] = room.makeAction('next');
+        mp.senders = { config: sendConfig, draft: sendDraft, ready: sendReady, start: sendStart, nextRound: sendNext };
+
+        room.onPeerJoin(peerId => {
+          mp.peerId = peerId;
+          mp.connected = true;
+          SFX.win();
+          setLobbyStatus('Player 2 connected! Click "Go to Arena" to draft!', 'ok');
+          if (mp.role === 'blue') {
+            sendConfig({ budget: mp.budget });
+          }
+          mpBroadcastDraftCount();
+          updateControlsUI();
+        });
+
+        room.onPeerLeave(() => {
+          mp.connected = false;
+          mp.peerReady = false;
+          setLobbyStatus('Opponent disconnected. Waiting for reconnection...', 'err');
+          updateControlsUI();
+        });
+
+        onConfig(data => {
+          if (typeof data.budget === 'number') mp.budget = data.budget;
+          updateControlsUI();
+        });
+
+        onDraft(data => {
+          mp.peerCount = data.count || 0;
+          mp.peerReady = Boolean(data.ready);
+          updateControlsUI();
+        });
+
+        onReady(data => {
+          mp.peerReady = Boolean(data.ready);
+          mp.peerCount = data.count || 0;
+          mp.peerArmy = data.army || null;
+          mp.peerCustomDefs = data.customDefs || null;
+          updateControlsUI();
+          if (mp.role === 'blue') mpTryHostStart();
+        });
+
+        onStart(payload => {
+          mpLaunchSyncedBattle(payload);
+        });
+
+        onNext(data => {
+          if (data && typeof data.budget === 'number') mp.budget = data.budget;
+          mpTriggerNextRound(false);
+        });
+
+        units = [];
+        projectiles = [];
+        particles = [];
+        effects = [];
+        battleState = 'setup';
+        document.getElementById('winnerBanner').classList.add('hidden');
+        document.getElementById('arenaHint').textContent = role === 'blue'
+          ? 'Online 2P (Blue): Draft on the LEFT half, then click READY!'
+          : 'Online 2P (Red): Draft on the RIGHT half, then click READY!';
+
+        lobbyCodeDisplay.textContent = mp.code;
+        lobbyConnectBox.classList.add('hidden');
+        lobbyActiveBox.classList.remove('hidden');
+        setLobbyStatus(role === 'blue' ? `Room ${mp.code} created! Waiting for Player 2 to join...` : `Joined room ${mp.code}! Waiting for Host...`);
+        renderRoster();
+        updateControlsUI();
+      } catch (err) {
+        mp.active = false;
+        setLobbyStatus('Could not connect to WebRTC relay (check internet connection).', 'err');
+        updateControlsUI();
+      }
+    }
+
+    function mpLeaveRoom() {
+      if (mp.room) { try { mp.room.leave(); } catch (e) {} }
+      mp.active = false;
+      mp.connected = false;
+      mp.room = null;
+      mp.role = null;
+      mp.code = '';
+      mp.senders = {};
+      resetLocalRandom();
+      lobbyActiveBox.classList.add('hidden');
+      lobbyConnectBox.classList.remove('hidden');
+      setLobbyStatus('');
+      document.getElementById('arenaHint').textContent = 'Draw on the left for Blue or right for Red (or switch teams below) • Hit FIGHT!';
+      spawnRandomBattle();
+      renderRoster();
+      updateControlsUI();
+    }
+
+    document.getElementById('onlineBtn').addEventListener('click', () => {
+      lobbyBackdrop.classList.remove('hidden');
+    });
+    document.getElementById('lobbyCloseBtn').addEventListener('click', () => {
+      lobbyBackdrop.classList.add('hidden');
+    });
+    document.getElementById('lobbyPlayBtn').addEventListener('click', () => {
+      lobbyBackdrop.classList.add('hidden');
+    });
+    lobbyBackdrop.addEventListener('click', (e) => {
+      if (e.target === lobbyBackdrop) lobbyBackdrop.classList.add('hidden');
+    });
+    document.getElementById('lobbyCreateBtn').addEventListener('click', () => {
+      mpConnectRoom(genRoomCode(), 'blue');
+    });
+    document.getElementById('lobbyJoinBtn').addEventListener('click', () => {
+      const code = lobbyCodeInput.value.trim().toUpperCase();
+      if (code.length < 3) {
+        setLobbyStatus('Enter a valid room code first.', 'err');
+        return;
+      }
+      mpConnectRoom(code, 'red');
+    });
+    document.getElementById('lobbyCopyCodeBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(mp.code);
+        setLobbyStatus(`Copied room code ${mp.code}! Send it to Player 2.`, 'ok');
+      } catch (e) {
+        setLobbyStatus(`Share code: ${mp.code}`, 'ok');
+      }
+    });
+    document.getElementById('lobbyLeaveBtn').addEventListener('click', () => {
+      mpLeaveRoom();
+      lobbyBackdrop.classList.add('hidden');
+    });
+
+    // Boot
+    resizeCanvas();
+    renderCategories();
+    renderRoster();
+    updateSelectedInfo();
+    spawnRandomBattle();
+    requestAnimationFrame(loop);
+  </script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+<script type="module">
+  import { joinRoom } from 'https://esm.run/trystero';
+
+  const roomCode = prompt('Enter a 4-letter room code:', 'ABCD');
+  const room = joinRoom({ appId: 'my-2p-battle-game', maxUsers: 2 }, roomCode);
+
+  const [sendMove, onMove] = room.makeAction('move');
+
+  room.onPeerJoin(peerId => console.log('Player 2 connected!', peerId));
+  onMove((data, peerId) => console.log('Received from opponent:', data));
+
+  // Send your turn, army, or position anytime:
+  sendMove({ x: 120, y: 240, action: 'attack' });
+</script>

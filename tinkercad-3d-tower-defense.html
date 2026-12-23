@@ -898,7 +898,7 @@
         <span class="modal-enemy-label">Defeated By</span>
         <button type="button" class="modal-enemy-shape" id="modalEnemyShape" aria-label="Play enemy name">Sky Blue Sphere</button>
         <div class="modal-enemy-surfaces" id="modalEnemySurfaces">1 surface • 1 curved surface</div>
-        <div class="modal-enemy-play-hint" aria-hidden="true">Tap name to hear it</div>
+        <div class="modal-enemy-play-hint" aria-hidden="true">🔊 Tap name to hear it</div>
       </div>
       <p id="modalDesc">A rogue rift has torn open on the edge of the Workplane, unleashing 60 waves of rebellious polyhedra marching straight for your Emerald Quasirhombicosidodecahedron base! As Chief Architect, build and upgrade your 3D defenses, tap the Quasirhombicosidodecahedron to buy extra lives, and hold the grid against the 60-faced Pentagonal Hexecontahedron.</p>
       <div class="modal-actions">
@@ -2607,9 +2607,11 @@
       else if (cur.elimChance) extraStat = ` &bull; Elim: <b style="color:#e879f9">${Math.round(cur.elimChance * 100)}%</b>`;
       else if (cur.buffDmg) extraStat = ` &bull; Aura: <b style="color:#93c5fd">+${Math.round(cur.buffDmg * 100)}%</b>`;
       const buffTag = buff.dmgPct > 0 ? ` <b style="color:#60a5fa">(+${buff.dmgPct}% Buff)</b>` : '';
+      const totalDmgCompact = formatCompactNum(t.totalDamage, 3);
+      const totalDmgHtml = `<b style="color:#fb923c" title="Total DMG: ${t.totalDamage.toLocaleString()}">${totalDmgCompact.text}</b>`;
       upStats.innerHTML = cur.healAmt
-        ? `HP: <b style="color:#38bdf8">${Math.ceil(t.hp)}/${t.maxHp}</b> &bull; Heal: <b style="color:#f8fafc">+${cur.healAmt}</b>${extraStat}<br>Range: <b>${cur.range.toFixed(1)}</b> &bull; DMG: <b>${effDmg}</b>${buffTag} &bull; Total: <b style="color:#fb923c">${t.totalDamage.toLocaleString()}</b>`
-        : `HP: <b style="color:#38bdf8">${Math.ceil(t.hp)}/${t.maxHp}</b> &bull; DMG: <b>${effDmg}</b>${buffTag} &bull; Range: <b>${cur.range.toFixed(1)}</b><br>Speed: <b>${effSpd}/s</b>${extraStat} &bull; Total: <b style="color:#fb923c">${t.totalDamage.toLocaleString()}</b>`;
+        ? `HP: <b style="color:#38bdf8">${Math.ceil(t.hp)}/${t.maxHp}</b> &bull; Heal: <b style="color:#f8fafc">+${cur.healAmt}</b>${extraStat}<br>Range: <b>${cur.range.toFixed(1)}</b> &bull; DMG: <b>${effDmg}</b>${buffTag} &bull; Total: ${totalDmgHtml}`
+        : `HP: <b style="color:#38bdf8">${Math.ceil(t.hp)}/${t.maxHp}</b> &bull; DMG: <b>${effDmg}</b>${buffTag} &bull; Range: <b>${cur.range.toFixed(1)}</b><br>Speed: <b>${effSpd}/s</b>${extraStat} &bull; Total: ${totalDmgHtml}`;
       const repCost = getRepairCost(t);
       if (repCost > 0) {
         repairBtn.classList.remove('hidden');

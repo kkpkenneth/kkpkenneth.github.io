@@ -20,6 +20,7 @@
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
+    .hidden { display: none !important; }
 
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
@@ -230,17 +231,44 @@
       color: #082f49;
     }
 
+    .search-wrap {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+    }
     #searchInput {
       background: #0b1120;
       border: 1px solid var(--border);
       color: var(--text);
       border-radius: 8px;
-      padding: 4px 9px;
+      padding: 4px 24px 4px 9px;
       font-size: 0.74rem;
-      width: 135px;
+      width: 148px;
       outline: none;
     }
     #searchInput:focus { border-color: #38bdf8; }
+    .search-clear-btn {
+      position: absolute;
+      right: 4px;
+      top: 50%;
+      transform: translateY(-50%);
+      width: 18px;
+      height: 18px;
+      padding: 0;
+      border: none;
+      border-radius: 50%;
+      background: rgba(148, 163, 184, 0.22);
+      color: #f8fafc;
+      font-size: 0.72rem;
+      font-weight: 900;
+      line-height: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .search-clear-btn:hover { background: rgba(239, 68, 68, 0.55); }
+    .search-clear-btn.hidden { display: none; }
 
     .selected-info {
       display: flex;
@@ -764,6 +792,37 @@
       border-color: #ffffff;
       transform: scale(1.08);
     }
+    .ie-mode-bar, .ie-parts-bar {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-wrap: wrap;
+    }
+    .ie-mode-bar button.active {
+      background: linear-gradient(135deg, #8b5cf6, #0ea5e9);
+      border-color: transparent;
+      color: #ffffff;
+    }
+    .ie-parts-bar button {
+      padding: 4px 8px;
+      font-size: 0.7rem;
+      border-radius: 999px;
+    }
+    .ie-parts-bar button.active {
+      background: #22c55e;
+      border-color: #86efac;
+      color: #052e16;
+    }
+    .ie-parts-bar .part-dot {
+      display: inline-block;
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #38bdf8;
+      margin-left: 4px;
+      vertical-align: middle;
+    }
+    .ie-parts-bar button.active .part-dot { background: #052e16; }
 
     @media (max-width: 740px) {
       .studio-body { grid-template-columns: 1fr; }
@@ -825,7 +884,10 @@
         <button type="button" id="mirrorBtn" title="Mirror strokes to both teams">Mirror: OFF</button>
       </div>
       <div class="tool-group" id="catRow"></div>
-      <input type="text" id="searchInput" placeholder="Search animals..." aria-label="Search animals" />
+      <div class="search-wrap">
+        <input type="text" id="searchInput" placeholder="Search animals..." aria-label="Search animals" />
+        <button type="button" class="search-clear-btn hidden" id="searchClearBtn" aria-label="Clear search" title="Clear search">×</button>
+      </div>
     </div>
     <div class="selected-info" id="selectedInfo">
       <span><strong id="selName">Turtle</strong> &bull; <span id="selStats">HP 180 • DMG 14 • SPD 45</span></span>
@@ -1005,43 +1067,68 @@
             <div class="img-editor-wrap">
               <div class="img-editor-top">
                 <label class="s-check-row" style="padding:0">
-                  <input type="checkbox" id="stUseCustomImg" /> Use Custom Sprite Image
+                  <input type="checkbox" id="stUseCustomImg" /> Use Custom Sprite
                 </label>
+                <div class="ie-mode-bar">
+                  <button type="button" class="active" id="ieModeBitmapBtn">Bitmap</button>
+                  <button type="button" id="ieModeVectorBtn">Vector</button>
+                </div>
                 <div class="img-tool-row">
-                  <button type="button" id="ieTraceBtn" title="Stamp the current procedural sprite onto the canvas to edit">Trace Procedural</button>
+                  <button type="button" id="ieTraceBtn" title="Stamp the current procedural sprite into the active part">Trace Procedural</button>
                   <button type="button" id="ieUploadBtn">Upload PNG/JPG</button>
                   <input type="file" id="ieUploadInput" accept="image/*" style="display:none" />
                 </div>
               </div>
 
+              <div class="ie-parts-bar" id="iePartsBar">
+                <span style="font-size:0.68rem;font-weight:800;color:var(--muted)">Part:</span>
+                <button type="button" class="active" data-iepart="body">Body</button>
+                <button type="button" data-iepart="head">Head</button>
+                <button type="button" data-iepart="limbs">Limbs</button>
+                <button type="button" data-iepart="tail">Tail / Wing</button>
+                <label class="s-check-row" style="padding:0;margin-left:auto;font-size:0.68rem;color:var(--muted)">
+                  <input type="checkbox" id="ieOnionCheck" checked /> Show Other Parts
+                </label>
+              </div>
+
               <div class="img-editor-stage">
                 <div class="img-canvas-frame">
-                  <canvas id="spriteEditorCanvas" width="64" height="64"></canvas>
+                  <canvas id="spriteEditorCanvas" width="256" height="256"></canvas>
                 </div>
 
                 <div class="img-tools-col">
-                  <div class="img-tool-row">
+                  <!-- Bitmap Tools -->
+                  <div class="img-tool-row" id="ieBitmapTools">
                     <button type="button" class="active" data-ietool="brush">Brush</button>
                     <button type="button" data-ietool="eraser">Eraser</button>
                     <button type="button" data-ietool="fill">Fill</button>
                     <button type="button" data-ietool="picker">Pick</button>
                   </div>
+                  <!-- Vector Tools -->
+                  <div class="img-tool-row hidden" id="ieVectorTools">
+                    <button type="button" class="active" data-vtool="ellipse">Ellipse</button>
+                    <button type="button" data-vtool="rect">Rect</button>
+                    <button type="button" data-vtool="tri">Triangle</button>
+                    <button type="button" data-vtool="line">Line</button>
+                    <button type="button" data-vtool="free">Path</button>
+                    <button type="button" data-vtool="move">Move</button>
+                  </div>
                   <div class="s-field">
-                    <label for="ieColor">Paint Color <span id="ieColorVal">#22c55e</span></label>
+                    <label for="ieColor">Color <span id="ieColorVal">#22c55e</span></label>
                     <input type="color" id="ieColor" value="#22c55e" />
                   </div>
                   <div class="img-swatches" id="ieSwatches"></div>
                   <div class="s-field">
-                    <label for="ieSize">Brush Size <span id="ieSizeVal">3px</span></label>
+                    <label for="ieSize"><span id="ieSizeLabel" style="color:var(--muted)">Brush Size</span> <span id="ieSizeVal">3px</span></label>
                     <input type="range" id="ieSize" min="1" max="10" step="1" value="3" />
                   </div>
                   <div class="img-tool-row">
                     <button type="button" id="ieUndoBtn">Undo</button>
                     <button type="button" id="ieFlipBtn">Flip H</button>
-                    <button type="button" id="ieClearBtn" style="color:#fca5a5">Clear</button>
+                    <button type="button" id="ieClearBtn" style="color:#fca5a5">Clear Part</button>
                   </div>
                   <div style="font-size:0.68rem;color:var(--muted);line-height:1.35">
-                    Draw facing <b>right →</b>. Custom sprites animate automatically, sync in Online 2P, and bake into <b>Download Retrofitted HTML</b>.
+                    Draw each <b>Part</b> facing <b>right →</b> in <b>Bitmap</b> or <b>Vector</b> mode. Head tilts on attack, Limbs stride, Tail/Wing flaps!
                   </div>
                 </div>
               </div>
@@ -1302,6 +1389,62 @@
       return entry.loaded ? entry.img : null;
     }
 
+    function drawVectorShapes(c, shapes, ox, oy, drawSz) {
+      if (!Array.isArray(shapes) || !shapes.length) return;
+      const sc = drawSz / 64;
+      c.save();
+      c.translate(ox, oy);
+      c.scale(sc, sc);
+      c.lineCap = 'round';
+      c.lineJoin = 'round';
+      for (const sh of shapes) {
+        c.fillStyle = sh.color || '#22c55e';
+        c.strokeStyle = sh.color || '#22c55e';
+        c.lineWidth = sh.size || 3;
+        if (sh.type === 'ellipse') {
+          c.beginPath();
+          c.ellipse(sh.cx, sh.cy, Math.max(0.5, sh.rx), Math.max(0.5, sh.ry), 0, 0, Math.PI * 2);
+          c.fill();
+        } else if (sh.type === 'rect') {
+          c.fillRect(sh.x, sh.y, sh.w, sh.h);
+        } else if (sh.type === 'tri') {
+          c.beginPath();
+          c.moveTo(sh.x1, sh.y1);
+          c.lineTo(sh.x2, sh.y2);
+          c.lineTo(sh.x3, sh.y3);
+          c.closePath();
+          c.fill();
+        } else if (sh.type === 'line') {
+          c.beginPath();
+          c.moveTo(sh.x1, sh.y1);
+          c.lineTo(sh.x2, sh.y2);
+          c.stroke();
+        } else if (sh.type === 'free' && Array.isArray(sh.pts) && sh.pts.length > 1) {
+          c.beginPath();
+          c.moveTo(sh.pts[0][0], sh.pts[0][1]);
+          for (let k = 1; k < sh.pts.length; k++) c.lineTo(sh.pts[k][0], sh.pts[k][1]);
+          c.stroke();
+        }
+      }
+      c.restore();
+    }
+
+    function drawCustomPartLayer(c, part, ox, oy, drawSz) {
+      if (!part) return;
+      if (part.bitmap) {
+        const img = getCustomSpriteImage(part.bitmap);
+        if (img) {
+          c.save();
+          c.imageSmoothingEnabled = false;
+          c.drawImage(img, ox, oy, drawSz, drawSz);
+          c.restore();
+        }
+      }
+      if (part.shapes && part.shapes.length) {
+        drawVectorShapes(c, part.shapes, ox, oy, drawSz);
+      }
+    }
+
     // Online 2P State
     const mp = {
       active: false,
@@ -1353,19 +1496,50 @@
       const mainCol = flash ? '#ffffff' : def.color;
       const accCol = flash ? '#e2e8f0' : def.accent;
 
-      // Custom Image Sprite Override (from Studio Image Editor)
-      const customImgEl = (!state.forceProcedural && def.customImg) ? getCustomSpriteImage(def.customImg) : null;
-      if (customImgEl) {
+      // Custom Sprite Override (Separate Animated Parts in Bitmap or Vector mode, or legacy customImg)
+      const hasCustomParts = !state.forceProcedural && def.customParts && (
+        (def.customParts.body && (def.customParts.body.bitmap || (def.customParts.body.shapes && def.customParts.body.shapes.length))) ||
+        (def.customParts.head && (def.customParts.head.bitmap || (def.customParts.head.shapes && def.customParts.head.shapes.length))) ||
+        (def.customParts.limbs && (def.customParts.limbs.bitmap || (def.customParts.limbs.shapes && def.customParts.limbs.shapes.length))) ||
+        (def.customParts.tail && (def.customParts.tail.bitmap || (def.customParts.tail.shapes && def.customParts.tail.shapes.length)))
+      );
+      const customImgEl = (!state.forceProcedural && !hasCustomParts && def.customImg) ? getCustomSpriteImage(def.customImg) : null;
+      const usedCustomSprite = hasCustomParts || Boolean(customImgEl);
+
+      if (hasCustomParts) {
+        const drawSz = s * 2.4;
+        const partOrder = ['tail', 'limbs', 'body', 'head'];
+        c.save();
+        if (flash) c.filter = 'brightness(2.2)';
+        partOrder.forEach(pk => {
+          const part = def.customParts[pk];
+          if (!part) return;
+          c.save();
+          // Per-part procedural animation!
+          if (pk === 'tail') {
+            const wag = Math.sin(phase * (def.flying ? 2.2 : 1.6)) * (def.flying ? 0.26 : 0.16);
+            c.rotate(wag);
+          } else if (pk === 'limbs') {
+            const stride = state.moving ? Math.sin(phase) * (s * 0.14) : 0;
+            c.translate(stride, Math.abs(stride) * 0.25);
+          } else if (pk === 'head') {
+            const nod = (state.atkSwing || 0) * 0.35 + Math.sin(phase * 0.8) * 0.04;
+            c.rotate(nod);
+          }
+          drawCustomPartLayer(c, part, -drawSz / 2, -drawSz * 0.62, drawSz);
+          c.restore();
+        });
+        c.restore();
+      } else if (customImgEl) {
         const drawSz = s * 2.35;
         c.save();
         if (flash) c.filter = 'brightness(2.2)';
         c.imageSmoothingEnabled = false;
         c.drawImage(customImgEl, -drawSz / 2, -drawSz * 0.62, drawSz, drawSz);
         c.restore();
-      } else if (def.body === '__never__') {
       }
-      // Draw by body archetype (skipped if customImgEl was rendered)
-      if (!customImgEl) {
+      // Draw by body archetype (skipped if custom sprite was rendered)
+      if (!usedCustomSprite) {
       if (def.body === 'turtle') {
         // Flippers
         c.fillStyle = accCol;
@@ -2727,9 +2901,22 @@
       e.target.classList.toggle('active', mirrorMode);
     });
 
-    document.getElementById('searchInput').addEventListener('input', (e) => {
+    const searchInputEl = document.getElementById('searchInput');
+    const searchClearBtn = document.getElementById('searchClearBtn');
+    function updateSearchClearBtn() {
+      searchClearBtn.classList.toggle('hidden', searchInputEl.value.length === 0);
+    }
+    searchInputEl.addEventListener('input', (e) => {
       searchQuery = e.target.value;
+      updateSearchClearBtn();
       renderRoster();
+    });
+    searchClearBtn.addEventListener('click', () => {
+      searchInputEl.value = '';
+      searchQuery = '';
+      updateSearchClearBtn();
+      renderRoster();
+      searchInputEl.focus();
     });
 
     // --- Resize & Main Loop (Fixed 1000x600 Logical Arena + Fixed 60Hz Step) ---
@@ -2858,6 +3045,7 @@
       ];
       if (a.flying) parts.push('flying: true');
       if (a.customImg) parts.push(`customImg: '${esc(a.customImg)}'`);
+      if (a.customParts) parts.push(`customParts: ${JSON.stringify(a.customParts)}`);
       parts.push(`desc: '${esc(a.desc || '')}'`);
       return `      { ${parts.join(', ')} }`;
     }
@@ -3146,7 +3334,7 @@
       studioToast.textContent = `Downloaded retrofitted animal-battle-draw.html with all ${ANIMALS.length} animals baked in!`;
     });
 
-    // --- Studio Sprite Image Editor (64x64 Pixel / Freehand Canvas) ---
+    // --- Studio Sprite Image Editor (Bitmap + Vector Modes & Separate Animated Parts) ---
     const tabStatsBtn = document.getElementById('tabStatsBtn');
     const tabImageBtn = document.getElementById('tabImageBtn');
     const paneStats = document.getElementById('paneStats');
@@ -3165,18 +3353,36 @@
       paneStats.classList.add('hidden');
     });
 
+    const PART_KEYS = ['body', 'head', 'limbs', 'tail'];
     const ieCanvas = document.getElementById('spriteEditorCanvas');
-    const iectx = ieCanvas.getContext('2d', { willReadFrequently: true });
+    const iectx = ieCanvas.getContext('2d');
     const stUseCustomImg = document.getElementById('stUseCustomImg');
     const ieColorInput = document.getElementById('ieColor');
     const ieSizeInput = document.getElementById('ieSize');
     const ieSwatches = document.getElementById('ieSwatches');
+    const ieOnionCheck = document.getElementById('ieOnionCheck');
 
-    let ieTool = 'brush';
+    // Offscreen 64x64 bitmap canvases per part
+    const partBitmaps = {};
+    PART_KEYS.forEach(pk => {
+      const c = document.createElement('canvas');
+      c.width = 64; c.height = 64;
+      partBitmaps[pk] = { canvas: c, ctx: c.getContext('2d', { willReadFrequently: true }), dirty: false };
+    });
+
+    // Per-part vector shapes
+    let partVectors = { body: [], head: [], limbs: [], tail: [] };
+    let ieMode = 'bitmap'; // 'bitmap' | 'vector'
+    let iePart = 'body';   // 'body' | 'head' | 'limbs' | 'tail'
+    let ieTool = 'brush';  // bitmap: brush | eraser | fill | picker
+    let ieVTool = 'ellipse'; // vector: ellipse | rect | tri | line | free | move
     let ieColor = '#22c55e';
     let ieSize = 3;
+
     let ieDrawing = false;
-    let ieLastX = 0, ieLastY = 0;
+    let ieStartX = 0, ieStartY = 0, ieLastX = 0, ieLastY = 0;
+    let ieDraftShape = null;
+    let ieMovingShape = null;
     let ieUndoStack = [];
 
     const IE_PALETTE = [
@@ -3198,52 +3404,154 @@
       ieSwatches.appendChild(b);
     });
 
+    function isBitmapBlank(c) {
+      const d = c.getContext('2d', { willReadFrequently: true }).getImageData(0, 0, 64, 64).data;
+      for (let i = 3; i < d.length; i += 4) if (d[i] > 0) return false;
+      return true;
+    }
+
+    function updatePartBadges() {
+      document.querySelectorAll('#iePartsBar button[data-iepart]').forEach(btn => {
+        const pk = btn.dataset.iepart;
+        btn.classList.toggle('active', pk === iePart);
+        const hasContent = partBitmaps[pk].dirty || (partVectors[pk] && partVectors[pk].length > 0);
+        const existingDot = btn.querySelector('.part-dot');
+        if (hasContent && !existingDot) {
+          const dot = document.createElement('span');
+          dot.className = 'part-dot';
+          btn.appendChild(dot);
+        } else if (!hasContent && existingDot) {
+          existingDot.remove();
+        }
+      });
+    }
+
+    function renderSpriteEditorCanvas() {
+      iectx.clearRect(0, 0, 256, 256);
+      const showOthers = ieOnionCheck.checked;
+      const order = ['tail', 'limbs', 'body', 'head'];
+
+      order.forEach(pk => {
+        const isActive = pk === iePart;
+        if (!isActive && !showOthers) return;
+        iectx.save();
+        if (!isActive) iectx.globalAlpha = 0.34;
+        if (partBitmaps[pk].dirty) {
+          iectx.imageSmoothingEnabled = false;
+          iectx.drawImage(partBitmaps[pk].canvas, 0, 0, 256, 256);
+        }
+        if (partVectors[pk] && partVectors[pk].length) {
+          drawVectorShapes(iectx, partVectors[pk], 0, 0, 256);
+        }
+        if (isActive && ieDraftShape) {
+          drawVectorShapes(iectx, [ieDraftShape], 0, 0, 256);
+        }
+        iectx.restore();
+      });
+    }
+
     function pushIeUndo() {
-      ieUndoStack.push(iectx.getImageData(0, 0, 64, 64));
+      const bmSnap = {};
+      PART_KEYS.forEach(pk => {
+        bmSnap[pk] = {
+          data: partBitmaps[pk].ctx.getImageData(0, 0, 64, 64),
+          dirty: partBitmaps[pk].dirty
+        };
+      });
+      ieUndoStack.push({
+        bmSnap,
+        vecSnap: JSON.parse(JSON.stringify(partVectors))
+      });
       if (ieUndoStack.length > 25) ieUndoStack.shift();
     }
 
     function commitSpriteEditorToAnimal(enableCustom = true) {
       const a = ANIMAL_MAP[studioAnimalId];
       if (!a) return;
-      if (enableCustom) {
-        stUseCustomImg.checked = true;
-      }
+      if (enableCustom) stUseCustomImg.checked = true;
+
       if (stUseCustomImg.checked) {
-        const dataUrl = ieCanvas.toDataURL('image/png');
-        a.customImg = dataUrl;
-        // Preload immediately into cache
-        const img = new Image();
-        img.onload = () => {
-          customImgCache.set(dataUrl, { img, loaded: true });
-          renderRoster();
-        };
-        img.src = dataUrl;
+        const cp = {};
+        PART_KEYS.forEach(pk => {
+          const bm = partBitmaps[pk];
+          const hasBm = bm.dirty && !isBitmapBlank(bm.canvas);
+          bm.dirty = hasBm;
+          const shapes = partVectors[pk] || [];
+          if (hasBm || shapes.length > 0) {
+            cp[pk] = {};
+            if (hasBm) {
+              const url = bm.canvas.toDataURL('image/png');
+              cp[pk].bitmap = url;
+              const img = new Image();
+              img.onload = () => {
+                customImgCache.set(url, { img, loaded: true });
+                renderRoster();
+              };
+              img.src = url;
+            }
+            if (shapes.length > 0) {
+              cp[pk].shapes = JSON.parse(JSON.stringify(shapes));
+            }
+          }
+        });
+        a.customParts = cp;
+        delete a.customImg;
       } else {
+        delete a.customParts;
         delete a.customImg;
       }
       saveStudioOverrides();
+      updatePartBadges();
+      renderSpriteEditorCanvas();
       renderRoster();
       studioCodeOut.value = formatAnimalLine(a).trim();
     }
 
     function loadAnimalIntoSpriteEditor(a) {
       ieUndoStack = [];
-      iectx.clearRect(0, 0, 64, 64);
-      stUseCustomImg.checked = Boolean(a.customImg);
-      if (a.customImg) {
+      partVectors = { body: [], head: [], limbs: [], tail: [] };
+      PART_KEYS.forEach(pk => {
+        partBitmaps[pk].ctx.clearRect(0, 0, 64, 64);
+        partBitmaps[pk].dirty = false;
+      });
+
+      const hasParts = Boolean(a.customParts);
+      stUseCustomImg.checked = hasParts || Boolean(a.customImg);
+
+      if (a.customParts) {
+        PART_KEYS.forEach(pk => {
+          const p = a.customParts[pk];
+          if (!p) return;
+          if (Array.isArray(p.shapes)) partVectors[pk] = JSON.parse(JSON.stringify(p.shapes));
+          if (p.bitmap) {
+            partBitmaps[pk].dirty = true;
+            const img = new Image();
+            img.onload = () => {
+              partBitmaps[pk].ctx.clearRect(0, 0, 64, 64);
+              partBitmaps[pk].ctx.imageSmoothingEnabled = false;
+              partBitmaps[pk].ctx.drawImage(img, 0, 0, 64, 64);
+              renderSpriteEditorCanvas();
+            };
+            img.src = p.bitmap;
+          }
+        });
+      } else if (a.customImg) {
+        partBitmaps.body.dirty = true;
         const img = new Image();
         img.onload = () => {
-          iectx.clearRect(0, 0, 64, 64);
-          iectx.imageSmoothingEnabled = false;
-          iectx.drawImage(img, 0, 0, 64, 64);
+          partBitmaps.body.ctx.clearRect(0, 0, 64, 64);
+          partBitmaps.body.ctx.imageSmoothingEnabled = false;
+          partBitmaps.body.ctx.drawImage(img, 0, 0, 64, 64);
+          renderSpriteEditorCanvas();
         };
         img.src = a.customImg;
       }
+      updatePartBadges();
+      renderSpriteEditorCanvas();
     }
 
-    function ieFloodFill(startX, startY, fillHex) {
-      const imgData = iectx.getImageData(0, 0, 64, 64);
+    function ieFloodFill(bctx, startX, startY, fillHex) {
+      const imgData = bctx.getImageData(0, 0, 64, 64);
       const d = imgData.data;
       const sx = Math.floor(startX), sy = Math.floor(startY);
       if (sx < 0 || sx >= 64 || sy < 0 || sy >= 64) return;
@@ -3267,77 +3575,233 @@
         d[i] = fr; d[i + 1] = fg; d[i + 2] = fb; d[i + 3] = 255;
         stack.push([x + 1, y], [x - 1, y], [x, y + 1], [x, y - 1]);
       }
-      iectx.putImageData(imgData, 0, 0);
+      bctx.putImageData(imgData, 0, 0);
     }
 
-    function ieGetPixelPos(e) {
+    function ieGetPos64(e) {
       const r = ieCanvas.getBoundingClientRect();
       return {
-        x: Math.floor(((e.clientX - r.left) / r.width) * 64),
-        y: Math.floor(((e.clientY - r.top) / r.height) * 64)
+        x: ((e.clientX - r.left) / r.width) * 64,
+        y: ((e.clientY - r.top) / r.height) * 64
       };
     }
 
-    function ieStampLine(x0, y0, x1, y1) {
+    function ieStampLine(bctx, x0, y0, x1, y1) {
       const steps = Math.max(1, Math.ceil(Math.hypot(x1 - x0, y1 - y0) * 2));
       const half = Math.floor(ieSize / 2);
       for (let i = 0; i <= steps; i++) {
         const x = Math.round(x0 + ((x1 - x0) * i) / steps);
         const y = Math.round(y0 + ((y1 - y0) * i) / steps);
         if (ieTool === 'eraser') {
-          iectx.clearRect(x - half, y - half, ieSize, ieSize);
+          bctx.clearRect(x - half, y - half, ieSize, ieSize);
         } else {
-          iectx.fillStyle = ieColor;
-          iectx.fillRect(x - half, y - half, ieSize, ieSize);
+          bctx.fillStyle = ieColor;
+          bctx.fillRect(x - half, y - half, ieSize, ieSize);
         }
       }
+    }
+
+    function hitTestVectorShape(sh, x, y) {
+      if (sh.type === 'ellipse') {
+        const dx = (x - sh.cx) / Math.max(3, sh.rx);
+        const dy = (y - sh.cy) / Math.max(3, sh.ry);
+        return dx * dx + dy * dy <= 1.25;
+      }
+      if (sh.type === 'rect') {
+        const minX = Math.min(sh.x, sh.x + sh.w), maxX = Math.max(sh.x, sh.x + sh.w);
+        const minY = Math.min(sh.y, sh.y + sh.h), maxY = Math.max(sh.y, sh.y + sh.h);
+        return x >= minX - 2 && x <= maxX + 2 && y >= minY - 2 && y <= maxY + 2;
+      }
+      if (sh.type === 'tri') {
+        const cx = (sh.x1 + sh.x2 + sh.x3) / 3, cy = (sh.y1 + sh.y2 + sh.y3) / 3;
+        return Math.hypot(x - cx, y - cy) <= 14;
+      }
+      if (sh.type === 'line') {
+        const cx = (sh.x1 + sh.x2) / 2, cy = (sh.y1 + sh.y2) / 2;
+        return Math.hypot(x - cx, y - cy) <= Math.max(8, Math.hypot(sh.x2 - sh.x1, sh.y2 - sh.y1) * 0.6);
+      }
+      if (sh.type === 'free' && sh.pts && sh.pts.length) {
+        return sh.pts.some(p => Math.hypot(p[0] - x, p[1] - y) <= 6);
+      }
+      return false;
+    }
+
+    function translateVectorShape(sh, dx, dy) {
+      if (sh.type === 'ellipse') { sh.cx += dx; sh.cy += dy; }
+      else if (sh.type === 'rect') { sh.x += dx; sh.y += dy; }
+      else if (sh.type === 'tri') { sh.x1 += dx; sh.y1 += dy; sh.x2 += dx; sh.y2 += dy; sh.x3 += dx; sh.y3 += dy; }
+      else if (sh.type === 'line') { sh.x1 += dx; sh.y1 += dy; sh.x2 += dx; sh.y2 += dy; }
+      else if (sh.type === 'free' && sh.pts) { sh.pts = sh.pts.map(p => [+(p[0] + dx).toFixed(1), +(p[1] + dy).toFixed(1)]); }
+    }
+
+    function flipVectorShapeH(sh) {
+      if (sh.type === 'ellipse') { sh.cx = 64 - sh.cx; }
+      else if (sh.type === 'rect') { sh.x = 64 - (sh.x + sh.w); }
+      else if (sh.type === 'tri') { sh.x1 = 64 - sh.x1; sh.x2 = 64 - sh.x2; sh.x3 = 64 - sh.x3; }
+      else if (sh.type === 'line') { sh.x1 = 64 - sh.x1; sh.x2 = 64 - sh.x2; }
+      else if (sh.type === 'free' && sh.pts) { sh.pts = sh.pts.map(p => [+(64 - p[0]).toFixed(1), p[1]]); }
     }
 
     ieCanvas.addEventListener('pointerdown', (e) => {
       e.preventDefault();
       ieCanvas.setPointerCapture(e.pointerId);
-      const { x, y } = ieGetPixelPos(e);
-      if (ieTool === 'picker') {
-        const px = iectx.getImageData(Math.max(0, Math.min(63, x)), Math.max(0, Math.min(63, y)), 1, 1).data;
-        if (px[3] > 0) {
-          const hex = '#' + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, '0')).join('');
-          ieColor = hex;
-          ieColorInput.value = hex;
-          document.getElementById('ieColorVal').textContent = hex;
-        }
-        return;
-      }
-      pushIeUndo();
-      if (ieTool === 'fill') {
-        ieFloodFill(x, y, ieColor);
-        commitSpriteEditorToAnimal(true);
-        return;
-      }
-      ieDrawing = true;
+      const { x, y } = ieGetPos64(e);
+      ieStartX = x; ieStartY = y;
       ieLastX = x; ieLastY = y;
-      ieStampLine(x, y, x, y);
-      commitSpriteEditorToAnimal(true);
+
+      if (ieMode === 'bitmap') {
+        const bm = partBitmaps[iePart];
+        if (ieTool === 'picker') {
+          const px = bm.ctx.getImageData(Math.max(0, Math.min(63, Math.floor(x))), Math.max(0, Math.min(63, Math.floor(y))), 1, 1).data;
+          if (px[3] > 0) {
+            const hex = '#' + [px[0], px[1], px[2]].map(v => v.toString(16).padStart(2, '0')).join('');
+            ieColor = hex;
+            ieColorInput.value = hex;
+            document.getElementById('ieColorVal').textContent = hex;
+          }
+          return;
+        }
+        pushIeUndo();
+        bm.dirty = true;
+        if (ieTool === 'fill') {
+          ieFloodFill(bm.ctx, x, y, ieColor);
+          commitSpriteEditorToAnimal(true);
+          return;
+        }
+        ieDrawing = true;
+        ieStampLine(bm.ctx, x, y, x, y);
+        renderSpriteEditorCanvas();
+      } else {
+        // Vector mode
+        const list = partVectors[iePart];
+        if (ieVTool === 'move') {
+          for (let i = list.length - 1; i >= 0; i--) {
+            if (hitTestVectorShape(list[i], x, y)) {
+              pushIeUndo();
+              ieMovingShape = list[i];
+              ieDrawing = true;
+              return;
+            }
+          }
+          return;
+        }
+        pushIeUndo();
+        ieDrawing = true;
+        if (ieVTool === 'ellipse') {
+          ieDraftShape = { type: 'ellipse', cx: +x.toFixed(1), cy: +y.toFixed(1), rx: 1, ry: 1, color: ieColor };
+        } else if (ieVTool === 'rect') {
+          ieDraftShape = { type: 'rect', x: +x.toFixed(1), y: +y.toFixed(1), w: 1, h: 1, color: ieColor };
+        } else if (ieVTool === 'tri') {
+          ieDraftShape = { type: 'tri', x1: +x.toFixed(1), y1: +y.toFixed(1), x2: +x.toFixed(1), y2: +y.toFixed(1), x3: +x.toFixed(1), y3: +y.toFixed(1), color: ieColor };
+        } else if (ieVTool === 'line') {
+          ieDraftShape = { type: 'line', x1: +x.toFixed(1), y1: +y.toFixed(1), x2: +x.toFixed(1), y2: +y.toFixed(1), size: ieSize, color: ieColor };
+        } else if (ieVTool === 'free') {
+          ieDraftShape = { type: 'free', pts: [[+x.toFixed(1), +y.toFixed(1)]], size: ieSize, color: ieColor };
+        }
+        renderSpriteEditorCanvas();
+      }
     });
 
     ieCanvas.addEventListener('pointermove', (e) => {
       if (!ieDrawing) return;
-      const { x, y } = ieGetPixelPos(e);
-      ieStampLine(ieLastX, ieLastY, x, y);
-      ieLastX = x; ieLastY = y;
+      const { x, y } = ieGetPos64(e);
+      if (ieMode === 'bitmap') {
+        const bm = partBitmaps[iePart];
+        ieStampLine(bm.ctx, ieLastX, ieLastY, x, y);
+        ieLastX = x; ieLastY = y;
+        renderSpriteEditorCanvas();
+      } else if (ieMovingShape) {
+        translateVectorShape(ieMovingShape, x - ieLastX, y - ieLastY);
+        ieLastX = x; ieLastY = y;
+        renderSpriteEditorCanvas();
+      } else if (ieDraftShape) {
+        if (ieDraftShape.type === 'ellipse') {
+          ieDraftShape.cx = +((ieStartX + x) / 2).toFixed(1);
+          ieDraftShape.cy = +((ieStartY + y) / 2).toFixed(1);
+          ieDraftShape.rx = +(Math.abs(x - ieStartX) / 2).toFixed(1);
+          ieDraftShape.ry = +(Math.abs(y - ieStartY) / 2).toFixed(1);
+        } else if (ieDraftShape.type === 'rect') {
+          ieDraftShape.x = +Math.min(ieStartX, x).toFixed(1);
+          ieDraftShape.y = +Math.min(ieStartY, y).toFixed(1);
+          ieDraftShape.w = +Math.abs(x - ieStartX).toFixed(1);
+          ieDraftShape.h = +Math.abs(y - ieStartY).toFixed(1);
+        } else if (ieDraftShape.type === 'tri') {
+          ieDraftShape.x1 = +((ieStartX + x) / 2).toFixed(1);
+          ieDraftShape.y1 = +ieStartY.toFixed(1);
+          ieDraftShape.x2 = +x.toFixed(1);
+          ieDraftShape.y2 = +y.toFixed(1);
+          ieDraftShape.x3 = +ieStartX.toFixed(1);
+          ieDraftShape.y3 = +y.toFixed(1);
+        } else if (ieDraftShape.type === 'line') {
+          ieDraftShape.x2 = +x.toFixed(1);
+          ieDraftShape.y2 = +y.toFixed(1);
+        } else if (ieDraftShape.type === 'free') {
+          const pts = ieDraftShape.pts;
+          const prev = pts[pts.length - 1];
+          if (Math.hypot(x - prev[0], y - prev[1]) >= 1.5) {
+            pts.push([+x.toFixed(1), +y.toFixed(1)]);
+          }
+        }
+        renderSpriteEditorCanvas();
+      }
     });
 
     function ieStopDraw() {
       if (!ieDrawing) return;
       ieDrawing = false;
+      if (ieMode === 'vector') {
+        if (ieDraftShape) {
+          partVectors[iePart].push(ieDraftShape);
+          ieDraftShape = null;
+        }
+        ieMovingShape = null;
+      }
       commitSpriteEditorToAnimal(true);
     }
     ieCanvas.addEventListener('pointerup', ieStopDraw);
     ieCanvas.addEventListener('pointercancel', ieStopDraw);
 
+    // Mode switch: Bitmap vs Vector
+    const ieModeBitmapBtn = document.getElementById('ieModeBitmapBtn');
+    const ieModeVectorBtn = document.getElementById('ieModeVectorBtn');
+    const ieBitmapTools = document.getElementById('ieBitmapTools');
+    const ieVectorTools = document.getElementById('ieVectorTools');
+    const ieSizeLabel = document.getElementById('ieSizeLabel');
+
+    function setIeMode(mode) {
+      ieMode = mode;
+      ieModeBitmapBtn.classList.toggle('active', mode === 'bitmap');
+      ieModeVectorBtn.classList.toggle('active', mode === 'vector');
+      ieBitmapTools.classList.toggle('hidden', mode !== 'bitmap');
+      ieVectorTools.classList.toggle('hidden', mode !== 'vector');
+      ieSizeLabel.textContent = mode === 'bitmap' ? 'Brush Size' : 'Stroke Width';
+      studioToast.textContent = mode === 'vector'
+        ? 'Vector Mode: Drag to draw crisp scalable shapes on the active part.'
+        : 'Bitmap Mode: Paint 64×64 pixel art on the active part.';
+    }
+    ieModeBitmapBtn.addEventListener('click', () => setIeMode('bitmap'));
+    ieModeVectorBtn.addEventListener('click', () => setIeMode('vector'));
+
+    // Part tabs
+    document.querySelectorAll('#iePartsBar button[data-iepart]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        iePart = btn.dataset.iepart;
+        updatePartBadges();
+        renderSpriteEditorCanvas();
+      });
+    });
+    ieOnionCheck.addEventListener('change', renderSpriteEditorCanvas);
+
     document.querySelectorAll('[data-ietool]').forEach(btn => {
       btn.addEventListener('click', () => {
         ieTool = btn.dataset.ietool;
         document.querySelectorAll('[data-ietool]').forEach(b => b.classList.toggle('active', b === btn));
+      });
+    });
+    document.querySelectorAll('[data-vtool]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        ieVTool = btn.dataset.vtool;
+        document.querySelectorAll('[data-vtool]').forEach(b => b.classList.toggle('active', b === btn));
       });
     });
 
@@ -3354,27 +3818,38 @@
 
     document.getElementById('ieUndoBtn').addEventListener('click', () => {
       if (!ieUndoStack.length) return;
-      iectx.putImageData(ieUndoStack.pop(), 0, 0);
+      const snap = ieUndoStack.pop();
+      PART_KEYS.forEach(pk => {
+        partBitmaps[pk].ctx.putImageData(snap.bmSnap[pk].data, 0, 0);
+        partBitmaps[pk].dirty = snap.bmSnap[pk].dirty;
+      });
+      partVectors = snap.vecSnap;
       commitSpriteEditorToAnimal(false);
     });
 
     document.getElementById('ieFlipBtn').addEventListener('click', () => {
       pushIeUndo();
-      const tmp = document.createElement('canvas');
-      tmp.width = 64; tmp.height = 64;
-      tmp.getContext('2d').drawImage(ieCanvas, 0, 0);
-      iectx.clearRect(0, 0, 64, 64);
-      iectx.save();
-      iectx.translate(64, 0);
-      iectx.scale(-1, 1);
-      iectx.drawImage(tmp, 0, 0);
-      iectx.restore();
+      const bm = partBitmaps[iePart];
+      if (bm.dirty) {
+        const tmp = document.createElement('canvas');
+        tmp.width = 64; tmp.height = 64;
+        tmp.getContext('2d').drawImage(bm.canvas, 0, 0);
+        bm.ctx.clearRect(0, 0, 64, 64);
+        bm.ctx.save();
+        bm.ctx.translate(64, 0);
+        bm.ctx.scale(-1, 1);
+        bm.ctx.drawImage(tmp, 0, 0);
+        bm.ctx.restore();
+      }
+      (partVectors[iePart] || []).forEach(flipVectorShapeH);
       commitSpriteEditorToAnimal(true);
     });
 
     document.getElementById('ieClearBtn').addEventListener('click', () => {
       pushIeUndo();
-      iectx.clearRect(0, 0, 64, 64);
+      partBitmaps[iePart].ctx.clearRect(0, 0, 64, 64);
+      partBitmaps[iePart].dirty = false;
+      partVectors[iePart] = [];
       commitSpriteEditorToAnimal(false);
     });
 
@@ -3382,14 +3857,16 @@
       const a = ANIMAL_MAP[studioAnimalId];
       if (!a) return;
       pushIeUndo();
-      iectx.clearRect(0, 0, 64, 64);
-      iectx.save();
-      iectx.translate(32, 40);
+      const bm = partBitmaps[iePart];
+      bm.ctx.clearRect(0, 0, 64, 64);
+      bm.ctx.save();
+      bm.ctx.translate(32, 40);
       const sc = Math.min(1.65, 22 / Math.max(8, a.size));
-      drawAnimalSprite(iectx, a, studioPreviewTeam, 0, sc, { facing: 1, forceProcedural: true });
-      iectx.restore();
+      drawAnimalSprite(bm.ctx, a, studioPreviewTeam, 0, sc, { facing: 1, forceProcedural: true });
+      bm.ctx.restore();
+      bm.dirty = true;
       commitSpriteEditorToAnimal(true);
-      studioToast.textContent = `Traced ${a.name} onto the 64×64 sprite canvas — paint over it!`;
+      studioToast.textContent = `Traced ${a.name} into "${iePart}" part!`;
     });
 
     document.getElementById('ieUploadBtn').addEventListener('click', () => {
@@ -3403,14 +3880,16 @@
         const img = new Image();
         img.onload = () => {
           pushIeUndo();
-          iectx.clearRect(0, 0, 64, 64);
+          const bm = partBitmaps[iePart];
+          bm.ctx.clearRect(0, 0, 64, 64);
           const scale = Math.min(60 / img.width, 60 / img.height);
           const dw = img.width * scale;
           const dh = img.height * scale;
-          iectx.imageSmoothingEnabled = true;
-          iectx.drawImage(img, (64 - dw) / 2, (64 - dh) / 2, dw, dh);
+          bm.ctx.imageSmoothingEnabled = true;
+          bm.ctx.drawImage(img, (64 - dw) / 2, (64 - dh) / 2, dw, dh);
+          bm.dirty = true;
           commitSpriteEditorToAnimal(true);
-          studioToast.textContent = `Imported "${file.name}" into custom sprite!`;
+          studioToast.textContent = `Imported "${file.name}" into "${iePart}" part!`;
         };
         img.src = reader.result;
       };
@@ -3418,7 +3897,7 @@
       e.target.value = '';
     });
 
-    // --- Online 2P Room-Code Lobby (Serverless WebRTC via Trystero) ---
+    // --- Online 2P Room-Code Lobby (Serverless WebRTC via PeerJS) ---
     const lobbyBackdrop = document.getElementById('lobbyBackdrop');
     const lobbyConnectBox = document.getElementById('lobbyConnectBox');
     const lobbyActiveBox = document.getElementById('lobbyActiveBox');
@@ -3427,15 +3906,35 @@
     const lobbyBudgetSel = document.getElementById('lobbyBudgetSel');
     const lobbyStatus = document.getElementById('lobbyStatus');
 
-    let trysteroMod = null;
-    async function loadTrystero() {
-      if (trysteroMod) return trysteroMod;
-      try {
-        trysteroMod = await import('https://esm.run/trystero/torrent');
-      } catch (e1) {
-        trysteroMod = await import('https://esm.run/trystero');
-      }
-      return trysteroMod;
+    const PEER_PREFIX = 'abd2p-room-';
+    let peerJsLoadPromise = null;
+
+    function loadPeerJS() {
+      if (window.Peer) return Promise.resolve(window.Peer);
+      if (peerJsLoadPromise) return peerJsLoadPromise;
+      const cdns = [
+        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+        'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+      ];
+      peerJsLoadPromise = new Promise((resolve, reject) => {
+        let idx = 0;
+        function tryNext() {
+          if (window.Peer) return resolve(window.Peer);
+          if (idx >= cdns.length) {
+            peerJsLoadPromise = null;
+            return reject(new Error('Could not load PeerJS library from CDN.'));
+          }
+          const s = document.createElement('script');
+          s.src = cdns[idx++];
+          s.async = true;
+          s.onload = () => window.Peer ? resolve(window.Peer) : tryNext();
+          s.onerror = () => { s.remove(); tryNext(); };
+          document.head.appendChild(s);
+        }
+        tryNext();
+      });
+      return peerJsLoadPromise;
     }
 
     function genRoomCode() {
@@ -3448,6 +3947,14 @@
     function setLobbyStatus(msg, cls = '') {
       lobbyStatus.textContent = msg;
       lobbyStatus.className = 'lobby-status' + (cls ? ` ${cls}` : '');
+    }
+
+    function mpSend(type, data) {
+      if (mp.conn && mp.conn.open) {
+        try {
+          mp.conn.send({ type, data });
+        } catch (e) {}
+      }
     }
 
     function mpExportMyArmy() {
@@ -3476,15 +3983,20 @@
         if (idx !== -1) ANIMALS[idx] = { ...d };
         else ANIMALS.push({ ...d });
         if (d.customImg) getCustomSpriteImage(d.customImg);
+        if (d.customParts) {
+          ['body', 'head', 'limbs', 'tail'].forEach(pk => {
+            if (d.customParts[pk] && d.customParts[pk].bitmap) getCustomSpriteImage(d.customParts[pk].bitmap);
+          });
+        }
       });
       rebuildAnimalMap();
       renderRoster();
     }
 
     function mpBroadcastDraftCount() {
-      if (!mp.active || !mp.senders.draft) return;
+      if (!mp.active) return;
       const count = units.filter(u => u.team === mp.role).length;
-      mp.senders.draft({ count, ready: mp.myReady });
+      mpSend('draft', { count, ready: mp.myReady });
     }
 
     function mpLaunchSyncedBattle(payload) {
@@ -3515,7 +4027,7 @@
         redArmy: mp.peerArmy,
         customDefs
       };
-      if (mp.senders.start) mp.senders.start(payload);
+      mpSend('start', payload);
       mpLaunchSyncedBattle(payload);
     }
 
@@ -3527,14 +4039,12 @@
       }
       mp.myReady = !mp.myReady;
       const data = mpExportMyArmy();
-      if (mp.senders.ready) {
-        mp.senders.ready({
-          ready: mp.myReady,
-          count: data.army.length,
-          army: mp.myReady ? data.army : null,
-          customDefs: mp.myReady ? data.customDefs : null
-        });
-      }
+      mpSend('ready', {
+        ready: mp.myReady,
+        count: data.army.length,
+        army: mp.myReady ? data.army : null,
+        customDefs: mp.myReady ? data.customDefs : null
+      });
       updateControlsUI();
       if (mp.role === 'blue') mpTryHostStart();
     }
@@ -3551,7 +4061,7 @@
       mp.peerArmy = null;
       mp.peerCustomDefs = null;
       document.getElementById('winnerBanner').classList.add('hidden');
-      if (broadcast && mp.senders.nextRound) mp.senders.nextRound({ budget: mp.budget });
+      if (broadcast) mpSend('next', { budget: mp.budget });
       updateControlsUI();
     }
 
@@ -3578,117 +4088,167 @@
       SFX.place();
     }
 
-    async function mpConnectRoom(code, role) {
-      setLobbyStatus('Connecting to serverless WebRTC lobby...');
-      try {
-        const mod = await loadTrystero();
-        if (mp.room) { try { mp.room.leave(); } catch (e) {} }
+    function mpAttachConn(conn) {
+      if (mp.conn && mp.conn !== conn) {
+        try { mp.conn.close(); } catch (e) {}
+      }
+      mp.conn = conn;
 
-        mp.active = true;
-        mp.connected = false;
-        mp.role = role;
-        mp.code = code.toUpperCase();
-        mp.budget = role === 'blue' ? parseInt(lobbyBudgetSel.value, 10) || 0 : 3000;
-        mp.myReady = false;
-        mp.peerReady = false;
-        mp.peerCount = 0;
-        mp.peerArmy = null;
-        mp.peerCustomDefs = null;
-        mp.score = { blue: 0, red: 0 };
+      const onOpen = () => {
+        mp.connected = true;
+        SFX.win();
+        setLobbyStatus('Player 2 connected! Click "Go to Arena" to draft!', 'ok');
+        if (mp.role === 'blue') {
+          mpSend('cfg', { budget: mp.budget });
+        }
+        mpBroadcastDraftCount();
+        updateControlsUI();
+      };
 
-        selectedTeam = role;
-        document.getElementById('teamBlueBtn').classList.toggle('active', role === 'blue');
-        document.getElementById('teamRedBtn').classList.toggle('active', role === 'red');
+      if (conn.open) onOpen();
+      else conn.on('open', onOpen);
 
-        const room = mod.joinRoom({ appId: 'animal-battle-draw-2p-v1' }, `room-${mp.code}`);
-        mp.room = room;
-
-        const [sendConfig, onConfig] = room.makeAction('cfg');
-        const [sendDraft, onDraft] = room.makeAction('draft');
-        const [sendReady, onReady] = room.makeAction('ready');
-        const [sendStart, onStart] = room.makeAction('start');
-        const [sendNext, onNext] = room.makeAction('next');
-        mp.senders = { config: sendConfig, draft: sendDraft, ready: sendReady, start: sendStart, nextRound: sendNext };
-
-        room.onPeerJoin(peerId => {
-          mp.peerId = peerId;
-          mp.connected = true;
-          SFX.win();
-          setLobbyStatus('Player 2 connected! Click "Go to Arena" to draft!', 'ok');
-          if (mp.role === 'blue') {
-            sendConfig({ budget: mp.budget });
-          }
-          mpBroadcastDraftCount();
-          updateControlsUI();
-        });
-
-        room.onPeerLeave(() => {
-          mp.connected = false;
-          mp.peerReady = false;
-          setLobbyStatus('Opponent disconnected. Waiting for reconnection...', 'err');
-          updateControlsUI();
-        });
-
-        onConfig(data => {
+      conn.on('data', msg => {
+        if (!msg || !msg.type) return;
+        const data = msg.data || {};
+        if (msg.type === 'cfg') {
           if (typeof data.budget === 'number') mp.budget = data.budget;
           updateControlsUI();
-        });
-
-        onDraft(data => {
+        } else if (msg.type === 'draft') {
           mp.peerCount = data.count || 0;
           mp.peerReady = Boolean(data.ready);
           updateControlsUI();
-        });
-
-        onReady(data => {
+        } else if (msg.type === 'ready') {
           mp.peerReady = Boolean(data.ready);
           mp.peerCount = data.count || 0;
           mp.peerArmy = data.army || null;
           mp.peerCustomDefs = data.customDefs || null;
           updateControlsUI();
           if (mp.role === 'blue') mpTryHostStart();
-        });
-
-        onStart(payload => {
-          mpLaunchSyncedBattle(payload);
-        });
-
-        onNext(data => {
-          if (data && typeof data.budget === 'number') mp.budget = data.budget;
+        } else if (msg.type === 'start') {
+          mpLaunchSyncedBattle(data);
+        } else if (msg.type === 'next') {
+          if (typeof data.budget === 'number') mp.budget = data.budget;
           mpTriggerNextRound(false);
+        }
+      });
+
+      conn.on('close', () => {
+        if (mp.conn === conn) mp.conn = null;
+        mp.connected = false;
+        mp.peerReady = false;
+        if (mp.active) {
+          setLobbyStatus('Opponent disconnected. Waiting for reconnection...', 'err');
+          updateControlsUI();
+        }
+      });
+
+      conn.on('error', err => {
+        setLobbyStatus(`Connection error: ${err && err.type ? err.type : 'failed to reach peer'}`, 'err');
+      });
+    }
+
+    async function mpConnectRoom(code, role) {
+      setLobbyStatus('Connecting to PeerJS WebRTC server...');
+      try {
+        const PeerCtor = await loadPeerJS();
+        if (mp.conn) { try { mp.conn.close(); } catch (e) {} mp.conn = null; }
+        if (mp.peer) { try { mp.peer.destroy(); } catch (e) {} mp.peer = null; }
+
+        const cleanCode = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const hostPeerId = PEER_PREFIX + cleanCode;
+        const myPeerId = role === 'blue' ? hostPeerId : undefined;
+
+        const peer = new PeerCtor(myPeerId, {
+          debug: 0,
+          config: {
+            iceServers: [
+              { urls: 'stun:stun.l.google.com:19302' },
+              { urls: 'stun:stun1.l.google.com:19302' }
+            ]
+          }
+        });
+        mp.peer = peer;
+
+        peer.on('open', () => {
+          mp.active = true;
+          mp.connected = false;
+          mp.role = role;
+          mp.code = cleanCode;
+          mp.budget = role === 'blue' ? parseInt(lobbyBudgetSel.value, 10) || 0 : 3000;
+          mp.myReady = false;
+          mp.peerReady = false;
+          mp.peerCount = 0;
+          mp.peerArmy = null;
+          mp.peerCustomDefs = null;
+          mp.score = { blue: 0, red: 0 };
+
+          selectedTeam = role;
+          document.getElementById('teamBlueBtn').classList.toggle('active', role === 'blue');
+          document.getElementById('teamRedBtn').classList.toggle('active', role === 'red');
+
+          units = [];
+          projectiles = [];
+          particles = [];
+          effects = [];
+          battleState = 'setup';
+          document.getElementById('winnerBanner').classList.add('hidden');
+          document.getElementById('arenaHint').textContent = role === 'blue'
+            ? 'Online 2P (Blue): Draft on the LEFT half, then click READY!'
+            : 'Online 2P (Red): Draft on the RIGHT half, then click READY!';
+
+          lobbyCodeDisplay.textContent = mp.code;
+          lobbyConnectBox.classList.add('hidden');
+          lobbyActiveBox.classList.remove('hidden');
+          renderRoster();
+          updateControlsUI();
+
+          if (role === 'blue') {
+            setLobbyStatus(`Room ${mp.code} created! Waiting for Player 2 to join...`);
+          } else {
+            setLobbyStatus(`Joining room ${mp.code}...`);
+            const conn = peer.connect(hostPeerId, { reliable: true });
+            mpAttachConn(conn);
+          }
         });
 
-        units = [];
-        projectiles = [];
-        particles = [];
-        effects = [];
-        battleState = 'setup';
-        document.getElementById('winnerBanner').classList.add('hidden');
-        document.getElementById('arenaHint').textContent = role === 'blue'
-          ? 'Online 2P (Blue): Draft on the LEFT half, then click READY!'
-          : 'Online 2P (Red): Draft on the RIGHT half, then click READY!';
+        peer.on('connection', conn => {
+          if (mp.role === 'blue') {
+            mpAttachConn(conn);
+          }
+        });
 
-        lobbyCodeDisplay.textContent = mp.code;
-        lobbyConnectBox.classList.add('hidden');
-        lobbyActiveBox.classList.remove('hidden');
-        setLobbyStatus(role === 'blue' ? `Room ${mp.code} created! Waiting for Player 2 to join...` : `Joined room ${mp.code}! Waiting for Host...`);
-        renderRoster();
-        updateControlsUI();
+        peer.on('error', err => {
+          const t = err && err.type ? err.type : 'error';
+          if (t === 'unavailable-id' && role === 'blue') {
+            // Room code collision — auto-retry with a fresh code
+            mpConnectRoom(genRoomCode(), 'blue');
+            return;
+          }
+          if (t === 'peer-unavailable') {
+            setLobbyStatus(`Room "${cleanCode}" not found. Ask Blue to click Create Room first!`, 'err');
+            lobbyActiveBox.classList.add('hidden');
+            lobbyConnectBox.classList.remove('hidden');
+            mp.active = false;
+            updateControlsUI();
+            return;
+          }
+          setLobbyStatus(`WebRTC error (${t}). Check internet or try again.`, 'err');
+        });
       } catch (err) {
         mp.active = false;
-        setLobbyStatus('Could not connect to WebRTC relay (check internet connection).', 'err');
+        setLobbyStatus(err && err.message ? err.message : 'Could not load WebRTC library.', 'err');
         updateControlsUI();
       }
     }
 
     function mpLeaveRoom() {
-      if (mp.room) { try { mp.room.leave(); } catch (e) {} }
+      if (mp.conn) { try { mp.conn.close(); } catch (e) {} mp.conn = null; }
+      if (mp.peer) { try { mp.peer.destroy(); } catch (e) {} mp.peer = null; }
       mp.active = false;
       mp.connected = false;
-      mp.room = null;
       mp.role = null;
       mp.code = '';
-      mp.senders = {};
       resetLocalRandom();
       lobbyActiveBox.classList.add('hidden');
       lobbyConnectBox.classList.remove('hidden');

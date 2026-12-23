@@ -1,0 +1,1959 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SLIDE GRID — Progressive Number Puzzle</title>
+  <style>
+    /* ==========================================================================
+       FLAT MINIMALIST RETRO GEOMETRIC THEME
+       Strictly no drop shadows, no black outlines, crisp flat color blocks.
+       ========================================================================== */
+    :root {
+      --bg-app: #0f172a;
+      --bg-panel: #1e293b;
+      --bg-panel-alt: #172033;
+      --bg-board: #162032;
+      --bg-tile: #2b4c7e;
+      --bg-tile-hover: #355c96;
+      --bg-tile-correct: #0d9488;
+      --bg-tile-correct-hover: #14b8a6;
+      --accent-amber: #f59e0b;
+      --accent-coral: #f43f5e;
+      --accent-sky: #38bdf8;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --text-dark: #0f172a;
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --font-main: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+      --font-mono: ui-monospace, 'SFMono-Regular', Menlo, Monaco, Consolas, monospace;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: var(--bg-app);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+    }
+
+    /* Main Viewport Container - Single Screen, No Scrolling */
+    .app-shell {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      max-width: 680px;
+      margin: 0 auto;
+      padding: clamp(10px, 2.2vh, 20px) clamp(12px, 3vw, 24px);
+      gap: clamp(8px, 1.8vh, 16px);
+    }
+
+    /* ==========================================================================
+       HEADER & HUD
+       ========================================================================== */
+    .top-bar {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.4vh, 12px);
+      flex-shrink: 0;
+    }
+
+    .title-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .level-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--bg-panel);
+      padding: 8px 14px;
+      border-radius: var(--radius-md);
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .level-badge:hover {
+      background-color: #26354d;
+    }
+
+    .level-pill {
+      background-color: var(--accent-amber);
+      color: var(--text-dark);
+      font-weight: 800;
+      font-size: 0.78rem;
+      letter-spacing: 0.06em;
+      padding: 3px 8px;
+      border-radius: 5px;
+      text-transform: uppercase;
+    }
+
+    .grid-label {
+      font-family: var(--font-mono);
+      font-weight: 700;
+      font-size: clamp(0.88rem, 2.4vw, 1.05rem);
+      color: var(--text-primary);
+      letter-spacing: 0.02em;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 42px;
+      height: 42px;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .icon-btn:hover {
+      background-color: #293850;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.94);
+    }
+
+    .icon-btn.muted {
+      color: var(--text-secondary);
+      background-color: var(--bg-panel-alt);
+    }
+
+    .icon-btn svg {
+      width: 20px;
+      height: 20px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    /* HUD Stats Strip */
+    .hud-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      width: 100%;
+    }
+
+    .hud-card {
+      background-color: var(--bg-panel);
+      border-radius: var(--radius-md);
+      padding: clamp(6px, 1.2vh, 10px) 10px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+
+    .hud-label {
+      font-size: 0.68rem;
+      font-weight: 700;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-secondary);
+    }
+
+    .hud-value {
+      font-family: var(--font-mono);
+      font-size: clamp(0.95rem, 2.8vw, 1.2rem);
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .hud-value.accent {
+      color: var(--accent-sky);
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 6px;
+      background-color: var(--bg-panel);
+      border-radius: 999px;
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--bg-tile-correct);
+      border-radius: 999px;
+      transition: width 0.22s ease;
+    }
+
+    /* ==========================================================================
+       GAME BOARD AREA
+       ========================================================================== */
+    .board-stage {
+      flex: 1 1 auto;
+      width: 100%;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+    }
+
+    .board-frame {
+      position: relative;
+      background-color: var(--bg-board);
+      border-radius: var(--radius-lg);
+      touch-action: none;
+      overflow: hidden;
+    }
+
+    .tiles-layer {
+      position: relative;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Individual Sliding Tile */
+    .tile {
+      position: absolute;
+      top: 0;
+      left: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background-color: var(--bg-tile);
+      color: var(--text-primary);
+      font-family: var(--font-mono);
+      font-weight: 800;
+      cursor: pointer;
+      transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.18s ease;
+      will-change: transform;
+    }
+
+    .tile:hover {
+      background-color: var(--bg-tile-hover);
+    }
+
+    .tile.correct {
+      background-color: var(--bg-tile-correct);
+      color: var(--text-primary);
+    }
+
+    .tile.correct:hover {
+      background-color: var(--bg-tile-correct-hover);
+    }
+
+    /* Subtle geometric corner dot for tiles in exact solved position */
+    .tile.correct::after {
+      content: '';
+      position: absolute;
+      top: 12%;
+      right: 12%;
+      width: 12%;
+      height: 12%;
+      min-width: 3px;
+      min-height: 3px;
+      max-width: 7px;
+      max-height: 7px;
+      border-radius: 50%;
+      background-color: rgba(255, 255, 255, 0.45);
+      pointer-events: none;
+    }
+
+    /* ==========================================================================
+       BOTTOM CONTROLS BAR
+       ========================================================================== */
+    .bottom-bar {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .ctrl-btn {
+      flex: 1;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 44px;
+      padding: 0 14px;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-panel);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .ctrl-btn:hover {
+      background-color: #293850;
+    }
+
+    .ctrl-btn:active {
+      transform: scale(0.97);
+    }
+
+    .ctrl-btn.primary {
+      background-color: var(--accent-amber);
+      color: var(--text-dark);
+    }
+
+    .ctrl-btn.primary:hover {
+      background-color: #fbbf24;
+    }
+
+    .ctrl-btn svg {
+      width: 18px;
+      height: 18px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.3;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+      flex-shrink: 0;
+    }
+
+    .hint-text {
+      width: 100%;
+      text-align: center;
+      font-size: 0.74rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.02em;
+      flex-shrink: 0;
+    }
+
+    @media (max-height: 640px) {
+      .hint-text {
+        display: none;
+      }
+    }
+
+    /* ==========================================================================
+       OVERLAYS & MODALS (VICTORY & LEVEL SELECTOR)
+       ========================================================================== */
+    .overlay {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(15, 23, 42, 0.88);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .overlay.visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 440px;
+      max-height: 88dvh;
+      background-color: var(--bg-panel);
+      border-radius: var(--radius-lg);
+      padding: 24px;
+      display: flex;
+      flex-direction: column;
+      gap: 18px;
+      transform: translateY(12px) scale(0.97);
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .overlay.visible .modal-card {
+      transform: translateY(0) scale(1);
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .modal-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+      color: var(--text-primary);
+    }
+
+    /* Victory Modal Specifics */
+    .victory-hero {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 10px;
+    }
+
+    .trophy-circle {
+      width: 64px;
+      height: 64px;
+      border-radius: 50%;
+      background-color: var(--bg-tile-correct);
+      color: var(--text-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .trophy-circle svg {
+      width: 32px;
+      height: 32px;
+      fill: none;
+      stroke: currentColor;
+      stroke-width: 2.2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .victory-sub {
+      font-size: 0.92rem;
+      color: var(--text-secondary);
+      font-weight: 600;
+    }
+
+    .new-best-badge {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      background-color: var(--accent-coral);
+      color: var(--text-primary);
+      font-size: 0.75rem;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .new-best-badge.show {
+      display: inline-flex;
+    }
+
+    .victory-stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .v-stat-box {
+      background-color: var(--bg-panel-alt);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .victory-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .btn-next-level {
+      width: 100%;
+      height: 50px;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--accent-amber);
+      color: var(--text-dark);
+      font-family: var(--font-main);
+      font-size: 0.98rem;
+      font-weight: 800;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-next-level:hover {
+      background-color: #fbbf24;
+    }
+
+    .btn-next-level:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary-full {
+      width: 100%;
+      height: 44px;
+      border: none;
+      border-radius: var(--radius-md);
+      background-color: var(--bg-panel-alt);
+      color: var(--text-primary);
+      font-family: var(--font-main);
+      font-size: 0.9rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+
+    .btn-secondary-full:hover {
+      background-color: #243247;
+    }
+
+    /* Level Selector Modal Specifics */
+    .level-list {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      overflow-y: auto;
+      padding-right: 4px;
+      max-height: 54dvh;
+    }
+
+    .level-list::-webkit-scrollbar {
+      width: 6px;
+    }
+
+    .level-list::-webkit-scrollbar-track {
+      background: var(--bg-panel-alt);
+      border-radius: 999px;
+    }
+
+    .level-list::-webkit-scrollbar-thumb {
+      background: #334155;
+      border-radius: 999px;
+    }
+
+    .level-item {
+      background-color: var(--bg-panel-alt);
+      border: none;
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 6px;
+      cursor: pointer;
+      text-align: left;
+      color: var(--text-primary);
+      transition: background-color 0.15s ease, transform 0.1s ease;
+    }
+
+    .level-item:hover {
+      background-color: #25344b;
+    }
+
+    .level-item:active {
+      transform: scale(0.97);
+    }
+
+    .level-item.active {
+      background-color: var(--bg-tile);
+    }
+
+    .level-item.completed {
+      background-color: #13383b;
+    }
+
+    .level-item.completed.active {
+      background-color: var(--bg-tile-correct);
+    }
+
+    .lvl-item-top {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .lvl-item-num {
+      font-size: 0.72rem;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--accent-amber);
+    }
+
+    .level-item.completed.active .lvl-item-num {
+      color: var(--text-primary);
+    }
+
+    .lvl-check {
+      width: 16px;
+      height: 16px;
+      color: var(--bg-tile-correct-hover);
+    }
+
+    .level-item.completed.active .lvl-check {
+      color: var(--text-primary);
+    }
+
+    .lvl-item-grid {
+      font-family: var(--font-mono);
+      font-size: 1.05rem;
+      font-weight: 800;
+    }
+
+    .lvl-item-meta {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+    }
+
+    .level-item.completed.active .lvl-item-meta,
+    .level-item.active .lvl-item-meta {
+      color: rgba(248, 250, 252, 0.85);
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Navigation & HUD -->
+    <header class="top-bar">
+      <div class="title-row">
+        <div id="levelBadgeBtn" class="level-badge" role="button" tabindex="0" aria-label="Open Level Selector">
+          <span id="hudLevelPill" class="level-pill">LVL 1</span>
+          <span id="hudGridLabel" class="grid-label">3x3 (9)</span>
+        </div>
+
+        <div class="header-actions">
+          <button id="soundToggleBtn" class="icon-btn" aria-label="Toggle Sound" title="Toggle Sound">
+            <!-- Sound On SVG -->
+            <svg id="iconSoundOn" viewBox="0 0 24 24">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+              <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            </svg>
+            <!-- Sound Off SVG -->
+            <svg id="iconSoundOff" viewBox="0 0 24 24" style="display:none;">
+              <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+              <line x1="23" y1="9" x2="17" y2="15"></line>
+              <line x1="17" y1="9" x2="23" y2="15"></line>
+            </svg>
+          </button>
+
+          <button id="openLevelsBtn" class="icon-btn" aria-label="Level Selector" title="Select Level">
+            <svg viewBox="0 0 24 24">
+              <rect x="3" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="3" width="7" height="7" rx="1"></rect>
+              <rect x="3" y="14" width="7" height="7" rx="1"></rect>
+              <rect x="14" y="14" width="7" height="7" rx="1"></rect>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- HUD Counters -->
+      <div class="hud-grid">
+        <div class="hud-card">
+          <span class="hud-label">Moves</span>
+          <span id="hudMoves" class="hud-value">0</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Time</span>
+          <span id="hudTime" class="hud-value">00:00</span>
+        </div>
+        <div class="hud-card">
+          <span class="hud-label">Best</span>
+          <span id="hudBest" class="hud-value accent">--</span>
+        </div>
+      </div>
+
+      <!-- Solved Progress Bar -->
+      <div class="progress-track" aria-label="Puzzle completion progress">
+        <div id="progressFill" class="progress-fill"></div>
+      </div>
+    </header>
+
+    <!-- Main Interactive Sliding Board -->
+    <main id="boardStage" class="board-stage">
+      <div id="boardFrame" class="board-frame">
+        <div id="tilesLayer" class="tiles-layer"></div>
+      </div>
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="bottom-bar">
+      <button id="restartBtn" class="ctrl-btn" aria-label="Shuffle and Restart Level">
+        <svg viewBox="0 0 24 24">
+          <polyline points="23 4 23 10 17 10"></polyline>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+        </svg>
+        <span>Shuffle</span>
+      </button>
+
+      <button id="levelsFooterBtn" class="ctrl-btn" aria-label="Open Levels">
+        <svg viewBox="0 0 24 24">
+          <line x1="8" y1="6" x2="21" y2="6"></line>
+          <line x1="8" y1="12" x2="21" y2="12"></line>
+          <line x1="8" y1="18" x2="21" y2="18"></line>
+          <line x1="3" y1="6" x2="3.01" y2="6"></line>
+          <line x1="3" y1="12" x2="3.01" y2="12"></line>
+          <line x1="3" y1="18" x2="3.01" y2="18"></line>
+        </svg>
+        <span>Levels</span>
+      </button>
+    </footer>
+
+    <div class="hint-text">Tap/click any tile in line with the gap, swipe, or use Arrow / WASD keys</div>
+  </div>
+
+  <!-- Victory Overlay Modal -->
+  <div id="victoryOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="victoryTitle">
+    <div class="modal-card">
+      <div class="victory-hero">
+        <div class="trophy-circle">
+          <svg viewBox="0 0 24 24">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"></path>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"></path>
+            <path d="M4 22h16"></path>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"></path>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"></path>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"></path>
+          </svg>
+        </div>
+        <h2 id="victoryTitle" class="modal-title">Level 1 Complete</h2>
+        <div id="victorySub" class="victory-sub">3x3 · 9-Cell Grid Solved</div>
+        <div id="newBestBadge" class="new-best-badge">New Best Record</div>
+      </div>
+
+      <div class="victory-stats">
+        <div class="v-stat-box">
+          <span class="hud-label">Moves</span>
+          <span id="victoryMoves" class="hud-value">0</span>
+        </div>
+        <div class="v-stat-box">
+          <span class="hud-label">Time</span>
+          <span id="victoryTime" class="hud-value">00:00</span>
+        </div>
+      </div>
+
+      <div class="victory-actions">
+        <button id="nextLevelBtn" class="btn-next-level">
+          <span id="nextLevelBtnText">Next: Level 2 (4x4 · 16 Grid)</span>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+        <button id="replayLevelBtn" class="btn-secondary-full">Replay This Level</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Level Selector Modal -->
+  <div id="levelsOverlay" class="overlay" role="dialog" aria-modal="true" aria-labelledby="levelsModalTitle">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2 id="levelsModalTitle" class="modal-title">Select Level</h2>
+        <button id="closeLevelsBtn" class="icon-btn" aria-label="Close Level Selector">
+          <svg viewBox="0 0 24 24">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="levelList" class="level-list"></div>
+
+      <button id="addMoreLevelsBtn" class="btn-secondary-full" style="display:inline-flex;align-items:center;justify-content:center;gap:8px;">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="12" y1="5" x2="12" y2="19"></line>
+          <line x1="5" y1="12" x2="19" y2="12"></line>
+        </svg>
+        <span>Add Higher Grids</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ==========================================================================
+     * SLIDE GRID — PROGRESSIVE SLIDING NUMBER PUZZLE
+     * Single-file HTML5 game with endless level progression (N = level + 2).
+     * ==========================================================================
+     */
+
+    (function () {
+      'use strict';
+
+      /* ------------------------------------------------------------------------
+         1. GOOFY CARTOON WEB AUDIO SYNTHESIZER
+         Zero external files — pure Web Audio API cartoon sound effects with
+         subtle pitch randomization so every move stays playful and fresh.
+         ------------------------------------------------------------------------ */
+      class GoofyAudio {
+        constructor() {
+          this.ctx = null;
+          this.muted = false;
+        }
+
+        init() {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) {
+              this.ctx = new AudioCtx();
+            }
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        setMuted(val) {
+          this.muted = Boolean(val);
+        }
+
+        /** Small random pitch multiplier to keep sounds lively */
+        jitter(spread = 0.08) {
+          return 1 + (Math.random() * 2 - 1) * spread;
+        }
+
+        /**
+         * 1. Single & Multi-Tile Slide:
+         * Comical slide-whistle / rubbery "bwip-boing" sweep.
+         * Multi-tile slides trigger a cascading "bloop-bloop-bloop" + stretched swoop.
+         */
+        playSlide(tileCount = 1) {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const j = this.jitter(0.09);
+
+          if (tileCount <= 1) {
+            // Single tile: rubbery cartoon "bwip-boing" slide-whistle
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const lfo = this.ctx.createOscillator();
+            const lfoGain = this.ctx.createGain();
+
+            osc.type = 'sine';
+            const startF = 260 * j;
+            const peakF = 680 * j;
+            const endF = 510 * j;
+
+            osc.frequency.setValueAtTime(startF, now);
+            osc.frequency.exponentialRampToValueAtTime(peakF, now + 0.065);
+            osc.frequency.exponentialRampToValueAtTime(endF, now + 0.13);
+
+            // Subtle rubbery wobble
+            lfo.type = 'sine';
+            lfo.frequency.setValueAtTime(28, now);
+            lfoGain.gain.setValueAtTime(22, now);
+            lfo.connect(lfoGain);
+            lfoGain.connect(osc.frequency);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.18, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.14);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            lfo.start(now);
+            osc.stop(now + 0.145);
+            lfo.stop(now + 0.145);
+          } else {
+            // Multi-tile: rapid cascading bloops + stretched slide-whistle swoop
+            const count = Math.min(tileCount, 6);
+            for (let i = 0; i < count; i++) {
+              const t = now + i * 0.036;
+              const osc = this.ctx.createOscillator();
+              const gain = this.ctx.createGain();
+              const base = (310 + i * 95) * this.jitter(0.05);
+
+              osc.type = 'sine';
+              osc.frequency.setValueAtTime(base, t);
+              osc.frequency.exponentialRampToValueAtTime(base * 1.55, t + 0.055);
+
+              gain.gain.setValueAtTime(0.001, t);
+              gain.gain.linearRampToValueAtTime(0.13, t + 0.01);
+              gain.gain.exponentialRampToValueAtTime(0.001, t + 0.065);
+
+              osc.connect(gain);
+              gain.connect(this.ctx.destination);
+              osc.start(t);
+              osc.stop(t + 0.07);
+            }
+
+            // Stretched slide-whistle overtone proportional to tileCount
+            const swoop = this.ctx.createOscillator();
+            const swoopGain = this.ctx.createGain();
+            const dur = 0.11 + count * 0.032;
+
+            swoop.type = 'triangle';
+            swoop.frequency.setValueAtTime(280 * j, now);
+            swoop.frequency.exponentialRampToValueAtTime((720 + count * 90) * j, now + dur * 0.8);
+            swoop.frequency.exponentialRampToValueAtTime(520 * j, now + dur);
+
+            swoopGain.gain.setValueAtTime(0.001, now);
+            swoopGain.gain.linearRampToValueAtTime(0.09, now + 0.02);
+            swoopGain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+
+            swoop.connect(swoopGain);
+            swoopGain.connect(this.ctx.destination);
+            swoop.start(now);
+            swoop.stop(now + dur + 0.01);
+          }
+        }
+
+        /**
+         * 2. Tile Lands in Correct Position:
+         * Bubbly cork-pop combined with a springy, vibrato-wobbling "boioioing!" chime.
+         */
+        playCorrectChime() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const j = this.jitter(0.06);
+
+          // Part A: Bubbly cork-pop
+          const pop = this.ctx.createOscillator();
+          const popGain = this.ctx.createGain();
+          pop.type = 'sine';
+          pop.frequency.setValueAtTime(240 * j, now);
+          pop.frequency.exponentialRampToValueAtTime(980 * j, now + 0.035);
+
+          popGain.gain.setValueAtTime(0.18, now);
+          popGain.gain.exponentialRampToValueAtTime(0.001, now + 0.045);
+
+          pop.connect(popGain);
+          popGain.connect(this.ctx.destination);
+          pop.start(now);
+          pop.stop(now + 0.05);
+
+          // Part B: Springy vibrato "boioioing!"
+          const spring = this.ctx.createOscillator();
+          const springGain = this.ctx.createGain();
+          const vib = this.ctx.createOscillator();
+          const vibGain = this.ctx.createGain();
+
+          const tSpring = now + 0.025;
+          spring.type = 'triangle';
+          spring.frequency.setValueAtTime(340 * j, tSpring);
+          spring.frequency.exponentialRampToValueAtTime(660 * j, tSpring + 0.09);
+          spring.frequency.exponentialRampToValueAtTime(540 * j, tSpring + 0.28);
+
+          vib.type = 'sine';
+          vib.frequency.setValueAtTime(24, tSpring);
+          vibGain.gain.setValueAtTime(58, tSpring);
+          vibGain.gain.exponentialRampToValueAtTime(10, tSpring + 0.28);
+
+          vib.connect(vibGain);
+          vibGain.connect(spring.frequency);
+
+          springGain.gain.setValueAtTime(0.001, tSpring);
+          springGain.gain.linearRampToValueAtTime(0.14, tSpring + 0.02);
+          springGain.gain.exponentialRampToValueAtTime(0.001, tSpring + 0.3);
+
+          spring.connect(springGain);
+          springGain.connect(this.ctx.destination);
+
+          spring.start(tSpring);
+          vib.start(tSpring);
+          spring.stop(tSpring + 0.31);
+          vib.stop(tSpring + 0.31);
+        }
+
+        /**
+         * 3. Invalid Tile Tap / Wall Bump:
+         * Alternates between a hollow cartoon coconut "bonk" and a brief clown-horn "honk".
+         */
+        playBonk() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const j = this.jitter(0.08);
+
+          if (Math.random() < 0.5) {
+            // Hollow cartoon coconut "bonk"
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(420 * j, now);
+            osc.frequency.exponentialRampToValueAtTime(155 * j, now + 0.095);
+
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(520 * j, now);
+            filter.Q.setValueAtTime(4.5, now);
+
+            gain.gain.setValueAtTime(0.26, now);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.12);
+          } else {
+            // Brief clown-horn "honk" (bandpass-filtered sawtooth with downward pitch bend)
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(320 * j, now);
+            osc.frequency.linearRampToValueAtTime(285 * j, now + 0.06);
+            osc.frequency.exponentialRampToValueAtTime(210 * j, now + 0.14);
+
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(880 * j, now);
+            filter.Q.setValueAtTime(3.2, now);
+
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.16, now + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(now);
+            osc.stop(now + 0.16);
+          }
+        }
+
+        /**
+         * 4. Shuffle / New Board:
+         * Zany cartoon scrambling flurry of quick zip-whistles, bouncy bloops, and spring rattles.
+         */
+        playShuffle() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const steps = 7;
+
+          for (let i = 0; i < steps; i++) {
+            const t = now + i * 0.042;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+
+            const isZip = i % 2 === 0;
+            osc.type = isZip ? 'sine' : 'triangle';
+
+            const f1 = (240 + Math.random() * 480);
+            const f2 = isZip ? f1 * (1.4 + Math.random() * 0.5) : f1 * (0.55 + Math.random() * 0.25);
+
+            osc.frequency.setValueAtTime(f1, t);
+            osc.frequency.exponentialRampToValueAtTime(f2, t + 0.055);
+
+            gain.gain.setValueAtTime(0.001, t);
+            gain.gain.linearRampToValueAtTime(0.11, t + 0.008);
+            gain.gain.exponentialRampToValueAtTime(0.001, t + 0.06);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(t);
+            osc.stop(t + 0.065);
+          }
+
+          // Final little spring rattle at the end of shuffle
+          const tEnd = now + steps * 0.042;
+          const rattle = this.ctx.createOscillator();
+          const rattleGain = this.ctx.createGain();
+          const lfo = this.ctx.createOscillator();
+          const lfoGain = this.ctx.createGain();
+
+          rattle.type = 'triangle';
+          rattle.frequency.setValueAtTime(380, tEnd);
+          rattle.frequency.exponentialRampToValueAtTime(640, tEnd + 0.12);
+
+          lfo.frequency.setValueAtTime(36, tEnd);
+          lfoGain.gain.setValueAtTime(75, tEnd);
+          lfo.connect(lfoGain);
+          lfoGain.connect(rattle.frequency);
+
+          rattleGain.gain.setValueAtTime(0.1, tEnd);
+          rattleGain.gain.exponentialRampToValueAtTime(0.001, tEnd + 0.14);
+
+          rattle.connect(rattleGain);
+          rattleGain.connect(this.ctx.destination);
+          rattle.start(tEnd);
+          lfo.start(tEnd);
+          rattle.stop(tEnd + 0.15);
+          lfo.stop(tEnd + 0.15);
+        }
+
+        /**
+         * 5. UI Buttons:
+         * Playful rubber-ducky squeak (quick up-down frequency sweep).
+         */
+        playClick() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+          const j = this.jitter(0.1);
+
+          const osc = this.ctx.createOscillator();
+          const filter = this.ctx.createBiquadFilter();
+          const gain = this.ctx.createGain();
+
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(620 * j, now);
+          osc.frequency.exponentialRampToValueAtTime(1180 * j, now + 0.032);
+          osc.frequency.exponentialRampToValueAtTime(540 * j, now + 0.075);
+
+          filter.type = 'bandpass';
+          filter.frequency.setValueAtTime(1400 * j, now);
+          filter.Q.setValueAtTime(2.6, now);
+
+          gain.gain.setValueAtTime(0.001, now);
+          gain.gain.linearRampToValueAtTime(0.13, now + 0.01);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+
+          osc.connect(filter);
+          filter.connect(gain);
+          gain.connect(this.ctx.destination);
+
+          osc.start(now);
+          osc.stop(now + 0.085);
+        }
+
+        /**
+         * 6. Level Clear Fanfare:
+         * Celebratory goofy circus fanfare with wobbly kazoo melody,
+         * rising slide-whistle flourish, bouncy bass boings, and "ta-da-BOING!" finale.
+         */
+        playVictoryFanfare() {
+          if (this.muted) return;
+          this.init();
+          if (!this.ctx) return;
+
+          const now = this.ctx.currentTime;
+
+          // A. Rising slide-whistle flourish into the fanfare
+          const whistle = this.ctx.createOscillator();
+          const whistleGain = this.ctx.createGain();
+          whistle.type = 'sine';
+          whistle.frequency.setValueAtTime(340, now);
+          whistle.frequency.exponentialRampToValueAtTime(1120, now + 0.16);
+          whistleGain.gain.setValueAtTime(0.001, now);
+          whistleGain.gain.linearRampToValueAtTime(0.12, now + 0.03);
+          whistleGain.gain.exponentialRampToValueAtTime(0.001, now + 0.18);
+          whistle.connect(whistleGain);
+          whistleGain.connect(this.ctx.destination);
+          whistle.start(now);
+          whistle.stop(now + 0.19);
+
+          // B. Wobbly kazoo-style circus lead melody
+          const melody = [
+            { f: 523.25, t: 0.14, d: 0.11 }, // C5
+            { f: 659.25, t: 0.25, d: 0.11 }, // E5
+            { f: 783.99, t: 0.36, d: 0.11 }, // G5
+            { f: 1046.5, t: 0.48, d: 0.16 }, // C6
+            { f: 783.99, t: 0.66, d: 0.10 }, // G5 (ta-)
+            { f: 1046.5, t: 0.77, d: 0.26 }  // C6 (-da!)
+          ];
+
+          melody.forEach((n) => {
+            const osc = this.ctx.createOscillator();
+            const filter = this.ctx.createBiquadFilter();
+            const gain = this.ctx.createGain();
+            const vib = this.ctx.createOscillator();
+            const vibGain = this.ctx.createGain();
+
+            const start = now + n.t;
+            osc.type = 'sawtooth';
+            osc.frequency.setValueAtTime(n.f, start);
+
+            // Kazoo nasal bandpass
+            filter.type = 'bandpass';
+            filter.frequency.setValueAtTime(n.f * 1.9, start);
+            filter.Q.setValueAtTime(2.8, start);
+
+            // Wobbly vibrato
+            vib.frequency.setValueAtTime(18, start);
+            vibGain.gain.setValueAtTime(16, start);
+            vib.connect(vibGain);
+            vibGain.connect(osc.frequency);
+
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.12, start + 0.015);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + n.d);
+
+            osc.connect(filter);
+            filter.connect(gain);
+            gain.connect(this.ctx.destination);
+
+            osc.start(start);
+            vib.start(start);
+            osc.stop(start + n.d + 0.02);
+            vib.stop(start + n.d + 0.02);
+          });
+
+          // C. Bouncy tuba/bass boings underneath
+          const bassNotes = [
+            { f: 130.81, t: 0.14 },
+            { f: 196.00, t: 0.36 },
+            { f: 130.81, t: 0.66 }
+          ];
+          bassNotes.forEach((b) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            const start = now + b.t;
+
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(b.f * 0.9, start);
+            osc.frequency.exponentialRampToValueAtTime(b.f * 1.15, start + 0.06);
+            osc.frequency.exponentialRampToValueAtTime(b.f, start + 0.16);
+
+            gain.gain.setValueAtTime(0.15, start);
+            gain.gain.exponentialRampToValueAtTime(0.001, start + 0.18);
+
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 0.19);
+          });
+
+          // D. Comical "BOING!" spring finale
+          const tBoing = now + 0.96;
+          const boing = this.ctx.createOscillator();
+          const boingGain = this.ctx.createGain();
+          const bVib = this.ctx.createOscillator();
+          const bVibGain = this.ctx.createGain();
+
+          boing.type = 'sine';
+          boing.frequency.setValueAtTime(220, tBoing);
+          boing.frequency.exponentialRampToValueAtTime(580, tBoing + 0.14);
+          boing.frequency.exponentialRampToValueAtTime(420, tBoing + 0.42);
+
+          bVib.frequency.setValueAtTime(22, tBoing);
+          bVibGain.gain.setValueAtTime(95, tBoing);
+          bVibGain.gain.exponentialRampToValueAtTime(12, tBoing + 0.42);
+          bVib.connect(bVibGain);
+          bVibGain.connect(boing.frequency);
+
+          boingGain.gain.setValueAtTime(0.001, tBoing);
+          boingGain.gain.linearRampToValueAtTime(0.18, tBoing + 0.02);
+          boingGain.gain.exponentialRampToValueAtTime(0.001, tBoing + 0.44);
+
+          boing.connect(boingGain);
+          boingGain.connect(this.ctx.destination);
+          boing.start(tBoing);
+          bVib.start(tBoing);
+          boing.stop(tBoing + 0.46);
+          bVib.stop(tBoing + 0.46);
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         2. STORAGE & PERSISTENCE
+         ------------------------------------------------------------------------ */
+      const STORAGE_KEY = 'slide_grid_progressive_v1';
+
+      function loadProgress() {
+        try {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            return {
+              currentLevel: Math.max(1, parseInt(parsed.currentLevel, 10) || 1),
+              completed: parsed.completed || {},
+              best: parsed.best || {},
+              muted: Boolean(parsed.muted),
+              visibleLevels: Math.max(8, parseInt(parsed.visibleLevels, 10) || 8)
+            };
+          }
+        } catch (err) {
+          console.warn('Could not read localStorage:', err);
+        }
+        return {
+          currentLevel: 1,
+          completed: {},
+          best: {},
+          muted: false,
+          visibleLevels: 8
+        };
+      }
+
+      function saveProgress(data) {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+        } catch (err) {
+          console.warn('Could not save to localStorage:', err);
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         3. GAME STATE & DOM REFERENCES
+         ------------------------------------------------------------------------ */
+      const audio = new GoofyAudio();
+      const store = loadProgress();
+      audio.setMuted(store.muted);
+
+      const state = {
+        level: store.currentLevel,
+        size: store.currentLevel + 2, // N = level + 2
+        board: [],                    // Flat array of length N*N, 0 = empty space
+        emptyIndex: 0,
+        moves: 0,
+        elapsedSec: 0,
+        timerRunning: false,
+        timerInterval: null,
+        solved: false,
+        tileElements: new Map(),      // tileValue -> DOM element
+        boardMetrics: {
+          boardPx: 320,
+          padPx: 8,
+          gapPx: 6,
+          cellPx: 96
+        }
+      };
+
+      // DOM Elements
+      const el = {
+        hudLevelPill: document.getElementById('hudLevelPill'),
+        hudGridLabel: document.getElementById('hudGridLabel'),
+        hudMoves: document.getElementById('hudMoves'),
+        hudTime: document.getElementById('hudTime'),
+        hudBest: document.getElementById('hudBest'),
+        progressFill: document.getElementById('progressFill'),
+        boardStage: document.getElementById('boardStage'),
+        boardFrame: document.getElementById('boardFrame'),
+        tilesLayer: document.getElementById('tilesLayer'),
+        soundToggleBtn: document.getElementById('soundToggleBtn'),
+        iconSoundOn: document.getElementById('iconSoundOn'),
+        iconSoundOff: document.getElementById('iconSoundOff'),
+        levelBadgeBtn: document.getElementById('levelBadgeBtn'),
+        openLevelsBtn: document.getElementById('openLevelsBtn'),
+        levelsFooterBtn: document.getElementById('levelsFooterBtn'),
+        restartBtn: document.getElementById('restartBtn'),
+        victoryOverlay: document.getElementById('victoryOverlay'),
+        victoryTitle: document.getElementById('victoryTitle'),
+        victorySub: document.getElementById('victorySub'),
+        newBestBadge: document.getElementById('newBestBadge'),
+        victoryMoves: document.getElementById('victoryMoves'),
+        victoryTime: document.getElementById('victoryTime'),
+        nextLevelBtn: document.getElementById('nextLevelBtn'),
+        nextLevelBtnText: document.getElementById('nextLevelBtnText'),
+        replayLevelBtn: document.getElementById('replayLevelBtn'),
+        levelsOverlay: document.getElementById('levelsOverlay'),
+        closeLevelsBtn: document.getElementById('closeLevelsBtn'),
+        levelList: document.getElementById('levelList'),
+        addMoreLevelsBtn: document.getElementById('addMoreLevelsBtn')
+      };
+
+      /* ------------------------------------------------------------------------
+         4. HELPER UTILITIES
+         ------------------------------------------------------------------------ */
+      function formatTime(totalSeconds) {
+        const mins = Math.floor(totalSeconds / 60);
+        const secs = totalSeconds % 60;
+        return `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+      }
+
+      function isBoardSolved(board) {
+        const len = board.length;
+        for (let i = 0; i < len - 1; i++) {
+          if (board[i] !== i + 1) return false;
+        }
+        return board[len - 1] === 0;
+      }
+
+      function countCorrectTiles(board) {
+        let count = 0;
+        for (let i = 0; i < board.length - 1; i++) {
+          if (board[i] === i + 1) count++;
+        }
+        return count;
+      }
+
+      /* ------------------------------------------------------------------------
+         5. GUARANTEED SOLVABLE SHUFFLING
+         Performs valid non-backtracking random moves from the solved state.
+         ------------------------------------------------------------------------ */
+      function generateSolvableBoard(n) {
+        const total = n * n;
+        const board = [];
+        for (let i = 0; i < total - 1; i++) {
+          board.push(i + 1);
+        }
+        board.push(0);
+
+        let emptyIdx = total - 1;
+        let lastEmptyIdx = -1;
+
+        // Scale shuffle depth generously with grid size
+        const shuffleSteps = Math.max(80, n * n * 24);
+
+        const performRandomStep = () => {
+          const r = Math.floor(emptyIdx / n);
+          const c = emptyIdx % n;
+          const neighbors = [];
+
+          if (r > 0) neighbors.push((r - 1) * n + c);
+          if (r < n - 1) neighbors.push((r + 1) * n + c);
+          if (c > 0) neighbors.push(r * n + (c - 1));
+          if (c < n - 1) neighbors.push(r * n + (c + 1));
+
+          // Avoid immediate backtracking
+          const valid = neighbors.filter((idx) => idx !== lastEmptyIdx);
+          const pick = valid[Math.floor(Math.random() * valid.length)];
+
+          board[emptyIdx] = board[pick];
+          board[pick] = 0;
+          lastEmptyIdx = emptyIdx;
+          emptyIdx = pick;
+        };
+
+        for (let s = 0; s < shuffleSteps; s++) {
+          performRandomStep();
+        }
+
+        // Guarantee the board never starts solved
+        let safety = 0;
+        while (isBoardSolved(board) && safety < 50) {
+          performRandomStep();
+          safety++;
+        }
+
+        return { board, emptyIndex: emptyIdx };
+      }
+
+      /* ------------------------------------------------------------------------
+         6. RESPONSIVE BOARD METRICS & RENDERING
+         Dynamically scales board, gaps, corner radius, and font size.
+         ------------------------------------------------------------------------ */
+      function computeBoardMetrics() {
+        const rect = el.boardStage.getBoundingClientRect();
+        const available = Math.floor(Math.min(rect.width, rect.height));
+        const boardPx = Math.max(220, Math.min(available, 560));
+
+        const n = state.size;
+        const padPx = Math.max(5, Math.round(boardPx * 0.022));
+        const gapPx = Math.max(2, Math.round(boardPx / (n * 16)));
+        const innerPx = boardPx - padPx * 2;
+        const cellPx = (innerPx - gapPx * (n - 1)) / n;
+
+        state.boardMetrics = { boardPx, padPx, gapPx, cellPx };
+
+        el.boardFrame.style.width = `${boardPx}px`;
+        el.boardFrame.style.height = `${boardPx}px`;
+      }
+
+      function positionAllTiles() {
+        const { padPx, gapPx, cellPx } = state.boardMetrics;
+        const n = state.size;
+        const radiusPx = Math.max(4, Math.min(12, Math.round(cellPx * 0.16)));
+
+        // Scale font size cleanly even for 2-digit / 3-digit numbers on 10x10+ grids
+        const maxDigits = String(n * n - 1).length;
+        const digitFactor = maxDigits >= 3 ? 0.34 : maxDigits === 2 ? 0.42 : 0.48;
+        const fontPx = Math.max(10, Math.floor(cellPx * digitFactor));
+
+        for (let idx = 0; idx < state.board.length; idx++) {
+          const val = state.board[idx];
+          if (val === 0) continue;
+
+          const tileEl = state.tileElements.get(val);
+          if (!tileEl) continue;
+
+          const row = Math.floor(idx / n);
+          const col = idx % n;
+          const x = padPx + col * (cellPx + gapPx);
+          const y = padPx + row * (cellPx + gapPx);
+
+          tileEl.style.width = `${cellPx}px`;
+          tileEl.style.height = `${cellPx}px`;
+          tileEl.style.borderRadius = `${radiusPx}px`;
+          tileEl.style.fontSize = `${fontPx}px`;
+          tileEl.style.transform = `translate3d(${x}px, ${y}px, 0)`;
+
+          const isCorrect = val === idx + 1;
+          tileEl.classList.toggle('correct', isCorrect);
+        }
+      }
+
+      function buildTileElements() {
+        el.tilesLayer.innerHTML = '';
+        state.tileElements.clear();
+
+        const total = state.size * state.size;
+        for (let val = 1; val < total; val++) {
+          const tile = document.createElement('div');
+          tile.className = 'tile';
+          tile.textContent = String(val);
+          tile.dataset.val = String(val);
+          tile.setAttribute('role', 'button');
+          tile.setAttribute('aria-label', `Tile ${val}`);
+
+          tile.addEventListener('click', () => {
+            handleTileClick(val);
+          });
+
+          el.tilesLayer.appendChild(tile);
+          state.tileElements.set(val, tile);
+        }
+
+        computeBoardMetrics();
+        positionAllTiles();
+      }
+
+      /* ------------------------------------------------------------------------
+         7. HUD & TIMER MANAGEMENT
+         ------------------------------------------------------------------------ */
+      function stopTimer() {
+        if (state.timerInterval) {
+          clearInterval(state.timerInterval);
+          state.timerInterval = null;
+        }
+        state.timerRunning = false;
+      }
+
+      function startTimer() {
+        if (state.timerRunning) return;
+        state.timerRunning = true;
+        state.timerInterval = setInterval(() => {
+          state.elapsedSec++;
+          el.hudTime.textContent = formatTime(state.elapsedSec);
+        }, 1000);
+      }
+
+      function updateHUD() {
+        const n = state.size;
+        const totalCells = n * n;
+        el.hudLevelPill.textContent = `LVL ${state.level}`;
+        el.hudGridLabel.textContent = `${n}x${n} (${totalCells})`;
+        el.hudMoves.textContent = String(state.moves);
+        el.hudTime.textContent = formatTime(state.elapsedSec);
+
+        const bestRec = store.best[state.level];
+        el.hudBest.textContent = bestRec ? `${bestRec.moves}m` : '--';
+
+        const correctCount = countCorrectTiles(state.board);
+        const pct = Math.round((correctCount / (totalCells - 1)) * 100);
+        el.progressFill.style.width = `${pct}%`;
+      }
+
+      function updateSoundIcon() {
+        el.iconSoundOn.style.display = audio.muted ? 'none' : 'block';
+        el.iconSoundOff.style.display = audio.muted ? 'block' : 'none';
+        el.soundToggleBtn.classList.toggle('muted', audio.muted);
+      }
+
+      /* ------------------------------------------------------------------------
+         8. CORE SLIDING MECHANICS (SINGLE & MULTI-TILE)
+         ------------------------------------------------------------------------ */
+      function handleTileClick(tileVal) {
+        if (state.solved) return;
+        const tileIdx = state.board.indexOf(tileVal);
+        if (tileIdx === -1) return;
+
+        slideFromIndex(tileIdx);
+      }
+
+      /**
+       * Slides all tiles between `clickedIdx` and `state.emptyIndex`
+       * if they share the same row or column.
+       */
+      function slideFromIndex(clickedIdx) {
+        const n = state.size;
+        const emptyIdx = state.emptyIndex;
+        if (clickedIdx === emptyIdx) return false;
+
+        const clickR = Math.floor(clickedIdx / n);
+        const clickC = clickedIdx % n;
+        const emptyR = Math.floor(emptyIdx / n);
+        const emptyC = emptyIdx % n;
+
+        if (clickR !== emptyR && clickC !== emptyC) {
+          audio.playBonk();
+          return false;
+        }
+
+        // Start timer on first valid move
+        if (!state.timerRunning) {
+          startTimer();
+        }
+
+        const movedValues = [];
+        let step = 0;
+
+        if (clickR === emptyR) {
+          // Horizontal multi-tile slide
+          step = clickedIdx < emptyIdx ? -1 : 1;
+        } else {
+          // Vertical multi-tile slide
+          step = clickedIdx < emptyIdx ? -n : n;
+        }
+
+        let curr = emptyIdx;
+        while (curr !== clickedIdx) {
+          const next = curr + step;
+          const movingVal = state.board[next];
+          state.board[curr] = movingVal;
+          movedValues.push({ val: movingVal, newIdx: curr });
+          curr = next;
+        }
+        state.board[clickedIdx] = 0;
+        state.emptyIndex = clickedIdx;
+
+        state.moves++;
+        positionAllTiles();
+        updateHUD();
+
+        // Audio feedback
+        const anyLandedCorrect = movedValues.some((m) => m.val === m.newIdx + 1);
+        audio.playSlide(movedValues.length);
+        if (anyLandedCorrect && !isBoardSolved(state.board)) {
+          setTimeout(() => audio.playCorrectChime(), 55);
+        }
+
+        // Check win condition
+        if (isBoardSolved(state.board)) {
+          handleVictory();
+        }
+
+        return true;
+      }
+
+      /**
+       * Direction-based single-tile slide for Keyboard & Touch Swipes.
+       * Example: dir 'up' moves the tile BELOW the empty space UP into the gap.
+       */
+      function slideByDirection(dir) {
+        if (state.solved) return;
+        const n = state.size;
+        const r = Math.floor(state.emptyIndex / n);
+        const c = state.emptyIndex % n;
+        let targetIdx = -1;
+
+        if (dir === 'up' && r < n - 1) targetIdx = (r + 1) * n + c;
+        else if (dir === 'down' && r > 0) targetIdx = (r - 1) * n + c;
+        else if (dir === 'left' && c < n - 1) targetIdx = r * n + (c + 1);
+        else if (dir === 'right' && c > 0) targetIdx = r * n + (c - 1);
+
+        if (targetIdx !== -1) {
+          slideFromIndex(targetIdx);
+        } else {
+          audio.playBonk();
+        }
+      }
+
+      /* ------------------------------------------------------------------------
+         9. LEVEL PROGRESSION & VICTORY FLOW
+         ------------------------------------------------------------------------ */
+      function startLevel(levelNum) {
+        stopTimer();
+        state.level = Math.max(1, levelNum);
+        state.size = state.level + 2;
+        state.moves = 0;
+        state.elapsedSec = 0;
+        state.solved = false;
+
+        // Ensure level selector shows at least up to this level + 2
+        if (state.level + 2 > store.visibleLevels) {
+          store.visibleLevels = state.level + 2;
+        }
+        store.currentLevel = state.level;
+        saveProgress(store);
+
+        const { board, emptyIndex } = generateSolvableBoard(state.size);
+        state.board = board;
+        state.emptyIndex = emptyIndex;
+
+        hideOverlay(el.victoryOverlay);
+        hideOverlay(el.levelsOverlay);
+
+        buildTileElements();
+        updateHUD();
+      }
+
+      function handleVictory() {
+        state.solved = true;
+        stopTimer();
+        audio.playVictoryFanfare();
+
+        const lvl = state.level;
+        const prevBest = store.best[lvl];
+        let isNewBest = false;
+
+        if (!prevBest || state.moves < prevBest.moves || (state.moves === prevBest.moves && state.elapsedSec < prevBest.time)) {
+          store.best[lvl] = { moves: state.moves, time: state.elapsedSec };
+          isNewBest = true;
+        }
+        store.completed[lvl] = true;
+        saveProgress(store);
+        updateHUD();
+
+        // Populate Victory Overlay
+        const n = state.size;
+        const nextLvl = lvl + 1;
+        const nextN = nextLvl + 2;
+
+        el.victoryTitle.textContent = `Level ${lvl} Complete`;
+        el.victorySub.textContent = `${n}x${n} · ${n * n}-Cell Grid Solved`;
+        el.victoryMoves.textContent = String(state.moves);
+        el.victoryTime.textContent = formatTime(state.elapsedSec);
+        el.newBestBadge.classList.toggle('show', isNewBest);
+        el.nextLevelBtnText.textContent = `Next: Level ${nextLvl} (${nextN}x${nextN} · ${nextN * nextN} Grid)`;
+
+        setTimeout(() => {
+          showOverlay(el.victoryOverlay);
+        }, 220);
+      }
+
+      /* ------------------------------------------------------------------------
+         10. LEVEL SELECTOR MODAL
+         ------------------------------------------------------------------------ */
+      function renderLevelSelector() {
+        el.levelList.innerHTML = '';
+
+        for (let lvl = 1; lvl <= store.visibleLevels; lvl++) {
+          const n = lvl + 2;
+          const total = n * n;
+          const isCompleted = Boolean(store.completed[lvl]);
+          const isActive = lvl === state.level;
+          const bestRec = store.best[lvl];
+
+          const btn = document.createElement('button');
+          btn.className = 'level-item';
+          if (isCompleted) btn.classList.add('completed');
+          if (isActive) btn.classList.add('active');
+
+          const checkSvg = isCompleted
+            ? `<svg class="lvl-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"></polyline></svg>`
+            : '';
+
+          const metaText = bestRec
+            ? `Best: ${bestRec.moves}m · ${formatTime(bestRec.time)}`
+            : `Numbers 1–${total - 1}`;
+
+          btn.innerHTML = `
+            <div class="lvl-item-top">
+              <span class="lvl-item-num">Level ${lvl}</span>
+              ${checkSvg}
+            </div>
+            <div class="lvl-item-grid">${n}x${n} · ${total}</div>
+            <div class="lvl-item-meta">${metaText}</div>
+          `;
+
+          btn.addEventListener('click', () => {
+            audio.playClick();
+            startLevel(lvl);
+          });
+
+          el.levelList.appendChild(btn);
+        }
+      }
+
+      function showOverlay(overlayEl) {
+        overlayEl.classList.add('visible');
+      }
+
+      function hideOverlay(overlayEl) {
+        overlayEl.classList.remove('visible');
+      }
+
+      /* ------------------------------------------------------------------------
+         11. INPUT LISTENERS (KEYBOARD, TOUCH SWIPE, BUTTONS, RESIZE)
+         ------------------------------------------------------------------------ */
+      function setupEventListeners() {
+        // Sound toggle
+        el.soundToggleBtn.addEventListener('click', () => {
+          audio.setMuted(!audio.muted);
+          store.muted = audio.muted;
+          saveProgress(store);
+          updateSoundIcon();
+          if (!audio.muted) audio.playClick();
+        });
+
+        // Restart / Shuffle
+        el.restartBtn.addEventListener('click', () => {
+          audio.playShuffle();
+          startLevel(state.level);
+        });
+
+        // Open Level Selector
+        const openLevels = () => {
+          audio.playClick();
+          renderLevelSelector();
+          showOverlay(el.levelsOverlay);
+        };
+        el.levelBadgeBtn.addEventListener('click', openLevels);
+        el.openLevelsBtn.addEventListener('click', openLevels);
+        el.levelsFooterBtn.addEventListener('click', openLevels);
+
+        el.closeLevelsBtn.addEventListener('click', () => {
+          audio.playClick();
+          hideOverlay(el.levelsOverlay);
+        });
+
+        // Close modal when clicking backdrop
+        el.levelsOverlay.addEventListener('click', (e) => {
+          if (e.target === el.levelsOverlay) {
+            hideOverlay(el.levelsOverlay);
+          }
+        });
+
+        // Add more levels endlessly
+        el.addMoreLevelsBtn.addEventListener('click', () => {
+          audio.playClick();
+          store.visibleLevels += 4;
+          saveProgress(store);
+          renderLevelSelector();
+          el.levelList.scrollTop = el.levelList.scrollHeight;
+        });
+
+        // Victory modal actions
+        el.nextLevelBtn.addEventListener('click', () => {
+          audio.playShuffle();
+          startLevel(state.level + 1);
+        });
+
+        el.replayLevelBtn.addEventListener('click', () => {
+          audio.playShuffle();
+          startLevel(state.level);
+        });
+
+        // Keyboard controls (Arrow keys & WASD)
+        window.addEventListener('keydown', (e) => {
+          if (el.levelsOverlay.classList.contains('visible')) {
+            if (e.key === 'Escape') hideOverlay(el.levelsOverlay);
+            return;
+          }
+          if (el.victoryOverlay.classList.contains('visible')) {
+            if (e.key === 'Enter' || e.key === ' ') {
+              e.preventDefault();
+              audio.playClick();
+              startLevel(state.level + 1);
+            }
+            return;
+          }
+
+          switch (e.key) {
+            case 'ArrowUp':
+            case 'w':
+            case 'W':
+              e.preventDefault();
+              slideByDirection('up');
+              break;
+            case 'ArrowDown':
+            case 's':
+            case 'S':
+              e.preventDefault();
+              slideByDirection('down');
+              break;
+            case 'ArrowLeft':
+            case 'a':
+            case 'A':
+              e.preventDefault();
+              slideByDirection('left');
+              break;
+            case 'ArrowRight':
+            case 'd':
+            case 'D':
+              e.preventDefault();
+              slideByDirection('right');
+              break;
+            case 'r':
+            case 'R':
+              e.preventDefault();
+              audio.playShuffle();
+              startLevel(state.level);
+              break;
+          }
+        });
+
+        // Touch swipe support on board
+        let touchStartX = 0;
+        let touchStartY = 0;
+
+        el.boardFrame.addEventListener('touchstart', (e) => {
+          if (e.touches.length !== 1) return;
+          touchStartX = e.touches[0].clientX;
+          touchStartY = e.touches[0].clientY;
+        }, { passive: true });
+
+        el.boardFrame.addEventListener('touchend', (e) => {
+          if (e.changedTouches.length !== 1) return;
+          const dx = e.changedTouches[0].clientX - touchStartX;
+          const dy = e.changedTouches[0].clientY - touchStartY;
+          const threshold = 24;
+
+          if (Math.abs(dx) < threshold && Math.abs(dy) < threshold) {
+            return; // Normal tap handled by tile click listener
+          }
+
+          if (Math.abs(dx) > Math.abs(dy)) {
+            slideByDirection(dx > 0 ? 'right' : 'left');
+          } else {
+            slideByDirection(dy > 0 ? 'down' : 'up');
+          }
+        }, { passive: true });
+
+        // Responsive resize handler
+        let resizeTimer = null;
+        window.addEventListener('resize', () => {
+          clearTimeout(resizeTimer);
+          resizeTimer = setTimeout(() => {
+            computeBoardMetrics();
+            positionAllTiles();
+          }, 40);
+        });
+      }
+
+      /* ------------------------------------------------------------------------
+         12. INITIALIZATION
+         ------------------------------------------------------------------------ */
+      window.addEventListener('load', () => {
+        updateSoundIcon();
+        setupEventListeners();
+        startLevel(state.level);
+      });
+    })();
+  </script>
+</body>
+</html>

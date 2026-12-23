@@ -731,6 +731,122 @@
       font-size: 0.95rem;
     }
 
+    button.online-btn {
+      background: linear-gradient(135deg, #2563eb, #06b6d4);
+      border: none;
+      color: #ffffff;
+    }
+    button.online-btn.connected {
+      background: linear-gradient(135deg, #16a34a, #0ea5e9);
+    }
+    .p2-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: #0b1120;
+      border: 1px solid #38bdf8;
+      color: #e0f2fe;
+      border-radius: 999px;
+      padding: 4px 10px;
+      font-size: 0.74rem;
+      font-weight: 800;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+    .p2-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #f59e0b;
+      display: inline-block;
+    }
+    .p2-dot.live { background: #22c55e; }
+
+    .lobby-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 45;
+      background: rgba(2, 6, 23, 0.84);
+      backdrop-filter: blur(5px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+    .lobby-card {
+      width: 100%;
+      max-width: 440px;
+      background: #0f172a;
+      border: 2px solid #38bdf8;
+      border-radius: 16px;
+      padding: 18px 20px;
+      box-shadow: 0 24px 64px rgba(0, 0, 0, 0.75);
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .lobby-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .lobby-head h2 { font-size: 1.06rem; font-weight: 900; }
+    .lobby-sub { font-size: 0.78rem; color: var(--muted); line-height: 1.45; }
+    .lobby-box {
+      background: #0b1120;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+    .lobby-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .lobby-code-input {
+      flex: 1;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 8px 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.05rem;
+      font-weight: 900;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      text-align: center;
+      outline: none;
+    }
+    .lobby-code-input:focus { border-color: #38bdf8; }
+    .lobby-code-big {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 1.85rem;
+      font-weight: 900;
+      letter-spacing: 0.26em;
+      color: #38bdf8;
+      text-align: center;
+      background: #1e293b;
+      border: 1px dashed #38bdf8;
+      border-radius: 10px;
+      padding: 8px 12px;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+    .lobby-status {
+      font-size: 0.78rem;
+      font-weight: 800;
+      color: #fde047;
+      text-align: center;
+      min-height: 18px;
+    }
+    .lobby-status.ok { color: #4ade80; }
+    .lobby-status.err { color: #f87171; }
+
     @media (max-width: 1100px) {
       .tower-row { grid-template-columns: repeat(5, minmax(0, 1fr)); }
     }
@@ -820,6 +936,10 @@
         <span class="color-dot" id="immuneDot" style="background:#ef4444"></span>
         <span id="immuneText">Immune: Red Box</span>
       </span>
+      <span class="p2-badge hidden" id="p2Badge">
+        <span class="p2-dot" id="p2Dot"></span>
+        <span id="p2Text">2P: ----</span>
+      </span>
     </div>
     <div class="stats">
       <span class="pill countdown" id="countdownPill">Next Wave: 15s</span>
@@ -838,6 +958,7 @@
         <button type="button" class="speed-btn" data-speed="2">2x</button>
         <button type="button" class="speed-btn" data-speed="3">3x</button>
       </div>
+      <button type="button" class="online-btn" id="onlineBtn">Online 2P</button>
       <button type="button" id="camBtn">View: Iso</button>
       <button type="button" id="sfxBtn">SFX: ON</button>
       <button type="button" id="ttsBtn">TTS: ON</button>
@@ -906,6 +1027,38 @@
         <button type="button" class="success hidden" id="retryStageBtn">Retry Stage 1</button>
         <button type="button" class="primary" id="modalActionBtn">Start Game</button>
       </div>
+    </div>
+  </div>
+
+  <!-- Online 2P Co-op Lobby Modal -->
+  <div class="lobby-backdrop hidden" id="lobbyBackdrop">
+    <div class="lobby-card" role="dialog" aria-label="Online 2P Co-op Lobby">
+      <div class="lobby-head">
+        <h2>Online 2P Co-op Lobby</h2>
+        <button type="button" id="lobbyCloseBtn">X</button>
+      </div>
+      <p class="lobby-sub">Team up with a friend (free serverless WebRTC). Share the 4-letter room code to defend the Workplane together with shared money, lives, and real-time tower building!</p>
+
+      <div class="lobby-box" id="lobbyConnectBox">
+        <button type="button" class="success" id="lobbyCreateBtn" style="width:100%;padding:9px">Create Room (P1 Host)</button>
+        <div style="text-align:center;font-size:0.7rem;color:var(--muted);font-weight:800">— OR JOIN A FRIEND —</div>
+        <div class="lobby-row">
+          <input type="text" id="lobbyCodeInput" class="lobby-code-input" maxlength="6" placeholder="ABCD" aria-label="Room code" />
+          <button type="button" class="online-btn" id="lobbyJoinBtn" style="padding:9px 16px">Join (P2)</button>
+        </div>
+      </div>
+
+      <div class="lobby-box hidden" id="lobbyActiveBox">
+        <div style="font-size:0.72rem;font-weight:800;color:var(--muted);text-align:center">SHARE THIS ROOM CODE</div>
+        <div class="lobby-code-big" id="lobbyCodeDisplay">ABCD</div>
+        <div class="lobby-row">
+          <button type="button" id="lobbyCopyCodeBtn" style="flex:1">Copy Code</button>
+          <button type="button" class="success" id="lobbyPlayBtn" style="flex:1">Back to Game</button>
+        </div>
+        <button type="button" class="danger" id="lobbyLeaveBtn" style="width:100%">Leave 2P Room</button>
+      </div>
+
+      <div class="lobby-status" id="lobbyStatus"></div>
     </div>
   </div>
 
@@ -2553,15 +2706,26 @@
         return;
       }
       baseLivesBadge.textContent = `Lives: ${lives}`;
-      buyLife1Btn.disabled = false;
-      buyLife5Btn.disabled = false;
-      buyLife1Btn.style.opacity = gold < LIFE_COST_1 ? '0.6' : '1';
-      buyLife5Btn.style.opacity = gold < LIFE_COST_5 ? '0.6' : '1';
+      buyLife1Btn.disabled = gamePaused;
+      buyLife5Btn.disabled = gamePaused;
+      buyLife1Btn.style.opacity = (gamePaused || gold < LIFE_COST_1) ? '0.55' : '1';
+      buyLife5Btn.style.opacity = (gamePaused || gold < LIFE_COST_5) ? '0.55' : '1';
       basePanel.classList.remove('hidden');
     }
 
-    function buyLives(amount, cost) {
+    function buyLives(amount, cost, fromPeer = false) {
       if (!gameStarted || gameOver) return;
+      if (gamePaused) {
+        if (!fromPeer) {
+          statusMsg.textContent = 'Game is paused — resume to purchase lives.';
+          SFX.leak();
+        }
+        return;
+      }
+      if (mp.active && mp.role === 'guest' && !fromPeer) {
+        mpSend('act', { kind: 'buyLives', amount, cost });
+        return;
+      }
       if (gold < cost) {
         spawnFloatText(baseCore.position, 'Not enough money!', 'no-money', 1.45);
         statusMsg.textContent = `Not enough money to buy ${amount} ${amount === 1 ? 'life' : 'lives'} (need $${cost}).`;
@@ -2616,7 +2780,7 @@
       if (repCost > 0) {
         repairBtn.classList.remove('hidden');
         repairBtn.textContent = `Repair ($${repCost})`;
-        repairBtn.disabled = gold < repCost;
+        repairBtn.disabled = gamePaused || gold < repCost;
       } else {
         repairBtn.classList.add('hidden');
         repairBtn.textContent = 'Repair';
@@ -2626,6 +2790,7 @@
 
       const sellVal = Math.round(t.totalSpent * 0.65);
       sellBtn.textContent = `Sell (+$${sellVal})`;
+      sellBtn.disabled = gamePaused;
 
       const maxAllowed = getMaxAllowedUpgradeLevel();
       if (next) {
@@ -2637,7 +2802,7 @@
         } else {
           upRecipe.textContent = `${next.recipe} → ${next.name}`;
           upBtn.textContent = `Upgrade ($${next.cost})`;
-          upBtn.disabled = gold < next.cost;
+          upBtn.disabled = gamePaused || gold < next.cost;
         }
       } else {
         upRecipe.textContent = `MAX LEVEL REACHED — ${cur.name}!`;
@@ -2996,49 +3161,14 @@
         return;
       }
 
-      const def = TOWERS.find(t => t.id === selectedTowerId);
-      if (!def || currentStage < def.unlockStage) return;
-      if (gold < def.cost) {
-        statusMsg.textContent = `Not enough money for ${def.baseName} (need $${def.cost}).`;
-        SFX.leak();
-        TTS.speak('Not enough money');
+      const padIdx = pad.userData.padIdx;
+      if (mp.active && mp.role === 'guest') {
+        mpSend('act', { kind: 'build', padIdx, defId: selectedTowerId });
+        selectedTowerId = null;
+        renderTowerButtons();
         return;
       }
-
-      gold -= def.cost;
-      const mesh = createUpgradedTowerMesh(def, 1);
-      mesh.position.set(pad.position.x, 0.12, pad.position.z);
-      scene.add(mesh);
-
-      const towerObj = {
-        mesh,
-        def,
-        pad,
-        level: 1,
-        hp: getTowerMaxHp(def, 1),
-        maxHp: getTowerMaxHp(def, 1),
-        hpBar: createHpBar(false, true),
-        totalSpent: def.cost,
-        totalDamage: 0,
-        x: pad.position.x,
-        z: pad.position.z,
-        cooldown: 0,
-        auraCooldown: 0.7,
-        healCooldown: 0.8
-      };
-      pad.userData.tower = towerObj;
-      pad.material.color.setHex(0x334155);
-      towers.push(towerObj);
-      inspectedTower = towerObj;
-      selectedTowerId = null;
-      renderTowerButtons();
-
-      spawnMoneyText(new THREE.Vector3(pad.position.x, 0.4, pad.position.z), -def.cost);
-      SFX.build();
-      TTS.speak(`${def.baseName} placed`);
-      statusMsg.textContent = `Built ${def.baseName}! Select another tower to build again, or tap it to upgrade.`;
-      if (tutorialStep > 0) { tutorialStep = 0; updateTutorialOverlay(); }
-      updateHUD();
+      executeBuildTower(padIdx, selectedTowerId, false);
     }
 
     renderer.domElement.addEventListener('pointerdown', (e) => {
@@ -3142,56 +3272,162 @@
       updateCamera();
     }, { passive: false });
 
-    upBtn.addEventListener('click', () => {
-      if (!inspectedTower || inspectedTower.level >= getMaxAllowedUpgradeLevel()) return;
-      const next = inspectedTower.def.upgrades[inspectedTower.level];
-      if (!next || gold < next.cost) return;
+    function executeBuildTower(padIdx, defId, fromPeer = false) {
+      if (!gameStarted || gameOver || gamePaused) return false;
+      const pad = pads[padIdx];
+      const def = TOWERS.find(t => t.id === defId);
+      if (!pad || pad.userData.tower || !def || currentStage < def.unlockStage) return false;
+      if (gold < def.cost) {
+        if (!fromPeer) {
+          statusMsg.textContent = `Not enough money for ${def.baseName} (need $${def.cost}).`;
+          SFX.leak();
+          TTS.speak('Not enough money');
+        }
+        return false;
+      }
+      gold -= def.cost;
+      const mesh = createUpgradedTowerMesh(def, 1);
+      mesh.position.set(pad.position.x, 0.12, pad.position.z);
+      scene.add(mesh);
+
+      const towerObj = {
+        mesh,
+        def,
+        pad,
+        level: 1,
+        hp: getTowerMaxHp(def, 1),
+        maxHp: getTowerMaxHp(def, 1),
+        hpBar: createHpBar(false, true),
+        totalSpent: def.cost,
+        totalDamage: 0,
+        x: pad.position.x,
+        z: pad.position.z,
+        cooldown: 0,
+        auraCooldown: 0.7,
+        healCooldown: 0.8
+      };
+      pad.userData.tower = towerObj;
+      pad.material.color.setHex(0x334155);
+      towers.push(towerObj);
+      if (!fromPeer) {
+        inspectedTower = towerObj;
+        selectedTowerId = null;
+        renderTowerButtons();
+        if (tutorialStep > 0) { tutorialStep = 0; updateTutorialOverlay(); }
+      }
+      spawnMoneyText(new THREE.Vector3(pad.position.x, 0.4, pad.position.z), -def.cost);
+      SFX.build();
+      if (!fromPeer) TTS.speak(`${def.baseName} placed`);
+      statusMsg.textContent = fromPeer
+        ? `Partner built ${def.baseName}!`
+        : `Built ${def.baseName}! Select another tower to build again, or tap it to upgrade.`;
+      updateHUD();
+      if (mp.active && mp.role === 'host') mpSendState(true);
+      return true;
+    }
+
+    function executeUpgradeTower(padIdx, fromPeer = false) {
+      if (gamePaused) return false;
+      const pad = pads[padIdx];
+      const t = pad && pad.userData.tower;
+      if (!t || t.level >= getMaxAllowedUpgradeLevel()) return false;
+      const next = t.def.upgrades[t.level];
+      if (!next || gold < next.cost) return false;
 
       gold -= next.cost;
-      inspectedTower.level++;
-      inspectedTower.totalSpent += next.cost;
-      inspectedTower.maxHp = getTowerMaxHp(inspectedTower.def, inspectedTower.level);
-      inspectedTower.hp = inspectedTower.maxHp;
+      t.level++;
+      t.totalSpent += next.cost;
+      t.maxHp = getTowerMaxHp(t.def, t.level);
+      t.hp = t.maxHp;
 
-      scene.remove(inspectedTower.mesh);
-      const newMesh = createUpgradedTowerMesh(inspectedTower.def, inspectedTower.level);
-      newMesh.position.set(inspectedTower.x, 0.12, inspectedTower.z);
+      scene.remove(t.mesh);
+      const newMesh = createUpgradedTowerMesh(t.def, t.level);
+      newMesh.position.set(t.x, 0.12, t.z);
       scene.add(newMesh);
-      inspectedTower.mesh = newMesh;
+      t.mesh = newMesh;
 
-      spawnMoneyText(new THREE.Vector3(inspectedTower.x, 0.6, inspectedTower.z), -next.cost);
+      spawnMoneyText(new THREE.Vector3(t.x, 0.6, t.z), -next.cost);
       SFX.upgrade();
-      TTS.speak(`Upgraded to ${next.name}!`);
-      statusMsg.textContent = `Upgraded to Level ${inspectedTower.level}: ${next.name}!`;
+      if (!fromPeer) TTS.speak(`Upgraded to ${next.name}!`);
+      statusMsg.textContent = fromPeer
+        ? `Partner upgraded to Level ${t.level}: ${next.name}!`
+        : `Upgraded to Level ${t.level}: ${next.name}!`;
       updateHUD();
+      if (mp.active && mp.role === 'host') mpSendState(true);
+      return true;
+    }
+
+    function executeRepairTower(padIdx, fromPeer = false) {
+      if (gamePaused) return false;
+      const pad = pads[padIdx];
+      const t = pad && pad.userData.tower;
+      if (!t) return false;
+      const repCost = getRepairCost(t);
+      if (repCost <= 0 || gold < repCost) return false;
+      gold -= repCost;
+      t.hp = t.maxHp;
+      spawnMoneyText(new THREE.Vector3(t.x, 0.6, t.z), -repCost);
+      SFX.build();
+      statusMsg.textContent = fromPeer
+        ? `Partner repaired ${t.def.upgrades[t.level - 1].name}!`
+        : `Repaired ${t.def.upgrades[t.level - 1].name}!`;
+      updateHUD();
+      if (mp.active && mp.role === 'host') mpSendState(true);
+      return true;
+    }
+
+    function executeSellTower(padIdx, fromPeer = false) {
+      if (gamePaused) return false;
+      const pad = pads[padIdx];
+      const t = pad && pad.userData.tower;
+      if (!t) return false;
+      const refund = Math.round(t.totalSpent * 0.65);
+      gold += refund;
+      spawnMoneyText(new THREE.Vector3(t.x, 0.5, t.z), refund);
+      scene.remove(t.mesh);
+      if (t.hpBar) t.hpBar.bar.remove();
+      pad.userData.tower = null;
+      pad.material.color.setHex(0x166534);
+      towers = towers.filter(x => x !== t);
+      if (inspectedTower === t) inspectedTower = null;
+      SFX.sell();
+      statusMsg.textContent = fromPeer ? `Partner sold a tower for +$${refund}.` : `Sold tower for +$${refund}.`;
+      updateHUD();
+      if (mp.active && mp.role === 'host') mpSendState(true);
+      return true;
+    }
+
+    upBtn.addEventListener('click', () => {
+      if (gamePaused) { statusMsg.textContent = 'Game is paused — resume to upgrade.'; SFX.leak(); return; }
+      if (!inspectedTower) return;
+      const padIdx = inspectedTower.pad.userData.padIdx;
+      if (mp.active && mp.role === 'guest') {
+        mpSend('act', { kind: 'upgrade', padIdx });
+        return;
+      }
+      executeUpgradeTower(padIdx, false);
     });
 
     repairBtn.addEventListener('click', () => {
+      if (gamePaused) { statusMsg.textContent = 'Game is paused — resume to repair.'; SFX.leak(); return; }
       if (!inspectedTower) return;
-      const repCost = getRepairCost(inspectedTower);
-      if (repCost <= 0 || gold < repCost) return;
-      gold -= repCost;
-      inspectedTower.hp = inspectedTower.maxHp;
-      spawnMoneyText(new THREE.Vector3(inspectedTower.x, 0.6, inspectedTower.z), -repCost);
-      SFX.build();
-      statusMsg.textContent = `Repaired ${inspectedTower.def.upgrades[inspectedTower.level - 1].name}!`;
-      updateHUD();
+      const padIdx = inspectedTower.pad.userData.padIdx;
+      if (mp.active && mp.role === 'guest') {
+        mpSend('act', { kind: 'repair', padIdx });
+        return;
+      }
+      executeRepairTower(padIdx, false);
     });
 
     sellBtn.addEventListener('click', () => {
+      if (gamePaused) { statusMsg.textContent = 'Game is paused — resume to sell.'; SFX.leak(); return; }
       if (!inspectedTower) return;
-      const refund = Math.round(inspectedTower.totalSpent * 0.65);
-      gold += refund;
-      spawnMoneyText(new THREE.Vector3(inspectedTower.x, 0.5, inspectedTower.z), refund);
-      scene.remove(inspectedTower.mesh);
-      if (inspectedTower.hpBar) inspectedTower.hpBar.bar.remove();
-      inspectedTower.pad.userData.tower = null;
-      inspectedTower.pad.material.color.setHex(0x166534);
-      towers = towers.filter(t => t !== inspectedTower);
-      SFX.sell();
-      statusMsg.textContent = `Sold tower for +$${refund}.`;
-      inspectedTower = null;
-      updateHUD();
+      const padIdx = inspectedTower.pad.userData.padIdx;
+      if (mp.active && mp.role === 'guest') {
+        mpSend('act', { kind: 'sell', padIdx });
+        return;
+      }
+      executeSellTower(padIdx, false);
     });
 
     document.getElementById('upCloseBtn').addEventListener('click', () => {
@@ -3724,19 +3960,36 @@
       updateExplosionEffects(dt);
     }
 
+    let mpSyncTimer = 0;
     function animate() {
       requestAnimationFrame(animate);
       const rawDt = Math.min(clock.getDelta(), 0.05);
       if (!gamePaused) {
-        const totalDt = rawDt * gameSpeed;
-        const steps = Math.max(1, Math.ceil(gameSpeed));
-        const subDt = totalDt / steps;
-        for (let s = 0; s < steps; s++) {
-          stepSimulation(subDt);
+        if (mp.active && mp.role === 'guest') {
+          // Guest animates idle rotations smoothly while Host drives authoritative simulation
+          baseCore.rotation.y += rawDt * 1.1;
+          baseCore.rotation.x += rawDt * 0.45;
+          startPortal.rotation.z += rawDt * 1.8;
+          towers.forEach(t => { if (t.mesh.userData.spinGroup) t.mesh.userData.spinGroup.rotation.y += rawDt * 0.9; });
+          enemies.forEach(e => { e.mesh.rotation.y += rawDt * 2.0; });
+        } else {
+          const totalDt = rawDt * gameSpeed;
+          const steps = Math.max(1, Math.ceil(gameSpeed));
+          const subDt = totalDt / steps;
+          for (let s = 0; s < steps; s++) {
+            stepSimulation(subDt);
+          }
+          if (mp.active && mp.role === 'host' && mp.connected) {
+            mpSyncTimer += rawDt;
+            if (mpSyncTimer >= 0.085) {
+              mpSyncTimer = 0;
+              mpSendState(false);
+            }
+          }
         }
+        updateFloatingTexts(rawDt);
       }
 
-      updateFloatingTexts(rawDt);
       enemies.forEach(e => updateHpBar(e.hpBar, e.mesh.position, e.hp, e.maxHp, e.isBoss ? 1.15 : 0.85, false));
       towers.forEach(t => updateHpBar(t.hpBar, new THREE.Vector3(t.x, 0.3, t.z), t.hp, t.maxHp, 1.35, true));
       renderer.render(scene, camera);
@@ -3769,25 +4022,41 @@
       inspectingBase = false;
       refreshBasePanel();
     });
-    skipBtn.addEventListener('click', () => launchCurrentStage(true));
-    function togglePause() {
+    skipBtn.addEventListener('click', () => {
+      if (gamePaused) return;
+      if (mp.active && mp.role === 'guest') { mpSend('act', { kind: 'skip' }); return; }
+      launchCurrentStage(true);
+      if (mp.active && mp.role === 'host') mpSendState(true);
+    });
+    function togglePause(fromPeer = false) {
       if (!gameStarted || gameOver) return;
+      if (mp.active && mp.role === 'guest' && !fromPeer) {
+        mpSend('act', { kind: 'pause' });
+        return;
+      }
       gamePaused = !gamePaused;
       if (gamePaused) {
         if (hoveredPad && !hoveredPad.userData.tower) hoveredPad.material.color.setHex(0x166534);
         if (!inspectedTower) hideRangePreview();
       }
-      statusMsg.textContent = gamePaused ? 'Game paused. Click Resume (or press P) to continue.' : 'Game resumed.';
+      statusMsg.textContent = gamePaused ? 'Game paused (reading & info allowed, purchases locked).' : 'Game resumed.';
       updateHUD();
+      if (mp.active && mp.role === 'host') mpSendState(true);
     }
-    pauseBtn.addEventListener('click', togglePause);
+    pauseBtn.addEventListener('click', () => togglePause(false));
 
     document.querySelectorAll('.speed-btn').forEach(btn => {
       btn.addEventListener('click', () => {
-        gameSpeed = parseFloat(btn.dataset.speed) || 1;
+        const sp = parseFloat(btn.dataset.speed) || 1;
+        if (mp.active && mp.role === 'guest') {
+          mpSend('act', { kind: 'speed', speed: sp });
+          return;
+        }
+        gameSpeed = sp;
         document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', b === btn));
         statusMsg.textContent = `Game speed set to ${gameSpeed}x (${gameSpeed}x money earned!).`;
         updateHUD();
+        if (mp.active && mp.role === 'host') mpSendState(true);
       });
     });
 
@@ -3837,6 +4106,352 @@
       camera.updateProjectionMatrix();
       renderer.setSize(window.innerWidth, window.innerHeight);
       updateTutorialOverlay();
+    });
+
+    // --- Online 2P Co-op Engine (Serverless WebRTC via PeerJS) ---
+    const mp = {
+      active: false,
+      connected: false,
+      role: null, // 'host' | 'guest'
+      code: '',
+      peer: null,
+      conn: null
+    };
+    const TD_PEER_PREFIX = 'td3d2p-room-';
+    let peerJsPromise = null;
+
+    const onlineBtn = document.getElementById('onlineBtn');
+    const p2Badge = document.getElementById('p2Badge');
+    const p2Dot = document.getElementById('p2Dot');
+    const p2Text = document.getElementById('p2Text');
+    const lobbyBackdrop = document.getElementById('lobbyBackdrop');
+    const lobbyConnectBox = document.getElementById('lobbyConnectBox');
+    const lobbyActiveBox = document.getElementById('lobbyActiveBox');
+    const lobbyCodeDisplay = document.getElementById('lobbyCodeDisplay');
+    const lobbyCodeInput = document.getElementById('lobbyCodeInput');
+    const lobbyStatus = document.getElementById('lobbyStatus');
+
+    function loadPeerJS() {
+      if (window.Peer) return Promise.resolve(window.Peer);
+      if (peerJsPromise) return peerJsPromise;
+      const cdns = [
+        'https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js',
+        'https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js',
+        'https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js'
+      ];
+      peerJsPromise = new Promise((resolve, reject) => {
+        let i = 0;
+        function next() {
+          if (window.Peer) return resolve(window.Peer);
+          if (i >= cdns.length) { peerJsPromise = null; return reject(new Error('Could not load PeerJS library.')); }
+          const s = document.createElement('script');
+          s.src = cdns[i++];
+          s.async = true;
+          s.onload = () => window.Peer ? resolve(window.Peer) : next();
+          s.onerror = () => { s.remove(); next(); };
+          document.head.appendChild(s);
+        }
+        next();
+      });
+      return peerJsPromise;
+    }
+
+    function genTdCode() {
+      const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+      let out = '';
+      for (let i = 0; i < 4; i++) out += chars[Math.floor(Math.random() * chars.length)];
+      return out;
+    }
+
+    function setLobbyStatus(msg, cls = '') {
+      lobbyStatus.textContent = msg;
+      lobbyStatus.className = 'lobby-status' + (cls ? ` ${cls}` : '');
+    }
+
+    function updateMpUI() {
+      if (mp.active) {
+        onlineBtn.textContent = `2P: ${mp.code}`;
+        onlineBtn.classList.toggle('connected', mp.connected);
+        p2Badge.classList.remove('hidden');
+        p2Dot.classList.toggle('live', mp.connected);
+        p2Text.textContent = `${mp.role === 'host' ? 'P1 Host' : 'P2 Guest'} • ${mp.code}`;
+      } else {
+        onlineBtn.textContent = 'Online 2P';
+        onlineBtn.classList.remove('connected');
+        p2Badge.classList.add('hidden');
+      }
+    }
+
+    function mpSend(type, data) {
+      if (mp.conn && mp.conn.open) {
+        try { mp.conn.send({ type, data }); } catch (e) {}
+      }
+    }
+
+    function mpSendState(forceTowers = false) {
+      if (!mp.active || mp.role !== 'host' || !mp.connected) return;
+      const payload = {
+        gameStarted,
+        gameOver,
+        gamePaused,
+        gameSpeed,
+        currentStage,
+        gold,
+        totalGoldEarned,
+        lives,
+        totalDamageDealt,
+        waveActive,
+        countdown: Number(countdown.toFixed(2)),
+        spawnQueue,
+        towers: towers.map(t => ({
+          padIdx: t.pad.userData.padIdx,
+          defId: t.def.id,
+          level: t.level,
+          hp: Math.round(t.hp),
+          maxHp: t.maxHp,
+          totalSpent: t.totalSpent,
+          totalDamage: t.totalDamage
+        })),
+        enemies: enemies.map(e => ({
+          x: Number(e.mesh.position.x.toFixed(2)),
+          y: Number(e.mesh.position.y.toFixed(2)),
+          z: Number(e.mesh.position.z.toFixed(2)),
+          hp: Math.round(e.hp),
+          maxHp: e.maxHp
+        })),
+        forceTowers
+      };
+      mpSend('state', payload);
+    }
+
+    function mpApplyHostState(st) {
+      if (!st) return;
+      const stageChanged = currentStage !== st.currentStage;
+      gameStarted = Boolean(st.gameStarted);
+      gameOver = Boolean(st.gameOver);
+      gamePaused = Boolean(st.gamePaused);
+      gameSpeed = st.gameSpeed || 1;
+      currentStage = st.currentStage || 1;
+      gold = st.gold || 0;
+      totalGoldEarned = st.totalGoldEarned || 0;
+      lives = st.lives || 0;
+      totalDamageDealt = st.totalDamageDealt || 0;
+      waveActive = Boolean(st.waveActive);
+      countdown = st.countdown || 0;
+      spawnQueue = st.spawnQueue || 0;
+
+      if (gameStarted && !gameOver) {
+        modalBackdrop.classList.add('hidden');
+      }
+
+      document.querySelectorAll('.speed-btn').forEach(b => {
+        b.classList.toggle('active', parseFloat(b.dataset.speed) === gameSpeed);
+      });
+
+      // Sync towers
+      const incomingMap = new Map((st.towers || []).map(t => [t.padIdx, t]));
+      for (let i = towers.length - 1; i >= 0; i--) {
+        const t = towers[i];
+        const pIdx = t.pad.userData.padIdx;
+        const inc = incomingMap.get(pIdx);
+        if (!inc || inc.defId !== t.def.id || inc.level !== t.level) {
+          scene.remove(t.mesh);
+          if (t.hpBar) t.hpBar.bar.remove();
+          t.pad.userData.tower = null;
+          t.pad.material.color.setHex(0x166534);
+          if (inspectedTower === t) inspectedTower = null;
+          towers.splice(i, 1);
+        } else {
+          t.hp = inc.hp;
+          t.maxHp = inc.maxHp;
+          t.totalSpent = inc.totalSpent;
+          t.totalDamage = inc.totalDamage;
+          incomingMap.delete(pIdx);
+        }
+      }
+      incomingMap.forEach(inc => {
+        const pad = pads[inc.padIdx];
+        const def = TOWERS.find(d => d.id === inc.defId);
+        if (!pad || !def) return;
+        const mesh = createUpgradedTowerMesh(def, inc.level);
+        mesh.position.set(pad.position.x, 0.12, pad.position.z);
+        scene.add(mesh);
+        const obj = {
+          mesh, def, pad, level: inc.level,
+          hp: inc.hp, maxHp: inc.maxHp,
+          hpBar: createHpBar(false, true),
+          totalSpent: inc.totalSpent, totalDamage: inc.totalDamage,
+          x: pad.position.x, z: pad.position.z,
+          cooldown: 0, auraCooldown: 0.7, healCooldown: 0.8
+        };
+        pad.userData.tower = obj;
+        pad.material.color.setHex(0x334155);
+        towers.push(obj);
+      });
+
+      // Sync enemies for visual display on Guest
+      const cfg = STAGES[currentStage - 1];
+      const incEnemies = st.enemies || [];
+      while (enemies.length > incEnemies.length) {
+        const rem = enemies.pop();
+        scene.remove(rem.mesh);
+        if (rem.hpBar) rem.hpBar.bar.remove();
+      }
+      while (enemies.length < incEnemies.length) {
+        enemies.push({
+          mesh: createEnemyMesh(cfg),
+          isBoss: Boolean(cfg.isBoss),
+          hp: cfg.hp,
+          maxHp: cfg.hp,
+          hpBar: createHpBar(Boolean(cfg.isBoss), false)
+        });
+      }
+      for (let i = 0; i < incEnemies.length; i++) {
+        enemies[i].mesh.position.set(incEnemies[i].x, incEnemies[i].y, incEnemies[i].z);
+        enemies[i].hp = incEnemies[i].hp;
+        enemies[i].maxHp = incEnemies[i].maxHp;
+      }
+
+      if (stageChanged) renderTowerButtons();
+      updateHUD();
+    }
+
+    function mpHandleGuestAction(act) {
+      if (!act || mp.role !== 'host') return;
+      if (act.kind === 'build') executeBuildTower(act.padIdx, act.defId, true);
+      else if (act.kind === 'upgrade') executeUpgradeTower(act.padIdx, true);
+      else if (act.kind === 'repair') executeRepairTower(act.padIdx, true);
+      else if (act.kind === 'sell') executeSellTower(act.padIdx, true);
+      else if (act.kind === 'buyLives') buyLives(act.amount, act.cost, true);
+      else if (act.kind === 'skip' && !gamePaused) { launchCurrentStage(true); mpSendState(true); }
+      else if (act.kind === 'pause') togglePause(true);
+      else if (act.kind === 'speed') {
+        gameSpeed = act.speed || 1;
+        document.querySelectorAll('.speed-btn').forEach(b => b.classList.toggle('active', parseFloat(b.dataset.speed) === gameSpeed));
+        updateHUD();
+        mpSendState(true);
+      }
+    }
+
+    function mpAttachConn(conn) {
+      if (mp.conn && mp.conn !== conn) { try { mp.conn.close(); } catch (e) {} }
+      mp.conn = conn;
+      const onOpen = () => {
+        mp.connected = true;
+        SFX.win();
+        setLobbyStatus('Player 2 connected! Defend the Workplane together!', 'ok');
+        updateMpUI();
+        if (mp.role === 'host') {
+          if (!gameStarted) startNewGame();
+          mpSendState(true);
+        }
+      };
+      if (conn.open) onOpen();
+      else conn.on('open', onOpen);
+
+      conn.on('data', msg => {
+        if (!msg || !msg.type) return;
+        if (msg.type === 'state' && mp.role === 'guest') mpApplyHostState(msg.data);
+        else if (msg.type === 'act' && mp.role === 'host') mpHandleGuestAction(msg.data);
+      });
+      conn.on('close', () => {
+        if (mp.conn === conn) mp.conn = null;
+        mp.connected = false;
+        if (mp.active) setLobbyStatus('Partner disconnected. Waiting...', 'err');
+        updateMpUI();
+      });
+    }
+
+    async function mpConnectRoom(code, role) {
+      setLobbyStatus('Connecting to PeerJS WebRTC server...');
+      try {
+        const PeerCtor = await loadPeerJS();
+        if (mp.conn) { try { mp.conn.close(); } catch (e) {} mp.conn = null; }
+        if (mp.peer) { try { mp.peer.destroy(); } catch (e) {} mp.peer = null; }
+
+        const cleanCode = code.toUpperCase().replace(/[^A-Z0-9]/g, '');
+        const hostId = TD_PEER_PREFIX + cleanCode;
+        const peer = new PeerCtor(role === 'host' ? hostId : undefined, {
+          debug: 0,
+          config: { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] }
+        });
+        mp.peer = peer;
+
+        peer.on('open', () => {
+          mp.active = true;
+          mp.connected = false;
+          mp.role = role;
+          mp.code = cleanCode;
+          lobbyCodeDisplay.textContent = cleanCode;
+          lobbyConnectBox.classList.add('hidden');
+          lobbyActiveBox.classList.remove('hidden');
+          updateMpUI();
+
+          if (role === 'host') {
+            setLobbyStatus(`Room ${cleanCode} created! Share code with P2.`);
+          } else {
+            setLobbyStatus(`Joining room ${cleanCode}...`);
+            mpAttachConn(peer.connect(hostId, { reliable: true }));
+          }
+        });
+        peer.on('connection', conn => {
+          if (mp.role === 'host') mpAttachConn(conn);
+        });
+        peer.on('error', err => {
+          const t = err && err.type ? err.type : 'error';
+          if (t === 'unavailable-id' && role === 'host') {
+            mpConnectRoom(genTdCode(), 'host');
+            return;
+          }
+          if (t === 'peer-unavailable') {
+            setLobbyStatus(`Room "${cleanCode}" not found. Ask Host to Create Room first!`, 'err');
+            lobbyActiveBox.classList.add('hidden');
+            lobbyConnectBox.classList.remove('hidden');
+            mp.active = false;
+            updateMpUI();
+            return;
+          }
+          setLobbyStatus(`WebRTC error (${t}). Try again.`, 'err');
+        });
+      } catch (err) {
+        mp.active = false;
+        setLobbyStatus(err && err.message ? err.message : 'Could not load PeerJS.', 'err');
+        updateMpUI();
+      }
+    }
+
+    function mpLeaveRoom() {
+      if (mp.conn) { try { mp.conn.close(); } catch (e) {} mp.conn = null; }
+      if (mp.peer) { try { mp.peer.destroy(); } catch (e) {} mp.peer = null; }
+      mp.active = false;
+      mp.connected = false;
+      mp.role = null;
+      mp.code = '';
+      lobbyActiveBox.classList.add('hidden');
+      lobbyConnectBox.classList.remove('hidden');
+      setLobbyStatus('');
+      updateMpUI();
+    }
+
+    onlineBtn.addEventListener('click', () => lobbyBackdrop.classList.remove('hidden'));
+    document.getElementById('lobbyCloseBtn').addEventListener('click', () => lobbyBackdrop.classList.add('hidden'));
+    document.getElementById('lobbyPlayBtn').addEventListener('click', () => lobbyBackdrop.classList.add('hidden'));
+    lobbyBackdrop.addEventListener('click', (e) => { if (e.target === lobbyBackdrop) lobbyBackdrop.classList.add('hidden'); });
+    document.getElementById('lobbyCreateBtn').addEventListener('click', () => mpConnectRoom(genTdCode(), 'host'));
+    document.getElementById('lobbyJoinBtn').addEventListener('click', () => {
+      const c = lobbyCodeInput.value.trim().toUpperCase();
+      if (c.length < 3) { setLobbyStatus('Enter a valid room code first.', 'err'); return; }
+      mpConnectRoom(c, 'guest');
+    });
+    document.getElementById('lobbyCopyCodeBtn').addEventListener('click', async () => {
+      try {
+        await navigator.clipboard.writeText(mp.code);
+        setLobbyStatus(`Copied room code ${mp.code}!`, 'ok');
+      } catch (e) { setLobbyStatus(`Share code: ${mp.code}`, 'ok'); }
+    });
+    document.getElementById('lobbyLeaveBtn').addEventListener('click', () => {
+      mpLeaveRoom();
+      lobbyBackdrop.classList.add('hidden');
     });
 
     renderTowerButtons();

@@ -850,7 +850,7 @@
         { id: 'box',               name: 'Box',               tier: 1, color: 0xd97706, recipe: ['cube', 'cube'] },
         { id: 'house',             name: 'House',             tier: 1, color: 0xef4444, recipe: ['cube', 'pyramid'] },
         { id: 'cabin',             name: 'Cabin',             tier: 1, color: 0x92400e, recipe: ['cube', 'prism'] },
-        { id: 'fence_picket',      name: 'Fence Picket',      tier: 1, color: 0xf1f5f9, recipe: ['cube', 'cylinder'] },
+        { id: 'fence_picket',      name: 'Tombstone',         tier: 1, color: 0x94a3b8, recipe: ['cube', 'cylinder'] },
         { id: 'castle_turret',     name: 'Castle Turret',     tier: 1, color: 0x3b82f6, recipe: ['cylinder', 'pyramid'] },
         { id: 'vault_door',        name: 'Vault Door',        tier: 1, color: 0x64748b, recipe: ['cube', 'torus'] },
         { id: 'doghouse',          name: 'Doghouse',          tier: 1, color: 0xd97706, recipe: ['cube', 'arch'] },
@@ -1224,11 +1224,11 @@
                 break;
             }
             case 'fence_picket': {
-                const picketMat = makeMat(0xf8fafc, { roughness: 0.42, metalness: 0.05 });
-                const plank = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.92, 0.10), picketMat); plank.position.y = -0.10;
-                const roundTop = new THREE.Mesh(new THREE.CylinderGeometry(0.16, 0.16, 0.10, 22), picketMat);
-                roundTop.rotation.x = Math.PI / 2; roundTop.position.y = 0.36;
-                g.add(plank, roundTop);
+                const stoneMat = makeMat(0x94a3b8, { roughness: 0.72, metalness: 0.06 });
+                const slab = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.76, 0.18), stoneMat); slab.position.y = -0.20;
+                const archTop = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.34, 0.18, 28), stoneMat);
+                archTop.rotation.x = Math.PI / 2; archTop.position.y = 0.18;
+                g.add(slab, archTop);
                 break;
             }
             case 'castle_turret': {
@@ -1537,11 +1537,15 @@
                 break;
             }
             case 'fence': {
+                const picketMat = makeMat(0xf8fafc, { roughness: 0.42, metalness: 0.05 });
                 const railMat = makeMat(0xb45309, { roughness: 0.52, metalness: 0.06 });
                 [-0.44, 0, 0.44].forEach(px => {
-                    const picket = buildShapeGroup('fence_picket');
-                    picket.position.x = px;
-                    g.add(picket);
+                    const plank = new THREE.Mesh(new THREE.BoxGeometry(0.30, 0.90, 0.10), picketMat);
+                    plank.position.set(px, -0.10, 0);
+                    const roundTop = new THREE.Mesh(new THREE.CylinderGeometry(0.15, 0.15, 0.10, 20), picketMat);
+                    roundTop.rotation.x = Math.PI / 2;
+                    roundTop.position.set(px, 0.35, 0);
+                    g.add(plank, roundTop);
                 });
                 const rail = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.16, 0.12), railMat);
                 rail.position.set(0, -0.06, -0.06);

@@ -4,6 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
 <title>PolyAlchemy</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%230c1324'/%3E%3Cpolygon points='32,10 10,22 32,34 54,22' fill='%2338bdf8'/%3E%3Cpolyline points='10,33 32,45 54,33' fill='none' stroke='%23818cf8' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cpolyline points='10,44 32,56 54,44' fill='none' stroke='%2334d399' stroke-width='5' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -956,12 +957,12 @@
             </svg>
         </div>
         <h1>PolyAlchemy</h1>
-        <p>Drag 3D shapes together to discover 120 geometric forms</p>
+        <p>Drag 3D shapes together to discover 122 geometric forms</p>
         <div id="start-progress-badge" class="start-badge" style="display:none;">
             <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="20 6 9 17 4 12"></polyline>
             </svg>
-            <span id="start-progress-text">16 / 120 Discovered</span>
+            <span id="start-progress-text">16 / 122 Discovered</span>
         </div>
         <button id="start-btn" class="primary-btn">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
@@ -985,7 +986,7 @@
             <polyline points="2 17 12 22 22 17"></polyline>
             <polyline points="2 12 12 17 22 12"></polyline>
         </svg>
-        <span><span id="discovered-count" class="hud-counter-val">16</span> / 120</span>
+        <span><span id="discovered-count" class="hud-counter-val">16</span> / 122</span>
     </div>
 
     <button id="hint-btn" class="hud-pill hud-btn" title="Recipe Hint">
@@ -1105,7 +1106,7 @@
                     </svg>
                     Shape Library
                 </div>
-                <span id="lib-unlocked-badge" class="lib-count-badge">16 / 120</span>
+                <span id="lib-unlocked-badge" class="lib-count-badge">16 / 122</span>
             </div>
 
             <div class="search-wrap">
@@ -1135,7 +1136,7 @@
         <div class="modal-header">
             <h2>Shape Compendium</h2>
             <div class="comp-tabs">
-                <button class="comp-tab-btn active" data-ctier="all">All (120)</button>
+                <button class="comp-tab-btn active" data-ctier="all">All (122)</button>
                 <button class="comp-tab-btn" data-ctier="0">Basic</button>
                 <button class="comp-tab-btn" data-ctier="1">T1</button>
                 <button class="comp-tab-btn" data-ctier="2">T2</button>
@@ -1174,79 +1175,73 @@
     'use strict';
 
     // =========================================================================
-    // 1. AUDIO SYNTHESIZER (WEB AUDIO API) & TEXT-TO-SPEECH (WEB SPEECH API)
+    // 1. WEB AUDIO API SYNTHESIZER & WEB SPEECH API (TTS)
     // =========================================================================
     const Sound = {
         ctx: null,
         enabled: true,
 
         init() {
-            try {
-                if (!this.ctx) {
-                    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-                    if (AudioCtx) this.ctx = new AudioCtx();
-                }
-                if (this.ctx && this.ctx.state === 'suspended') {
-                    this.ctx.resume();
-                }
-            } catch (e) {}
+            if (!this.ctx) {
+                const AudioCtx = window.AudioContext || window.webkitAudioContext;
+                if (AudioCtx) this.ctx = new AudioCtx();
+            }
+            if (this.ctx && this.ctx.state === 'suspended') {
+                this.ctx.resume();
+            }
         },
 
-        tone(freq, type = 'sine', duration = 0.14, vol = 0.14, delay = 0) {
+        playTone(freq, type = 'sine', duration = 0.14, volume = 0.14, delay = 0) {
             if (!this.enabled) return;
             this.init();
             if (!this.ctx) return;
 
-            try {
-                const now = this.ctx.currentTime + delay;
-                const osc = this.ctx.createOscillator();
-                const gain = this.ctx.createGain();
+            const now = this.ctx.currentTime + delay;
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, now);
 
-                osc.type = type;
-                osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.0001, now);
+            gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+            gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
 
-                gain.gain.setValueAtTime(0.0001, now);
-                gain.gain.linearRampToValueAtTime(vol, now + 0.015);
-                gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-                osc.connect(gain);
-                gain.connect(this.ctx.destination);
-
-                osc.start(now);
-                osc.stop(now + duration + 0.02);
-            } catch (e) {}
-        },
-
-        click() {
-            this.tone(480, 'sine', 0.07, 0.09);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + duration + 0.02);
         },
 
         pop() {
-            this.tone(392, 'sine', 0.11, 0.12);
-            this.tone(523.25, 'triangle', 0.13, 0.09, 0.04);
+            this.playTone(420, 'sine', 0.1, 0.11);
+            this.playTone(580, 'triangle', 0.12, 0.08, 0.035);
+        },
+
+        click() {
+            this.playTone(520, 'sine', 0.06, 0.08);
         },
 
         chime() {
-            this.tone(523.25, 'triangle', 0.22, 0.13, 0);
-            this.tone(659.25, 'triangle', 0.24, 0.13, 0.06);
-            this.tone(783.99, 'sine', 0.3, 0.14, 0.12);
+            this.playTone(523.25, 'triangle', 0.22, 0.12, 0);
+            this.playTone(659.25, 'triangle', 0.24, 0.12, 0.06);
+            this.playTone(783.99, 'sine', 0.3, 0.12, 0.12);
         },
 
         discover() {
             const notes = [523.25, 659.25, 783.99, 987.77, 1046.5, 1318.5];
             notes.forEach((n, idx) => {
-                this.tone(n, idx % 2 === 0 ? 'triangle' : 'sine', 0.36, 0.12, idx * 0.06);
+                this.playTone(n, idx % 2 === 0 ? 'triangle' : 'sine', 0.36, 0.12, idx * 0.06);
             });
         },
 
         thud() {
-            this.tone(150, 'sine', 0.13, 0.16, 0);
-            this.tone(110, 'triangle', 0.15, 0.12, 0.05);
+            this.playTone(150, 'sine', 0.13, 0.16, 0);
+            this.playTone(108, 'triangle', 0.15, 0.11, 0.045);
         },
 
         whoosh() {
-            this.tone(280, 'sine', 0.1, 0.1, 0);
-            this.tone(175, 'sine', 0.12, 0.08, 0.05);
+            this.playTone(280, 'sine', 0.09, 0.09, 0);
+            this.playTone(170, 'sine', 0.12, 0.07, 0.045);
         }
     };
 
@@ -1258,9 +1253,6 @@
             if (!this.supported) return;
             try {
                 window.speechSynthesis.cancel();
-                const u = new SpeechSynthesisUtterance('');
-                u.volume = 0;
-                window.speechSynthesis.speak(u);
             } catch (e) {}
         },
 
@@ -1268,36 +1260,36 @@
             if (!this.enabled || !this.supported || !text) return;
             try {
                 window.speechSynthesis.cancel();
-                const utterance = new SpeechSynthesisUtterance(text);
-                utterance.rate = 1.05;
-                utterance.pitch = 1.02;
-                utterance.volume = 0.85;
-                window.speechSynthesis.speak(utterance);
+                const utter = new SpeechSynthesisUtterance(text);
+                utter.rate = 1.05;
+                utter.pitch = 1.02;
+                utter.volume = 0.85;
+                window.speechSynthesis.speak(utter);
             } catch (e) {}
         }
     };
 
     // =========================================================================
-    // 2. 120 SHAPES (16 BASIC + 104 GRADUAL REAL-LIFE CRAFTED SHAPES)
+    // 2. 122 SHAPES (16 BASIC + 106 GRADUAL CRAFTED SHAPES)
     // =========================================================================
     const SHAPES = [
         // --- TIER 0: 16 BASIC SHAPES ---
-        { id: 'sphere',     name: 'Sphere',           tier: 0, color: 0xf472b6 },
-        { id: 'cube',       name: 'Cube',             tier: 0, color: 0x38bdf8 },
-        { id: 'cylinder',   name: 'Cylinder',         tier: 0, color: 0x34d399 },
-        { id: 'cone',       name: 'Cone',             tier: 0, color: 0xfbbf24 },
-        { id: 'pyramid',    name: 'Pyramid',          tier: 0, color: 0xa78bfa },
-        { id: 'torus',      name: 'Torus',            tier: 0, color: 0xfb7185 },
-        { id: 'capsule',    name: 'Capsule',          tier: 0, color: 0xfb923c },
-        { id: 'prism',      name: 'Triangular Prism', tier: 0, color: 0x2dd4bf },
-        { id: 'octahedron', name: 'Octahedron',       tier: 0, color: 0xc084fc },
-        { id: 'hemisphere', name: 'Hemisphere',       tier: 0, color: 0x60a5fa },
-        { id: 'coil',       name: 'Coil',             tier: 0, color: 0x22d3ee },
-        { id: 'crescent',   name: 'Crescent',         tier: 0, color: 0xfde047 },
-        { id: 'star_prism', name: 'Star Prism',       tier: 0, color: 0xfacc15 },
-        { id: 'arch',       name: 'Arch',             tier: 0, color: 0xf97316 },
-        { id: 'diamond',    name: 'Diamond',          tier: 0, color: 0x67e8f9 },
-        { id: 'hex_prism',  name: 'Hex Prism',        tier: 0, color: 0x818cf8 },
+        { id: 'sphere',         name: 'Sphere',              tier: 0, color: 0xf472b6 },
+        { id: 'cube',           name: 'Cube',                tier: 0, color: 0x38bdf8 },
+        { id: 'cylinder',       name: 'Cylinder',            tier: 0, color: 0x34d399 },
+        { id: 'cone',           name: 'Cone',                tier: 0, color: 0xfbbf24 },
+        { id: 'pyramid',        name: 'Pyramid',             tier: 0, color: 0xa78bfa },
+        { id: 'torus',          name: 'Torus',               tier: 0, color: 0xfb7185 },
+        { id: 'capsule',        name: 'Capsule',             tier: 0, color: 0xfb923c },
+        { id: 'prism',          name: 'Triangular Prism',    tier: 0, color: 0x2dd4bf },
+        { id: 'octahedron',     name: 'Octahedron',          tier: 0, color: 0xc084fc },
+        { id: 'hemisphere',     name: 'Hemisphere',          tier: 0, color: 0x60a5fa },
+        { id: 'coil',           name: 'Coil',                tier: 0, color: 0x22d3ee },
+        { id: 'crescent',       name: 'Crescent',            tier: 0, color: 0xfde047 },
+        { id: 'star_prism',     name: 'Star Prism',          tier: 0, color: 0xfacc15 },
+        { id: 'arch',           name: 'Arch',                tier: 0, color: 0xf97316 },
+        { id: 'diamond',        name: 'Diamond',             tier: 0, color: 0x67e8f9 },
+        { id: 'hex_prism',      name: 'Hex Prism',           tier: 0, color: 0x818cf8 },
 
         // --- TIER 1: 48 REAL-LIFE SHAPES (BASIC + BASIC) ---
         { id: 'oxygen_molecule',   name: 'Oxygen Molecule',   tier: 1, color: 0xef4444, recipe: ['sphere', 'sphere'] },
@@ -1308,8 +1300,7 @@
         { id: 'eyeball',           name: 'Eyeball',           tier: 1, color: 0x38bdf8, recipe: ['sphere', 'hemisphere'] },
         { id: 'microphone',        name: 'Microphone',        tier: 1, color: 0x94a3b8, recipe: ['sphere', 'capsule'] },
         { id: 'crystal_ball',      name: 'Crystal Ball',      tier: 1, color: 0x22d3ee, recipe: ['sphere', 'pyramid'] },
-        { id: 'bobblehead_spring', name: 'Bobblehead Spring', tier: 1, color: 0xfacc15, recipe: ['sphere', 'coil'] },
-        { id: 'eclipse',           name: 'Eclipse',           tier: 1, color: 0xfbbf24, recipe: ['sphere', 'crescent'] },
+        { id: 'bobblehead_spring', name: 'Light Bulb',        tier: 1, color: 0xfef08a, recipe: ['sphere', 'coil'] },
         { id: 'domino',            name: 'Domino',            tier: 1, color: 0x1e293b, recipe: ['cube', 'cube'] },
         { id: 'house',             name: 'House',             tier: 1, color: 0xef4444, recipe: ['cube', 'pyramid'] },
         { id: 'cabin',             name: 'Cabin',             tier: 1, color: 0x92400e, recipe: ['cube', 'prism'] },
@@ -1326,7 +1317,7 @@
         { id: 'flashlight',        name: 'Flashlight',        tier: 1, color: 0x475569, recipe: ['cylinder', 'capsule'] },
         { id: 'shock_absorber',    name: 'Shock Absorber',    tier: 1, color: 0xef4444, recipe: ['cylinder', 'coil'] },
         { id: 'bolt',              name: 'Bolt',              tier: 1, color: 0x94a3b8, recipe: ['cylinder', 'hex_prism'] },
-        { id: 'hourglass',         name: 'Hourglass',         tier: 1, color: 0xf59e0b, recipe: ['cone', 'cone'] },
+        { id: 'top',               name: 'Top',               tier: 1, color: 0xef4444, recipe: ['cone', 'cone'] },
         { id: 'sombrero',          name: 'Sombrero',          tier: 1, color: 0xd97706, recipe: ['cone', 'torus'] },
         { id: 'acorn',             name: 'Acorn',             tier: 1, color: 0x78350f, recipe: ['cone', 'hemisphere'] },
         { id: 'christmas_tree',    name: 'Christmas Tree',    tier: 1, color: 0x16a34a, recipe: ['cone', 'star_prism'] },
@@ -1341,16 +1332,17 @@
         { id: 'origami_boat',      name: 'Origami Boat',      tier: 1, color: 0xf8fafc, recipe: ['prism', 'prism'] },
         { id: 'pencil',            name: 'Pencil',            tier: 1, color: 0xfacc15, recipe: ['hex_prism', 'cone'] },
         { id: 'honeycomb',         name: 'Honeycomb',         tier: 1, color: 0xf59e0b, recipe: ['hex_prism', 'hex_prism'] },
-        { id: 'clamshell',         name: 'Clamshell',         tier: 1, color: 0xfef3c7, recipe: ['hemisphere', 'hemisphere'] },
+        { id: 'clamshell',         name: 'Pac-Man',           tier: 1, color: 0xfacc15, recipe: ['hemisphere', 'hemisphere'] },
         { id: 'bridge',            name: 'Bridge',            tier: 1, color: 0x94a3b8, recipe: ['arch', 'arch'] },
         { id: 'corkscrew',         name: 'Corkscrew',         tier: 1, color: 0x94a3b8, recipe: ['coil', 'cone'] },
         { id: 'magic_wand',        name: 'Magic Wand',        tier: 1, color: 0xfacc15, recipe: ['star_prism', 'cylinder'] },
         { id: 'scepter',           name: 'Scepter',           tier: 1, color: 0xfbbf24, recipe: ['diamond', 'cylinder'] },
         { id: 'sickle',            name: 'Sickle',            tier: 1, color: 0x94a3b8, recipe: ['crescent', 'cylinder'] },
         { id: 'streetlamp',        name: 'Streetlamp',        tier: 1, color: 0xfde047, recipe: ['octahedron', 'cylinder'] },
+        { id: 'cheese',            name: 'Cheese',            tier: 1, color: 0xfacc15, recipe: ['prism', 'hemisphere'] },
 
-        // --- TIER 2: 30 REAL-LIFE SHAPES ---
-        { id: 'snowman',              name: 'Snowman',              tier: 2, color: 0xf8fafc, recipe: ['oxygen_molecule', 'sphere'] },
+        // --- TIER 2: 31 REAL-LIFE SHAPES ---
+        { id: 'ozone',                name: 'Ozone',                tier: 2, color: 0x38bdf8, recipe: ['oxygen_molecule', 'sphere'] },
         { id: 'dumbbell',             name: 'Dumbbell',             tier: 2, color: 0x475569, recipe: ['oxygen_molecule', 'cylinder'] },
         { id: 'water_molecule',       name: 'Water Molecule',       tier: 2, color: 0x38bdf8, recipe: ['oxygen_molecule', 'octahedron'] },
         { id: 'double_scoop_cone',    name: 'Double Scoop Cone',    tier: 2, color: 0x34d399, recipe: ['ice_cream_cone', 'sphere'] },
@@ -1362,33 +1354,35 @@
         { id: 'space_station',        name: 'Space Station',        tier: 2, color: 0xe2e8f0, recipe: ['rocket', 'torus'] },
         { id: 'space_shuttle',        name: 'Space Shuttle',        tier: 2, color: 0xf8fafc, recipe: ['rocket', 'cone'] },
         { id: 'alien_abduction_beam', name: 'Alien Abduction Beam', tier: 2, color: 0x4ade80, recipe: ['flying_saucer', 'cone'] },
-        { id: 'carrot_nose_snowman',  name: 'Carrot-Nose Snowman',  tier: 2, color: 0xf97316, recipe: ['snowman', 'cone'] },
-        { id: 'gentleman_snowman',    name: 'Gentleman Snowman',    tier: 2, color: 0xf8fafc, recipe: ['snowman', 'cylinder'] },
+        { id: 'carrot_nose_snowman',  name: 'Carrot-Nose Snowman',  tier: 2, color: 0xf97316, recipe: ['ozone', 'cone'] },
+        { id: 'gentleman_snowman',    name: 'Gentleman Snowman',    tier: 2, color: 0xf8fafc, recipe: ['ozone', 'cylinder'] },
         { id: 'nut_and_bolt',         name: 'Nut and Bolt',         tier: 2, color: 0x94a3b8, recipe: ['bolt', 'hex_prism'] },
         { id: 'beehive',              name: 'Beehive',              tier: 2, color: 0xf59e0b, recipe: ['honeycomb', 'hex_prism'] },
         { id: 'tiara',                name: 'Tiara',                tier: 2, color: 0xfacc15, recipe: ['engagement_ring', 'star_prism'] },
         { id: 'decorated_tree',       name: 'Decorated Tree',       tier: 2, color: 0x16a34a, recipe: ['christmas_tree', 'sphere'] },
-        { id: 'lantern',              name: 'Lantern',              tier: 2, color: 0xfbbf24, recipe: ['hourglass', 'cylinder'] },
+        { id: 'hourglass',            name: 'Hourglass',            tier: 2, color: 0xf59e0b, recipe: ['top', 'cylinder'] },
         { id: 'iron_chain',           name: 'Iron Chain',           tier: 2, color: 0x64748b, recipe: ['chain_link', 'torus'] },
         { id: 'telescope',            name: 'Telescope',            tier: 2, color: 0xfbbf24, recipe: ['binoculars', 'cylinder'] },
         { id: 'eraser_pencil',        name: 'Eraser Pencil',        tier: 2, color: 0xf472b6, recipe: ['pencil', 'cylinder'] },
-        { id: 'pearl_oyster',         name: 'Pearl Oyster',         tier: 2, color: 0xfef3c7, recipe: ['clamshell', 'sphere'] },
+        { id: 'pearl_oyster',         name: 'Power Pellet',         tier: 2, color: 0xfacc15, recipe: ['clamshell', 'sphere'] },
         { id: 'mic_stand',            name: 'Mic Stand',            tier: 2, color: 0x334155, recipe: ['microphone', 'cylinder'] },
         { id: 'monocle',              name: 'Monocle',              tier: 2, color: 0xfacc15, recipe: ['eyeball', 'torus'] },
         { id: 'solar_system_mobile',  name: 'Solar System Mobile',  tier: 2, color: 0xeab308, recipe: ['saturn', 'crescent'] },
         { id: 'fairy_staff',          name: 'Fairy Staff',          tier: 2, color: 0x67e8f9, recipe: ['magic_wand', 'diamond'] },
         { id: 'mustard_hot_dog',      name: 'Mustard Hot Dog',      tier: 2, color: 0xfacc15, recipe: ['hot_dog', 'coil'] },
         { id: 'aqueduct',             name: 'Aqueduct',             tier: 2, color: 0xcbd5e1, recipe: ['bridge', 'cylinder'] },
+        { id: 'rainbow',              name: 'Rainbow',              tier: 2, color: 0xef4444, recipe: ['bridge', 'arch'] },
         { id: 'periscope_sub',        name: 'Periscope Sub',        tier: 2, color: 0xeab308, recipe: ['submarine', 'cylinder'] },
 
-        // --- TIER 3: 18 REAL-LIFE SHAPES ---
+        // --- TIER 3: 19 REAL-LIFE SHAPES ---
+        { id: 'lantern',            name: 'Lantern',            tier: 3, color: 0xfbbf24, recipe: ['hourglass', 'cylinder'] },
         { id: 'fairy_tale_palace',  name: 'Fairy Tale Palace',  tier: 3, color: 0x3b82f6, recipe: ['castle', 'cone'] },
         { id: 'fortress_gate',      name: 'Fortress Gate',      tier: 3, color: 0x64748b, recipe: ['castle', 'arch'] },
         { id: 'frosty',             name: 'Frosty',             tier: 3, color: 0xf8fafc, recipe: ['gentleman_snowman', 'cone'] },
         { id: 'tea_set',            name: 'Tea Set',            tier: 3, color: 0x38bdf8, recipe: ['teapot', 'coffee_mug'] },
         { id: 'orbital_dock',       name: 'Orbital Dock',       tier: 3, color: 0x94a3b8, recipe: ['space_station', 'flying_saucer'] },
         { id: 'deep_space_probe',   name: 'Deep Space Probe',   tier: 3, color: 0xf8fafc, recipe: ['space_shuttle', 'saturn'] },
-        { id: 'jewelry_box',        name: 'Jewelry Box',        tier: 3, color: 0x9f1239, recipe: ['pearl_oyster', 'cube'] },
+        { id: 'jewelry_box',        name: 'Arcade Cabinet',     tier: 3, color: 0x2563eb, recipe: ['pearl_oyster', 'cube'] },
         { id: 'holiday_morning',    name: 'Holiday Morning',    tier: 3, color: 0xef4444, recipe: ['decorated_tree', 'cube'] },
         { id: 'observatory_tripod', name: 'Observatory Tripod', tier: 3, color: 0xfbbf24, recipe: ['telescope', 'pyramid'] },
         { id: 'apiary_hive',        name: 'Apiary Hive',        tier: 3, color: 0xd97706, recipe: ['beehive', 'cylinder'] },
@@ -1408,7 +1402,7 @@
         { id: 'winter_wonderland', name: 'Winter Wonderland', tier: 4, color: 0xf8fafc, recipe: ['holiday_morning', 'frosty'] },
         { id: 'galaxy_station',    name: 'Galaxy Station',    tier: 4, color: 0x818cf8, recipe: ['orbital_dock', 'solar_system_mobile'] },
         { id: 'ancient_plaza',     name: 'Ancient Plaza',     tier: 4, color: 0xfef3c7, recipe: ['roman_villa', 'street_archway'] },
-        { id: 'museum_display',    name: 'Museum Display',    tier: 4, color: 0xfacc15, recipe: ['jewelry_box', 'royal_crown'] },
+        { id: 'museum_display',    name: 'Arcade Champion',   tier: 4, color: 0xfacc15, recipe: ['jewelry_box', 'royal_crown'] },
         { id: 'naval_fleet',       name: 'Naval Fleet',       tier: 4, color: 0xeab308, recipe: ['anchor', 'periscope_sub'] }
     ];
 
@@ -1666,30 +1660,29 @@
                 g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.56, 0.56, 0.92, 6), makeMat(0x818cf8, { flatShading: true })));
                 break;
 
-            // --- TIER 1: 48 REAL-LIFE SHAPES ---
+            // --- TIER 1: REAL-LIFE SHAPES ---
             case 'oxygen_molecule': {
-                const oxMat = makeMat(0xef4444, { roughness: 0.16, metalness: 0.28 });
-                const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 18), oxMat);
-                const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 18), oxMat);
+                const oMat = makeMat(0xef4444, { roughness: 0.18, metalness: 0.15 });
+                const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 18), oMat);
+                const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 18), oMat);
                 s1.position.x = -0.34;
                 s2.position.x = 0.34;
                 g.add(s1, s2);
                 break;
             }
             case 'ice_cream_cone': {
-                const cone = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.95, 24), makeMat(0xd97706, { roughness: 0.55 }));
-                cone.rotation.x = Math.PI;
-                cone.position.y = -0.3;
+                const cone = new THREE.Mesh(new THREE.ConeGeometry(0.42, 0.92, 24), makeMat(0xd97706, { roughness: 0.55 }));
+                cone.rotation.z = Math.PI;
+                cone.position.y = -0.26;
                 const scoop = new THREE.Mesh(new THREE.SphereGeometry(0.44, 24, 18), makeMat(0xf472b6, { roughness: 0.35 }));
-                scoop.position.y = 0.32;
+                scoop.position.y = 0.34;
                 g.add(cone, scoop);
                 break;
             }
             case 'saturn': {
-                const planet = new THREE.Mesh(new THREE.SphereGeometry(0.5, 26, 18), makeMat(0xeab308, { roughness: 0.35 }));
-                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.86, 0.12, 12, 40), makeMat(0xfde68a, { roughness: 0.4 }));
-                ring.scale.set(1, 1, 0.2);
-                ring.rotation.set(Math.PI / 2.5, 0.3, 0);
+                const planet = new THREE.Mesh(new THREE.SphereGeometry(0.48, 26, 18), makeMat(0xeab308, { roughness: 0.34 }));
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.84, 0.13, 18, 40), makeMat(0xfde68a, { roughness: 0.36, metalness: 0.18 }));
+                ring.rotation.set(Math.PI / 2.6, 0.32, 0);
                 g.add(planet, ring);
                 break;
             }
@@ -1737,20 +1730,42 @@
                 break;
             }
             case 'bobblehead_spring': {
-                const spring = new THREE.Mesh(SHARED_COIL_GEO, makeMat(0xcbd5e1, { metalness: 0.7, roughness: 0.2 }));
-                spring.scale.set(0.65, 0.65, 0.65);
-                spring.position.y = -0.28;
-                const head = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), makeMat(0xfacc15, { roughness: 0.25 }));
-                head.position.y = 0.38;
-                g.add(spring, head);
-                break;
-            }
-            case 'eclipse': {
-                const sun = new THREE.Mesh(new THREE.SphereGeometry(0.5, 26, 18), makeMat(0xfbbf24, { emissive: 0xf59e0b, emissiveIntensity: 0.45 }));
-                const moon = new THREE.Mesh(SHARED_CRESCENT_GEO, makeMat(0x1e293b, { roughness: 0.4, metalness: 0.3 }));
-                moon.position.set(0.18, 0, 0.32);
-                moon.scale.setScalar(0.88);
-                g.add(sun, moon);
+                // Incandescent Light Bulb (glowing glass sphere + neck + metallic screw coil base)
+                const glassMat = makeMat(0xfef08a, {
+                    roughness: 0.12,
+                    metalness: 0.05,
+                    emissive: 0xfacc15,
+                    emissiveIntensity: 0.58,
+                    transparent: true,
+                    opacity: 0.88
+                });
+                const bulb = new THREE.Mesh(new THREE.SphereGeometry(0.46, 26, 20), glassMat);
+                bulb.position.y = 0.26;
+
+                const neck = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.21, 0.24, 22), glassMat);
+                neck.position.y = -0.14;
+
+                // Inner glowing filament wire
+                const filament = new THREE.Mesh(
+                    new THREE.TorusGeometry(0.11, 0.022, 8, 18, Math.PI),
+                    makeMat(0xffffff, { emissive: 0xfef9c3, emissiveIntensity: 1.0 })
+                );
+                filament.position.y = 0.22;
+
+                // Metallic screw-thread base using coil + inner core + contact tip
+                const metalMat = makeMat(0x94a3b8, { metalness: 0.82, roughness: 0.22 });
+                const baseCore = new THREE.Mesh(new THREE.CylinderGeometry(0.20, 0.18, 0.34, 20), metalMat);
+                baseCore.position.y = -0.40;
+
+                const screwCoil = new THREE.Mesh(SHARED_COIL_GEO, makeMat(0xcbd5e1, { metalness: 0.88, roughness: 0.18 }));
+                screwCoil.scale.set(0.48, 0.30, 0.48);
+                screwCoil.position.y = -0.40;
+
+                const contactTip = new THREE.Mesh(new THREE.SphereGeometry(0.11, 14, 10), makeMat(0x1e293b, { metalness: 0.6 }));
+                contactTip.scale.set(1, 0.6, 1);
+                contactTip.position.y = -0.58;
+
+                g.add(bulb, neck, filament, baseCore, screwCoil, contactTip);
                 break;
             }
             case 'domino': {
@@ -1893,14 +1908,47 @@
                 g.add(shaft, head);
                 break;
             }
+            case 'top': {
+                // Classic spinning top (two cones base-to-base with rim stripe & spin peg)
+                const botCone = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.72, 28), makeMat(0xef4444, { roughness: 0.24, metalness: 0.15 }));
+                botCone.rotation.z = Math.PI;
+                botCone.position.y = -0.36;
+                const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.38, 28), makeMat(0xfacc15, { roughness: 0.24, metalness: 0.15 }));
+                topCone.position.y = 0.19;
+                const rim = new THREE.Mesh(new THREE.TorusGeometry(0.55, 0.036, 12, 32), makeMat(0x38bdf8, { roughness: 0.2 }));
+                rim.rotation.x = Math.PI / 2;
+                const peg = new THREE.Mesh(new THREE.CylinderGeometry(0.065, 0.08, 0.28, 16), makeMat(0xd97706, { roughness: 0.45 }));
+                peg.position.y = 0.42;
+                const tip = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.16, 16), makeMat(0xcbd5e1, { metalness: 0.85, roughness: 0.18 }));
+                tip.rotation.z = Math.PI;
+                tip.position.y = -0.74;
+                g.add(botCone, topCone, rim, peg, tip);
+                break;
+            }
             case 'hourglass': {
-                const glassMat = makeMat(0xf59e0b, { roughness: 0.18, metalness: 0.25 });
-                const top = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.62, 24), glassMat);
-                top.rotation.z = Math.PI;
-                top.position.y = 0.32;
-                const bot = new THREE.Mesh(new THREE.ConeGeometry(0.48, 0.62, 24), glassMat);
-                bot.position.y = -0.32;
-                g.add(top, bot);
+                // Hourglass (Top + Cylinder: twin glass cones framed by brass cylinder caps & pillars)
+                const glassMat = makeMat(0xf59e0b, { roughness: 0.16, metalness: 0.22, emissive: 0xd97706, emissiveIntensity: 0.12 });
+                const capMat = makeMat(0x92400e, { roughness: 0.38, metalness: 0.25 });
+                const rodMat = makeMat(0xfbbf24, { metalness: 0.75, roughness: 0.2 });
+
+                const topCone = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.58, 24), glassMat);
+                topCone.rotation.z = Math.PI;
+                topCone.position.y = 0.29;
+                const botCone = new THREE.Mesh(new THREE.ConeGeometry(0.44, 0.58, 24), glassMat);
+                botCone.position.y = -0.29;
+
+                const topCap = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.10, 26), capMat);
+                topCap.position.y = 0.62;
+                const botCap = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.52, 0.10, 26), capMat);
+                botCap.position.y = -0.62;
+
+                for (let i = 0; i < 3; i++) {
+                    const a = (i * Math.PI * 2) / 3;
+                    const pillar = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 1.24, 12), rodMat);
+                    pillar.position.set(Math.cos(a) * 0.44, 0, Math.sin(a) * 0.44);
+                    g.add(pillar);
+                }
+                g.add(topCone, botCone, topCap, botCap);
                 break;
             }
             case 'sombrero': {
@@ -2000,14 +2048,61 @@
                 break;
             }
             case 'origami_boat': {
-                const pMat = makeMat(0xf8fafc, { flatShading: true, roughness: 0.45 });
-                const hull = new THREE.Mesh(new THREE.CylinderGeometry(0.52, 0.32, 0.36, 3), pMat);
-                hull.rotation.x = Math.PI;
-                hull.position.y = -0.2;
-                const sail = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.16, 3), pMat);
-                sail.rotation.x = Math.PI / 2;
-                sail.position.y = 0.24;
-                g.add(hull, sail);
+                // Classic folded white paper boat with tapered hull & central triangular sail
+                const paperMat = makeMat(0xf8fafc, { flatShading: true, roughness: 0.52, metalness: 0.04 });
+                const shadeMat = makeMat(0xe2e8f0, { flatShading: true, roughness: 0.58, metalness: 0.04 });
+
+                // Outer boat hull (trapezoid silhouette, pointed bow & stern)
+                const hullShape = new THREE.Shape();
+                hullShape.moveTo(-0.52, -0.26);
+                hullShape.lineTo(0.52, -0.26);
+                hullShape.lineTo(0.86, 0.14);
+                hullShape.lineTo(-0.86, 0.14);
+                hullShape.closePath();
+
+                const hullGeo = new THREE.ExtrudeGeometry(hullShape, {
+                    depth: 0.44,
+                    bevelEnabled: true,
+                    bevelThickness: 0.03,
+                    bevelSize: 0.02,
+                    bevelSegments: 1
+                });
+                hullGeo.center();
+                const hull = new THREE.Mesh(hullGeo, paperMat);
+                hull.position.y = -0.14;
+
+                // Folded inner deck shadow crease
+                const deck = new THREE.Mesh(new THREE.BoxGeometry(1.36, 0.04, 0.36), shadeMat);
+                deck.position.y = 0.07;
+
+                // Tall central triangular origami sail
+                const sailShape = new THREE.Shape();
+                sailShape.moveTo(-0.44, 0);
+                sailShape.lineTo(0.44, 0);
+                sailShape.lineTo(0, 0.68);
+                sailShape.closePath();
+
+                const sailGeo = new THREE.ExtrudeGeometry(sailShape, {
+                    depth: 0.22,
+                    bevelEnabled: true,
+                    bevelThickness: 0.02,
+                    bevelSize: 0.015,
+                    bevelSegments: 1
+                });
+                sailGeo.center();
+                const sail = new THREE.Mesh(sailGeo, paperMat);
+                sail.position.y = 0.32;
+
+                // Diagonal side paper fold flaps
+                const flapGeo = new THREE.ConeGeometry(0.32, 0.42, 3);
+                const flapF = new THREE.Mesh(flapGeo, shadeMat);
+                flapF.scale.set(1.4, 0.72, 0.18);
+                flapF.position.set(0, -0.1, 0.24);
+                const flapB = new THREE.Mesh(flapGeo, shadeMat);
+                flapB.scale.set(1.4, 0.72, 0.18);
+                flapB.position.set(0, -0.1, -0.24);
+
+                g.add(hull, deck, sail, flapF, flapB);
                 break;
             }
             case 'pencil': {
@@ -2030,13 +2125,27 @@
                 break;
             }
             case 'clamshell': {
-                const sMat = makeMat(0xfef3c7, { roughness: 0.45 });
-                const bot = makeHemisphere(0.54, sMat);
-                bot.rotation.x = Math.PI;
-                const top = makeHemisphere(0.54, sMat);
-                top.rotation.x = -0.45;
-                top.position.set(0, 0.14, -0.12);
-                g.add(bot, top);
+                // Classic yellow Pac-Man built from two hinged hemispheres with an open chomping mouth
+                const pacMat = makeMat(0xfacc15, { roughness: 0.22, metalness: 0.08 });
+                const innerMat = makeMat(0x1e293b, { roughness: 0.6, side: THREE.DoubleSide });
+                const eyeMat = makeMat(0x0f172a, { roughness: 0.12, metalness: 0.2 });
+
+                const topJaw = makeHemisphere(0.56, pacMat, innerMat);
+                topJaw.rotation.x = -0.36;
+
+                const botJaw = makeHemisphere(0.56, pacMat, innerMat);
+                botJaw.rotation.x = Math.PI + 0.36;
+
+                // Glossy black eyes on the upper forehead
+                const eyeL = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), eyeMat);
+                eyeL.scale.set(0.85, 1.25, 0.7);
+                eyeL.position.set(-0.20, 0.34, 0.40);
+
+                const eyeR = new THREE.Mesh(new THREE.SphereGeometry(0.08, 14, 12), eyeMat);
+                eyeR.scale.set(0.85, 1.25, 0.7);
+                eyeR.position.set(0.20, 0.34, 0.40);
+
+                g.add(topJaw, botJaw, eyeL, eyeR);
                 break;
             }
             case 'bridge': {
@@ -2076,12 +2185,14 @@
                 break;
             }
             case 'sickle': {
-                const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.12, 0.64, 18), makeMat(0x78350f));
-                handle.position.set(-0.18, -0.34, 0);
+                const handle = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.105, 1.38, 18), makeMat(0x78350f, { roughness: 0.55 }));
+                handle.position.set(-0.22, -0.34, 0);
+                const collar = new THREE.Mesh(new THREE.CylinderGeometry(0.115, 0.115, 0.12, 18), makeMat(0x94a3b8, { metalness: 0.75, roughness: 0.25 }));
+                collar.position.set(-0.22, 0.30, 0);
                 const blade = new THREE.Mesh(SHARED_CRESCENT_GEO, makeMat(0xcbd5e1, { metalness: 0.8, roughness: 0.18 }));
-                blade.scale.setScalar(0.76);
-                blade.position.set(0.14, 0.22, 0);
-                g.add(handle, blade);
+                blade.scale.setScalar(0.82);
+                blade.position.set(0.14, 0.46, 0);
+                g.add(handle, collar, blade);
                 break;
             }
             case 'streetlamp': {
@@ -2092,109 +2203,193 @@
                 g.add(post, lamp);
                 break;
             }
+            case 'cheese': {
+                // Swiss Cheese wedge (triangular prism with carved hemispherical holes)
+                const wedgeShape = new THREE.Shape();
+                wedgeShape.moveTo(-0.56, -0.34);
+                wedgeShape.lineTo(0.62, 0.0);
+                wedgeShape.lineTo(-0.56, 0.34);
+                wedgeShape.closePath();
 
-            // --- TIER 2: 30 REAL-LIFE SHAPES ---
-            case 'snowman':
-                g.add(buildSnowmanGroup(false, false));
+                const wedgeGeo = new THREE.ExtrudeGeometry(wedgeShape, {
+                    depth: 0.50,
+                    bevelEnabled: true,
+                    bevelThickness: 0.03,
+                    bevelSize: 0.025,
+                    bevelSegments: 2
+                });
+                wedgeGeo.center();
+                const cheeseMat = makeMat(0xfacc15, { roughness: 0.46, metalness: 0.04 });
+                const holeMat = makeMat(0xb45309, { roughness: 0.68, metalness: 0.02 });
+                const wedge = new THREE.Mesh(wedgeGeo, cheeseMat);
+                wedge.rotation.x = Math.PI / 2;
+                g.add(wedge);
+
+                // Recessed circular Swiss cheese holes on top & sides
+                const holes = [
+                    { pos: [-0.20, 0.27, 0.04], r: 0.11, rot: [-Math.PI / 2, 0, 0] },
+                    { pos: [0.16, 0.27, -0.06], r: 0.075, rot: [-Math.PI / 2, 0, 0] },
+                    { pos: [-0.36, 0.27, -0.14], r: 0.065, rot: [-Math.PI / 2, 0, 0] },
+                    { pos: [-0.14, 0.02, 0.24], r: 0.11, rot: [0, 0.26, 0] },
+                    { pos: [0.22, -0.06, 0.13], r: 0.075, rot: [0, 0.26, 0] },
+                    { pos: [-0.18, -0.04, -0.23], r: 0.10, rot: [0, -0.26, 0] },
+                    { pos: [-0.57, 0.04, -0.04], r: 0.10, rot: [0, -Math.PI / 2, 0] }
+                ];
+                holes.forEach(({ pos, r, rot }) => {
+                    const h = new THREE.Mesh(new THREE.CylinderGeometry(r, r * 0.72, 0.06, 18), holeMat);
+                    h.rotation.set(rot[0] + Math.PI / 2, rot[1], rot[2]);
+                    h.position.set(pos[0], pos[1], pos[2]);
+                    g.add(h);
+                });
                 break;
-            case 'carrot_nose_snowman':
-                g.add(buildSnowmanGroup(true, false));
+            }
+
+            // --- TIER 2: 31 REAL-LIFE SHAPES ---
+            case 'ozone': {
+                // Bent triatomic O3 molecule (three sky-blue oxygen atoms in V-geometry)
+                const o3Mat = makeMat(0x38bdf8, { roughness: 0.18, metalness: 0.18, emissive: 0x0284c7, emissiveIntensity: 0.15 });
+                const bondMat = makeMat(0xe2e8f0, { metalness: 0.45, roughness: 0.25 });
+                const center = new THREE.Mesh(new THREE.SphereGeometry(0.36, 24, 18), o3Mat);
+                center.position.set(0, 0.28, 0);
+                const left = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), o3Mat);
+                left.position.set(-0.56, -0.18, 0);
+                const right = new THREE.Mesh(new THREE.SphereGeometry(0.34, 24, 18), o3Mat);
+                right.position.set(0.56, -0.18, 0);
+
+                const b1 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.66, 14), bondMat);
+                b1.position.set(-0.28, 0.05, 0);
+                b1.rotation.z = -0.88;
+                const b2 = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 0.66, 14), bondMat);
+                b2.position.set(0.28, 0.05, 0);
+                b2.rotation.z = 0.88;
+                g.add(center, left, right, b1, b2);
                 break;
-            case 'gentleman_snowman':
-                g.add(buildSnowmanGroup(false, true));
-                break;
-            case 'frosty':
-                g.add(buildSnowmanGroup(true, true));
-                break;
+            }
             case 'dumbbell': {
                 const bar = new THREE.Mesh(new THREE.CylinderGeometry(0.11, 0.11, 1.05, 18), makeMat(0xcbd5e1, { metalness: 0.8, roughness: 0.2 }));
                 bar.rotation.z = Math.PI / 2;
-                const wMat = makeMat(0x334155, { metalness: 0.65, roughness: 0.35 });
-                const s1 = new THREE.Mesh(new THREE.SphereGeometry(0.34, 22, 16), wMat);
-                const s2 = new THREE.Mesh(new THREE.SphereGeometry(0.34, 22, 16), wMat);
-                s1.position.x = -0.5;
-                s2.position.x = 0.5;
-                g.add(bar, s1, s2);
+                const wMat = makeMat(0x334155, { metalness: 0.6, roughness: 0.35 });
+                const wL = new THREE.Mesh(new THREE.SphereGeometry(0.34, 22, 16), wMat);
+                const wR = new THREE.Mesh(new THREE.SphereGeometry(0.34, 22, 16), wMat);
+                wL.position.x = -0.52;
+                wR.position.x = 0.52;
+                g.add(bar, wL, wR);
                 break;
             }
             case 'water_molecule': {
-                const ox = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), makeMat(0xef4444, { roughness: 0.18 }));
+                const oxy = new THREE.Mesh(new THREE.SphereGeometry(0.42, 24, 18), makeMat(0xef4444, { roughness: 0.2 }));
+                oxy.position.y = 0.18;
                 const hMat = makeMat(0xf8fafc, { roughness: 0.2 });
                 const h1 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14), hMat);
                 const h2 = new THREE.Mesh(new THREE.SphereGeometry(0.26, 20, 14), hMat);
-                h1.position.set(-0.4, -0.3, 0);
-                h2.position.set(0.4, -0.3, 0);
-                g.add(ox, h1, h2);
+                h1.position.set(-0.44, -0.22, 0);
+                h2.position.set(0.44, -0.22, 0);
+                g.add(oxy, h1, h2);
                 break;
             }
             case 'double_scoop_cone': {
-                const base = buildShapeGroup('ice_cream_cone');
-                base.position.y = -0.18;
-                const topScoop = new THREE.Mesh(new THREE.SphereGeometry(0.36, 22, 16), makeMat(0x34d399, { roughness: 0.35 }));
-                topScoop.position.y = 0.62;
-                g.add(base, topScoop);
+                const ic = buildShapeGroup('ice_cream_cone');
+                ic.position.y = -0.18;
+                const topScoop = new THREE.Mesh(new THREE.SphereGeometry(0.38, 22, 16), makeMat(0x34d399, { roughness: 0.35 }));
+                topScoop.position.y = 0.66;
+                g.add(ic, topScoop);
                 break;
             }
             case 'farmhouse': {
                 const h = buildShapeGroup('house');
-                h.scale.setScalar(0.82);
-                h.position.x = -0.26;
-                const silo = new THREE.Mesh(new THREE.CylinderGeometry(0.24, 0.24, 0.96, 22), makeMat(0xdc2626, { roughness: 0.5 }));
-                silo.position.set(0.44, -0.02, 0);
-                g.add(h, silo);
+                h.position.x = -0.2;
+                const silo = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.28, 0.96, 22), makeMat(0xdc2626, { roughness: 0.5 }));
+                silo.position.set(0.48, -0.12, 0);
+                const cap = makeHemisphere(0.28, makeMat(0x94a3b8, { metalness: 0.5 }));
+                cap.position.set(0.48, 0.36, 0);
+                g.add(h, silo, cap);
                 break;
             }
             case 'castle': {
-                const keep = new THREE.Mesh(new THREE.BoxGeometry(0.82, 0.72, 0.72), makeMat(0x94a3b8, { roughness: 0.55 }));
-                keep.position.y = -0.18;
+                const keep = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.72, 0.72), makeMat(0x94a3b8, { roughness: 0.55 }));
+                keep.position.y = -0.2;
                 const t1 = buildShapeGroup('castle_turret');
-                const t2 = buildShapeGroup('castle_turret');
                 t1.scale.setScalar(0.68);
+                t1.position.set(-0.48, 0.02, 0);
+                const t2 = buildShapeGroup('castle_turret');
                 t2.scale.setScalar(0.68);
-                t1.position.set(-0.48, 0.05, 0);
-                t2.position.set(0.48, 0.05, 0);
+                t2.position.set(0.48, 0.02, 0);
                 g.add(keep, t1, t2);
                 break;
             }
             case 'chalet': {
-                const c = buildShapeGroup('cabin');
-                const ext = new THREE.Mesh(new THREE.CylinderGeometry(0.48, 0.48, 1.15, 3), makeMat(0x78350f, { flatShading: true }));
-                ext.rotation.z = Math.PI / 2;
-                ext.rotation.x = Math.PI / 6;
-                ext.position.y = 0.42;
-                g.add(c, ext);
+                const cab = buildShapeGroup('cabin');
+                const wing = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.66, 3), makeMat(0x78350f, { flatShading: true }));
+                wing.rotation.z = Math.PI / 2;
+                wing.rotation.x = Math.PI / 6;
+                wing.position.set(0, 0.06, 0.42);
+                g.add(cab, wing);
                 break;
             }
             case 'teapot': {
-                const mug = buildShapeGroup('coffee_mug');
-                const lid = makeHemisphere(0.4, makeMat(0x0284c7, { roughness: 0.2 }));
-                lid.position.y = 0.4;
-                g.add(mug, lid);
+                // Classic rounded porcelain teapot with foot, S-curved spout, C-handle, rimmed dome lid & knob
+                const potMat = makeMat(0x38bdf8, { roughness: 0.16, metalness: 0.12 });
+                const trimMat = makeMat(0xe0f2fe, { roughness: 0.2, metalness: 0.15 });
+
+                const body = new THREE.Mesh(new THREE.SphereGeometry(0.52, 28, 22), potMat);
+                body.scale.set(1.06, 0.86, 1.06);
+                body.position.y = -0.06;
+
+                const foot = new THREE.Mesh(new THREE.CylinderGeometry(0.34, 0.38, 0.1, 24), trimMat);
+                foot.position.y = -0.49;
+
+                const collar = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.038, 12, 26), trimMat);
+                collar.rotation.x = Math.PI / 2;
+                collar.position.y = 0.36;
+
+                const lid = makeHemisphere(0.29, potMat);
+                lid.scale.set(1, 0.58, 1);
+                lid.position.y = 0.36;
+
+                const knob = new THREE.Mesh(new THREE.SphereGeometry(0.085, 16, 12), trimMat);
+                knob.position.y = 0.56;
+
+                // S-curved pouring spout
+                const spoutCurve = new THREE.CatmullRomCurve3([
+                    new THREE.Vector3(-0.46, -0.14, 0),
+                    new THREE.Vector3(-0.68, -0.06, 0),
+                    new THREE.Vector3(-0.76, 0.18, 0),
+                    new THREE.Vector3(-0.90, 0.28, 0)
+                ]);
+                const spout = new THREE.Mesh(new THREE.TubeGeometry(spoutCurve, 20, 0.075, 12, false), potMat);
+
+                // Curved C-handle
+                const handle = new THREE.Mesh(new THREE.TorusGeometry(0.28, 0.055, 12, 26, Math.PI * 1.25), potMat);
+                handle.rotation.z = -Math.PI * 0.62;
+                handle.position.set(0.52, -0.02, 0);
+
+                g.add(body, foot, collar, lid, knob, spout, handle);
                 break;
             }
             case 'spotted_toadstool': {
                 const m = buildShapeGroup('mushroom');
-                const sMat = makeMat(0xf8fafc, { roughness: 0.4 });
-                [[0.3, 0.46, 0.3], [-0.35, 0.38, 0.22], [0.05, 0.56, -0.3]].forEach(([x, y, z]) => {
-                    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.1, 12, 10), sMat);
-                    dot.position.set(x, y, z);
-                    g.add(dot);
+                const spotMat = makeMat(0xf8fafc, { roughness: 0.4 });
+                [[0.32, 0.44, 0.28], [-0.36, 0.36, 0.22], [0.06, 0.56, -0.30], [-0.22, 0.42, -0.34]].forEach(([sx, sy, sz]) => {
+                    const sp = new THREE.Mesh(new THREE.SphereGeometry(0.095, 12, 10), spotMat);
+                    sp.position.set(sx, sy, sz);
+                    g.add(sp);
                 });
                 g.add(m);
                 break;
             }
             case 'space_station': {
-                const r = buildShapeGroup('rocket');
-                r.scale.setScalar(0.85);
-                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.1, 14, 36), makeMat(0xe2e8f0, { metalness: 0.65, roughness: 0.22 }));
+                const core = buildShapeGroup('rocket');
+                core.scale.setScalar(0.8);
+                const ring = new THREE.Mesh(new THREE.TorusGeometry(0.76, 0.1, 14, 36), makeMat(0xcbd5e1, { metalness: 0.7, roughness: 0.2 }));
                 ring.rotation.x = Math.PI / 2;
-                g.add(r, ring);
+                g.add(core, ring);
                 break;
             }
             case 'space_shuttle': {
                 const r = buildShapeGroup('rocket');
-                const b1 = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.68, 18), makeMat(0xe2e8f0));
-                const b2 = new THREE.Mesh(new THREE.ConeGeometry(0.16, 0.68, 18), makeMat(0xe2e8f0));
+                const bMat = makeMat(0xe2e8f0, { metalness: 0.35, roughness: 0.28 });
+                const b1 = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.62, 18), bMat);
+                const b2 = new THREE.Mesh(new THREE.ConeGeometry(0.18, 0.62, 18), bMat);
                 b1.position.set(-0.36, -0.22, 0);
                 b2.position.set(0.36, -0.22, 0);
                 g.add(r, b1, b2);
@@ -2206,6 +2401,14 @@
                 const beam = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.92, 24), makeMat(0x4ade80, { transparent: true, opacity: 0.48, emissive: 0x22c55e, emissiveIntensity: 0.4 }));
                 beam.position.y = -0.22;
                 g.add(ufo, beam);
+                break;
+            }
+            case 'carrot_nose_snowman': {
+                g.add(buildSnowmanGroup(true, false));
+                break;
+            }
+            case 'gentleman_snowman': {
+                g.add(buildSnowmanGroup(false, true));
                 break;
             }
             case 'nut_and_bolt': {
@@ -2224,11 +2427,58 @@
                 break;
             }
             case 'tiara': {
-                const ring = buildShapeGroup('engagement_ring');
-                const star = new THREE.Mesh(SHARED_STAR_GEO, makeMat(0xfacc15, { metalness: 0.7 }));
-                star.scale.setScalar(0.38);
-                star.position.set(0, 0.58, 0.24);
-                g.add(ring, star);
+                // Regal curved headband tiara with raised filigree crest, diamond & star centerpiece
+                const goldMat = makeMat(0xfacc15, { metalness: 0.86, roughness: 0.16 });
+                const gemMat = makeMat(0x67e8f9, { flatShading: true, metalness: 0.45, roughness: 0.1, emissive: 0x06b6d4, emissiveIntensity: 0.25 });
+
+                // Horizontal semi-circular headband that wraps around the head
+                const band = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 14, 36, Math.PI * 1.18), goldMat);
+                band.rotation.x = Math.PI / 2;
+                band.rotation.z = -Math.PI * 0.09;
+                band.position.y = -0.18;
+
+                // Graceful curved front crest rising to a central peak
+                const crestPoints = [];
+                for (let i = 0; i <= 24; i++) {
+                    const t = i / 24;
+                    const angle = Math.PI * (0.08 + t * 0.84);
+                    const archHeight = Math.sin(t * Math.PI);
+                    crestPoints.push(new THREE.Vector3(
+                        Math.cos(angle) * 0.55,
+                        -0.16 + Math.pow(archHeight, 1.35) * 0.42,
+                        Math.sin(angle) * 0.55
+                    ));
+                }
+                const crestCurve = new THREE.CatmullRomCurve3(crestPoints);
+                const crest = new THREE.Mesh(new THREE.TubeGeometry(crestCurve, 32, 0.032, 10, false), goldMat);
+
+                // Inner filigree struts along the front curve
+                [0.24, 0.37, 0.50, 0.63, 0.76].forEach((t, idx) => {
+                    const angle = Math.PI * (0.08 + t * 0.84);
+                    const h = Math.pow(Math.sin(t * Math.PI), 1.35) * 0.40;
+                    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.024, h, 10), goldMat);
+                    strut.position.set(Math.cos(angle) * 0.55, -0.17 + h / 2, Math.sin(angle) * 0.55);
+                    g.add(strut);
+
+                    // Sparkling gems perched along the tiara crest
+                    const gemSize = idx === 2 ? 0.0 : (idx === 1 || idx === 3 ? 0.075 : 0.055);
+                    if (gemSize > 0) {
+                        const sideGem = new THREE.Mesh(new THREE.OctahedronGeometry(gemSize, 0), gemMat);
+                        sideGem.position.set(Math.cos(angle) * 0.55, -0.13 + h, Math.sin(angle) * 0.55);
+                        g.add(sideGem);
+                    }
+                });
+
+                // Star + Diamond centerpiece at the front peak
+                const centerStar = new THREE.Mesh(SHARED_STAR_GEO, makeMat(0xfde047, { metalness: 0.75, roughness: 0.15, emissive: 0xca8a04, emissiveIntensity: 0.22 }));
+                centerStar.scale.setScalar(0.24);
+                centerStar.position.set(0, 0.34, 0.55);
+
+                const centerGem = buildShapeGroup('diamond');
+                centerGem.scale.setScalar(0.22);
+                centerGem.position.set(0, 0.12, 0.57);
+
+                g.add(band, crest, centerStar, centerGem);
                 break;
             }
             case 'decorated_tree': {
@@ -2277,10 +2527,16 @@
                 break;
             }
             case 'pearl_oyster': {
-                const shell = buildShapeGroup('clamshell');
-                const pearl = new THREE.Mesh(new THREE.SphereGeometry(0.22, 22, 16), makeMat(0xf8fafc, { roughness: 0.1, metalness: 0.2 }));
-                pearl.position.set(0, 0.06, 0.16);
-                g.add(shell, pearl);
+                // Pac-Man chomping a glowing Power Pellet
+                const pac = buildShapeGroup('clamshell');
+                pac.scale.setScalar(0.86);
+                pac.position.z = -0.16;
+                const pellet = new THREE.Mesh(
+                    new THREE.SphereGeometry(0.20, 20, 16),
+                    makeMat(0xfef9c3, { emissive: 0xfde047, emissiveIntensity: 0.6, roughness: 0.15 })
+                );
+                pellet.position.set(0, 0, 0.56);
+                g.add(pac, pellet);
                 break;
             }
             case 'mic_stand': {
@@ -2337,6 +2593,17 @@
                 g.add(br);
                 break;
             }
+            case 'rainbow': {
+                // Three concentric arches in three distinct vibrant colors (Red, Yellow, Blue)
+                const redArch = new THREE.Mesh(new THREE.TorusGeometry(0.68, 0.085, 16, 36, Math.PI), makeMat(0xef4444, { roughness: 0.24 }));
+                const yellowArch = new THREE.Mesh(new THREE.TorusGeometry(0.51, 0.085, 16, 34, Math.PI), makeMat(0xfacc15, { roughness: 0.24 }));
+                const blueArch = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.085, 16, 30, Math.PI), makeMat(0x38bdf8, { roughness: 0.24 }));
+                redArch.position.y = -0.28;
+                yellowArch.position.y = -0.28;
+                blueArch.position.y = -0.28;
+                g.add(redArch, yellowArch, blueArch);
+                break;
+            }
             case 'periscope_sub': {
                 const sub = buildShapeGroup('submarine');
                 const peri = new THREE.Mesh(new THREE.CylinderGeometry(0.07, 0.07, 0.54, 16), makeMat(0xca8a04, { metalness: 0.5 }));
@@ -2358,6 +2625,10 @@
                 const arch = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.1, 12, 24, Math.PI), makeMat(0x334155));
                 arch.position.set(0, -0.34, 0.42);
                 g.add(cas, arch);
+                break;
+            }
+            case 'frosty': {
+                g.add(buildSnowmanGroup(true, true));
                 break;
             }
             case 'tea_set': {
@@ -2390,12 +2661,28 @@
                 break;
             }
             case 'jewelry_box': {
-                const box = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.48, 0.78), makeMat(0x9f1239, { roughness: 0.45 }));
-                box.position.y = -0.26;
-                const po = buildShapeGroup('pearl_oyster');
-                po.scale.setScalar(0.68);
-                po.position.y = 0.2;
-                g.add(box, po);
+                // Retro Arcade Cabinet featuring Pac-Man on screen
+                const cabMat = makeMat(0x2563eb, { roughness: 0.35, metalness: 0.2 });
+                const darkMat = makeMat(0x0f172a, { roughness: 0.4 });
+                const body = new THREE.Mesh(new THREE.BoxGeometry(0.76, 1.12, 0.62), cabMat);
+                const screen = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.46, 0.06), darkMat);
+                screen.position.set(0, 0.18, 0.30);
+
+                // Control panel ledge + red joystick
+                const ledge = new THREE.Mesh(new THREE.BoxGeometry(0.76, 0.14, 0.24), makeMat(0x1e40af));
+                ledge.position.set(0, -0.14, 0.38);
+                const stick = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.12, 10), makeMat(0xcbd5e1, { metalness: 0.8 }));
+                stick.position.set(-0.14, -0.02, 0.42);
+                const knob = new THREE.Mesh(new THREE.SphereGeometry(0.055, 12, 10), makeMat(0xef4444, { roughness: 0.2 }));
+                knob.position.set(-0.14, 0.05, 0.42);
+
+                // Mini Pac-Man & pellet on the arcade screen
+                const miniPac = buildShapeGroup('pearl_oyster');
+                miniPac.scale.setScalar(0.28);
+                miniPac.rotation.y = Math.PI / 2;
+                miniPac.position.set(0, 0.18, 0.35);
+
+                g.add(body, screen, ledge, stick, knob, miniPac);
                 break;
             }
             case 'holiday_morning': {
@@ -2448,13 +2735,16 @@
             }
             case 'royal_crown': {
                 const tiara = buildShapeGroup('tiara');
-                const d1 = buildShapeGroup('diamond');
-                const d2 = buildShapeGroup('diamond');
-                d1.scale.setScalar(0.36);
-                d2.scale.setScalar(0.36);
-                d1.position.set(-0.42, 0.44, 0.12);
-                d2.position.set(0.42, 0.44, 0.12);
-                g.add(tiara, d1, d2);
+                const backBand = new THREE.Mesh(new THREE.TorusGeometry(0.56, 0.045, 14, 36), makeMat(0xfacc15, { metalness: 0.86, roughness: 0.16 }));
+                backBand.rotation.x = Math.PI / 2;
+                backBand.position.y = -0.18;
+                const velvet = makeHemisphere(0.50, makeMat(0xb91c1c, { roughness: 0.65 }));
+                velvet.scale.set(1, 0.65, 1);
+                velvet.position.y = -0.16;
+                const topGem = buildShapeGroup('diamond');
+                topGem.scale.setScalar(0.28);
+                topGem.position.set(0, 0.28, 0);
+                g.add(tiara, backBand, velvet, topGem);
                 break;
             }
             case 'street_archway': {
@@ -2568,13 +2858,14 @@
                 break;
             }
             case 'museum_display': {
-                const jb = buildShapeGroup('jewelry_box');
-                jb.scale.setScalar(0.78);
-                jb.position.y = -0.22;
+                // Arcade Champion: Arcade Cabinet crowned with the Royal Crown
+                const cab = buildShapeGroup('jewelry_box');
+                cab.scale.setScalar(0.78);
+                cab.position.y = -0.22;
                 const cr = buildShapeGroup('royal_crown');
-                cr.scale.setScalar(0.62);
-                cr.position.y = 0.36;
-                g.add(jb, cr);
+                cr.scale.setScalar(0.56);
+                cr.position.y = 0.42;
+                g.add(cab, cr);
                 break;
             }
             case 'naval_fleet': {
@@ -2595,7 +2886,9 @@
     }
 
     function createShapeMesh(id) {
-        const mesh = normalizeGroup(buildShapeGroup(id), 1.48);
+        const def = SHAPE_MAP[id];
+        const targetSize = (def && def.tier === 0) ? 1.08 : 1.52;
+        const mesh = normalizeGroup(buildShapeGroup(id), targetSize);
         mesh.userData.shapeId = id;
         return mesh;
     }
@@ -2863,6 +3156,19 @@
     let hoveredTarget = null;
     let hoverMatchState = 'none'; // 'new' | 'known' | 'invalid' | 'none'
     let lastTap = { uid: null, time: 0 };
+    let lastDuplicateTime = 0;
+
+    function duplicateWorkspaceItem(item) {
+        const now = performance.now();
+        if (now - lastDuplicateTime < 260) return;
+        lastDuplicateTime = now;
+        lastTap = { uid: null, time: 0 };
+        if (draggedItem === item) {
+            draggedItem = null;
+            item.targetScale = 1.0;
+        }
+        spawnWorkspaceShape(item.id, item.x + 1.15, item.y - 0.15, true, true);
+    }
 
     let libDragId = null;
     let libDragStart = { x: 0, y: 0 };
@@ -2909,9 +3215,8 @@
 
             // Double-click / double-tap to duplicate
             const now = performance.now();
-            if (lastTap.uid === item.uid && (now - lastTap.time) < 320) {
-                lastTap = { uid: null, time: 0 };
-                spawnWorkspaceShape(item.id, item.x + 1.15, item.y - 0.15, true, true);
+            if (lastTap.uid === item.uid && (now - lastTap.time) < 500) {
+                duplicateWorkspaceItem(item);
                 return;
             }
             lastTap = { uid: item.uid, time: now };
@@ -2926,6 +3231,21 @@
             const w = screenToWorld(e.clientX, e.clientY);
             dragOffset.set(item.x - w.x, item.y - w.y, 0);
             renderer.domElement.setPointerCapture(e.pointerId);
+        }
+    });
+
+    // Native double-click fallback for desktop mice/trackpads
+    renderer.domElement.addEventListener('dblclick', (e) => {
+        if (!hasEnteredWorkshop) return;
+        pointerNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+        pointerNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
+        raycaster.setFromCamera(pointerNDC, camera);
+        const hits = raycaster.intersectObjects(workspaceItems.map(i => i.mesh), true);
+        if (hits.length > 0) {
+            let obj = hits[0].object;
+            while (obj.parent && obj.parent !== scene) obj = obj.parent;
+            const item = workspaceItems.find(i => i.mesh === obj);
+            if (item) duplicateWorkspaceItem(item);
         }
     });
 
@@ -3140,7 +3460,7 @@
             unlockedIds.has(s.recipe[1])
         );
         if (unlockedIds.size === SHAPES.length) {
-            hintText.textContent = 'All 120 shapes discovered! Master of PolyAlchemy.';
+            hintText.textContent = `All ${SHAPES.length} shapes discovered! Master of PolyAlchemy.`;
         } else if (candidates.length > 0) {
             const pick = candidates[Math.floor(Math.random() * candidates.length)];
             hintText.textContent = `Try combining ${SHAPE_MAP[pick.recipe[0]].name} + ${SHAPE_MAP[pick.recipe[1]].name}`;
@@ -3287,7 +3607,8 @@
             item.mesh.rotation.y += item.rotY;
 
             // Project label directly ABOVE the 3D shape
-            const topPos = item.mesh.position.clone().add(new THREE.Vector3(0, 0.98 * item.scale, 0));
+            const labelOffsetY = (SHAPE_MAP[item.id] && SHAPE_MAP[item.id].tier === 0) ? 0.76 : 0.98;
+            const topPos = item.mesh.position.clone().add(new THREE.Vector3(0, labelOffsetY * item.scale, 0));
             const sp = worldToScreen(topPos);
             item.labelEl.style.left = sp.x + 'px';
             item.labelEl.style.top = sp.y + 'px';

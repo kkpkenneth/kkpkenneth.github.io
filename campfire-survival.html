@@ -1,502 +1,176 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Emberbound — 3D Campfire Survival</title>
-  <!-- Custom Inline SVG Campfire Favicon -->
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Cpath d='M32 10c6 9 16 15 16 28a16 16 0 1 1-32 0c0-7 3-13 7-17 1 5 3 7 5 7 0-8 1-13 4-18z' fill='%23f97316'/%3E%3Cpath d='M32 24c4 5 8 9 8 15a8 8 0 1 1-16 0c0-3 1.5-6 3.5-8 .5 2.5 1.5 3.5 2.5 3.5 0-4 .5-7 2-10.5z' fill='%23fde047'/%3E%3Crect x='14' y='48' width='36' height='6' rx='3' transform='rotate(-10 32 51)' fill='%2392400e'/%3E%3Crect x='14' y='48' width='36' height='6' rx='3' transform='rotate(10 32 51)' fill='%2378350f'/%3E%3C/svg%3E" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
-  <script src="https://unpkg.com/peerjs@1.5.2/dist/peerjs.min.js"></script>
-  <style>
-    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
-    html, body {
-      margin: 0; padding: 0; width: 100%; height: 100%;
-      overflow: hidden; background: #080c14;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
-      color: #f8fafc;
-    }
-    input, textarea { user-select: text; -webkit-user-select: text; }
-    .three-canvas { display: block; width: 100%; height: 100%; cursor: crosshair; }
-    .glass {
-      background: rgba(12, 18, 32, 0.78);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-    }
-    .glass-strong {
-      background: rgba(9, 14, 26, 0.92);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
-      border: 1px solid rgba(148, 163, 184, 0.26);
-    }
-    .hud-btn {
-      transition: transform 0.12s ease, background-color 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-    .hud-btn:hover:not(:disabled) { transform: translateY(-1px); }
-    .hud-btn:active:not(:disabled) { transform: translateY(0) scale(0.96); }
-    .hud-btn:disabled { opacity: 0.42; cursor: not-allowed; }
-    .dock-active {
-      border-color: rgba(52, 211, 153, 0.95) !important;
-      background: rgba(16, 185, 129, 0.22) !important;
-      box-shadow: 0 0 14px rgba(16, 185, 129, 0.35);
-    }
-
-    /* Floating 3D-Projected HP Bars, Mob Nameplates & Damage Numbers */
-    #overlay-layer, #dmg-layer {
-      position: fixed; inset: 0; pointer-events: none; overflow: hidden;
-    }
-    #overlay-layer { z-index: 15; }
-    #dmg-layer { z-index: 16; }
-    .world-tag {
-      position: absolute; transform: translate(-50%, -100%);
-      display: flex; flex-direction: column; align-items: center;
-      pointer-events: none; will-change: transform;
-    }
-    .mob-nameplate {
-      font-size: 9px; font-weight: 700; letter-spacing: 0.03em;
-      padding: 1px 5px; border-radius: 4px;
-      background: rgba(8, 12, 20, 0.84);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      white-space: nowrap; margin-bottom: 2px;
-      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.95);
-    }
-    .hp-track {
-      width: 44px; height: 5px; border-radius: 999px;
-      background: rgba(15, 23, 42, 0.9);
-      border: 1px solid rgba(255, 255, 255, 0.24);
-      overflow: hidden;
-      box-shadow: 0 1px 3px rgba(0,0,0,0.6);
-    }
-    .hp-track.lg { width: 68px; height: 7px; }
-    .hp-fill {
-      height: 100%; border-radius: 999px;
-      transition: width 0.08s linear;
-    }
-    .dmg-float {
-      position: absolute; transform: translate(-50%, -50%);
-      font-size: 11px; font-weight: 800;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.95);
-      pointer-events: none; will-change: transform, opacity;
-    }
-    .dmg-float.crit { font-size: 14px; color: #fde047; }
-
-    /* Custom Scrollbar */
-    ::-webkit-scrollbar { width: 5px; height: 5px; }
-    ::-webkit-scrollbar-track { background: transparent; }
-    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
-  </style>
-</head>
-<body>
-  <!-- 3D Viewport -->
-  <div id="game-container" class="fixed inset-0 z-0"></div>
-
-  <!-- Floating 3D-Projected HP Bars, Nameplates & Damage Popups -->
-  <div id="overlay-layer"></div>
-  <div id="dmg-layer"></div>
-
-  <!-- Toast Banner Stack -->
-  <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
-
-  <!-- LOBBY / TITLE OVERLAY -->
-  <div id="lobby-overlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/80 backdrop-blur-md">
-    <div class="glass-strong rounded-3xl max-w-xl w-full p-6 sm:p-7 shadow-2xl space-y-5 border border-slate-700/60">
-      <div class="flex items-center gap-4">
-        <div class="w-14 h-14 rounded-2xl bg-gradient-to-br from-orange-500 via-amber-500 to-yellow-400 flex items-center justify-center shadow-lg shadow-orange-500/30 shrink-0">
-          <svg class="w-8 h-8 text-slate-950" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2c2.5 3.5 6 6 6 11a6 6 0 1 1-12 0c0-2.5 1.2-4.8 2.5-6.5.4 1.8 1.2 2.5 2 2.5 0-3 .5-5 1.5-7z"/>
-          </svg>
-        </div>
+<!-- ... existing code ... -->
         <div>
           <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight text-white">Emberbound</h1>
-          <p class="text-xs text-slate-400 mt-0.5">3D Online 2P Campfire Survival · 10 Geometric Towers · 11 Weapons · 7-Level Upgrades</p>
+          <p class="text-xs text-slate-400 mt-0.5">3D Online 2P Campfire Survival · 12 Biomes · 10 Geometric Towers · 11 Weapons</p>
         </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs text-slate-300 bg-slate-900/75 rounded-2xl p-4 border border-slate-800">
         <div class="space-y-1.5">
           <div class="font-bold text-amber-300 uppercase tracking-wider text-[10px]">Survival Mission</div>
-          <p class="leading-relaxed">Keep the central campfire burning against waves of colored animals. Follow the glowing sky-beams across 4 biomes to collect all <strong>4 Biome Gems</strong> and win.</p>
+          <p class="leading-relaxed">Keep the central campfire burning against waves of colored animals. Follow the glowing sky-beams across 12 biomes to collect all <strong>12 Biome Gems</strong> and win.</p>
         </div>
         <div class="space-y-1.5">
           <div class="font-bold text-emerald-300 uppercase tracking-wider text-[10px]">Controls</div>
-          <p class="leading-relaxed"><strong>WASD</strong> Move · <strong>SPACE</strong> Attack &amp; Pick Up · <strong>B</strong> Arsenal · <strong>F</strong> Eat Meat · <strong>E</strong> Inspect · <strong>Shift+Click</strong> Group Towers · <strong>Right-Drag</strong> Orbit</p>
+          <p class="leading-relaxed"><strong>WASD</strong> Move · <strong>SPACE</strong> Attack · <strong>E</strong> Pick Up · <strong>B</strong> Arsenal · <strong>F</strong> Eat Meat · <strong>Shift+Click</strong> Group Towers · <strong>Right-Drag</strong> Orbit</p>
         </div>
       </div>
 
-      <div class="space-y-2">
-        <label class="block text-xs font-semibold text-slate-300">Survivor Name</label>
-        <input id="input-player-name" type="text" maxlength="16" value="EmberScout" class="w-full px-3.5 py-2.5 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+      <div class="space-y-3">
+        <div>
+          <label class="block text-xs font-semibold text-slate-300 mb-1">Survivor Name</label>
+          <input id="input-player-name" type="text" maxlength="16" value="EmberScout" class="w-full px-3.5 py-2 rounded-xl bg-slate-900 border border-slate-700 text-sm text-white focus:outline-none focus:border-amber-400" />
+        </div>
+
+        <!-- Character Customization -->
+        <div class="bg-slate-900/75 rounded-2xl p-3.5 border border-slate-800 space-y-2.5">
+          <div class="flex items-center justify-between">
+            <span class="text-[10px] font-bold uppercase tracking-wider text-sky-300">Character Customization</span>
+            <span id="custom-summary" class="text-[10px] font-mono text-slate-400">Sky Suit · No Hat · No Pack</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <div>
+              <div class="text-[10px] text-slate-400 mb-1">Outfit Color</div>
+              <div id="custom-outfit-row" class="flex flex-wrap gap-1.5"></div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 mb-1">Skin Tone</div>
+              <div id="custom-skin-row" class="flex flex-wrap gap-1.5"></div>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-2.5">
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Headgear</label>
+              <select id="custom-hat-select" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                <option value="none">None</option>
+                <option value="explorer">Explorer Hat</option>
+                <option value="crown">Royal Crown</option>
+                <option value="wizard">Wizard Hat</option>
+                <option value="viking">Viking Helm</option>
+                <option value="cap">Ranger Cap</option>
+              </select>
+            </div>
+            <div>
+              <label class="block text-[10px] text-slate-400 mb-1">Back Gear</label>
+              <select id="custom-back-select" class="w-full px-2.5 py-1.5 rounded-lg bg-slate-950 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400">
+                <option value="none">None</option>
+                <option value="pack">Explorer Pack</option>
+                <option value="cape">Hero Cape</option>
+              </select>
+            </div>
+          </div>
+        </div>
       </div>
 
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-        <button id="btn-start-solo" class="hud-btn py-3 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm shadow-lg shadow-orange-500/25">
-          Play Solo
-        </button>
-        <button id="btn-host-room" class="hud-btn py-3 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-bold text-sm shadow-lg shadow-emerald-600/20">
-          Host 2P Room
-        </button>
-        <button id="btn-show-join" class="hud-btn py-3 px-4 rounded-xl bg-sky-600 hover:bg-sky-500 text-white font-bold text-sm shadow-lg shadow-sky-600/20">
-          Join 2P Room
-        </button>
-      </div>
-
-      <div id="join-room-box" class="hidden space-y-2 pt-2 border-t border-slate-800">
-        <div class="flex gap-2">
-          <input id="input-room-code" type="text" placeholder="Enter Room Code (e.g. EMBER-4821)" class="flex-1 px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-xs font-mono uppercase text-white focus:outline-none focus:border-sky-400" />
-          <button id="btn-join-room" class="hud-btn px-4 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs">Connect</button>
-        </div>
-        <p id="lobby-status" class="text-[11px] text-slate-400"></p>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN GAME HUD -->
-  <div id="hud-root" class="hidden fixed inset-0 z-20 pointer-events-none">
-    <!-- TOP BAR -->
-    <div class="absolute top-3 left-3 right-3 flex items-start justify-between gap-3">
-      <!-- Top-Left: Wave, Campfire HP, Resources & Gems -->
-      <div class="flex flex-col gap-2 pointer-events-auto max-w-lg">
-        <div class="glass rounded-2xl px-3.5 py-2.5 flex flex-wrap items-center gap-3.5 shadow-xl">
-          <!-- Wave Badge -->
-          <div class="flex items-center gap-2 pr-3 border-r border-slate-700/80">
-            <div class="w-2.5 h-2.5 rounded-full bg-rose-500 animate-pulse"></div>
-            <div>
-              <div class="text-[10px] font-bold uppercase tracking-wider text-slate-400">Wave</div>
-              <div class="text-sm font-extrabold text-white leading-tight"><span id="hud-wave">1</span> <span id="hud-wave-timer" class="text-[10px] font-mono text-amber-300 ml-1">0:16</span></div>
-            </div>
-          </div>
-
-          <!-- Campfire HP -->
-          <div class="min-w-[120px] cursor-pointer" id="hud-campfire-click" title="Click to inspect & upgrade Campfire">
-            <div class="flex justify-between items-center text-[10px] font-semibold mb-1">
-              <span class="text-orange-300 flex items-center gap-1">
-                <svg class="w-3 h-3 text-orange-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2.5 3.5 6 6 6 11a6 6 0 1 1-12 0c0-2.5 1.2-4.8 2.5-6.5.4 1.8 1.2 2.5 2 2.5 0-3 .5-5 1.5-7z"/></svg>
-                Fire Lv.<span id="hud-cf-lv">1</span>
-              </span>
-              <span id="hud-cf-hp" class="font-mono text-slate-200">500/500</span>
-            </div>
-            <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-              <div id="hud-cf-bar" class="h-full bg-gradient-to-r from-orange-500 to-amber-300 transition-all" style="width:100%"></div>
-            </div>
-          </div>
-
-          <!-- Resource Counters with Vector SVG Icons -->
-          <div class="flex items-center gap-3 text-xs font-mono font-bold pl-2 border-l border-slate-700/80">
-            <span class="flex items-center gap-1 text-amber-300" title="Wood">
-              <svg class="w-3.5 h-3.5 text-amber-500" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="8" width="18" height="8" rx="3"/><circle cx="7" cy="12" r="1.5" fill="currentColor"/></svg>
-              <span id="hud-wood">35</span>
-            </span>
-            <span class="flex items-center gap-1 text-rose-300" title="Meat">
-              <svg class="w-3.5 h-3.5 text-rose-400" viewBox="0 0 24 24" fill="currentColor"><path d="M15.5 4.5a5.5 5.5 0 0 0-7.8 0L4.5 7.7a5.5 5.5 0 0 0 7.8 7.8l3.2-3.2a5.5 5.5 0 0 0 0-7.8zM9 12a2 2 0 1 1 0-4 2 2 0 0 1 0 4z"/></svg>
-              <span id="hud-meat">15</span>
-            </span>
-            <span class="flex items-center gap-1 text-yellow-300" title="Gold">
-              <svg class="w-3.5 h-3.5 text-yellow-400" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5" fill="#713f12"/></svg>
-              <span id="hud-gold">25</span>
-            </span>
-          </div>
-        </div>
-
+<!-- ... existing code ... -->
         <!-- Biome Gems, Current Biome & 2P Room Pill -->
         <div class="flex flex-wrap items-center gap-2">
           <div class="glass rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-[10px] font-semibold">
-            <svg class="w-3.5 h-3.5 text-emerald-400 mr-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 10l8 12 8-12-8-8z"/></svg>
-            <span id="gem-badge-0" class="px-1.5 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-500">Forest</span>
-            <span id="gem-badge-1" class="px-1.5 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-500">Desert</span>
-            <span id="gem-badge-2" class="px-1.5 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-500">Tundra</span>
-            <span id="gem-badge-3" class="px-1.5 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-slate-500">Volcano</span>
+            <svg class="w-3.5 h-3.5 text-emerald-400 shrink-0" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2 4 10l8 12 8-12-8-8z"/></svg>
+            <span id="hud-gem-count" class="font-mono text-emerald-300 mr-1">0/12</span>
+            <div id="hud-gem-pips" class="flex items-center gap-1"></div>
           </div>
           <div id="hud-biome-pill" class="glass rounded-xl px-2.5 py-1.5 text-[10px] font-bold text-slate-200">
             Camp Clearing
           </div>
           <div id="room-pill" class="glass rounded-xl px-2.5 py-1.5 flex items-center gap-1.5 text-[11px]">
-            <span id="hud-p2-dot" class="w-2 h-2 rounded-full bg-amber-400 shrink-0"></span>
-            <span id="hud-room-text" class="font-mono text-slate-200">SOLO</span>
-            <button id="btn-copy-room" class="hidden ml-1 px-1.5 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-[10px] text-sky-300 font-semibold">Copy</button>
-          </div>
-        </div>
-      </div>
-
-      <!-- Top-Center: Placement Mode Banner & Quick-Recall Tower Groups -->
-      <div class="flex flex-col items-center gap-1.5 pointer-events-auto">
-        <div id="build-mode-banner" class="hidden glass-strong border-emerald-500/60 rounded-xl px-3.5 py-1.5 text-xs font-semibold text-emerald-300 flex items-center gap-2 shadow-lg">
-          <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
-          <span id="build-mode-text">Placing: Red Box</span>
-          <span class="text-slate-400 text-[10px]">(L-Click: Place | R-Click/Esc: Cancel)</span>
-        </div>
-
-        <div id="group-recall-bar" class="glass rounded-xl px-2.5 py-1 flex items-center gap-1.5 shadow-lg">
-          <span class="text-[10px] font-bold uppercase tracking-wider text-slate-400 mr-0.5">Groups</span>
-          <button id="btn-recall-g1" data-group-slot="1" class="hud-btn px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-[10px] font-mono font-bold text-slate-300">G1 (0)</button>
-          <button id="btn-recall-g2" data-group-slot="2" class="hud-btn px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-[10px] font-mono font-bold text-slate-300">G2 (0)</button>
-          <button id="btn-recall-g3" data-group-slot="3" class="hud-btn px-2 py-0.5 rounded-md bg-slate-900/90 border border-slate-700 text-[10px] font-mono font-bold text-slate-300">G3 (0)</button>
-        </div>
-      </div>
-
-      <!-- Top-Right: Arsenal, TTS/SFX & Minimap -->
-      <div class="flex flex-col items-end gap-2 pointer-events-auto">
-        <div class="flex items-center gap-1.5">
-          <button id="btn-open-arsenal" class="hud-btn glass rounded-xl px-3 py-1.5 text-xs font-bold text-amber-300 hover:border-amber-400/60 flex items-center gap-1.5">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.5 17.5 3 6V3h3l11.5 11.5"/><path d="m13 19 6-6"/><path d="m16 16 4 4"/></svg>
-            Arsenal (B)
-          </button>
-          <button id="btn-toggle-tts" class="hud-btn glass rounded-xl px-2.5 py-1.5 text-xs font-semibold text-emerald-300" title="Toggle Text-to-Speech">
-            TTS: ON
-          </button>
-          <button id="btn-toggle-sfx" class="hud-btn glass rounded-xl px-2.5 py-1.5 text-xs font-semibold text-sky-300" title="Toggle Sound Effects">
-            SFX: ON
-          </button>
-        </div>
-        <div class="glass rounded-2xl p-1.5 shadow-xl hidden sm:block">
-          <canvas id="minimap-canvas" width="140" height="140" class="rounded-xl block bg-slate-950/90"></canvas>
-        </div>
-      </div>
-    </div>
-
-    <!-- RIGHT-SIDE UPGRADE / GROUP INSPECTOR PANEL -->
-    <div id="inspector-panel" class="hidden pointer-events-auto absolute right-3 top-52 w-72 glass-strong rounded-2xl p-3.5 shadow-2xl border border-slate-700/80">
-      <div class="flex items-start justify-between gap-2 mb-2">
-        <div class="flex items-center gap-2.5">
-          <div id="insp-icon" class="w-9 h-9 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0"></div>
-          <div>
-            <div id="insp-name" class="text-sm font-bold text-white leading-tight">Red Box</div>
-            <div id="insp-level" class="text-[11px] font-mono text-amber-300">Lv. 1 / 7</div>
-          </div>
-        </div>
-        <button id="btn-insp-close" class="hud-btn w-7 h-7 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold">X</button>
-      </div>
-      <p id="insp-desc" class="text-[11px] text-slate-400 mb-2.5 leading-snug"></p>
-      <div id="insp-stats" class="space-y-1 text-xs bg-slate-900/85 rounded-xl p-2.5 border border-slate-800 mb-2.5"></div>
-      <div id="insp-cost" class="flex justify-between items-center text-[11px] font-mono text-slate-300 mb-2 px-1"></div>
-      <button id="btn-insp-upgrade" class="hud-btn w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs mb-2 shadow-md">
-        <span>Upgrade to Next Level</span>
-      </button>
-
-      <!-- Repair / Sell Row -->
-      <div id="insp-actions-row" class="grid grid-cols-2 gap-2">
-        <button id="btn-insp-repair" class="hud-btn py-1.5 rounded-lg bg-emerald-700/85 hover:bg-emerald-600 text-white text-xs font-semibold">Repair</button>
-        <button id="btn-insp-sell" class="hud-btn py-1.5 rounded-lg bg-rose-800/85 hover:bg-rose-700 text-white text-xs font-semibold">Sell (60%)</button>
-      </div>
-
-      <!-- Tower Grouping Controls -->
-      <div id="insp-group-section" class="hidden mt-2.5 pt-2.5 border-t border-slate-800 space-y-1.5">
-        <div class="flex items-center justify-between text-[10px] text-slate-400">
-          <span class="font-bold uppercase tracking-wider text-cyan-300">Tower Grouping</span>
-          <span>Shift+Click to toggle</span>
-        </div>
-        <div class="grid grid-cols-2 gap-1.5">
-          <button id="btn-group-nearby" class="hud-btn py-1 rounded-lg bg-cyan-900/60 hover:bg-cyan-800/70 border border-cyan-500/40 text-cyan-200 text-[11px] font-semibold">Group Nearby</button>
-          <button id="btn-group-same" class="hud-btn py-1 rounded-lg bg-indigo-900/60 hover:bg-indigo-800/70 border border-indigo-500/40 text-indigo-200 text-[11px] font-semibold">Same Type</button>
-        </div>
-        <div id="insp-save-group-row" class="grid grid-cols-3 gap-1.5 pt-0.5">
-          <button data-save-group="1" class="hud-btn py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-mono font-bold text-amber-300">Save G1</button>
-          <button data-save-group="2" class="hud-btn py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-mono font-bold text-amber-300">Save G2</button>
-          <button data-save-group="3" class="hud-btn py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[10px] font-mono font-bold text-amber-300">Save G3</button>
-        </div>
-      </div>
-    </div>
-
-    <!-- BOTTOM-LEFT: Player Stats & 2P TTS Chat -->
-    <div class="absolute bottom-3 left-3 flex flex-col gap-2 pointer-events-auto w-64 sm:w-72">
-      <div class="glass rounded-2xl p-2.5 space-y-1.5 hidden sm:block">
-        <div id="chat-log" class="h-20 overflow-y-auto space-y-1 text-[11px] pr-1"></div>
-        <form id="chat-form" class="flex gap-1.5">
-          <input id="chat-input" type="text" maxlength="80" placeholder="2P TTS Chat..." class="flex-1 px-2.5 py-1 rounded-lg bg-slate-900/90 border border-slate-700 text-xs text-white focus:outline-none focus:border-amber-400" />
-          <button type="submit" class="hud-btn px-2.5 py-1 rounded-lg bg-amber-500 text-slate-950 font-bold text-[11px]">Say</button>
-        </form>
-      </div>
-
-      <div class="glass rounded-2xl p-2.5 space-y-2 shadow-xl">
-        <div class="flex items-center justify-between text-xs gap-2">
-          <span class="font-bold text-white truncate" id="hud-weapon-name">Wooden Club Lv.1</span>
-          <button id="btn-eat-meat" class="hud-btn shrink-0 px-2 py-0.5 rounded-lg bg-rose-600/85 hover:bg-rose-500 text-[10px] font-bold text-white">Eat Meat (F)</button>
-        </div>
-        <div>
-          <div class="flex justify-between text-[10px] font-semibold mb-0.5">
-            <span class="text-emerald-300">Survivor HP</span>
-            <span id="hud-player-hp" class="font-mono text-slate-200">120/120</span>
-          </div>
-          <div class="w-full h-2 rounded-full bg-slate-800 overflow-hidden">
-            <div id="hud-player-bar" class="h-full bg-gradient-to-r from-emerald-500 to-lime-400 transition-all" style="width:100%"></div>
-          </div>
-        </div>
+<!-- ... existing code ... -->
         <div class="text-[9px] text-slate-400 flex justify-between font-mono">
-          <span>SPACE: Attack &amp; Pick Up</span>
+          <span>SPACE: Attack · E: Pick Up</span>
           <span>R-Drag: Orbit</span>
         </div>
       </div>
     </div>
 
-    <!-- BOTTOM-CENTER: 10 Tinkercad TD Towers + High-HP Wall Build Dock -->
+    <!-- BOTTOM-CENTER: 10 Tinkercad TD Towers Build Dock -->
     <div class="absolute bottom-3 left-1/2 -translate-x-1/2 pointer-events-auto max-w-[96vw]">
       <div id="build-dock" class="glass rounded-2xl p-1.5 flex items-center gap-1 overflow-x-auto shadow-2xl"></div>
     </div>
 
-    <!-- MOBILE TOUCH ACTION BUTTON -->
+    <!-- MOBILE TOUCH ACTION BUTTONS -->
     <div class="sm:hidden fixed bottom-24 right-3 pointer-events-auto flex flex-col gap-2">
-      <button id="btn-mobile-act" class="hud-btn w-14 h-14 rounded-full bg-amber-500/95 border-2 border-amber-200 text-slate-950 font-extrabold text-xs shadow-xl">ACT</button>
+      <button id="btn-mobile-pick" class="hud-btn w-12 h-12 rounded-full bg-emerald-500/95 border-2 border-emerald-200 text-slate-950 font-extrabold text-[10px] shadow-xl">PICK</button>
+      <button id="btn-mobile-act" class="hud-btn w-14 h-14 rounded-full bg-amber-500/95 border-2 border-amber-200 text-slate-950 font-extrabold text-xs shadow-xl">ATK</button>
     </div>
   </div>
-
-  <!-- WEAPON ARSENAL MODAL (B) -->
-  <div id="arsenal-modal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-4 bg-slate-950/75 backdrop-blur-sm">
-    <div class="glass-strong rounded-3xl max-w-4xl w-full max-h-[86vh] flex flex-col overflow-hidden shadow-2xl border border-slate-700/70">
-      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
-        <div>
-          <h2 class="text-lg font-extrabold text-white">Survivor Arsenal</h2>
-          <p class="text-xs text-slate-400">Craft and upgrade 11 unique weapons up to Level 7 Radiant tier.</p>
-        </div>
-        <button id="btn-close-arsenal" class="hud-btn px-3.5 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200">Close (B)</button>
-      </div>
-      <div id="arsenal-grid" class="p-4 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3"></div>
-    </div>
-  </div>
-
-  <!-- GAME OVER / VICTORY MODAL -->
-  <div id="end-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md">
-    <div class="glass-strong rounded-3xl max-w-md w-full p-6 text-center space-y-4 shadow-2xl border border-slate-700/70">
-      <h2 id="end-title" class="text-3xl font-extrabold text-amber-400">Victory!</h2>
-      <p id="end-subtitle" class="text-sm text-slate-300">You collected all 4 Biome Gems and kept the campfire burning.</p>
-      <div id="end-stats" class="bg-slate-900/80 rounded-2xl p-3.5 text-xs font-mono text-slate-300 space-y-1.5"></div>
-      <button id="btn-restart" class="hud-btn w-full py-2.5 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-sm">Play Again</button>
-    </div>
-  </div>
-
-  <script>
+<!-- ... existing code ... -->
     // =========================================================================
-    // 1. AUDIO SYNTHESIZER (WEB AUDIO API) & TEXT-TO-SPEECH (TTS)
-    // =========================================================================
-    const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-    let sfxEnabled = true;
-    let ttsEnabled = true;
-
-    function playTone(freq, type, duration, vol = 0.08, endFreq = null) {
-      if (!sfxEnabled) return;
-      try {
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        const osc = audioCtx.createOscillator();
-        const gain = audioCtx.createGain();
-        osc.type = type;
-        osc.frequency.setValueAtTime(freq, audioCtx.currentTime);
-        if (endFreq) osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), audioCtx.currentTime + duration);
-        gain.gain.setValueAtTime(vol, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + duration);
-        osc.connect(gain);
-        gain.connect(audioCtx.destination);
-        osc.start();
-        osc.stop(audioCtx.currentTime + duration);
-      } catch (_) {}
-    }
-
-    const SoundFX = {
-      swing: () => playTone(230, "triangle", 0.1, 0.08, 95),
-      katana: () => playTone(640, "sine", 0.08, 0.07, 190),
-      chop: () => playTone(155, "square", 0.08, 0.06, 70),
-      hit: () => playTone(175, "sawtooth", 0.07, 0.06, 85),
-      shot: () => playTone(520, "sawtooth", 0.08, 0.05, 140),
-      shotgun: () => { playTone(160, "sawtooth", 0.14, 0.09, 45); playTone(380, "square", 0.09, 0.05, 90); },
-      laser: () => playTone(1040, "sine", 0.15, 0.07, 300),
-      pickup: () => playTone(520, "sine", 0.09, 0.07, 820),
-      build: () => playTone(260, "triangle", 0.12, 0.08, 430),
-      upgrade: () => { playTone(440, "triangle", 0.12, 0.08, 660); setTimeout(() => playTone(660, "sine", 0.14, 0.08, 880), 90); },
-      radiant: () => { playTone(523, "sine", 0.15, 0.09, 1046); setTimeout(() => playTone(784, "triangle", 0.25, 0.09, 1568), 110); },
-      gem: () => { playTone(660, "sine", 0.15, 0.09, 990); setTimeout(() => playTone(990, "sine", 0.25, 0.09, 1320), 120); },
-      wave: () => playTone(135, "sawtooth", 0.35, 0.07, 85)
-    };
-
-    function speakTTS(text) {
-      if (!ttsEnabled || !("speechSynthesis" in window)) return;
-      try {
-        window.speechSynthesis.cancel();
-        const u = new SpeechSynthesisUtterance(text);
-        u.rate = 1.08;
-        u.pitch = 1.0;
-        u.volume = 0.85;
-        window.speechSynthesis.speak(u);
-      } catch (_) {}
-    }
-
-    function showToast(msg, extraClass = "border-slate-600 text-slate-100") {
-      const wrap = document.getElementById("toast-container");
-      const el = document.createElement("div");
-      el.className = `glass-strong px-3.5 py-1.5 rounded-xl text-xs font-semibold border shadow-lg ${extraClass}`;
-      el.textContent = msg;
-      wrap.appendChild(el);
-      setTimeout(() => { el.style.opacity = "0"; el.style.transition = "opacity 0.3s"; setTimeout(() => el.remove(), 300); }, 2500);
-    }
-
-    // =========================================================================
-    // 2. VECTOR SVG ICON HELPER FOR TOWERS & WALL
+    // 2. VECTOR SVG ICON HELPER FOR TOWERS
     // =========================================================================
     function getShapeSVG(shape, hex, size = 18) {
       const s = `width="${size}" height="${size}" viewBox="0 0 24 24"`;
-      if (shape === "wall") return `<svg ${s} fill="${hex}"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 12h18M9 6v6M15 12v6" stroke="#0f172a" stroke-width="1.6"/></svg>`;
       if (shape === "box") return `<svg ${s} fill="${hex}"><rect x="4" y="4" width="16" height="16" rx="2.5"/></svg>`;
-      if (shape === "cylinder") return `<svg ${s} fill="${hex}"><ellipse cx="12" cy="6.5" rx="7" ry="3"/><path d="M5 6.5v11c0 1.7 3.1 3 7 3s7-1.3 7-3v-11z"/></svg>`;
-      if (shape === "cone") return `<svg ${s} fill="${hex}"><path d="M12 3 4 19c0 1.3 3.6 2.2 8 2.2s8-.9 8-2.2L12 3z"/></svg>`;
-      if (shape === "pyramid") return `<svg ${s} fill="${hex}"><polygon points="12,3 3,19 21,19"/><line x1="12" y1="3" x2="12" y2="19" stroke="#0f172a" stroke-opacity="0.35" stroke-width="1.4"/></svg>`;
-      if (shape === "torus") return `<svg ${s} fill="none" stroke="${hex}" stroke-width="4.5"><circle cx="12" cy="12" r="7"/></svg>`;
-      if (shape === "prism") return `<svg ${s} fill="${hex}"><polygon points="12,3 20,18 4,18"/><polygon points="12,3 20,18 15,20" fill-opacity="0.65"/></svg>`;
-      if (shape === "sphere") return `<svg ${s} fill="${hex}"><circle cx="12" cy="12" r="8.5"/><circle cx="9.2" cy="9" r="2.2" fill="#ffffff" fill-opacity="0.38"/></svg>`;
-      if (shape === "cross") return `<svg ${s} fill="${hex}"><rect x="9.5" y="3" width="5" height="18" rx="1.2"/><rect x="3" y="9.5" width="18" height="5" rx="1.2"/></svg>`;
-      if (shape === "octa") return `<svg ${s} fill="${hex}"><polygon points="12,2 21,12 12,22 3,12"/><line x1="3" y1="12" x2="21" y2="12" stroke="#0f172a" stroke-opacity="0.35" stroke-width="1.3"/></svg>`;
-      return `<svg ${s} fill="${hex}"><polygon points="12,2 14.9,8.6 22,9.3 16.6,14 18.2,21 12,17.3 5.8,21 7.4,14 2,9.3 9.1,8.6"/></svg>`;
-    }
-
+// ... existing code ... -->
     // =========================================================================
-    // 3. GAME CONSTANTS: 10 TINKERCAD TD TOWERS, 11 WEAPONS & 8 COLORED ANIMALS
+    // 3. GAME CONSTANTS: 10 TINKERCAD TD TOWERS, 11 WEAPONS, 12 BIOMES & MOBS
     // =========================================================================
-    const WORLD_RADIUS = 72;
+    const WORLD_RADIUS = 88;
     const MAX_LEVEL = 7;
 
+    const OUTFIT_COLORS = [
+      { name: "Sky",     hex: "#38bdf8", val: 0x38bdf8 },
+      { name: "Emerald", hex: "#34d399", val: 0x34d399 },
+      { name: "Crimson", hex: "#f43f5e", val: 0xf43f5e },
+      { name: "Amber",   hex: "#f59e0b", val: 0xf59e0b },
+      { name: "Violet",  hex: "#a855f7", val: 0xa855f7 },
+      { name: "Gold",    hex: "#facc15", val: 0xfacc15 },
+      { name: "Slate",   hex: "#94a3b8", val: 0x94a3b8 }
+    ];
+
+    const SKIN_TONES = [
+      { name: "Light",  hex: "#fde68a", val: 0xfde68a },
+      { name: "Peach",  hex: "#fdba74", val: 0xfdba74 },
+      { name: "Tan",    hex: "#d99b66", val: 0xd99b66 },
+      { name: "Bronze", hex: "#a1623b", val: 0xa1623b },
+      { name: "Deep",   hex: "#6b3e26", val: 0x6b3e26 }
+    ];
+
+    const BIOMES = [
+      { id: 0,  name: "Emerald Forest",   ground: 0x14532d, gemColor: 0x22c55e, gemHex: "#22c55e", treeColor: 0x16a34a, trunkColor: 0x78350f, style: "pine" },
+      { id: 1,  name: "Sunlit Desert",    ground: 0x92400e, gemColor: 0xf59e0b, gemHex: "#f59e0b", treeColor: 0x15803d, trunkColor: 0x15803d, style: "cactus" },
+      { id: 2,  name: "Frost Tundra",     ground: 0x1e3a5f, gemColor: 0x38bdf8, gemHex: "#38bdf8", treeColor: 0xbae6fd, trunkColor: 0x475569, style: "pine" },
+      { id: 3,  name: "Volcanic Caldera", ground: 0x451a1a, gemColor: 0xef4444, gemHex: "#ef4444", treeColor: 0x991b1b, trunkColor: 0x292524, style: "spire" },
+      { id: 4,  name: "Sakura Grove",     ground: 0x5c2345, gemColor: 0xf472b6, gemHex: "#f472b6", treeColor: 0xf9a8d4, trunkColor: 0x5c4033, style: "round" },
+      { id: 5,  name: "Mystic Swamp",     ground: 0x1a3c34, gemColor: 0x14b8a6, gemHex: "#14b8a6", treeColor: 0x0f766e, trunkColor: 0x3f3f46, style: "round" },
+      { id: 6,  name: "Crystal Cavern",   ground: 0x2e2968, gemColor: 0x818cf8, gemHex: "#818cf8", treeColor: 0xa5b4fc, trunkColor: 0x312e81, style: "spire" },
+      { id: 7,  name: "Golden Savanna",   ground: 0x713f12, gemColor: 0xfacc15, gemHex: "#facc15", treeColor: 0x65a30d, trunkColor: 0x78350f, style: "round" },
+      { id: 8,  name: "Autumn Woods",     ground: 0x7c2d12, gemColor: 0xfb923c, gemHex: "#fb923c", treeColor: 0xea580c, trunkColor: 0x5c2d0c, style: "pine" },
+      { id: 9,  name: "Coral Reef",       ground: 0x0e4d64, gemColor: 0x22d3ee, gemHex: "#22d3ee", treeColor: 0x06b6d4, trunkColor: 0x164e63, style: "spire" },
+      { id: 10, name: "Obsidian Wastes",  ground: 0x1e1b2e, gemColor: 0xa855f7, gemHex: "#a855f7", treeColor: 0x7e22ce, trunkColor: 0x18181b, style: "spire" },
+      { id: 11, name: "Meadow Highlands", ground: 0x365314, gemColor: 0xa3e635, gemHex: "#a3e635", treeColor: 0x4d7c0f, trunkColor: 0x713f12, style: "round" }
+    ];
+
+    const BIOME_STEP = (Math.PI * 2) / BIOMES.length;
+    const BIOME_GEMS = BIOMES.map((b, i) => {
+      const ang = (i + 0.5) * BIOME_STEP;
+      return {
+        id: i,
+        name: b.name + " Gem",
+        biomeName: b.name,
+        x: Math.cos(ang) * 66,
+        z: -Math.sin(ang) * 66,
+        color: b.gemColor,
+        hex: b.gemHex
+      };
+    });
+
+    function getBiomeIndex(x, z) {
+      let ang = Math.atan2(-z, x);
+      if (ang < 0) ang += Math.PI * 2;
+      return Math.floor(ang / BIOME_STEP) % BIOMES.length;
+    }
+
     const TOWER_DEFS = {
-      red_box:        { name: "Red Box",         short: "Box",     shape: "box",      color: 0xef4444, hex: "#ef4444", wood: 10, gold: 5,  dmg: 27, range: 13.5, rate: 0.95, hp: 220, desc: "Piercing shots with 30% Critical Strike chance." },
-      orange_cyl:     { name: "Orange Cylinder", short: "Cyl",     shape: "cylinder", color: 0xf97316, hex: "#f97316", wood: 12, gold: 8,  dmg: 32, range: 13.0, rate: 1.45, hp: 240, desc: "Explosive AoE splash shells hitting nearby animals." },
-      green_cone:     { name: "Green Cone",      short: "Cone",    shape: "cone",     color: 0x22c55e, hex: "#22c55e", wood: 10, gold: 7,  dmg: 18, range: 13.5, rate: 1.05, hp: 210, desc: "Inflicts corrosive Poison damage-over-time." },
-      yellow_pyramid: { name: "Yellow Pyramid",  short: "Pyra",    shape: "pyramid",  color: 0xeab308, hex: "#eab308", wood: 12, gold: 10, dmg: 24, range: 14.0, rate: 1.55, hp: 230, desc: "Electric bolts that briefly Stun animals." },
-      cyan_torus:     { name: "Cyan Torus",      short: "Torus",   shape: "torus",    color: 0x06b6d4, hex: "#06b6d4", wood: 10, gold: 8,  dmg: 15, range: 12.5, rate: 0.95, hp: 220, desc: "Frost rings that Chill and slow enemies by 45%." },
-      pink_prism:     { name: "Pink Prism",      short: "Prism",   shape: "prism",    color: 0xec4899, hex: "#ec4899", wood: 14, gold: 14, dmg: 26, range: 14.5, rate: 1.25, hp: 230, desc: "Ricochet orb that chains through up to 8 targets." },
+// ... existing code ...
       purple_sphere:  { name: "Purple Sphere",   short: "Sphere",  shape: "sphere",   color: 0xa855f7, hex: "#a855f7", wood: 18, gold: 18, dmg: 68, range: 16.0, rate: 2.15, hp: 260, desc: "Eliminate beam that executes low-HP targets." },
-      white_cross:    { name: "White Cross",     short: "Cross",   shape: "cross",    color: 0xf8fafc, hex: "#f8fafc", wood: 12, gold: 10, dmg: 16, range: 12.0, rate: 1.20, hp: 280, desc: "Repair aura that heals nearby towers, walls & players." },
+      white_cross:    { name: "White Cross",     short: "Cross",   shape: "cross",    color: 0xf8fafc, hex: "#f8fafc", wood: 12, gold: 10, dmg: 16, range: 12.0, rate: 1.20, hp: 280, desc: "Repair aura that heals nearby towers & players." },
       blue_octa:      { name: "Blue Octa",       short: "Octa",    shape: "octa",     color: 0x3b82f6, hex: "#3b82f6", wood: 14, gold: 12, dmg: 0,  range: 12.5, rate: 1.00, hp: 250, desc: "Support aura boosting nearby tower damage & fire rate." },
       lime_star:      { name: "Lime Star",       short: "Star",    shape: "star",     color: 0x84cc16, hex: "#84cc16", wood: 14, gold: 12, dmg: 14, range: 14.0, rate: 0.28, hp: 210, desc: "Hyper rapid-fire star bolts shredding swarms." }
     };
-
-    const WEAPON_DEFS = {
-      club:     { name: "Wooden Club",  mode: "melee",   wood: 0,  meat: 0,  gold: 0,  dmg: 22, range: 4.2,  cd: 0.45, color: 0xb45309, desc: "Starter melee club. Reliable for chopping and fending off wolves." },
-      axe:      { name: "Stone Axe",    mode: "melee",   wood: 10, meat: 0,  gold: 5,  dmg: 32, range: 4.5,  cd: 0.48, color: 0x94a3b8, desc: "Chops trees faster and deals strong cleave damage." },
-      sword:    { name: "Iron Sword",   mode: "melee",   wood: 12, meat: 6,  gold: 14, dmg: 46, range: 5.0,  cd: 0.40, color: 0xe2e8f0, desc: "Balanced blade with wide sweep arc." },
-      spear:    { name: "Flame Spear",  mode: "melee",   wood: 16, meat: 10, gold: 22, dmg: 64, range: 6.4,  cd: 0.46, color: 0xf97316, desc: "Long-reach fiery thrust with high damage." },
-      bow:      { name: "Arcane Bow",   mode: "ranged",  wood: 18, meat: 8,  gold: 20, dmg: 44, range: 20.0, cd: 0.36, color: 0x38bdf8, desc: "Fires glowing arcane arrows across long distances." },
-      katana:   { name: "Katana",       mode: "katana",  wood: 14, meat: 8,  gold: 26, dmg: 52, range: 5.4,  cd: 0.24, color: 0xf43f5e, desc: "Ultra-fast blade with a 35% Critical Strike chance." },
-      blowdart: { name: "Blow Dart",    mode: "poison",  wood: 12, meat: 6,  gold: 14, dmg: 20, range: 18.0, cd: 0.32, color: 0x22c55e, desc: "Fast venomous darts inflicting Poison DoT." },
-      snowball: { name: "Snowball Gun", mode: "chill",   wood: 14, meat: 8,  gold: 18, dmg: 28, range: 17.5, cd: 0.36, color: 0x67e8f9, desc: "Launches frosty snowballs that slow animals by 50%." },
-      shotgun:  { name: "Shotgun",      mode: "shotgun", wood: 18, meat: 10, gold: 28, dmg: 22, range: 13.0, cd: 0.68, color: 0xf59e0b, desc: "Blasts a 5-pellet spread cone for massive close-range burst." },
-      machine:  { name: "Machine Gun",  mode: "auto",    wood: 22, meat: 12, gold: 34, dmg: 19, range: 19.0, cd: 0.12, color: 0xfacc15, desc: "Full-auto rapid stream of high-velocity rounds." },
-      laser:    { name: "Laser Gun",    mode: "laser",   wood: 26, meat: 14, gold: 44, dmg: 76, range: 24.0, cd: 0.55, color: 0xc084fc, desc: "Instant piercing plasma beam slicing all animals in a line." }
-    };
-
-    const MOB_ARCHETYPES = [
-      { colorName: "Crimson",  species: "Wolf",   color: 0xef4444, hex: "#f87171", hp: 58,  speed: 6.2, dmg: 10, scale: 1.0,  gold: 4,  feature: "ears" },
-      { colorName: "Cobalt",   species: "Boar",   color: 0x3b82f6, hex: "#60a5fa", hp: 92,  speed: 4.8, dmg: 14, scale: 1.15, gold: 6,  feature: "tusks" },
-      { colorName: "Amber",    species: "Bear",   color: 0xf59e0b, hex: "#fbbf24", hp: 155, speed: 3.9, dmg: 20, scale: 1.45, gold: 10, feature: "round_ears" },
-      { colorName: "Violet",   species: "Fox",    color: 0xa855f7, hex: "#c084fc", hp: 46,  speed: 7.5, dmg: 9,  scale: 0.9,  gold: 5,  feature: "tail" },
-      { colorName: "Emerald",  species: "Stag",   color: 0x10b981, hex: "#34d399", hp: 80,  speed: 6.4, dmg: 12, scale: 1.15, gold: 6,  feature: "antlers" },
-      { colorName: "Obsidian", species: "Bison",  color: 0x475569, hex: "#cbd5e1", hp: 210, speed: 3.4, dmg: 25, scale: 1.6,  gold: 14, feature: "horns" },
+// ... existing code ...
       { colorName: "Gold",     species: "Jackal", color: 0xeab308, hex: "#fde047", hp: 66,  speed: 6.9, dmg: 13, scale: 1.0,  gold: 9,  feature: "ears" },
       { colorName: "Frost",    species: "Hare",   color: 0x38bdf8, hex: "#7dd3fc", hp: 42,  speed: 8.1, dmg: 8,  scale: 0.85, gold: 5,  feature: "long_ears" }
-    ];
-
-    const BIOME_GEMS = [
-      { id: 0, name: "Forest Gem",  x: 0,   z: -54, color: 0x22c55e, badgeId: "gem-badge-0" },
-      { id: 1, name: "Desert Gem",  x: 54,  z: 0,   color: 0xf59e0b, badgeId: "gem-badge-1" },
-      { id: 2, name: "Tundra Gem",  x: 0,   z: 54,  color: 0x38bdf8, badgeId: "gem-badge-2" },
-      { id: 3, name: "Volcano Gem", x: -54, z: 0,   color: 0xef4444, badgeId: "gem-badge-3" }
     ];
 
     // =========================================================================
@@ -510,154 +184,75 @@
       p2Connected: false,
       playerName: "EmberScout",
       wave: 1,
-      waveTimer: 16,
+      waveTimer: 26,
       kills: 0,
-      campfire: { hp: 500, maxHp: 500, level: 1 },
+      campfire: { hp: 850, maxHp: 850, level: 1 },
       player: {
-        x: 0, z: 6, rotY: 0, hp: 120, maxHp: 120,
-        wood: 35, meat: 15, gold: 25,
+        x: 0, z: 6, rotY: 0, hp: 180, maxHp: 180,
+        wood: 65, meat: 25, gold: 50,
         weapon: "club",
         weaponsOwned: { club: 1 },
-        attackCd: 0
+        attackCd: 0,
+        appearance: { outfit: 0x38bdf8, skin: 0xfde68a, hat: "none", back: "none" }
       },
-      p2: { x: 4, z: 6, rotY: 0, hp: 120, maxHp: 120, name: "Partner", weapon: "club" },
+      p2: {
+        x: 4, z: 6, rotY: 0, hp: 180, maxHp: 180, name: "Partner", weapon: "club",
+        appearance: { outfit: 0x34d399, skin: 0xfde68a, hat: "none", back: "none" }
+      },
       structures: [],
-      mobs: [],
-      trees: [],
-      chests: [],
-      gems: BIOME_GEMS.map(g => ({ ...g, collected: false })),
-      drops: [],
-      projectiles: [],
-      beams: [],
-      particles: [],
-      dmgPopups: [],
-      chat: [],
-      buildMode: null,
-      selectedTarget: null,
-      groups: { 1: [], 2: [], 3: [] }
-    };
-
+// ... existing code ...
     function getTowerStats(type, level) {
       const base = TOWER_DEFS[type];
-      const mult = 1 + (level - 1) * 0.38;
+      const mult = 1 + (level - 1) * 0.42;
       return {
-        dmg: Math.round(base.dmg * mult),
-        range: base.range + (level - 1) * 0.85,
+        dmg: Math.round(base.dmg * 1.25 * mult),
+        range: base.range + 1.0 + (level - 1) * 0.9,
         rate: Math.max(0.14, base.rate * Math.pow(0.92, level - 1)),
-        hp: Math.round(base.hp * (1 + (level - 1) * 0.42))
+        hp: Math.round(base.hp * 1.25 * (1 + (level - 1) * 0.42))
       };
-    }
-
-    function getWallStats(level) {
-      return { hp: Math.round(450 * (1 + (level - 1) * 0.55)) };
     }
 
     function getCampfireStats(level) {
+// ... existing code ...
+      if (kind === "weapon") {
+        const w = WEAPON_DEFS[key];
+        return {
+          wood: Math.round((w.wood + 6) * 0.55 * scale),
+          meat: Math.round((w.meat + 3) * 0.55 * scale),
+          gold: Math.round((w.gold + 8) * 0.6 * scale)
+        };
+      }
+      const t = TOWER_DEFS[key];
       return {
-        maxHp: Math.round(500 * (1 + (level - 1) * 0.45)),
-        auraHeal: 4 + (level - 1) * 3,
-        auraRange: 9 + (level - 1) * 1.2
-      };
-    }
-
-    function getWeaponStats(key, level) {
-      const base = WEAPON_DEFS[key];
-      return {
-        dmg: Math.round(base.dmg * (1 + (level - 1) * 0.34)),
-        range: base.range + (level - 1) * 0.3,
-        cd: Math.max(0.08, base.cd * Math.pow(0.94, level - 1))
-      };
-    }
-
-    function getUpgradeCost(category, key, currentLevel) {
-      const lv = currentLevel;
-      if (category === "campfire") return { wood: 14 * lv, meat: 4 * lv, gold: 10 * lv };
-      if (category === "weapon") return { wood: 8 * lv, meat: 3 * lv, gold: 8 * lv };
-      if (key === "wall") return { wood: 6 * lv, meat: 0, gold: 3 * lv };
-      const base = TOWER_DEFS[key];
-      return {
-        wood: Math.round(base.wood * 0.65 * lv),
+        wood: Math.round(t.wood * 0.72 * scale),
         meat: 0,
-        gold: Math.round(Math.max(4, base.gold * 0.8) * lv)
+        gold: Math.round((t.gold + 4) * 0.8 * scale)
       };
     }
-
-    function canAfford(cost) {
-      return state.player.wood >= (cost.wood || 0) &&
-             state.player.meat >= (cost.meat || 0) &&
-             state.player.gold >= (cost.gold || 0);
-    }
-
-    function spend(cost) {
-      state.player.wood -= (cost.wood || 0);
-      state.player.meat -= (cost.meat || 0);
-      state.player.gold -= (cost.gold || 0);
-    }
-
-    function getBiomeName(x, z) {
-      if (Math.hypot(x, z) < 18) return "Camp Clearing";
-      if (Math.abs(z) >= Math.abs(x)) return z < 0 ? "Emerald Forest" : "Frost Tundra";
-      return x > 0 ? "Sunlit Desert" : "Volcanic Caldera";
-    }
-
-    // =========================================================================
-    // 5. THREE.JS SCENE, FIXED LIGHTING & BIOME WORLD
-    // =========================================================================
-    const container = document.getElementById("game-container");
-    const scene = new THREE.Scene();
-    scene.background = new THREE.Color(0x0a101d);
-    scene.fog = new THREE.FogExp2(0x0a101d, 0.0085);
-
-    const camera = new THREE.PerspectiveCamera(50, window.innerWidth / window.innerHeight, 0.5, 280);
-    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-    renderer.setSize(window.innerWidth, window.innerHeight);
-    renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-    renderer.toneMapping = THREE.ACESFilmicToneMapping;
-    renderer.toneMappingExposure = 1.05;
-    renderer.domElement.classList.add("three-canvas");
-    container.appendChild(renderer.domElement);
-
-    // Smooth Anti-Glitch Lighting
-    const hemiLight = new THREE.HemisphereLight(0xa5d8ff, 0x1e293b, 0.82);
-    scene.add(hemiLight);
-
-    const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.88);
-    dirLight.position.set(36, 66, 30);
-    dirLight.castShadow = true;
-    dirLight.shadow.mapSize.set(2048, 2048);
-    dirLight.shadow.bias = -0.0005;
-    dirLight.shadow.normalBias = 0.04;
+// ... existing code ...
     dirLight.shadow.camera.near = 5;
-    dirLight.shadow.camera.far = 185;
-    dirLight.shadow.camera.left = -80;
-    dirLight.shadow.camera.right = 80;
-    dirLight.shadow.camera.top = 80;
-    dirLight.shadow.camera.bottom = -80;
+    dirLight.shadow.camera.far = 220;
+    dirLight.shadow.camera.left = -96;
+    dirLight.shadow.camera.right = 96;
+    dirLight.shadow.camera.top = 96;
+    dirLight.shadow.camera.bottom = -96;
     scene.add(dirLight);
 
-    // Ground & 4 Non-Overlapping Biome Quadrants (Zero Z-Fighting)
+    // Ground & 12 Non-Overlapping Biome Sectors (prevents Z-fighting flicker)
     const groundGroup = new THREE.Group();
     const baseGround = new THREE.Mesh(
-      new THREE.CircleGeometry(WORLD_RADIUS + 8, 64),
+      new THREE.CircleGeometry(WORLD_RADIUS + 8, 72),
       new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.95 })
     );
     baseGround.rotation.x = -Math.PI / 2;
     baseGround.receiveShadow = true;
     groundGroup.add(baseGround);
 
-    const biomeSectors = [
-      { start: Math.PI * 0.25,  color: 0x155230 }, // Emerald Forest (North, -Z)
-      { start: -Math.PI * 0.25, color: 0x944816 }, // Sunlit Desert (East, +X)
-      { start: -Math.PI * 0.75, color: 0x1f3f66 }, // Frost Tundra (South, +Z)
-      { start: Math.PI * 0.75,  color: 0x4c1d1d }  // Volcanic Caldera (West, -X)
-    ];
-    biomeSectors.forEach(bs => {
+    BIOMES.forEach((b, i) => {
       const m = new THREE.Mesh(
-        new THREE.CircleGeometry(WORLD_RADIUS + 2, 24, bs.start, Math.PI / 2),
+        new THREE.CircleGeometry(WORLD_RADIUS + 2, 16, i * BIOME_STEP, BIOME_STEP),
         new THREE.MeshStandardMaterial({
-          color: bs.color, roughness: 0.92,
+          color: b.ground, roughness: 0.92,
           polygonOffset: true, polygonOffsetFactor: -1, polygonOffsetUnits: -1
         })
       );
@@ -667,421 +262,189 @@
       groundGroup.add(m);
     });
 
-    // Central Camp Clearing + Subtle Stone Border Ring
     const clearing = new THREE.Mesh(
-      new THREE.CircleGeometry(18, 40),
-      new THREE.MeshStandardMaterial({
-        color: 0x263549, roughness: 0.9,
-        polygonOffset: true, polygonOffsetFactor: -2, polygonOffsetUnits: -2
-      })
-    );
-    clearing.rotation.x = -Math.PI / 2;
-    clearing.position.y = 0.06;
-    clearing.receiveShadow = true;
-    groundGroup.add(clearing);
-
-    const clearingRing = new THREE.Mesh(
-      new THREE.RingGeometry(17.7, 18.2, 48),
-      new THREE.MeshBasicMaterial({ color: 0x475569, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
-    );
-    clearingRing.rotation.x = -Math.PI / 2;
-    clearingRing.position.y = 0.09;
-    groundGroup.add(clearingRing);
-    scene.add(groundGroup);
-
-    // Selection & Group Highlight Visuals
-    const selectionVisualsGroup = new THREE.Group();
-    scene.add(selectionVisualsGroup);
-
-    // Central Campfire 3D Model + Rising Embers
-    const campfireGroup = new THREE.Group();
-    const stoneMat = new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.85 });
-    for (let i = 0; i < 10; i++) {
-      const ang = (i / 10) * Math.PI * 2;
-      const stone = new THREE.Mesh(new THREE.DodecahedronGeometry(0.46, 0), stoneMat);
-      stone.position.set(Math.cos(ang) * 1.65, 0.25, Math.sin(ang) * 1.65);
-      stone.castShadow = true;
-      campfireGroup.add(stone);
-    }
-    const logMat = new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.9 });
-    for (let i = 0; i < 4; i++) {
-      const log = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.22, 2.3, 8), logMat);
-      log.rotation.z = Math.PI / 2;
-      log.rotation.y = (i / 4) * Math.PI;
-      log.position.y = 0.26;
-      campfireGroup.add(log);
-    }
-    const flameOuter = new THREE.Mesh(
-      new THREE.ConeGeometry(0.98, 2.4, 8),
-      new THREE.MeshBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.92 })
-    );
-    flameOuter.position.y = 1.35;
-    campfireGroup.add(flameOuter);
-
-    const flameInner = new THREE.Mesh(
-      new THREE.ConeGeometry(0.56, 1.55, 8),
-      new THREE.MeshBasicMaterial({ color: 0xfde047 })
-    );
-    flameInner.position.y = 1.08;
-    campfireGroup.add(flameInner);
-
-    const campfireHalo = new THREE.Mesh(
-      new THREE.TorusGeometry(2.35, 0.08, 10, 32),
-      new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-    );
-    campfireHalo.rotation.x = Math.PI / 2;
-    campfireHalo.position.y = 2.7;
-    campfireHalo.visible = false;
-    campfireGroup.add(campfireHalo);
-
-    const fireLight = new THREE.PointLight(0xff8c32, 2.2, 36, 1.5);
-    fireLight.position.set(0, 3.3, 0);
-    campfireGroup.add(fireLight);
-
-    // Rising Ember Sparks around the campfire
-    const campfireEmbers = [];
-    for (let i = 0; i < 12; i++) {
-      const em = new THREE.Mesh(
-        new THREE.BoxGeometry(0.11, 0.11, 0.11),
-        new THREE.MeshBasicMaterial({ color: i % 2 === 0 ? 0xfde047 : 0xf97316 })
-      );
-      em.userData = { angle: (i / 12) * Math.PI * 2, speed: 1.2 + Math.random() * 1.4, phase: Math.random() * 4 };
-      campfireGroup.add(em);
-      campfireEmbers.push(em);
-    }
-    scene.add(campfireGroup);
-
-    // =========================================================================
-    // 6. DETAILED 3D MESH FACTORIES (SURVIVORS, WEAPONS, TOWERS, ANIMALS, PROPS)
-    // =========================================================================
-    function buildWeaponMesh(weaponKey) {
-      const def = WEAPON_DEFS[weaponKey] || WEAPON_DEFS.club;
+// ... existing code ...
+    function createSurvivorMesh(appearance) {
+      const app = appearance || { outfit: 0x38bdf8, skin: 0xfde68a, hat: "none", back: "none" };
       const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color: def.color, roughness: 0.35, metalness: 0.35 });
-      const handleMat = new THREE.MeshStandardMaterial({ color: 0x451a03, roughness: 0.8 });
-
-      if (weaponKey === "katana" || weaponKey === "sword") {
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.14, weaponKey === "katana" ? 1.75 : 1.45), mat);
-        blade.position.z = 0.6;
-        const guard = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.08), handleMat);
-        guard.position.z = -0.15;
-        g.add(blade, guard);
-      } else if (weaponKey === "axe") {
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 1.4, 8), handleMat);
-        shaft.rotation.x = Math.PI / 2;
-        shaft.position.z = 0.45;
-        const head = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.32, 0.22), mat);
-        head.position.set(0.14, 0, 0.95);
-        g.add(shaft, head);
-      } else if (weaponKey === "spear") {
-        const shaft = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 2.2, 8), handleMat);
-        shaft.rotation.x = Math.PI / 2;
-        shaft.position.z = 0.7;
-        const tip = new THREE.Mesh(new THREE.ConeGeometry(0.15, 0.48, 6), mat);
-        tip.rotation.x = Math.PI / 2;
-        tip.position.z = 1.95;
-        g.add(shaft, tip);
-      } else if (weaponKey === "bow") {
-        const arc = new THREE.Mesh(new THREE.TorusGeometry(0.52, 0.05, 8, 16, Math.PI), mat);
-        arc.rotation.y = Math.PI / 2;
-        arc.position.z = 0.45;
-        g.add(arc);
-      } else if (weaponKey === "shotgun" || weaponKey === "machine" || weaponKey === "laser" || weaponKey === "snowball") {
-        const barrel = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.11, weaponKey === "machine" ? 1.35 : 1.15, 10), mat);
-        barrel.rotation.x = Math.PI / 2;
-        barrel.position.z = 0.55;
-        const stock = new THREE.Mesh(new THREE.BoxGeometry(0.16, 0.24, 0.45), handleMat);
-        stock.position.set(0, -0.06, -0.05);
-        g.add(barrel, stock);
-      } else if (weaponKey === "blowdart") {
-        const tube = new THREE.Mesh(new THREE.CylinderGeometry(0.045, 0.045, 1.3, 8), mat);
-        tube.rotation.x = Math.PI / 2;
-        tube.position.z = 0.5;
-        g.add(tube);
-      } else {
-        const club = new THREE.Mesh(new THREE.CylinderGeometry(0.13, 0.07, 1.3, 8), mat);
-        club.rotation.x = Math.PI / 2;
-        club.position.z = 0.45;
-        g.add(club);
-      }
-      g.position.set(0.55, 0.96, 0.35);
-      return g;
-    }
-
-    function createSurvivorMesh(shirtColor) {
-      const g = new THREE.Group();
-      const body = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.42, 0.5, 1.25, 12),
-        new THREE.MeshStandardMaterial({ color: shirtColor, roughness: 0.55 })
-      );
-      body.position.y = 0.75;
-      body.castShadow = true;
-      g.add(body);
-
-      const pack = new THREE.Mesh(
-        new THREE.BoxGeometry(0.55, 0.65, 0.3),
-        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.85 })
-      );
-      pack.position.set(0, 0.85, -0.45);
-      pack.castShadow = true;
-      g.add(pack);
-
-      const head = new THREE.Mesh(
-        new THREE.SphereGeometry(0.4, 14, 14),
-        new THREE.MeshStandardMaterial({ color: 0xfde68a, roughness: 0.5 })
-      );
-      head.position.y = 1.65;
-      head.castShadow = true;
-      g.add(head);
-
-      const visor = new THREE.Mesh(
-        new THREE.BoxGeometry(0.48, 0.14, 0.25),
-        new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.3 })
-      );
-      visor.position.set(0, 1.7, 0.3);
-      g.add(visor);
-
-      const weaponHolder = new THREE.Group();
-      weaponHolder.add(buildWeaponMesh("club"));
-      g.add(weaponHolder);
-      g.userData.weaponHolder = weaponHolder;
-      return g;
-    }
-
-    function updateSurvivorWeaponMesh(mesh, weaponKey) {
-      const holder = mesh.userData.weaponHolder;
-      if (!holder) return;
-      while (holder.children.length > 0) holder.remove(holder.children[0]);
-      holder.add(buildWeaponMesh(weaponKey));
-    }
-
-    const p1Mesh = createSurvivorMesh(0x38bdf8);
-    scene.add(p1Mesh);
-    const p2Mesh = createSurvivorMesh(0x34d399);
-    p2Mesh.visible = false;
-    scene.add(p2Mesh);
-
-    function createStructureMesh(type, isPreview = false) {
-      const g = new THREE.Group();
-      const opacity = isPreview ? 0.55 : 1.0;
-
-      if (type === "wall") {
-        const wall = new THREE.Mesh(
-          new THREE.BoxGeometry(2.25, 2.05, 0.85),
-          new THREE.MeshStandardMaterial({ color: 0x64748b, roughness: 0.8, transparent: isPreview, opacity })
-        );
-        wall.position.y = 1.02;
-        if (!isPreview) { wall.castShadow = true; wall.receiveShadow = true; }
-        g.add(wall);
-        // Battlement crenellations
-        for (let i = -1; i <= 1; i++) {
-          const cap = new THREE.Mesh(
-            new THREE.BoxGeometry(0.55, 0.32, 0.92),
-            new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.85, transparent: isPreview, opacity })
-          );
-          cap.position.set(i * 0.78, 2.15, 0);
-          g.add(cap);
-        }
-      } else {
-        const def = TOWER_DEFS[type];
-        const base = new THREE.Mesh(
-          new THREE.CylinderGeometry(0.95, 1.18, 0.58, 12),
-          new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.78, transparent: isPreview, opacity })
-        );
-        base.position.y = 0.29;
-        if (!isPreview) { base.castShadow = true; base.receiveShadow = true; }
-        g.add(base);
-
-        const mat = new THREE.MeshStandardMaterial({
-          color: def.color, roughness: 0.32, metalness: 0.28,
-          transparent: isPreview, opacity,
-          emissive: new THREE.Color(def.color), emissiveIntensity: isPreview ? 0.38 : 0.14
-        });
-
-        let top;
-        if (def.shape === "box") top = new THREE.Mesh(new THREE.BoxGeometry(1.15, 1.15, 1.15), mat);
-        else if (def.shape === "cylinder") top = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 1.48, 14), mat);
-        else if (def.shape === "cone") top = new THREE.Mesh(new THREE.ConeGeometry(0.76, 1.68, 14), mat);
-        else if (def.shape === "pyramid") top = new THREE.Mesh(new THREE.ConeGeometry(0.86, 1.52, 4), mat);
-        else if (def.shape === "torus") top = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.24, 12, 24), mat);
-        else if (def.shape === "prism") top = new THREE.Mesh(new THREE.CylinderGeometry(0.68, 0.68, 1.46, 3), mat);
-        else if (def.shape === "sphere") top = new THREE.Mesh(new THREE.SphereGeometry(0.74, 16, 16), mat);
-        else if (def.shape === "octa") top = new THREE.Mesh(new THREE.OctahedronGeometry(0.8), mat);
-        else if (def.shape === "cross") {
-          top = new THREE.Group();
-          const v = new THREE.Mesh(new THREE.BoxGeometry(0.42, 1.48, 0.42), mat);
-          const h = new THREE.Mesh(new THREE.BoxGeometry(1.38, 0.42, 0.42), mat);
-          top.add(v, h);
-        } else {
-          top = new THREE.Group();
-          const s1 = new THREE.Mesh(new THREE.OctahedronGeometry(0.75), mat);
-          const s2 = new THREE.Mesh(new THREE.OctahedronGeometry(0.75), mat);
-          s2.rotation.y = Math.PI / 4;
-          s2.rotation.z = Math.PI / 4;
-          top.add(s1, s2);
-        }
-        top.position.y = 1.48;
-        if (!isPreview) top.traverse(c => { if (c.isMesh) c.castShadow = true; });
-        g.add(top);
-        g.userData.topMesh = top;
-      }
-
-      if (!isPreview) {
-        const halo = new THREE.Mesh(
-          new THREE.TorusGeometry(1.18, 0.065, 8, 24),
-          new THREE.MeshBasicMaterial({ color: 0xfacc15 })
-        );
-        halo.rotation.x = Math.PI / 2;
-        halo.position.y = 2.48;
-        halo.visible = false;
-        g.add(halo);
-        g.userData.halo = halo;
-      }
-      return g;
-    }
-
-    function createMobMesh(archIdx) {
-      const arch = MOB_ARCHETYPES[archIdx];
-      const g = new THREE.Group();
-      const mat = new THREE.MeshStandardMaterial({ color: arch.color, roughness: 0.6 });
-      const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.8 });
-      const ivoryMat = new THREE.MeshStandardMaterial({ color: 0xfef9c3, roughness: 0.4 });
-
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.92, 0.68, 1.32), mat);
+      const bodyMat = new THREE.MeshStandardMaterial({ color: app.outfit, roughness: 0.5 });
+      const body = new THREE.Mesh(new THREE.CylinderGeometry(0.42, 0.52, 1.35, 10), bodyMat);
       body.position.y = 0.72;
       body.castShadow = true;
       g.add(body);
 
-      // 4 Legs
-      const legGeo = new THREE.BoxGeometry(0.2, 0.48, 0.2);
-      [[-0.3, 0.44], [0.3, 0.44], [-0.3, -0.44], [0.3, -0.44]].forEach(([lx, lz]) => {
-        const leg = new THREE.Mesh(legGeo, darkMat);
-        leg.position.set(lx, 0.24, lz);
-        leg.castShadow = true;
-        g.add(leg);
-      });
-
-      const head = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.54, 0.64), mat);
-      head.position.set(0, 0.98, 0.8);
+      const headMat = new THREE.MeshStandardMaterial({ color: app.skin, roughness: 0.5 });
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.38, 12, 10), headMat);
+      head.position.y = 1.65;
       head.castShadow = true;
       g.add(head);
 
-      const snout = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.24, 0.26), darkMat);
-      snout.position.set(0, 0.88, 1.18);
-      g.add(snout);
+      const hatMount = new THREE.Group();
+      hatMount.position.y = 1.92;
+      g.add(hatMount);
 
-      const eyeMat = new THREE.MeshBasicMaterial({ color: 0xfef08a });
-      const eL = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.1, 0.08), eyeMat);
-      eL.position.set(-0.18, 1.06, 1.12);
-      const eR = eL.clone();
-      eR.position.x = 0.18;
-      g.add(eL, eR);
+      const backMount = new THREE.Group();
+      backMount.position.set(0, 0.95, -0.45);
+      g.add(backMount);
 
-      // Species-specific silhouette features
-      if (arch.feature === "ears" || arch.feature === "long_ears") {
-        const h = arch.feature === "long_ears" ? 0.52 : 0.28;
-        const earGeo = new THREE.ConeGeometry(0.11, h, 4);
-        const earL = new THREE.Mesh(earGeo, mat); earL.position.set(-0.2, 1.32 + h * 0.25, 0.78);
-        const earR = new THREE.Mesh(earGeo, mat); earR.position.set(0.2, 1.32 + h * 0.25, 0.78);
-        g.add(earL, earR);
-      } else if (arch.feature === "tusks" || arch.feature === "horns") {
-        const hornGeo = new THREE.ConeGeometry(0.08, 0.42, 6);
-        const hL = new THREE.Mesh(hornGeo, ivoryMat);
-        const hR = new THREE.Mesh(hornGeo, ivoryMat);
-        if (arch.feature === "tusks") {
-          hL.position.set(-0.22, 0.86, 1.24); hL.rotation.x = Math.PI / 3;
-          hR.position.set(0.22, 0.86, 1.24); hR.rotation.x = Math.PI / 3;
-        } else {
-          hL.position.set(-0.34, 1.32, 0.82); hL.rotation.z = 0.55;
-          hR.position.set(0.34, 1.32, 0.82); hR.rotation.z = -0.55;
-        }
-        g.add(hL, hR);
-      } else if (arch.feature === "antlers") {
-        const antL = new THREE.Mesh(new THREE.CylinderGeometry(0.04, 0.05, 0.65, 5), ivoryMat);
-        antL.position.set(-0.26, 1.5, 0.75); antL.rotation.z = 0.4;
-        const antR = antL.clone(); antR.position.x = 0.26; antR.rotation.z = -0.4;
-        g.add(antL, antR);
-      } else if (arch.feature === "tail") {
-        const tail = new THREE.Mesh(new THREE.ConeGeometry(0.2, 0.75, 6), mat);
-        tail.position.set(0, 0.85, -0.92); tail.rotation.x = -Math.PI / 2.6;
-        g.add(tail);
-      }
+      const weaponMount = new THREE.Group();
+      weaponMount.position.set(0.5, 1.05, 0.15);
+      weaponMount.add(buildWeaponMesh("club"));
+      g.add(weaponMount);
 
-      g.scale.setScalar(arch.scale);
-      g.userData.bodyMat = mat;
-      g.userData.baseColor = arch.color;
+      g.userData.bodyMat = bodyMat;
+      g.userData.headMat = headMat;
+      g.userData.hatMount = hatMount;
+      g.userData.backMount = backMount;
+      g.userData.weaponMount = weaponMount;
+      g.userData.weaponKey = "club";
+      g.userData.appSig = "";
+      applySurvivorAppearance(g, app);
       return g;
     }
 
-    // World Objects Mesh Maps
-    const structMeshes = new Map();
-    const mobMeshes = new Map();
-    const treeMeshes = new Map();
-    const chestMeshes = new Map();
-    const gemMeshes = new Map();
-    const dropMeshes = new Map();
+    function applySurvivorAppearance(mesh, app) {
+      if (!mesh || !app) return;
+      const sig = `${app.outfit}_${app.skin}_${app.hat}_${app.back}`;
+      if (mesh.userData.appSig === sig) return;
+      mesh.userData.appSig = sig;
+      mesh.userData.bodyMat.color.setHex(app.outfit);
+      mesh.userData.headMat.color.setHex(app.skin);
 
-    function initWorldProps() {
-      [structMeshes, mobMeshes, treeMeshes, chestMeshes, gemMeshes, dropMeshes].forEach(map => {
-        map.forEach(m => scene.remove(m));
-        map.clear();
-      });
-
-      state.trees = [];
-      let tid = 1;
-      for (let i = 0; i < 60; i++) {
-        const ang = (i / 60) * Math.PI * 2 + (i % 3) * 0.14;
-        const rad = 19.5 + ((i * 17) % 44);
-        const x = Math.cos(ang) * rad;
-        const z = Math.sin(ang) * rad;
-        state.trees.push({ id: tid++, x, z, hp: 45, maxHp: 45, respawnT: 0 });
+      const hm = mesh.userData.hatMount;
+      while (hm.children.length > 0) hm.remove(hm.children[0]);
+      if (app.hat === "explorer") {
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.62, 0.08, 12), new THREE.MeshStandardMaterial({ color: 0x92400e, roughness: 0.7 }));
+        const top = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.38, 0.34, 10), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.7 }));
+        top.position.y = 0.18;
+        hm.add(brim, top);
+      } else if (app.hat === "crown") {
+        const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.36, 0.32, 0.28, 6), new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.65, roughness: 0.25 }));
+        crown.position.y = 0.14;
+        hm.add(crown);
+      } else if (app.hat === "wizard") {
+        const brim = new THREE.Mesh(new THREE.CylinderGeometry(0.6, 0.6, 0.06, 12), new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.6 }));
+        const cone = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.9, 10), new THREE.MeshStandardMaterial({ color: 0x6d28d9, roughness: 0.5 }));
+        cone.position.y = 0.45;
+        hm.add(brim, cone);
+      } else if (app.hat === "viking") {
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.55, roughness: 0.35 }));
+        const hornMat = new THREE.MeshStandardMaterial({ color: 0xfef3c7, roughness: 0.4 });
+        [-0.36, 0.36].forEach(hx => {
+          const horn = new THREE.Mesh(new THREE.ConeGeometry(0.08, 0.42, 6), hornMat);
+          horn.position.set(hx, 0.22, 0);
+          horn.rotation.z = hx > 0 ? -0.65 : 0.65;
+          hm.add(horn);
+        });
+        hm.add(dome);
+      } else if (app.hat === "cap") {
+        const dome = new THREE.Mesh(new THREE.SphereGeometry(0.4, 10, 8, 0, Math.PI * 2, 0, Math.PI / 2), new THREE.MeshStandardMaterial({ color: app.outfit, roughness: 0.5 }));
+        const visor = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.06, 0.35), new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.6 }));
+        visor.position.set(0, 0.02, 0.32);
+        hm.add(dome, visor);
       }
 
-      state.chests = [
-        { id: 1, x: 26,  z: -24, opened: false },
-        { id: 2, x: -28, z: -26, opened: false },
-        { id: 3, x: 30,  z: 28,  opened: false },
-        { id: 4, x: -26, z: 30,  opened: false },
-        { id: 5, x: 45,  z: -14, opened: false },
-        { id: 6, x: -44, z: 16,  opened: false }
-      ];
+      const bm = mesh.userData.backMount;
+      while (bm.children.length > 0) bm.remove(bm.children[0]);
+      if (app.back === "pack") {
+        const pack = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.72, 0.34), new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.8 }));
+        bm.add(pack);
+      } else if (app.back === "cape") {
+        const cape = new THREE.Mesh(new THREE.BoxGeometry(0.68, 1.05, 0.08), new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 }));
+        cape.position.set(0, -0.15, -0.05);
+        cape.rotation.x = 0.16;
+        bm.add(cape);
+      }
+    }
 
-      state.gems = BIOME_GEMS.map(g => ({ ...g, collected: false }));
+    const playerMesh = createSurvivorMesh(state.player.appearance);
+    scene.add(playerMesh);
+
+    const p2Mesh = createSurvivorMesh(state.p2.appearance);
+    p2Mesh.visible = false;
+    scene.add(p2Mesh);
+// ... existing code ...
+    function createTowerGeometryMesh(type, isGhost = false) {
+      const g = new THREE.Group();
+      const def = TOWER_DEFS[type];
+      const baseMat = isGhost
+// ... existing code ...
+    function initWorldProps() {
+      state.trees = [];
+      state.chests = [];
+      for (let i = 0; i < 64; i++) {
+        const ang = (i / 64) * Math.PI * 2 + (Math.random() * 0.12);
+        const dist = 20 + Math.random() * 58;
+        const x = Math.cos(ang) * dist;
+        const z = Math.sin(ang) * dist;
+        if (BIOME_GEMS.some(g => Math.hypot(g.x - x, g.z - z) < 7)) continue;
+        state.trees.push({ id: "tr_" + i, x, z, hp: 50, maxHp: 50, respawnT: 0 });
+      }
+
+      for (let i = 0; i < 12; i++) {
+        const ang = (i / 12) * Math.PI * 2 + 0.2;
+        const dist = 30 + Math.random() * 34;
+        state.chests.push({
+          id: "ch_" + i,
+          x: Math.cos(ang) * dist,
+          z: Math.sin(ang) * dist,
+          opened: false
+        });
+      }
       syncStaticWorldMeshes();
     }
 
     function syncStaticWorldMeshes() {
-      // Biome-specific Trees & Cacti
+      // Trees / Cacti / Spires tailored to all 12 Biomes
       state.trees.forEach(t => {
         let m = treeMeshes.get(t.id);
         if (!m) {
           m = new THREE.Group();
-          const biome = getBiomeName(t.x, t.z);
-          if (biome === "Sunlit Desert") {
-            const cactusMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.8 });
-            const main = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.36, 3.1, 8), cactusMat);
-            main.position.y = 1.55; main.castShadow = true;
-            const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.2, 1.2, 7), cactusMat);
-            arm.position.set(0.45, 1.9, 0); arm.rotation.z = -0.4;
-            m.add(main, arm);
+          const b = BIOMES[getBiomeIndex(t.x, t.z)];
+          if (b.style === "cactus") {
+            const cactus = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.32, 0.38, 2.8, 7),
+              new THREE.MeshStandardMaterial({ color: b.treeColor, roughness: 0.85 })
+            );
+            cactus.position.y = 1.4;
+            cactus.castShadow = true;
+            m.add(cactus);
+          } else if (b.style === "spire") {
+            const spire = new THREE.Mesh(
+              new THREE.ConeGeometry(0.95, 3.8, 5),
+              new THREE.MeshStandardMaterial({ color: b.treeColor, roughness: 0.55 })
+            );
+            spire.position.y = 1.9;
+            spire.castShadow = true;
+            m.add(spire);
+          } else if (b.style === "round") {
+            const trunk = new THREE.Mesh(
+              new THREE.CylinderGeometry(0.26, 0.38, 2.1, 7),
+              new THREE.MeshStandardMaterial({ color: b.trunkColor, roughness: 0.9 })
+            );
+            trunk.position.y = 1.05;
+            trunk.castShadow = true;
+            const canopy = new THREE.Mesh(
+              new THREE.DodecahedronGeometry(1.45, 0),
+              new THREE.MeshStandardMaterial({ color: b.treeColor, roughness: 0.8 })
+            );
+            canopy.position.y = 2.9;
+            canopy.castShadow = true;
+            m.add(trunk, canopy);
           } else {
             const trunk = new THREE.Mesh(
-              new THREE.CylinderGeometry(0.26, 0.42, 2.2, 8),
-              new THREE.MeshStandardMaterial({ color: biome === "Volcanic Caldera" ? 0x292524 : 0x78350f, roughness: 0.9 })
+              new THREE.CylinderGeometry(0.28, 0.42, 2.2, 7),
+              new THREE.MeshStandardMaterial({ color: b.trunkColor, roughness: 0.9 })
             );
-            trunk.position.y = 1.1; trunk.castShadow = true;
-            const foliageColor = biome === "Emerald Forest" ? 0x16a34a : (biome === "Frost Tundra" ? 0xbae6fd : 0x991b1b);
-            const leaves1 = new THREE.Mesh(
-              new THREE.ConeGeometry(1.55, 2.6, 8),
-              new THREE.MeshStandardMaterial({ color: foliageColor, roughness: 0.85 })
+            trunk.position.y = 1.1;
+            trunk.castShadow = true;
+            const leaves = new THREE.Mesh(
+              new THREE.ConeGeometry(1.45, 3.2, 7),
+              new THREE.MeshStandardMaterial({ color: b.treeColor, roughness: 0.8 })
             );
-            leaves1.position.y = 2.8; leaves1.castShadow = true;
-            const leaves2 = new THREE.Mesh(
-              new THREE.ConeGeometry(1.1, 2.1, 8),
-              new THREE.MeshStandardMaterial({ color: foliageColor, roughness: 0.85 })
-            );
-            leaves2.position.y = 4.1; leaves2.castShadow = true;
-            m.add(trunk, leaves1, leaves2);
+            leaves.position.y = 3.2;
+            leaves.castShadow = true;
+            m.add(trunk, leaves);
           }
           m.position.set(t.x, 0, t.z);
           scene.add(m);
@@ -1089,783 +452,121 @@
         }
         m.visible = t.hp > 0;
       });
-
-      // Treasure Chests
-      state.chests.forEach(c => {
-        let m = chestMeshes.get(c.id);
-        if (!m) {
-          m = new THREE.Group();
-          const box = new THREE.Mesh(
-            new THREE.BoxGeometry(1.35, 0.92, 0.96),
-            new THREE.MeshStandardMaterial({ color: 0xb45309, roughness: 0.55 })
-          );
-          box.position.y = 0.46; box.castShadow = true;
-          const trim = new THREE.Mesh(
-            new THREE.BoxGeometry(1.4, 0.2, 1.02),
-            new THREE.MeshStandardMaterial({ color: 0xfacc15, metalness: 0.65, roughness: 0.28 })
-          );
-          trim.position.y = 0.64;
-          const glow = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.15, 0.45, 5.5, 8, 1, true),
-            new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.14, side: THREE.DoubleSide })
-          );
-          glow.position.y = 2.75;
-          m.add(box, trim, glow);
-          m.position.set(c.x, 0, c.z);
-          scene.add(m);
-          chestMeshes.set(c.id, m);
-        }
-        m.visible = !c.opened;
-      });
-
-      // 4 Biome Gem Shrines with Tall Guiding Sky-Beams
-      state.gems.forEach(g => {
-        let m = gemMeshes.get(g.id);
-        if (!m) {
-          m = new THREE.Group();
-          const ped = new THREE.Mesh(
-            new THREE.CylinderGeometry(1.45, 1.85, 0.85, 8),
-            new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.7 })
-          );
-          ped.position.y = 0.42; ped.castShadow = true;
-          const gem = new THREE.Mesh(
-            new THREE.OctahedronGeometry(0.98),
-            new THREE.MeshStandardMaterial({ color: g.color, emissive: new THREE.Color(g.color), emissiveIntensity: 0.75, roughness: 0.18 })
-          );
-          gem.position.y = 2.15;
-          const beam = new THREE.Mesh(
-            new THREE.CylinderGeometry(0.32, 0.75, 22, 12, 1, true),
-            new THREE.MeshBasicMaterial({ color: g.color, transparent: true, opacity: 0.18, side: THREE.DoubleSide })
-          );
-          beam.position.y = 11.5;
-          m.add(ped, gem, beam);
-          m.userData.gem = gem;
-          m.userData.beam = beam;
-          m.position.set(g.x, 0, g.z);
-          scene.add(m);
-          gemMeshes.set(g.id, m);
-        }
-        m.userData.gem.visible = !g.collected;
-        m.userData.beam.visible = !g.collected;
-      });
-    }
-
-    // =========================================================================
-    // 7. REAL-TIME 3D PLACEMENT PREVIEW HOLOGRAM
-    // =========================================================================
-    const previewGroup = new THREE.Group();
-    previewGroup.visible = false;
-    scene.add(previewGroup);
-    let previewRangeRing = null;
-    let previewGhost = null;
-
-    function enterBuildMode(type) {
+// ... existing code ...
+    function setBuildMode(type) {
+      cancelBuildMode();
       closeInspector();
       state.buildMode = type;
-      while (previewGroup.children.length > 0) previewGroup.remove(previewGroup.children[0]);
-      previewGhost = createStructureMesh(type, true);
-      previewGroup.add(previewGhost);
 
-      const range = type === "wall" ? 1.8 : TOWER_DEFS[type].range;
-      previewRangeRing = new THREE.Mesh(
-        new THREE.RingGeometry(Math.max(0.5, range - 0.18), range, 48),
-        new THREE.MeshBasicMaterial({ color: 0x22c55e, side: THREE.DoubleSide, transparent: true, opacity: 0.45 })
+      ghostGroup = createTowerGeometryMesh(type, true);
+      scene.add(ghostGroup);
+
+      const range = getTowerStats(type, 1).range;
+      ghostRangeRing = new THREE.Mesh(
+        new THREE.RingGeometry(range - 0.16, range, 48),
+        new THREE.MeshBasicMaterial({ color: 0x34d399, side: THREE.DoubleSide, transparent: true, opacity: 0.42 })
       );
-      previewRangeRing.rotation.x = -Math.PI / 2;
-      previewRangeRing.position.y = 0.14;
-      previewGroup.add(previewRangeRing);
-      previewGroup.visible = true;
+      ghostRangeRing.rotation.x = -Math.PI / 2;
+      ghostRangeRing.position.y = 0.1;
+      scene.add(ghostRangeRing);
 
       document.getElementById("build-mode-banner").classList.remove("hidden");
-      document.getElementById("build-mode-text").textContent = `Placing: ${type === "wall" ? "High-HP Wall" : TOWER_DEFS[type].name}`;
-      highlightActiveDockButton();
+      document.getElementById("build-mode-text").textContent = "Placing: " + TOWER_DEFS[type].name;
+      updateBuildDockHighlight();
     }
-
-    function cancelBuildMode() {
-      state.buildMode = null;
-      previewGroup.visible = false;
-      document.getElementById("build-mode-banner").classList.add("hidden");
-      highlightActiveDockButton();
-    }
-
-    function highlightActiveDockButton() {
-      document.querySelectorAll("[data-dock-key]").forEach(btn => {
-        btn.classList.toggle("dock-active", btn.dataset.dockKey === state.buildMode);
-      });
-    }
-
+// ... existing code ...
     function getPlacementValidity(x, z, type) {
       const distFire = Math.hypot(x, z);
       if (distFire < 4.5 || distFire > WORLD_RADIUS - 4) return false;
       for (const s of state.structures) {
         if (Math.hypot(s.x - x, s.z - z) < 1.85) return false;
       }
-      const cost = type === "wall" ? { wood: 6, meat: 0, gold: 0 } : TOWER_DEFS[type];
-      return canAfford(cost);
+      return canAfford(TOWER_DEFS[type]);
     }
-
-    function placeStructure(x, z, type) {
+// ... existing code ...
+    function tryPlaceStructure(x, z, type) {
       if (!getPlacementValidity(x, z, type)) {
         showToast("Cannot place here (blocked or insufficient resources).", "border-rose-500/70 text-rose-200");
         return;
       }
-      const cost = type === "wall" ? { wood: 6, meat: 0, gold: 0 } : TOWER_DEFS[type];
-      spend(cost);
-      const hp = type === "wall" ? getWallStats(1).hp : getTowerStats(type, 1).hp;
-      const st = {
-        id: "st_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
-        type, x, z, hp, maxHp: hp, level: 1, cooldown: 0
-      };
-      state.structures.push(st);
+      spend(TOWER_DEFS[type]);
+      const hp = getTowerStats(type, 1).hp;
+      state.structures.push({
+        id: "st_" + Date.now() + "_" + Math.floor(Math.random() * 999),
+        type, x, z, level: 1, hp, maxHp: hp, cooldown: 0
+      });
       SoundFX.build();
-      spawnParticles(x, 1.2, z, type === "wall" ? 0x94a3b8 : TOWER_DEFS[type].color, 10);
+      spawnParticles(x, 1.0, z, 0x34d399, 10);
       pushSharedState(true);
       updateHUD();
     }
-
-    // =========================================================================
-    // 8. INPUT HANDLING (WASD, SPACE ATTACK/PICKUP, MOUSE RAYCAST, CAMERA)
-    // =========================================================================
-    const keys = {};
-    let cameraYaw = 0;
-    let cameraDist = 25;
-    let isRightDragging = false;
-    let lastMouseX = 0;
-    const raycaster = new THREE.Raycaster();
-    const mouseNDC = new THREE.Vector2();
-    const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
-    const hoverWorldPos = new THREE.Vector3();
-
-    window.addEventListener("keydown", e => {
-      const tag = document.activeElement?.tagName;
-      if (tag === "INPUT" || tag === "TEXTAREA") return;
+// ... existing code ...
       if (e.code === "Space") {
         e.preventDefault();
-        keys["Space"] = true;
+        keys.Space = true;
         if (state.started && !state.ended) {
-          pickupNearbyLoot();
           performAttack(false);
         }
         return;
       }
       keys[e.code] = true;
-      if (e.code === "Escape") { cancelBuildMode(); closeInspector(); document.getElementById("arsenal-modal").classList.add("hidden"); }
-      if (e.code === "KeyB" && state.started) toggleArsenal();
-      if (e.code === "KeyF" && state.started) eatMeat();
-      if (e.code === "KeyE" && state.started) inspectNearest();
-    });
-
-    window.addEventListener("keyup", e => { keys[e.code] = false; });
-
-    renderer.domElement.addEventListener("contextmenu", e => e.preventDefault());
-
-    renderer.domElement.addEventListener("mousedown", e => {
       if (!state.started || state.ended) return;
-      if (e.button === 2) {
-        if (state.buildMode) { cancelBuildMode(); return; }
-        isRightDragging = true;
-        lastMouseX = e.clientX;
-        return;
-      }
-      if (e.button === 0) {
-        updateHoverWorld(e.clientX, e.clientY);
-        if (state.buildMode) {
-          placeStructure(hoverWorldPos.x, hoverWorldPos.z, state.buildMode);
-          return;
-        }
-        if (Math.hypot(hoverWorldPos.x, hoverWorldPos.z) < 2.6) {
-          openInspector({ kind: "campfire" });
-          return;
-        }
-        const clickedStruct = state.structures.find(s => Math.hypot(s.x - hoverWorldPos.x, s.z - hoverWorldPos.z) < 2.0);
-        if (clickedStruct) {
-          if (e.shiftKey) toggleStructureInGroupSelection(clickedStruct.id);
-          else openInspector({ kind: "structure", id: clickedStruct.id });
-          return;
-        }
-        performAttack(true);
+
+      if (e.code === "Escape") {
+        cancelBuildMode();
+        closeInspector();
+        document.getElementById("arsenal-modal").classList.add("hidden");
+      } else if (e.code === "KeyB") {
+        toggleArsenalModal();
+      } else if (e.code === "KeyF") {
+        eatMeat();
+      } else if (e.code === "KeyE") {
+        performPickup();
       }
     });
-
-    window.addEventListener("mousemove", e => {
-      if (isRightDragging) {
-        cameraYaw -= (e.clientX - lastMouseX) * 0.008;
-        lastMouseX = e.clientX;
-      }
-      updateHoverWorld(e.clientX, e.clientY);
-    });
-
-    window.addEventListener("mouseup", () => { isRightDragging = false; });
-
-    renderer.domElement.addEventListener("wheel", e => {
-      cameraDist = Math.max(14, Math.min(44, cameraDist + e.deltaY * 0.015));
-    }, { passive: true });
-
-    function updateHoverWorld(clientX, clientY) {
-      mouseNDC.x = (clientX / window.innerWidth) * 2 - 1;
-      mouseNDC.y = -(clientY / window.innerHeight) * 2 + 1;
-      raycaster.setFromCamera(mouseNDC, camera);
-      raycaster.ray.intersectPlane(groundPlane, hoverWorldPos);
-    }
-
-    function inspectNearest() {
-      const p = state.player;
-      if (Math.hypot(p.x, p.z) < 5.0) { openInspector({ kind: "campfire" }); return; }
-      let best = null, bestD = 5.5;
-      state.structures.forEach(s => {
-        const d = Math.hypot(s.x - p.x, s.z - p.z);
-        if (d < bestD) { bestD = d; best = s; }
-      });
-      if (best) openInspector({ kind: "structure", id: best.id });
-    }
-
-    // =========================================================================
-    // 9. COMBAT, FLOATING DAMAGE NUMBERS, CHOPPING & SPACE PICKUP
-    // =========================================================================
-    function spawnParticles(x, y, z, color, count = 8) {
-      for (let i = 0; i < count; i++) {
-        const m = new THREE.Mesh(
-          new THREE.BoxGeometry(0.18, 0.18, 0.18),
-          new THREE.MeshBasicMaterial({ color })
-        );
-        m.position.set(x, y, z);
-        scene.add(m);
-        state.particles.push({
-          mesh: m,
-          vx: (Math.random() - 0.5) * 7,
-          vy: 2 + Math.random() * 5,
-          vz: (Math.random() - 0.5) * 7,
-          life: 0.42 + Math.random() * 0.24
-        });
-      }
-    }
-
-    function spawnBeam(x1, y1, z1, x2, y2, z2, color) {
-      const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(x1, y1, z1),
-        new THREE.Vector3(x2, y2, z2)
-      ]);
-      const line = new THREE.Line(geo, new THREE.LineBasicMaterial({ color }));
-      scene.add(line);
-      state.beams.push({ line, life: 0.18 });
-    }
-
-    function spawnDamagePopup(x, y, z, dmg, isCrit = false) {
-      if (state.dmgPopups.length > 26) state.dmgPopups.shift();
-      state.dmgPopups.push({ x, y, z, text: (isCrit ? "CRIT " : "") + Math.round(dmg), isCrit, life: 0.72, maxLife: 0.72 });
-    }
-
-    function spawnDrop(kind, amount, x, z) {
-      state.drops.push({
-        id: "dr_" + Date.now() + "_" + Math.floor(Math.random() * 9999),
-        kind, amount,
-        x: x + (Math.random() - 0.5) * 1.4,
-        z: z + (Math.random() - 0.5) * 1.4,
-        age: 0
-      });
-    }
-
-    function pickupNearbyLoot() {
-      const p = state.player;
-      let picked = false;
-
-      for (let i = state.drops.length - 1; i >= 0; i--) {
-        const d = state.drops[i];
-        if (Math.hypot(d.x - p.x, d.z - p.z) <= 5.2) {
-          if (d.kind === "wood") p.wood += d.amount;
-          else if (d.kind === "meat") p.meat += d.amount;
-          spawnParticles(d.x, 0.8, d.z, d.kind === "wood" ? 0xf59e0b : 0xf43f5e, 6);
-          state.drops.splice(i, 1);
-          picked = true;
-        }
-      }
-
-      state.chests.forEach(c => {
-        if (!c.opened && Math.hypot(c.x - p.x, c.z - p.z) <= 4.5) {
-          c.opened = true;
-          p.wood += 22; p.meat += 10; p.gold += 30;
-          spawnParticles(c.x, 1.2, c.z, 0xfacc15, 16);
-          showToast("Treasure Chest opened! +22W, +10M, +30G", "border-yellow-400 text-yellow-200");
-          speakTTS("Treasure chest discovered!");
-          picked = true;
-        }
-      });
-
-      state.gems.forEach(g => {
-        if (!g.collected && Math.hypot(g.x - p.x, g.z - p.z) <= 4.8) {
-          g.collected = true;
-          SoundFX.gem();
-          spawnParticles(g.x, 2.0, g.z, g.color, 24);
-          showToast(`Collected ${g.name}!`, "border-emerald-400 text-emerald-200");
-          speakTTS(`${g.name} collected!`);
-          picked = true;
-          if (state.gems.every(x => x.collected)) triggerEndGame(true);
-        }
-      });
-
-      if (picked) {
-        SoundFX.pickup();
-        syncStaticWorldMeshes();
-        pushSharedState(true);
-        updateHUD();
-      }
-    }
-
-    function damageMob(mob, dmg, opts = {}) {
-      mob.hp -= dmg;
-      mob.hitFlash = 0.12;
-      spawnDamagePopup(mob.x, 1.8, mob.z, dmg, !!opts.crit);
-      if (opts.poison) mob.poisonT = Math.max(mob.poisonT || 0, opts.poison);
-      if (opts.slow) mob.slowT = Math.max(mob.slowT || 0, opts.slow);
-      if (opts.stun) mob.stunT = Math.max(mob.stunT || 0, opts.stun);
-      if (opts.execute && mob.hp > 0 && mob.hp < mob.maxHp * 0.22) mob.hp = 0;
-
-      if (mob.hp <= 0) {
-        const arch = MOB_ARCHETYPES[mob.archIdx];
-        state.kills++;
-        state.player.gold += arch.gold;
-        spawnDrop("meat", 2 + Math.floor(arch.scale), mob.x, mob.z);
-        spawnParticles(mob.x, 1.0, mob.z, arch.color, 10);
-      }
-    }
-
-    function performAttack(aimAtMouse) {
-      const p = state.player;
-      if (p.attackCd > 0) return;
-      const wKey = p.weapon;
-      const wDef = WEAPON_DEFS[wKey];
-      const wLv = p.weaponsOwned[wKey] || 1;
-      const stats = getWeaponStats(wKey, wLv);
-      p.attackCd = stats.cd;
-
-      let dirX = Math.sin(p.rotY), dirZ = Math.cos(p.rotY);
-      if (aimAtMouse) {
-        const dx = hoverWorldPos.x - p.x, dz = hoverWorldPos.z - p.z;
-        const len = Math.hypot(dx, dz) || 1;
-        dirX = dx / len; dirZ = dz / len;
-        p.rotY = Math.atan2(dirX, dirZ);
-      } else {
-        let bestTarget = null, bestD = stats.range + 4;
-        state.mobs.forEach(m => {
-          const d = Math.hypot(m.x - p.x, m.z - p.z);
-          if (d < bestD) { bestD = d; bestTarget = m; }
-        });
-        if (!bestTarget) {
-          state.trees.forEach(t => {
-            if (t.hp <= 0) return;
-            const d = Math.hypot(t.x - p.x, t.z - p.z);
-            if (d < 6.5 && d < bestD) { bestD = d; bestTarget = t; }
-          });
-        }
-        if (bestTarget) {
-          const dx = bestTarget.x - p.x, dz = bestTarget.z - p.z;
-          const len = Math.hypot(dx, dz) || 1;
-          dirX = dx / len; dirZ = dz / len;
-          p.rotY = Math.atan2(dirX, dirZ);
-        }
-      }
-
-      // Swing Animation
-      if (p1Mesh.userData.weaponHolder) {
-        p1Mesh.userData.weaponHolder.rotation.x = -0.85;
-        setTimeout(() => { p1Mesh.userData.weaponHolder.rotation.x = 0; }, 110);
-      }
-
-      // Chop nearby trees
-      let chopped = false;
-      state.trees.forEach(t => {
-        if (t.hp <= 0) return;
-        if (Math.hypot(t.x - p.x, t.z - p.z) <= 5.0) {
-          t.hp -= (wKey === "axe" ? 28 : 16);
-          chopped = true;
-          spawnParticles(t.x, 1.5, t.z, 0xb45309, 5);
-          if (t.hp <= 0) {
-            t.respawnT = 26;
-            spawnDrop("wood", 7, t.x, t.z);
-            syncStaticWorldMeshes();
-          }
-        }
-      });
-      if (chopped) SoundFX.chop();
-
-      if (wDef.mode === "melee" || wDef.mode === "katana") {
-        if (wDef.mode === "katana") SoundFX.katana();
-        else SoundFX.swing();
-        state.mobs.forEach(m => {
-          if (Math.hypot(m.x - p.x, m.z - p.z) <= stats.range) {
-            const isCrit = wDef.mode === "katana" && Math.random() < 0.35;
-            damageMob(m, stats.dmg * (isCrit ? 2.0 : 1.0), { crit: isCrit });
-            if (isCrit) spawnParticles(m.x, 1.4, m.z, 0xf43f5e, 8);
-          }
-        });
-      } else if (wDef.mode === "laser") {
-        SoundFX.laser();
-        const endX = p.x + dirX * stats.range;
-        const endZ = p.z + dirZ * stats.range;
-        spawnBeam(p.x, 1.25, p.z, endX, 1.25, endZ, wDef.color);
-        state.mobs.forEach(m => {
-          const t = Math.max(0, Math.min(1, ((m.x - p.x) * dirX + (m.z - p.z) * dirZ) / stats.range));
-          const px = p.x + dirX * stats.range * t;
-          const pz = p.z + dirZ * stats.range * t;
-          if (Math.hypot(m.x - px, m.z - pz) <= 1.65) {
-            damageMob(m, stats.dmg);
-            spawnParticles(m.x, 1.2, m.z, wDef.color, 6);
-          }
-        });
-      } else if (wDef.mode === "shotgun") {
-        SoundFX.shotgun();
-        const baseAng = Math.atan2(dirX, dirZ);
-        for (let i = -2; i <= 2; i++) {
-          const ang = baseAng + i * 0.13;
-          spawnProjectile(p.x, p.z, Math.sin(ang), Math.cos(ang), 28, stats.dmg, wDef.color, { life: 0.45 });
-        }
-      } else {
-        SoundFX.shot();
-        spawnProjectile(p.x, p.z, dirX, dirZ, 28, stats.dmg, wDef.color, {
-          life: stats.range / 28,
-          poison: wDef.mode === "poison" ? 4.5 : 0,
-          slow: wDef.mode === "chill" ? 3.5 : 0
-        });
-      }
-
-      state.mobs = state.mobs.filter(m => m.hp > 0);
-    }
-
-    function spawnProjectile(x, z, dx, dz, speed, dmg, color, opts = {}) {
-      const m = new THREE.Mesh(
-        new THREE.SphereGeometry(opts.radius || 0.24, 8, 8),
-        new THREE.MeshBasicMaterial({ color })
-      );
-      m.position.set(x, 1.3, z);
-      scene.add(m);
-      state.projectiles.push({
-        mesh: m, x, z, dx, dz, speed, dmg, color,
-        life: opts.life || 1.2,
-        splash: opts.splash || 0,
-        pierce: opts.pierce || 0,
-        poison: opts.poison || 0,
-        slow: opts.slow || 0,
-        stun: opts.stun || 0,
-        crit: !!opts.crit,
-        hitIds: new Set()
-      });
-    }
-
-    function eatMeat() {
-      const p = state.player;
-      if (p.meat < 2) { showToast("Need 2 Meat to heal."); return; }
-      if (p.hp >= p.maxHp) { showToast("HP is already full."); return; }
-      p.meat -= 2;
-      p.hp = Math.min(p.maxHp, p.hp + 45);
-      SoundFX.pickup();
-      spawnParticles(p.x, 1.2, p.z, 0x34d399, 10);
-      updateHUD();
-    }
-
-    // =========================================================================
-    // 10. WAVE SPAWNER & 10 TINKERCAD TD TOWERS AI + GROUP SYNERGY
-    // =========================================================================
-    function spawnWave() {
-      const count = 4 + state.wave * 2;
-      SoundFX.wave();
-      showToast(`Wave ${state.wave} incoming! (${count} animals)`, "border-rose-500/80 text-rose-200");
-      speakTTS(`Wave ${state.wave} approaching!`);
-
-      for (let i = 0; i < count; i++) {
-        const ang = Math.random() * Math.PI * 2;
-        const rad = 46 + Math.random() * 14;
-        const maxArch = Math.min(MOB_ARCHETYPES.length, 2 + state.wave);
-        const archIdx = Math.floor(Math.random() * maxArch);
-        const arch = MOB_ARCHETYPES[archIdx];
-        const maxHp = Math.round(arch.hp * (1 + (state.wave - 1) * 0.24));
-        state.mobs.push({
-          id: "mb_" + Date.now() + "_" + i + "_" + Math.floor(Math.random() * 999),
-          archIdx,
-          x: Math.cos(ang) * rad,
-          z: Math.sin(ang) * rad,
-          hp: maxHp, maxHp,
-          poisonT: 0, slowT: 0, stunT: 0, atkCd: 0, hitFlash: 0
-        });
-      }
-      state.wave++;
-      state.waveTimer = 24;
-      pushSharedState(true);
-    }
-
+// ... existing code ...
     function updateTowers(dt) {
       const octas = state.structures.filter(s => s.type === "blue_octa");
 
       state.structures.forEach(st => {
-        if (st.type === "wall") return;
         st.cooldown = Math.max(0, (st.cooldown || 0) - dt);
         const stats = getTowerStats(st.type, st.level);
-
-        let dmgBuff = 1.0, rateBuff = 1.0;
-        if (st.type !== "blue_octa") {
-          for (const oc of octas) {
-            const ocStats = getTowerStats("blue_octa", oc.level);
-            if (Math.hypot(oc.x - st.x, oc.z - st.z) <= ocStats.range) {
-              dmgBuff = Math.max(dmgBuff, 1.25 + oc.level * 0.06);
-              rateBuff = Math.min(rateBuff, Math.max(0.55, 0.85 - oc.level * 0.04));
-            }
-          }
-        }
-
-        // +10% Group Synergy when clustered with 2+ nearby towers
+// ... existing code ...
+        // Group Synergy Bonus (+10% damage & fire rate when clustered with 2+ nearby towers)
         let nearbyAllies = 0;
         for (const other of state.structures) {
-          if (other.id !== st.id && other.type !== "wall" && Math.hypot(other.x - st.x, other.z - st.z) <= 8.5) {
+          if (other.id !== st.id && Math.hypot(other.x - st.x, other.z - st.z) <= 8.5) {
             nearbyAllies++;
             if (nearbyAllies >= 2) break;
           }
         }
-        if (nearbyAllies >= 2) { dmgBuff *= 1.1; rateBuff *= 0.9; }
-
-        if (st.cooldown > 0) return;
-
-        if (st.type === "white_cross") {
-          let healed = false;
-          state.structures.forEach(other => {
-            if (other.hp < other.maxHp && Math.hypot(other.x - st.x, other.z - st.z) <= stats.range) {
-              other.hp = Math.min(other.maxHp, other.hp + stats.dmg);
-              healed = true;
-            }
-          });
-          if (Math.hypot(state.player.x - st.x, state.player.z - st.z) <= stats.range && state.player.hp < state.player.maxHp) {
-            state.player.hp = Math.min(state.player.maxHp, state.player.hp + stats.dmg * 0.6);
-            healed = true;
-          }
-          if (healed) {
-            spawnParticles(st.x, 1.8, st.z, 0xf8fafc, 5);
-            st.cooldown = stats.rate * rateBuff;
-          }
-          return;
-        }
-
-        if (st.type === "blue_octa") return;
-
-        let target = null, bestD = stats.range;
-        for (const m of state.mobs) {
-          const d = Math.hypot(m.x - st.x, m.z - st.z);
-          if (d < bestD) { bestD = d; target = m; }
-        }
-        if (!target) return;
-
-        const finalDmg = Math.round(stats.dmg * dmgBuff);
-        const def = TOWER_DEFS[st.type];
-        st.cooldown = stats.rate * rateBuff;
-
-        if (st.type === "pink_prism") {
-          let cur = target;
-          const hit = new Set([cur.id]);
-          let lx = st.x, lz = st.z;
-          for (let bounce = 0; bounce < 8 && cur; bounce++) {
-            spawnBeam(lx, 1.7, lz, cur.x, 1.0, cur.z, def.color);
-            damageMob(cur, finalDmg * Math.pow(0.92, bounce));
-            lx = cur.x; lz = cur.z;
-            let next = null, nd = 9.5;
-            for (const m of state.mobs) {
-              if (!hit.has(m.id) && m.hp > 0) {
-                const d = Math.hypot(m.x - lx, m.z - lz);
-                if (d < nd) { nd = d; next = m; }
-              }
-            }
-            if (next) hit.add(next.id);
-            cur = next;
-          }
-        } else if (st.type === "purple_sphere") {
-          spawnBeam(st.x, 1.8, st.z, target.x, 1.1, target.z, def.color);
-          damageMob(target, finalDmg, { execute: true });
-          spawnParticles(target.x, 1.2, target.z, def.color, 7);
-        } else {
-          const dx = target.x - st.x, dz = target.z - st.z;
-          const len = Math.hypot(dx, dz) || 1;
-          const isCrit = st.type === "red_box" && Math.random() < 0.30;
-          spawnProjectile(st.x, st.z, dx / len, dz / len, 26, isCrit ? finalDmg * 1.8 : finalDmg, def.color, {
-            pierce: st.type === "red_box" ? 2 : 0,
-            splash: st.type === "orange_cyl" ? 4.2 : 0,
-            poison: st.type === "green_cone" ? 4.5 : 0,
-            stun: st.type === "yellow_pyramid" ? 1.1 : 0,
-            slow: st.type === "cyan_torus" ? 3.5 : 0,
-            crit: isCrit,
-            radius: st.type === "lime_star" ? 0.16 : 0.25
-          });
-        }
-      });
-
-      state.mobs = state.mobs.filter(m => m.hp > 0);
-    }
-
+// ... existing code ...
     // =========================================================================
-    // 11. INSPECTOR PANEL, 7-LEVEL UPGRADES & TOWER GROUPING UI
+    // 11. BUILD DOCK, INSPECTOR, TOWER GROUPING & ARSENAL UI
     // =========================================================================
-    function openInspector(target) {
-      cancelBuildMode();
-      state.selectedTarget = target;
-      renderInspector();
-      rebuildSelectionVisuals();
-      document.getElementById("inspector-panel").classList.remove("hidden");
-    }
-
-    function closeInspector() {
-      state.selectedTarget = null;
-      rebuildSelectionVisuals();
-      document.getElementById("inspector-panel").classList.add("hidden");
-    }
-
-    function getSelectedStructureIds() {
-      const t = state.selectedTarget;
-      if (!t) return [];
-      if (t.kind === "structure") return [t.id];
-      if (t.kind === "group") return t.ids.filter(id => state.structures.some(s => s.id === id));
-      return [];
-    }
-
-    function toggleStructureInGroupSelection(structId) {
-      const currentIds = getSelectedStructureIds();
-      const idx = currentIds.indexOf(structId);
-      if (idx >= 0) currentIds.splice(idx, 1);
-      else currentIds.push(structId);
-
-      if (currentIds.length === 0) closeInspector();
-      else if (currentIds.length === 1) openInspector({ kind: "structure", id: currentIds[0] });
-      else openInspector({ kind: "group", ids: currentIds });
-    }
-
-    function rebuildSelectionVisuals() {
-      while (selectionVisualsGroup.children.length > 0) {
-        selectionVisualsGroup.remove(selectionVisualsGroup.children[0]);
-      }
-      const ids = getSelectedStructureIds();
-      if (ids.length === 0) return;
-
-      const structs = ids.map(id => state.structures.find(s => s.id === id)).filter(Boolean);
-      const isGroup = structs.length > 1;
-      const ringColor = isGroup ? 0x22d3ee : 0xfacc15;
-
-      structs.forEach(st => {
-        const ring = new THREE.Mesh(
-          new THREE.RingGeometry(1.45, 1.72, 28),
-          new THREE.MeshBasicMaterial({ color: ringColor, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
-        );
-        ring.rotation.x = -Math.PI / 2;
-        ring.position.set(st.x, 0.12, st.z);
-        selectionVisualsGroup.add(ring);
-      });
-
-      if (isGroup) {
-        let cx = 0, cz = 0;
-        structs.forEach(s => { cx += s.x; cz += s.z; });
-        cx /= structs.length; cz /= structs.length;
-        const lineMat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55 });
-        structs.forEach(s => {
-          const geo = new THREE.BufferGeometry().setFromPoints([
-            new THREE.Vector3(cx, 0.22, cz),
-            new THREE.Vector3(s.x, 0.22, s.z)
-          ]);
-          selectionVisualsGroup.add(new THREE.Line(geo, lineMat));
+    function buildDockUI() {
+      const dock = document.getElementById("build-dock");
+      dock.innerHTML = "";
+      const items = Object.entries(TOWER_DEFS).map(([k, v]) => ({
+        key: k, label: v.short, shape: v.shape, hex: v.hex, cost: `${v.wood}W ${v.gold}G`
+      }));
+      items.forEach(it => {
+        const btn = document.createElement("button");
+        btn.dataset.buildKey = it.key;
+        btn.className = "hud-btn shrink-0 flex flex-col items-center justify-center px-2 py-1.5 rounded-xl bg-slate-900/90 border border-slate-700/80 hover:border-slate-500 min-w-[54px]";
+        btn.innerHTML = `
+          <div class="mb-0.5">${getShapeSVG(it.shape, it.hex, 16)}</div>
+          <span class="text-[10px] font-bold text-slate-100 leading-none">${it.label}</span>
+          <span class="text-[8px] font-mono text-slate-400 mt-0.5">${it.cost}</span>
+        `;
+        btn.addEventListener("click", () => {
+          if (state.buildMode === it.key) cancelBuildMode();
+          else setBuildMode(it.key);
         });
-      }
-    }
-
-    function updateGroupRecallButtons() {
-      [1, 2, 3].forEach(slot => {
-        state.groups[slot] = state.groups[slot].filter(id => state.structures.some(s => s.id === id));
-        const btn = document.getElementById(`btn-recall-g${slot}`);
-        if (!btn) return;
-        const count = state.groups[slot].length;
-        btn.textContent = `G${slot} (${count})`;
-        btn.classList.toggle("border-cyan-400/70", count > 0);
-        btn.classList.toggle("text-cyan-200", count > 0);
+        dock.appendChild(btn);
       });
     }
-
-    function renderInspector() {
-      const t = state.selectedTarget;
-      if (!t) return;
-      const iconEl = document.getElementById("insp-icon");
-      const nameEl = document.getElementById("insp-name");
-      const lvEl = document.getElementById("insp-level");
-      const descEl = document.getElementById("insp-desc");
-      const statsEl = document.getElementById("insp-stats");
-      const costEl = document.getElementById("insp-cost");
-      const upBtn = document.getElementById("btn-insp-upgrade");
-      const repBtn = document.getElementById("btn-insp-repair");
-      const sellBtn = document.getElementById("btn-insp-sell");
-      const groupSec = document.getElementById("insp-group-section");
-
-      if (t.kind === "campfire") {
-        groupSec.classList.add("hidden");
-        const cf = state.campfire;
-        const cur = getCampfireStats(cf.level);
-        iconEl.innerHTML = `<svg class="w-5 h-5 text-orange-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2.5 3.5 6 6 6 11a6 6 0 1 1-12 0c0-2.5 1.2-4.8 2.5-6.5.4 1.8 1.2 2.5 2 2.5 0-3 .5-5 1.5-7z"/></svg>`;
-        nameEl.textContent = "Central Campfire";
-        lvEl.textContent = cf.level === MAX_LEVEL ? "Lv. 7 (RADIANT MAX)" : `Lv. ${cf.level} / ${MAX_LEVEL}`;
-        descEl.textContent = "Keep the fire alive! Upgrading boosts Max HP and healing warmth aura.";
-        statsEl.innerHTML = `
-          <div class="flex justify-between"><span class="text-slate-400">HP:</span><span class="font-mono text-white">${Math.round(cf.hp)} / ${cf.maxHp}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Warmth Heal:</span><span class="font-mono text-emerald-400">+${cur.auraHeal}/s</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Aura Range:</span><span class="font-mono text-sky-400">${cur.auraRange.toFixed(1)}m</span></div>
-        `;
-        sellBtn.classList.add("hidden");
-        repBtn.classList.remove("hidden");
-        repBtn.textContent = "Stoke (+120 HP, 4W)";
-        upBtn.querySelector("span").textContent = "Upgrade to Next Level";
-
-        if (cf.level >= MAX_LEVEL) {
-          costEl.textContent = "MAX RADIANT TIER REACHED";
-          upBtn.disabled = true;
-        } else {
-          const cost = getUpgradeCost("campfire", "campfire", cf.level);
-          costEl.innerHTML = `<span>Cost:</span><span class="text-amber-300">${cost.wood}W · ${cost.meat}M · ${cost.gold}G</span>`;
-          upBtn.disabled = !canAfford(cost);
-        }
-        return;
-      }
-
-      if (t.kind === "group") {
-        const structs = getSelectedStructureIds().map(id => state.structures.find(s => s.id === id)).filter(Boolean);
-        if (structs.length === 0) { closeInspector(); return; }
-        if (structs.length === 1) { openInspector({ kind: "structure", id: structs[0].id }); return; }
-
-        groupSec.classList.remove("hidden");
-        sellBtn.classList.remove("hidden");
-        repBtn.classList.remove("hidden");
-
-        const totalHp = structs.reduce((a, s) => a + s.hp, 0);
-        const totalMaxHp = structs.reduce((a, s) => a + s.maxHp, 0);
-        const avgLv = (structs.reduce((a, s) => a + s.level, 0) / structs.length).toFixed(1);
-        const upgradable = structs.filter(s => s.level < MAX_LEVEL);
-        const damaged = structs.filter(s => s.hp < s.maxHp);
-        const totalUpCost = upgradable.reduce((acc, s) => {
-          const c = getUpgradeCost("structure", s.type, s.level);
-          acc.wood += c.wood; acc.meat += c.meat; acc.gold += c.gold;
-          return acc;
-        }, { wood: 0, meat: 0, gold: 0 });
-
-        iconEl.innerHTML = `<svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`;
-        nameEl.textContent = `Tower Group (${structs.length})`;
-        lvEl.textContent = `Avg Lv. ${avgLv} · ${structs.length >= 3 ? "+10% Synergy" : "Cluster 3+ for +10%"}`;
-        descEl.textContent = "Bulk manage your grouped defenses. Save to G1-G3 for one-click recall.";
-        statsEl.innerHTML = `
-          <div class="flex justify-between"><span class="text-slate-400">Combined HP:</span><span class="font-mono text-white">${Math.round(totalHp)} / ${totalMaxHp}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Upgradable:</span><span class="font-mono text-amber-300">${upgradable.length} / ${structs.length}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Damaged:</span><span class="font-mono text-emerald-300">${damaged.length}</span></div>
-        `;
-        repBtn.textContent = `Repair All (${damaged.length * 4}W)`;
-        sellBtn.textContent = `Sell Group (${structs.length})`;
-        upBtn.querySelector("span").textContent = "Upgrade Group";
-
-        if (upgradable.length === 0) {
-          costEl.textContent = "ALL STRUCTURES MAX LEVEL";
-          upBtn.disabled = true;
-        } else {
-          costEl.innerHTML = `<span>All Cost:</span><span class="text-amber-300">${totalUpCost.wood}W · ${totalUpCost.meat}M · ${totalUpCost.gold}G</span>`;
-          upBtn.disabled = !upgradable.some(s => canAfford(getUpgradeCost("structure", s.type, s.level)));
-        }
-        return;
-      }
-
+// ... existing code ...
       const st = state.structures.find(s => s.id === t.id);
       if (!st) { closeInspector(); return; }
       groupSec.classList.remove("hidden");
@@ -1875,74 +576,34 @@
       sellBtn.textContent = "Sell (60%)";
       upBtn.querySelector("span").textContent = "Upgrade to Next Level";
 
-      if (st.type === "wall") {
-        iconEl.innerHTML = getShapeSVG("wall", "#94a3b8", 20);
-        nameEl.textContent = "High-HP Wall";
-        lvEl.textContent = st.level === MAX_LEVEL ? "Lv. 7 (RADIANT MAX)" : `Lv. ${st.level} / ${MAX_LEVEL}`;
-        descEl.textContent = "Heavy defensive barrier that blocks and absorbs animal attacks.";
-        statsEl.innerHTML = `<div class="flex justify-between"><span class="text-slate-400">HP:</span><span class="font-mono text-white">${Math.round(st.hp)} / ${st.maxHp}</span></div>`;
-      } else {
-        const def = TOWER_DEFS[st.type];
-        const stats = getTowerStats(st.type, st.level);
-        iconEl.innerHTML = getShapeSVG(def.shape, def.hex, 20);
-        nameEl.textContent = def.name;
-        lvEl.textContent = st.level === MAX_LEVEL ? "Lv. 7 (RADIANT MAX)" : `Lv. ${st.level} / ${MAX_LEVEL}`;
-        descEl.textContent = def.desc;
-        statsEl.innerHTML = `
-          <div class="flex justify-between"><span class="text-slate-400">HP:</span><span class="font-mono text-white">${Math.round(st.hp)} / ${st.maxHp}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Power:</span><span class="font-mono text-amber-300">${stats.dmg}</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Range:</span><span class="font-mono text-sky-300">${stats.range.toFixed(1)}m</span></div>
-          <div class="flex justify-between"><span class="text-slate-400">Cooldown:</span><span class="font-mono text-emerald-300">${stats.rate.toFixed(2)}s</span></div>
-        `;
-      }
+      const def = TOWER_DEFS[st.type];
+      const cur = getTowerStats(st.type, st.level);
+      iconEl.innerHTML = getShapeSVG(def.shape, def.hex, 22);
+      nameEl.textContent = def.name;
+      lvEl.textContent = st.level === MAX_LEVEL ? "Lv. 7 (RADIANT MAX)" : `Lv. ${st.level} / ${MAX_LEVEL}`;
+      descEl.textContent = def.desc;
+      statsEl.innerHTML = `
+        <div class="flex justify-between"><span class="text-slate-400">HP:</span><span class="font-mono text-white">${Math.round(st.hp)} / ${st.maxHp}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Power:</span><span class="font-mono text-amber-300">${cur.dmg}</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Range:</span><span class="font-mono text-sky-300">${cur.range.toFixed(1)}m</span></div>
+        <div class="flex justify-between"><span class="text-slate-400">Fire Rate:</span><span class="font-mono text-emerald-300">${cur.rate.toFixed(2)}s</span></div>
+      `;
 
       if (st.level >= MAX_LEVEL) {
-        costEl.textContent = "MAX RADIANT TIER REACHED";
-        upBtn.disabled = true;
-      } else {
-        const cost = getUpgradeCost("structure", st.type, st.level);
-        costEl.innerHTML = `<span>Cost:</span><span class="text-amber-300">${cost.wood}W · ${cost.gold}G</span>`;
-        upBtn.disabled = !canAfford(cost);
-      }
-    }
-
-    document.getElementById("btn-insp-close").addEventListener("click", closeInspector);
-    document.getElementById("hud-campfire-click").addEventListener("click", () => {
-      if (state.started) openInspector({ kind: "campfire" });
-    });
-
-    document.getElementById("btn-insp-upgrade").addEventListener("click", () => {
-      const t = state.selectedTarget;
-      if (!t) return;
-      if (t.kind === "campfire") {
-        if (state.campfire.level >= MAX_LEVEL) return;
-        const cost = getUpgradeCost("campfire", "campfire", state.campfire.level);
-        if (!canAfford(cost)) return;
-        spend(cost);
-        state.campfire.level++;
-        const nextStats = getCampfireStats(state.campfire.level);
-        state.campfire.maxHp = nextStats.maxHp;
-        state.campfire.hp = nextStats.maxHp;
-        if (state.campfire.level === MAX_LEVEL) SoundFX.radiant(); else SoundFX.upgrade();
-        spawnParticles(0, 2.2, 0, 0xfacc15, 16);
-      } else if (t.kind === "group") {
-        const structs = getSelectedStructureIds().map(id => state.structures.find(s => s.id === id)).filter(Boolean);
-        let upgradedCount = 0, hitRadiant = false;
-        structs.sort((a, b) => a.level - b.level).forEach(st => {
-          if (st.level >= MAX_LEVEL) return;
-          const cost = getUpgradeCost("structure", st.type, st.level);
-          if (!canAfford(cost)) return;
+// ... existing code ...
           spend(cost);
           st.level++;
-          const newMax = st.type === "wall" ? getWallStats(st.level).hp : getTowerStats(st.type, st.level).hp;
-          st.maxHp = newMax; st.hp = newMax;
+          const newMax = getTowerStats(st.type, st.level).hp;
+          st.maxHp = newMax;
+          st.hp = newMax;
           upgradedCount++;
           if (st.level === MAX_LEVEL) hitRadiant = true;
           spawnParticles(st.x, 2.0, st.z, 0xfacc15, 8);
         });
         if (upgradedCount > 0) {
-          if (hitRadiant) SoundFX.radiant(); else SoundFX.upgrade();
-          showToast(`Upgraded ${upgradedCount} grouped structure(s)!`, "border-amber-400 text-amber-200");
+          if (hitRadiant) SoundFX.radiant();
+          else SoundFX.upgrade();
+          showToast(`Upgraded ${upgradedCount} grouped tower(s)!`, "border-amber-400 text-amber-200");
         }
       } else {
         const st = state.structures.find(s => s.id === t.id);
@@ -1951,891 +612,187 @@
         if (!canAfford(cost)) return;
         spend(cost);
         st.level++;
-        const newMax = st.type === "wall" ? getWallStats(st.level).hp : getTowerStats(st.type, st.level).hp;
-        st.maxHp = newMax; st.hp = newMax;
-        if (st.level === MAX_LEVEL) SoundFX.radiant(); else SoundFX.upgrade();
-        spawnParticles(st.x, 2.0, st.z, 0xfacc15, 12);
-      }
-      pushSharedState(true);
-      updateHUD();
-    });
-
-    document.getElementById("btn-insp-repair").addEventListener("click", () => {
-      const t = state.selectedTarget;
-      if (!t) return;
-      if (t.kind === "campfire") {
-        if (!canAfford({ wood: 4 })) { showToast("Need 4 Wood to stoke."); return; }
-        if (state.campfire.hp >= state.campfire.maxHp) return;
-        spend({ wood: 4 });
-        state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 120);
-        SoundFX.pickup();
-      } else if (t.kind === "group") {
-        const structs = getSelectedStructureIds().map(id => state.structures.find(s => s.id === id)).filter(Boolean);
-        let repaired = 0;
-        structs.forEach(st => {
-          if (st.hp < st.maxHp && canAfford({ wood: 4 })) {
-            spend({ wood: 4 }); st.hp = st.maxHp; repaired++;
-          }
-        });
-        if (repaired > 0) { SoundFX.pickup(); showToast(`Repaired ${repaired} structure(s).`, "border-emerald-400/70 text-emerald-100"); }
-        else showToast("All grouped structures are full HP or need more Wood.");
-      } else {
-        if (!canAfford({ wood: 4 })) { showToast("Need 4 Wood to repair."); return; }
-        const st = state.structures.find(s => s.id === t.id);
-        if (!st || st.hp >= st.maxHp) return;
-        spend({ wood: 4 }); st.hp = st.maxHp; SoundFX.pickup();
-      }
-      pushSharedState(true);
-      updateHUD();
-    });
-
-    document.getElementById("btn-insp-sell").addEventListener("click", () => {
-      const t = state.selectedTarget;
-      if (!t || (t.kind !== "structure" && t.kind !== "group")) return;
-      const ids = getSelectedStructureIds();
+        const newMax = getTowerStats(st.type, st.level).hp;
+        st.maxHp = newMax;
+        st.hp = newMax;
+// ... existing code ...
       ids.forEach(id => {
         const st = state.structures.find(s => s.id === id);
         if (!st) return;
-        const base = st.type === "wall" ? { wood: 6, gold: 0 } : TOWER_DEFS[st.type];
+        const base = TOWER_DEFS[st.type];
         state.player.wood += Math.round((base.wood || 0) * 0.6 * st.level);
         state.player.gold += Math.round((base.gold || 0) * 0.6 * st.level);
       });
-      state.structures = state.structures.filter(s => !ids.includes(s.id));
-      closeInspector();
-      SoundFX.chop();
-      pushSharedState(true);
-      updateHUD();
-    });
-
-    document.getElementById("btn-group-nearby").addEventListener("click", () => {
-      const ids = getSelectedStructureIds();
-      if (ids.length === 0) return;
-      const anchor = state.structures.find(s => s.id === ids[0]);
-      if (!anchor) return;
-      const nearbyIds = state.structures.filter(s => Math.hypot(s.x - anchor.x, s.z - anchor.z) <= 10.5).map(s => s.id);
-      if (nearbyIds.length > 1) {
-        openInspector({ kind: "group", ids: nearbyIds });
-        showToast(`Grouped ${nearbyIds.length} nearby structures!`, "border-cyan-400/70 text-cyan-100");
-      } else showToast("Place more towers within 10m to group them together.");
-    });
-
-    document.getElementById("btn-group-same").addEventListener("click", () => {
-      const ids = getSelectedStructureIds();
-      if (ids.length === 0) return;
-      const anchor = state.structures.find(s => s.id === ids[0]);
-      if (!anchor) return;
-      const sameIds = state.structures.filter(s => s.type === anchor.type).map(s => s.id);
+// ... existing code ...
       if (sameIds.length > 1) {
         openInspector({ kind: "group", ids: sameIds });
-        showToast(`Selected all ${sameIds.length} ${anchor.type === "wall" ? "Walls" : TOWER_DEFS[anchor.type].name + "s"}!`, "border-indigo-400/70 text-indigo-100");
-      } else showToast("Only 1 structure of this type is placed.");
+        showToast(`Selected all ${sameIds.length} ${TOWER_DEFS[anchor.type].name}s!`, "border-indigo-400/70 text-indigo-100");
+      } else {
+        showToast("Only 1 tower of this type is placed.");
+      }
     });
-
-    document.querySelectorAll("[data-save-group]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const slot = Number(btn.dataset.saveGroup);
-        const ids = getSelectedStructureIds();
-        if (ids.length === 0) return;
-        state.groups[slot] = [...ids];
-        updateGroupRecallButtons();
-        SoundFX.pickup();
-        showToast(`Saved ${ids.length} structure(s) to Group G${slot}!`, "border-cyan-400/70 text-cyan-100");
-      });
+// ... existing code ...
+    document.getElementById("btn-open-arsenal").addEventListener("click", toggleArsenalModal);
+    document.getElementById("btn-close-arsenal").addEventListener("click", toggleArsenalModal);
+    document.getElementById("btn-eat-meat").addEventListener("click", eatMeat);
+    document.getElementById("btn-mobile-act").addEventListener("click", () => {
+      if (state.started && !state.ended) performAttack(false);
     });
-
-    document.querySelectorAll("[data-group-slot]").forEach(btn => {
-      btn.addEventListener("click", () => {
-        const slot = Number(btn.dataset.groupSlot);
-        const validIds = (state.groups[slot] || []).filter(id => state.structures.some(s => s.id === id));
-        state.groups[slot] = validIds;
-        updateGroupRecallButtons();
-        if (validIds.length === 0) { showToast(`Group G${slot} is empty. Select towers and click Save G${slot}.`); return; }
-        if (validIds.length === 1) openInspector({ kind: "structure", id: validIds[0] });
-        else openInspector({ kind: "group", ids: validIds });
-      });
+    document.getElementById("btn-mobile-pick").addEventListener("click", () => {
+      if (state.started && !state.ended) performPickup();
     });
 
     // =========================================================================
-    // 12. BUILD DOCK (VECTOR SVG SHAPES) & ARSENAL MODAL (11 WEAPONS)
+    // 11B. LOBBY CHARACTER CUSTOMIZATION UI
     // =========================================================================
-    function buildTowerDock() {
-      const dock = document.getElementById("build-dock");
-      dock.innerHTML = "";
-      const items = [
-        { key: "wall", label: "Wall", shape: "wall", hex: "#94a3b8", cost: "6W", title: "High-HP Wall (6 Wood)" },
-        ...Object.entries(TOWER_DEFS).map(([k, v]) => ({
-          key: k, label: v.short, shape: v.shape, hex: v.hex, cost: `${v.wood}W ${v.gold}G`, title: `${v.name}: ${v.desc}`
-        }))
-      ];
-      items.forEach(item => {
+    function initCharacterCustomizationUI() {
+      const outfitRow = document.getElementById("custom-outfit-row");
+      const skinRow = document.getElementById("custom-skin-row");
+      const hatSel = document.getElementById("custom-hat-select");
+      const backSel = document.getElementById("custom-back-select");
+
+      function refreshSummary() {
+        const app = state.player.appearance;
+        const oName = (OUTFIT_COLORS.find(c => c.val === app.outfit) || OUTFIT_COLORS[0]).name;
+        const hText = hatSel.options[hatSel.selectedIndex].text;
+        const bText = backSel.options[backSel.selectedIndex].text;
+        document.getElementById("custom-summary").textContent = `${oName} Suit · ${hText} · ${bText}`;
+        applySurvivorAppearance(playerMesh, app);
+      }
+
+      OUTFIT_COLORS.forEach(c => {
         const btn = document.createElement("button");
-        btn.dataset.dockKey = item.key;
-        btn.className = "hud-btn shrink-0 px-2 py-1.5 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 flex flex-col items-center min-w-[58px]";
-        btn.innerHTML = `
-          <div class="mb-0.5">${getShapeSVG(item.shape, item.hex, 18)}</div>
-          <span class="text-[9px] font-bold text-slate-100 leading-tight">${item.label}</span>
-          <span class="text-[8px] font-mono text-amber-300 mt-0.5">${item.cost}</span>
-        `;
-        btn.title = item.title;
+        btn.type = "button";
+        btn.title = c.name;
+        btn.className = "w-6 h-6 rounded-full border-2 transition-transform hover:scale-110";
+        btn.style.backgroundColor = c.hex;
+        btn.style.borderColor = state.player.appearance.outfit === c.val ? "#ffffff" : "rgba(255,255,255,0.2)";
         btn.addEventListener("click", () => {
-          if (state.buildMode === item.key) cancelBuildMode();
-          else enterBuildMode(item.key);
+          state.player.appearance.outfit = c.val;
+          outfitRow.querySelectorAll("button").forEach(b => b.style.borderColor = "rgba(255,255,255,0.2)");
+          btn.style.borderColor = "#ffffff";
+          refreshSummary();
         });
-        dock.appendChild(btn);
-      });
-    }
-
-    function toggleArsenal() {
-      const modal = document.getElementById("arsenal-modal");
-      modal.classList.toggle("hidden");
-      if (!modal.classList.contains("hidden")) renderArsenal();
-    }
-
-    function renderArsenal() {
-      const grid = document.getElementById("arsenal-grid");
-      grid.innerHTML = "";
-      Object.entries(WEAPON_DEFS).forEach(([key, def]) => {
-        const ownedLv = state.player.weaponsOwned[key] || 0;
-        const equipped = state.player.weapon === key;
-        const stats = getWeaponStats(key, Math.max(1, ownedLv));
-        const upCost = ownedLv > 0 ? getUpgradeCost("weapon", key, ownedLv) : def;
-        const hex = "#" + def.color.toString(16).padStart(6, "0");
-
-        const card = document.createElement("div");
-        card.className = `rounded-2xl p-3.5 border ${equipped ? "bg-amber-500/15 border-amber-400/75" : "bg-slate-900/85 border-slate-800"} flex flex-col justify-between gap-2.5`;
-        card.innerHTML = `
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-1">
-              <div class="flex items-center gap-2">
-                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background:${hex}"></span>
-                <span class="font-bold text-sm text-white">${def.name}</span>
-              </div>
-              <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-800 ${ownedLv === MAX_LEVEL ? "text-yellow-300" : "text-amber-300"}">
-                ${ownedLv > 0 ? (ownedLv === MAX_LEVEL ? "Lv.7 MAX" : `Lv.${ownedLv}`) : "Locked"}
-              </span>
-            </div>
-            <p class="text-[11px] text-slate-400 mb-2 leading-snug">${def.desc}</p>
-            <div class="flex gap-3 text-[10px] font-mono text-slate-300">
-              <span>DMG: <strong class="text-white">${stats.dmg}</strong></span>
-              <span>RNG: <strong class="text-sky-300">${stats.range.toFixed(1)}</strong></span>
-              <span>CD: <strong class="text-emerald-300">${stats.cd.toFixed(2)}s</strong></span>
-            </div>
-          </div>
-          <div class="flex gap-1.5 pt-1">
-            ${ownedLv === 0 ? `
-              <button data-craft="${key}" class="hud-btn flex-1 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-xs" ${canAfford(def) ? "" : "disabled"}>
-                Craft (${def.wood}W ${def.meat}M ${def.gold}G)
-              </button>
-            ` : `
-              <button data-equip="${key}" class="hud-btn flex-1 py-1.5 rounded-xl ${equipped ? "bg-emerald-600 text-white" : "bg-slate-800 hover:bg-slate-700 text-slate-200"} font-bold text-xs">
-                ${equipped ? "Equipped" : "Equip"}
-              </button>
-              ${ownedLv < MAX_LEVEL ? `
-                <button data-up-weapon="${key}" class="hud-btn flex-1 py-1.5 rounded-xl bg-amber-500 text-slate-950 font-bold text-[11px]" ${canAfford(upCost) ? "" : "disabled"}>
-                  Up (${upCost.wood}W ${upCost.gold}G)
-                </button>
-              ` : ""}
-            `}
-          </div>
-        `;
-        grid.appendChild(card);
+        outfitRow.appendChild(btn);
       });
 
-      grid.querySelectorAll("[data-craft]").forEach(btn => {
+      SKIN_TONES.forEach(s => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.title = s.name;
+        btn.className = "w-6 h-6 rounded-full border-2 transition-transform hover:scale-110";
+        btn.style.backgroundColor = s.hex;
+        btn.style.borderColor = state.player.appearance.skin === s.val ? "#ffffff" : "rgba(255,255,255,0.2)";
         btn.addEventListener("click", () => {
-          const k = btn.dataset.craft;
-          const def = WEAPON_DEFS[k];
-          if (!canAfford(def)) return;
-          spend(def);
-          state.player.weaponsOwned[k] = 1;
-          state.player.weapon = k;
-          updateSurvivorWeaponMesh(p1Mesh, k);
-          SoundFX.upgrade();
-          renderArsenal();
-          updateHUD();
+          state.player.appearance.skin = s.val;
+          skinRow.querySelectorAll("button").forEach(b => b.style.borderColor = "rgba(255,255,255,0.2)");
+          btn.style.borderColor = "#ffffff";
+          refreshSummary();
         });
+        skinRow.appendChild(btn);
       });
 
-      grid.querySelectorAll("[data-equip]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const k = btn.dataset.equip;
-          state.player.weapon = k;
-          updateSurvivorWeaponMesh(p1Mesh, k);
-          SoundFX.pickup();
-          renderArsenal();
-          updateHUD();
-        });
-      });
-
-      grid.querySelectorAll("[data-up-weapon]").forEach(btn => {
-        btn.addEventListener("click", () => {
-          const k = btn.dataset.upWeapon;
-          const lv = state.player.weaponsOwned[k] || 1;
-          if (lv >= MAX_LEVEL) return;
-          const cost = getUpgradeCost("weapon", k, lv);
-          if (!canAfford(cost)) return;
-          spend(cost);
-          state.player.weaponsOwned[k] = lv + 1;
-          if (lv + 1 === MAX_LEVEL) SoundFX.radiant(); else SoundFX.upgrade();
-          renderArsenal();
-          updateHUD();
-        });
-      });
+      hatSel.addEventListener("change", () => { state.player.appearance.hat = hatSel.value; refreshSummary(); });
+      backSel.addEventListener("change", () => { state.player.appearance.back = backSel.value; refreshSummary(); });
+      refreshSummary();
     }
-
-    // =========================================================================
-    // 13. ONLINE 2-PLAYER MULTIPLAYER (PEERJS + TTS CHAT SYNC)
-    // =========================================================================
-    let peer = null;
-    let conn = null;
-    let lastSyncTime = 0;
-
-    function addChatMessage(sender, text, speak = true) {
-      state.chat.push({ sender, text });
-      if (state.chat.length > 24) state.chat.shift();
-      const log = document.getElementById("chat-log");
-      const div = document.createElement("div");
-      div.innerHTML = `<span class="font-bold text-amber-300">${sender}:</span> <span class="text-slate-200"></span>`;
-      div.querySelector("span:last-child").textContent = text;
-      log.appendChild(div);
-      log.scrollTop = log.scrollHeight;
-      if (speak) speakTTS(`${sender} says ${text}`);
-    }
-
-    function setupConnection(c) {
-      conn = c;
-      conn.on("open", () => {
-        state.p2Connected = true;
-        p2Mesh.visible = true;
-        showToast("Partner connected! 2-Player Online active.", "border-emerald-400 text-emerald-200");
-        speakTTS("Player two has joined the campfire!");
-        updateHUD();
-      });
-      conn.on("data", data => {
-        if (!data || typeof data !== "object") return;
-        if (data.type === "chat") {
-          addChatMessage(data.sender, data.text, true);
-        } else if (data.type === "p2_pos") {
-          state.p2.x = data.x; state.p2.z = data.z; state.p2.rotY = data.rotY;
-          state.p2.hp = data.hp; state.p2.name = data.name || "Partner";
-          if (data.weapon && data.weapon !== state.p2.weapon) {
-            state.p2.weapon = data.weapon;
-            updateSurvivorWeaponMesh(p2Mesh, data.weapon);
+    initCharacterCustomizationUI();
+// ... existing code ...
+          state.p2.name = data.name || "Partner";
+          state.p2.weapon = data.weapon || "club";
+          if (data.appearance) {
+            state.p2.appearance = data.appearance;
+            applySurvivorAppearance(p2Mesh, state.p2.appearance);
           }
-        } else if (data.type === "shared_state") {
-          state.campfire = data.campfire;
-          state.wave = data.wave;
-          state.structures = data.structures;
-          state.gems = data.gems;
-          state.chests = data.chests;
-          if (state.mode === "client" && data.mobs) state.mobs = data.mobs;
-          syncStaticWorldMeshes();
-          updateHUD();
-        }
+          syncPlayerWeaponMesh(p2Mesh, state.p2.weapon);
+        } else if (data.type === "world") {
+// ... existing code ...
+      conn.send({
+        type: "p_pos",
+        x: state.player.x, z: state.player.z, rotY: state.player.rotY,
+        hp: state.player.hp, maxHp: state.player.maxHp,
+        name: state.playerName, weapon: state.player.weapon,
+        appearance: state.player.appearance
       });
-      conn.on("close", () => {
-        state.p2Connected = false;
-        p2Mesh.visible = false;
-        showToast("Partner disconnected.", "border-amber-500 text-amber-200");
-        updateHUD();
-      });
+      if (state.mode === "host" || force) {
+// ... existing code ...
+      initWorldProps();
+      buildDockUI();
+      applySurvivorAppearance(playerMesh, state.player.appearance);
+      updateHUD();
+      speakTTS("Welcome to Emberbound! Protect the campfire and collect all twelve biome gems.");
     }
-
-    function pushSharedState(force = false) {
-      if (!conn || !conn.open) return;
-      const now = performance.now();
-      if (!force && now - lastSyncTime < 120) return;
-      lastSyncTime = now;
-      try {
-        conn.send({
-          type: "p2_pos",
-          x: state.player.x, z: state.player.z, rotY: state.player.rotY,
-          hp: state.player.hp, name: state.playerName, weapon: state.player.weapon
-        });
-        if (force || state.mode === "host") {
-          conn.send({
-            type: "shared_state",
-            campfire: state.campfire,
-            wave: state.wave,
-            structures: state.structures,
-            gems: state.gems,
-            chests: state.chests,
-            mobs: state.mode === "host" ? state.mobs : undefined
-          });
-        }
-      } catch (_) {}
+// ... existing code ...
+    // =========================================================================
+    // 13. HUD, MINIMAP & 3D-PROJECTED HP BARS + MOB NAMEPLATES
+    // =========================================================================
+    function getCurrentBiomeName(x, z) {
+      if (Math.hypot(x, z) <= 18) return "Camp Clearing";
+      return BIOMES[getBiomeIndex(x, z)].name;
     }
-
-    // =========================================================================
-    // 14. HUD, MINIMAP & 3D-PROJECTED HP BARS / NAMEPLATES / DAMAGE POPUPS
-    // =========================================================================
-    const overlayLayer = document.getElementById("overlay-layer");
-    const dmgLayer = document.getElementById("dmg-layer");
-    const minimapCtx = document.getElementById("minimap-canvas").getContext("2d");
-    const projVec = new THREE.Vector3();
 
     function updateHUD() {
-      document.getElementById("hud-wave").textContent = state.wave;
-      document.getElementById("hud-wave-timer").textContent = `0:${String(Math.ceil(state.waveTimer)).padStart(2, "0")}`;
-      document.getElementById("hud-cf-lv").textContent = state.campfire.level;
-      document.getElementById("hud-cf-hp").textContent = `${Math.round(state.campfire.hp)}/${state.campfire.maxHp}`;
-      document.getElementById("hud-cf-bar").style.width = `${Math.max(0, (state.campfire.hp / state.campfire.maxHp) * 100)}%`;
+// ... existing code ...
+      document.getElementById("hud-weapon-name").textContent = `${WEAPON_DEFS[p.weapon].name} Lv.${p.weaponsOwned[p.weapon] || 1}`;
+      document.getElementById("hud-biome-pill").textContent = getCurrentBiomeName(p.x, p.z);
 
-      document.getElementById("hud-wood").textContent = Math.floor(state.player.wood);
-      document.getElementById("hud-meat").textContent = Math.floor(state.player.meat);
-      document.getElementById("hud-gold").textContent = Math.floor(state.player.gold);
-
-      document.getElementById("hud-biome-pill").textContent = getBiomeName(state.player.x, state.player.z);
-
-      const wDef = WEAPON_DEFS[state.player.weapon];
-      const wLv = state.player.weaponsOwned[state.player.weapon] || 1;
-      document.getElementById("hud-weapon-name").textContent = `${wDef.name} Lv.${wLv}`;
-      document.getElementById("hud-player-hp").textContent = `${Math.round(state.player.hp)}/${state.player.maxHp}`;
-      document.getElementById("hud-player-bar").style.width = `${Math.max(0, (state.player.hp / state.player.maxHp) * 100)}%`;
-
+      const collectedCount = state.gems.filter(g => g.collected).length;
+      document.getElementById("hud-gem-count").textContent = `${collectedCount}/${state.gems.length}`;
+      const pipWrap = document.getElementById("hud-gem-pips");
+      if (pipWrap.children.length !== state.gems.length) {
+        pipWrap.innerHTML = "";
+        state.gems.forEach(g => {
+          const pip = document.createElement("span");
+          pip.id = `gem-pip-${g.id}`;
+          pip.title = g.name;
+          pip.className = "w-2.5 h-2.5 rounded-full border transition-all";
+          pipWrap.appendChild(pip);
+        });
+      }
       state.gems.forEach(g => {
-        const el = document.getElementById(g.badgeId);
-        if (!el) return;
-        if (g.collected) {
-          el.className = "px-1.5 py-0.5 rounded-md bg-emerald-500/25 border border-emerald-400 text-emerald-200 font-bold";
-        }
+        const pip = document.getElementById(`gem-pip-${g.id}`);
+        if (!pip) return;
+        pip.style.backgroundColor = g.collected ? g.hex : "rgba(15, 23, 42, 0.9)";
+        pip.style.borderColor = g.collected ? "#ffffff" : g.hex;
+        pip.style.boxShadow = g.collected ? `0 0 6px ${g.hex}` : "none";
       });
 
-      document.getElementById("hud-room-text").textContent = state.roomCode;
-      document.getElementById("btn-copy-room").classList.toggle("hidden", state.mode === "solo");
-      document.getElementById("hud-p2-dot").className = `w-2 h-2 rounded-full shrink-0 ${state.p2Connected ? "bg-emerald-400" : "bg-amber-400"}`;
+      const dot = document.getElementById("hud-p2-dot");
+// ... existing code ...
+      ctx.clearRect(0, 0, w, h);
 
-      updateGroupRecallButtons();
-      if (state.selectedTarget) renderInspector();
-    }
-
-    function updateWorldOverlays(dt) {
-      overlayLayer.innerHTML = "";
-      dmgLayer.innerHTML = "";
-      const w = window.innerWidth, h = window.innerHeight;
-
-      function addTag(wx, wy, wz, hp, maxHp, label, labelColor, isLarge = false) {
-        projVec.set(wx, wy, wz).project(camera);
-        if (projVec.z > 1) return;
-        const sx = (projVec.x * 0.5 + 0.5) * w;
-        const sy = (-projVec.y * 0.5 + 0.5) * h;
-        if (sx < -60 || sx > w + 60 || sy < -40 || sy > h + 40) return;
-
-        const pct = Math.max(0, Math.min(100, (hp / maxHp) * 100));
-        const barColor = pct > 55 ? "#22c55e" : (pct > 25 ? "#eab308" : "#ef4444");
-        const el = document.createElement("div");
-        el.className = "world-tag";
-        el.style.left = sx + "px";
-        el.style.top = sy + "px";
-        el.innerHTML = `
-          ${label ? `<div class="mob-nameplate" style="color:${labelColor}">${label}</div>` : ""}
-          <div class="hp-track ${isLarge ? "lg" : ""}">
-            <div class="hp-fill" style="width:${pct}%;background:${barColor}"></div>
-          </div>
-        `;
-        overlayLayer.appendChild(el);
-      }
-
-      addTag(0, 3.2, 0, state.campfire.hp, state.campfire.maxHp, `Campfire Lv.${state.campfire.level}`, "#fdba74", true);
-      addTag(state.player.x, 2.5, state.player.z, state.player.hp, state.player.maxHp, state.playerName, "#7dd3fc");
-      if (state.p2Connected) {
-        addTag(state.p2.x, 2.5, state.p2.z, state.p2.hp, state.p2.maxHp, state.p2.name, "#6ee7b7");
-      }
-      state.mobs.forEach(m => {
-        const arch = MOB_ARCHETYPES[m.archIdx];
-        addTag(m.x, 1.95 * arch.scale, m.z, m.hp, m.maxHp, `${arch.colorName} ${arch.species}`, arch.hex);
-      });
-      state.structures.forEach(s => {
-        addTag(s.x, 2.75, s.z, s.hp, s.maxHp, s.level > 1 ? `Lv.${s.level}` : "", "#fde047");
-      });
-
-      // Floating Damage Numbers
-      for (let i = state.dmgPopups.length - 1; i >= 0; i--) {
-        const dp = state.dmgPopups[i];
-        dp.life -= dt;
-        dp.y += dt * 1.9;
-        if (dp.life <= 0) { state.dmgPopups.splice(i, 1); continue; }
-        projVec.set(dp.x, dp.y, dp.z).project(camera);
-        if (projVec.z > 1) continue;
-        const sx = (projVec.x * 0.5 + 0.5) * w;
-        const sy = (-projVec.y * 0.5 + 0.5) * h;
-        const el = document.createElement("div");
-        el.className = `dmg-float ${dp.isCrit ? "crit" : "text-white"}`;
-        el.style.left = sx + "px";
-        el.style.top = sy + "px";
-        el.style.opacity = String(Math.max(0, dp.life / dp.maxLife));
-        el.textContent = dp.text;
-        dmgLayer.appendChild(el);
-      }
-    }
-
-    function drawMinimap() {
-      const ctx = minimapCtx;
-      const size = 140, half = size / 2;
-      ctx.clearRect(0, 0, size, size);
-
-      // 4 subtle biome quadrant tints
-      const quads = [
-        [-Math.PI * 0.75, -Math.PI * 0.25, "#14532d"], // Forest (North)
-        [-Math.PI * 0.25, Math.PI * 0.25,  "#78350f"], // Desert (East)
-        [Math.PI * 0.25,  Math.PI * 0.75,  "#1e3a5f"], // Tundra (South)
-        [Math.PI * 0.75,  Math.PI * 1.25,  "#451a1a"]  // Volcano (West)
-      ];
-      quads.forEach(([a1, a2, col]) => {
-        ctx.fillStyle = col;
+      // 12 Biome Sectors on Minimap
+      BIOMES.forEach((b, i) => {
         ctx.beginPath();
-        ctx.moveTo(half, half);
-        ctx.arc(half, half, half - 3, a1, a2);
+        ctx.moveTo(cx, cy);
+        ctx.arc(cx, cy, w / 2 - 4, -(i + 1) * BIOME_STEP, -i * BIOME_STEP);
         ctx.closePath();
+        ctx.fillStyle = "#" + b.ground.toString(16).padStart(6, "0");
+        ctx.globalAlpha = 0.82;
         ctx.fill();
       });
+      ctx.globalAlpha = 1.0;
 
-      const scale = (half - 6) / WORLD_RADIUS;
       // Campfire
-      ctx.fillStyle = "#f97316";
-      ctx.beginPath(); ctx.arc(half, half, 4.2, 0, Math.PI * 2); ctx.fill();
-
-      // Chests
-      ctx.fillStyle = "#facc15";
-      state.chests.forEach(c => {
-        if (!c.opened) ctx.fillRect(half + c.x * scale - 1.5, half + c.z * scale - 1.5, 3, 3);
-      });
-
-      // Gems
-      state.gems.forEach(g => {
-        if (g.collected) return;
-        ctx.fillStyle = "#" + g.color.toString(16).padStart(6, "0");
-        ctx.strokeStyle = "#ffffff";
-        ctx.lineWidth = 1;
-        ctx.fillRect(half + g.x * scale - 3.5, half + g.z * scale - 3.5, 7, 7);
-        ctx.strokeRect(half + g.x * scale - 3.5, half + g.z * scale - 3.5, 7, 7);
-      });
-
-      // Structures
-      ctx.fillStyle = "#38bdf8";
-      state.structures.forEach(s => {
-        ctx.fillRect(half + s.x * scale - 1.5, half + s.z * scale - 1.5, 3, 3);
-      });
-
-      // Mobs
-      ctx.fillStyle = "#ef4444";
-      state.mobs.forEach(m => {
-        ctx.beginPath(); ctx.arc(half + m.x * scale, half + m.z * scale, 2, 0, Math.PI * 2); ctx.fill();
-      });
-
-      // Player 2
-      if (state.p2Connected) {
-        ctx.fillStyle = "#34d399";
-        ctx.beginPath(); ctx.arc(half + state.p2.x * scale, half + state.p2.z * scale, 3, 0, Math.PI * 2); ctx.fill();
-      }
-
-      // Player 1
-      ctx.fillStyle = "#ffffff";
-      ctx.beginPath(); ctx.arc(half + state.player.x * scale, half + state.player.z * scale, 3.3, 0, Math.PI * 2); ctx.fill();
-    }
-
-    // =========================================================================
-    // 15. MAIN SIMULATION & RENDER LOOP
-    // =========================================================================
-    let lastTime = performance.now();
-    let elapsed = 0;
-
-    function syncDynamicMeshes(dt) {
-      const activeStructIds = new Set(state.structures.map(s => s.id));
-      structMeshes.forEach((mesh, id) => {
-        if (!activeStructIds.has(id)) { scene.remove(mesh); structMeshes.delete(id); }
-      });
-      state.structures.forEach(st => {
-        let m = structMeshes.get(st.id);
-        if (!m) {
-          m = createStructureMesh(st.type, false);
-          scene.add(m);
-          structMeshes.set(st.id, m);
-        }
-        m.position.set(st.x, 0, st.z);
-        m.scale.setScalar(1 + (st.level - 1) * 0.05);
-        if (m.userData.topMesh) m.userData.topMesh.rotation.y += dt * 1.1;
-        if (m.userData.halo) {
-          m.userData.halo.visible = st.level === MAX_LEVEL;
-          if (m.userData.halo.visible) m.userData.halo.rotation.z = elapsed * 1.8;
-        }
-      });
-
-      const activeMobIds = new Set(state.mobs.map(m => m.id));
-      mobMeshes.forEach((mesh, id) => {
-        if (!activeMobIds.has(id)) { scene.remove(mesh); mobMeshes.delete(id); }
-      });
-      state.mobs.forEach(mob => {
-        let m = mobMeshes.get(mob.id);
-        if (!m) {
-          m = createMobMesh(mob.archIdx);
-          scene.add(m);
-          mobMeshes.set(mob.id, m);
-        }
-        m.position.set(mob.x, Math.abs(Math.sin(elapsed * 8.5 + mob.x)) * 0.14, mob.z);
-        m.lookAt(0, m.position.y, 0);
-        // Hit-flash feedback
-        if (mob.hitFlash > 0) {
-          mob.hitFlash -= dt;
-          m.userData.bodyMat.emissive.setHex(0xffffff);
-          m.userData.bodyMat.emissiveIntensity = 0.65;
-        } else {
-          m.userData.bodyMat.emissive.setHex(0x000000);
-          m.userData.bodyMat.emissiveIntensity = 0;
-        }
-      });
-
-      const activeDropIds = new Set(state.drops.map(d => d.id));
-      dropMeshes.forEach((mesh, id) => {
-        if (!activeDropIds.has(id)) { scene.remove(mesh); dropMeshes.delete(id); }
-      });
-      state.drops.forEach(d => {
-        let m = dropMeshes.get(d.id);
-        if (!m) {
-          const geo = d.kind === "wood" ? new THREE.CylinderGeometry(0.18, 0.18, 0.85, 7) : new THREE.DodecahedronGeometry(0.32, 0);
-          const col = d.kind === "wood" ? 0xd97706 : 0xf43f5e;
-          m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: col, emissive: new THREE.Color(col), emissiveIntensity: 0.45 }));
-          if (d.kind === "wood") m.rotation.z = Math.PI / 2;
-          scene.add(m);
-          dropMeshes.set(d.id, m);
-        }
-        m.position.set(d.x, 0.45 + Math.sin(elapsed * 5 + d.x) * 0.12, d.z);
-        m.rotation.y += dt * 2.2;
-      });
-    }
-
+// ... existing code ...
     function triggerEndGame(won) {
-      if (state.ended) return;
       state.ended = true;
       document.getElementById("end-title").textContent = won ? "Victory!" : "Campfire Extinguished";
       document.getElementById("end-title").className = `text-3xl font-extrabold ${won ? "text-emerald-400" : "text-rose-400"}`;
       document.getElementById("end-subtitle").textContent = won
-        ? "You collected all 4 Biome Gems and mastered the wilderness!"
-        : "The animal waves overwhelmed your central campfire.";
+        ? "You collected all 12 Biome Gems and survived the wilderness!"
+        : "The campfire went out. Rebuild stronger and defend the clearing!";
       document.getElementById("end-stats").innerHTML = `
-        <div>Waves Survived: <strong>${state.wave - 1}</strong></div>
-        <div>Animals Defeated: <strong>${state.kills}</strong></div>
-        <div>Gems Collected: <strong>${state.gems.filter(g => g.collected).length} / 4</strong></div>
+        <div>Waves Reached: <strong class="text-white">${state.wave}</strong></div>
+        <div>Animals Defeated: <strong class="text-white">${state.kills}</strong></div>
+        <div>Gems Collected: <strong class="text-emerald-300">${state.gems.filter(g => g.collected).length} / 12</strong></div>
       `;
       document.getElementById("end-modal").classList.remove("hidden");
-      speakTTS(won ? "Victory! All biome gems collected!" : "Game over. The campfire has gone out.");
+      speakTTS(won ? "Victory! You collected all twelve biome gems!" : "Game over. The campfire was extinguished.");
     }
-
-    function animate() {
-      requestAnimationFrame(animate);
-      const now = performance.now();
-      const dt = Math.min(0.05, (now - lastTime) / 1000);
-      lastTime = now;
-      elapsed += dt;
-
-      // Smooth Campfire Glow & Rising Embers
-      flameOuter.scale.set(1 + Math.sin(elapsed * 6) * 0.06, 1 + Math.cos(elapsed * 7) * 0.09, 1 + Math.sin(elapsed * 6) * 0.06);
-      flameInner.scale.set(1 + Math.cos(elapsed * 8) * 0.07, 1 + Math.sin(elapsed * 9) * 0.1, 1);
-      fireLight.intensity = 2.2 + Math.sin(elapsed * 3.5) * 0.15;
-      campfireHalo.visible = state.campfire.level === MAX_LEVEL;
-      if (campfireHalo.visible) campfireHalo.rotation.z = elapsed * 1.4;
-
-      campfireEmbers.forEach(em => {
-        const t = ((elapsed * em.userData.speed + em.userData.phase) % 3.2);
-        const rad = 0.4 + t * 0.35;
-        const ang = em.userData.angle + t * 0.9;
-        em.position.set(Math.cos(ang) * rad, 0.9 + t * 1.35, Math.sin(ang) * rad);
-        em.scale.setScalar(Math.max(0.1, 1 - t / 3.2));
-      });
-
-      gemMeshes.forEach(m => {
-        if (m.userData.gem && m.userData.gem.visible) {
-          m.userData.gem.rotation.y += dt * 1.8;
-          m.userData.gem.position.y = 2.15 + Math.sin(elapsed * 3) * 0.25;
+// ... existing code ...
+        // Hold Spacebar for continuous attack
+        if (keys.Space) {
+          if (p.attackCd <= 0) performAttack(false);
         }
-      });
-
-      if (state.started && !state.ended) {
-        const p = state.player;
-        p.attackCd = Math.max(0, p.attackCd - dt);
-
-        if (keys["Space"]) {
-          pickupNearbyLoot();
-          performAttack(false);
-        }
-
-        let moveX = 0, moveZ = 0;
-        if (keys["KeyW"] || keys["ArrowUp"]) moveZ -= 1;
-        if (keys["KeyS"] || keys["ArrowDown"]) moveZ += 1;
-        if (keys["KeyA"] || keys["ArrowLeft"]) moveX -= 1;
-        if (keys["KeyD"] || keys["ArrowRight"]) moveX += 1;
-
-        if (moveX !== 0 || moveZ !== 0) {
-          const len = Math.hypot(moveX, moveZ);
-          moveX /= len; moveZ /= len;
-          const sin = Math.sin(cameraYaw), cos = Math.cos(cameraYaw);
-          const wx = moveX * cos + moveZ * sin;
-          const wz = -moveX * sin + moveZ * cos;
-          p.x += wx * 11.5 * dt;
-          p.z += wz * 11.5 * dt;
-          const dist = Math.hypot(p.x, p.z);
-          if (dist > WORLD_RADIUS - 2) { p.x *= (WORLD_RADIUS - 2) / dist; p.z *= (WORLD_RADIUS - 2) / dist; }
-          p.rotY = Math.atan2(wx, wz);
-        }
-
-        p1Mesh.position.set(p.x, 0, p.z);
-        p1Mesh.rotation.y = p.rotY;
-        p2Mesh.position.set(state.p2.x, 0, state.p2.z);
-        p2Mesh.rotation.y = state.p2.rotY;
-
-        // Campfire Warmth Healing Aura
-        const cfStats = getCampfireStats(state.campfire.level);
-        if (Math.hypot(p.x, p.z) <= cfStats.auraRange && p.hp < p.maxHp) {
-          p.hp = Math.min(p.maxHp, p.hp + cfStats.auraHeal * dt);
-        }
-
-        // Tree Respawns
-        let treeChanged = false;
-        state.trees.forEach(t => {
-          if (t.hp <= 0) {
-            t.respawnT -= dt;
-            if (t.respawnT <= 0) { t.hp = t.maxHp; treeChanged = true; }
-          }
-        });
-        if (treeChanged) syncStaticWorldMeshes();
-
-        if (state.mode !== "client") {
-          state.waveTimer -= dt;
-          if (state.waveTimer <= 0) spawnWave();
-        }
-
-        updateTowers(dt);
-
-        state.mobs.forEach(m => {
-          const arch = MOB_ARCHETYPES[m.archIdx];
-          if (m.poisonT > 0) { m.poisonT -= dt; m.hp -= 14 * dt; }
-          if (m.slowT > 0) m.slowT -= dt;
-          if (m.stunT > 0) { m.stunT -= dt; return; }
-          m.atkCd = Math.max(0, m.atkCd - dt);
-
-          let tx = 0, tz = 0, targetObj = state.campfire, targetKind = "campfire";
-          let bestDist = Math.hypot(m.x, m.z);
-
-          const pDist = Math.hypot(p.x - m.x, p.z - m.z);
-          if (pDist < 7.5 && pDist < bestDist) {
-            bestDist = pDist; tx = p.x; tz = p.z; targetObj = p; targetKind = "player";
-          }
-
-          state.structures.forEach(s => {
-            const d = Math.hypot(s.x - m.x, s.z - m.z);
-            if (d < 4.5 && d < bestDist) {
-              bestDist = d; tx = s.x; tz = s.z; targetObj = s; targetKind = "structure";
-            }
-          });
-
-          const stopDist = targetKind === "campfire" ? 2.4 : 1.9;
-          if (bestDist > stopDist) {
-            const spd = arch.speed * (m.slowT > 0 ? 0.5 : 1.0);
-            m.x += ((tx - m.x) / bestDist) * spd * dt;
-            m.z += ((tz - m.z) / bestDist) * spd * dt;
-          } else if (m.atkCd <= 0) {
-            m.atkCd = 1.1;
-            targetObj.hp -= arch.dmg;
-            SoundFX.hit();
-            if (targetKind === "player" && p.hp <= 0) {
-              p.hp = p.maxHp; p.x = 0; p.z = 5;
-              showToast("You fell and respawned at the campfire!", "border-rose-500 text-rose-200");
-            }
-          }
-        });
-
-        state.mobs = state.mobs.filter(m => m.hp > 0);
-        state.structures = state.structures.filter(s => s.hp > 0);
-        if (state.campfire.hp <= 0) triggerEndGame(false);
-
-        // Update Projectiles
-        for (let i = state.projectiles.length - 1; i >= 0; i--) {
-          const pr = state.projectiles[i];
-          pr.x += pr.dx * pr.speed * dt;
-          pr.z += pr.dz * pr.speed * dt;
-          pr.life -= dt;
-          pr.mesh.position.set(pr.x, 1.3, pr.z);
-
-          let remove = pr.life <= 0;
-          for (const m of state.mobs) {
-            if (pr.hitIds.has(m.id)) continue;
-            if (Math.hypot(m.x - pr.x, m.z - pr.z) <= 1.35) {
-              pr.hitIds.add(m.id);
-              if (pr.splash > 0) {
-                state.mobs.forEach(om => {
-                  if (Math.hypot(om.x - pr.x, om.z - pr.z) <= pr.splash) {
-                    damageMob(om, pr.dmg, { poison: pr.poison, slow: pr.slow, stun: pr.stun, crit: pr.crit });
-                  }
-                });
-                spawnParticles(pr.x, 1.0, pr.z, pr.color, 10);
-              } else {
-                damageMob(m, pr.dmg, { poison: pr.poison, slow: pr.slow, stun: pr.stun, crit: pr.crit });
-              }
-              if (pr.pierce > 0) pr.pierce--;
-              else { remove = true; break; }
-            }
-          }
-          if (remove) {
-            scene.remove(pr.mesh);
-            state.projectiles.splice(i, 1);
-          }
-        }
-        state.mobs = state.mobs.filter(m => m.hp > 0);
-
-        for (let i = state.beams.length - 1; i >= 0; i--) {
-          state.beams[i].life -= dt;
-          if (state.beams[i].life <= 0) { scene.remove(state.beams[i].line); state.beams.splice(i, 1); }
-        }
-        for (let i = state.particles.length - 1; i >= 0; i--) {
-          const pt = state.particles[i];
-          pt.life -= dt;
-          pt.vy -= 14 * dt;
-          pt.mesh.position.x += pt.vx * dt;
-          pt.mesh.position.y = Math.max(0.1, pt.mesh.position.y + pt.vy * dt);
-          pt.mesh.position.z += pt.vz * dt;
-          if (pt.life <= 0) { scene.remove(pt.mesh); state.particles.splice(i, 1); }
-        }
-
-        if (state.buildMode && previewGroup.visible) {
-          previewGroup.position.set(hoverWorldPos.x, 0, hoverWorldPos.z);
-          const valid = getPlacementValidity(hoverWorldPos.x, hoverWorldPos.z, state.buildMode);
-          const tint = valid ? 0x22c55e : 0xef4444;
-          if (previewRangeRing) previewRangeRing.material.color.setHex(tint);
-          if (previewGhost) {
-            previewGhost.traverse(c => {
-              if (c.isMesh && c.material) c.material.emissive?.setHex(tint);
-            });
-          }
-        }
-
-        syncDynamicMeshes(dt);
-        pushSharedState(false);
-        updateHUD();
-        updateWorldOverlays(dt);
-        drawMinimap();
-      }
-
-      const camX = state.player.x + Math.sin(cameraYaw) * cameraDist * 0.72;
-      const camZ = state.player.z + Math.cos(cameraYaw) * cameraDist * 0.72;
-      const camY = cameraDist * 0.78;
-      camera.position.lerp(new THREE.Vector3(camX, camY, camZ), 0.12);
-      camera.lookAt(state.player.x, 0.8, state.player.z);
-
-      renderer.render(scene, camera);
-    }
-
-    // =========================================================================
-    // 16. UI EVENT WIRING & BOOTSTRAP
-    // =========================================================================
-    function startGame(mode, roomCode) {
-      state.playerName = (document.getElementById("input-player-name").value || "EmberScout").trim();
-      state.mode = mode;
-      state.roomCode = roomCode;
-      state.started = true;
-      state.ended = false;
-      document.getElementById("lobby-overlay").classList.add("hidden");
-      document.getElementById("hud-root").classList.remove("hidden");
-      initWorldProps();
-      buildTowerDock();
-      updateHUD();
-      addChatMessage("System", "Welcome to Emberbound! Press SPACE to Attack & Pick Up.", false);
-      speakTTS("Campfire lit! Defend the fire and find all four biome gems.");
-    }
-
-    document.getElementById("btn-start-solo").addEventListener("click", () => startGame("solo", "SOLO"));
-
-    document.getElementById("btn-host-room").addEventListener("click", () => {
-      const code = "EMBER-" + Math.floor(1000 + Math.random() * 9000);
-      if (typeof Peer !== "undefined") {
-        try {
-          peer = new Peer(code);
-          peer.on("connection", c => setupConnection(c));
-          peer.on("error", () => showToast("Online Peer unavailable, playing locally."));
-        } catch (_) {}
-      }
-      startGame("host", code);
-      showToast(`Room ${code} created! Share it with Player 2.`, "border-emerald-400 text-emerald-200");
-    });
-
-    document.getElementById("btn-show-join").addEventListener("click", () => {
-      document.getElementById("join-room-box").classList.remove("hidden");
-    });
-
-    document.getElementById("btn-join-room").addEventListener("click", () => {
-      const code = document.getElementById("input-room-code").value.trim().toUpperCase();
-      if (!code) return;
-      document.getElementById("lobby-status").textContent = `Connecting to ${code}...`;
-      if (typeof Peer !== "undefined") {
-        try {
-          peer = new Peer();
-          peer.on("open", () => {
-            const c = peer.connect(code);
-            setupConnection(c);
-            startGame("client", code);
-          });
-          peer.on("error", () => {
-            document.getElementById("lobby-status").textContent = "Could not find room. Check the code and try again.";
-          });
-        } catch (_) { startGame("solo", "SOLO"); }
-      } else startGame("solo", "SOLO");
-    });
-
-    document.getElementById("btn-copy-room").addEventListener("click", () => {
-      const tmp = document.createElement("input");
-      tmp.value = state.roomCode;
-      document.body.appendChild(tmp);
-      tmp.select();
-      document.execCommand("copy");
-      tmp.remove();
-      showToast(`Copied room code: ${state.roomCode}`, "border-sky-400 text-sky-200");
-    });
-
-    document.getElementById("btn-open-arsenal").addEventListener("click", toggleArsenal);
-    document.getElementById("btn-close-arsenal").addEventListener("click", toggleArsenal);
-    document.getElementById("btn-eat-meat").addEventListener("click", eatMeat);
-
-    document.getElementById("btn-toggle-tts").addEventListener("click", e => {
-      ttsEnabled = !ttsEnabled;
-      e.target.textContent = `TTS: ${ttsEnabled ? "ON" : "OFF"}`;
-      e.target.classList.toggle("text-emerald-300", ttsEnabled);
-      e.target.classList.toggle("text-slate-400", !ttsEnabled);
-    });
-
-    document.getElementById("btn-toggle-sfx").addEventListener("click", e => {
-      sfxEnabled = !sfxEnabled;
-      e.target.textContent = `SFX: ${sfxEnabled ? "ON" : "OFF"}`;
-      e.target.classList.toggle("text-sky-300", sfxEnabled);
-      e.target.classList.toggle("text-slate-400", !sfxEnabled);
-    });
-
-    document.getElementById("chat-form").addEventListener("submit", e => {
-      e.preventDefault();
-      const inp = document.getElementById("chat-input");
-      const msg = inp.value.trim();
-      if (!msg) return;
-      inp.value = "";
-      addChatMessage(state.playerName, msg, true);
-      if (conn && conn.open) conn.send({ type: "chat", sender: state.playerName, text: msg });
-    });
-
-    document.getElementById("btn-mobile-act").addEventListener("click", () => {
-      if (state.started && !state.ended) {
-        pickupNearbyLoot();
-        performAttack(false);
-      }
-    });
-
-    document.getElementById("btn-restart").addEventListener("click", () => window.location.reload());
-
-    window.addEventListener("resize", () => {
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-      renderer.setSize(window.innerWidth, window.innerHeight);
-    });
-
-    window.onload = function () {
-      animate();
-    };
-  </script>
-</body>
-</html>
+// ... existing code ...

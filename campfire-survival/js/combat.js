@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/combat.js
-// Damage handling, status infliction counters, gold collection counters, 10x weaker non-axe/non-pickaxe harvesting, 5% chest weapon roll, cone projectiles for arrows/darts, and parabolic key-drop animation
+// Damage handling, guaranteed dead-mob mesh cleanup (including poison kills), status infliction counters, gold collection counters, 5% chest weapon roll, cone projectiles, and parabolic key-drop animation
 
 const CHEST_WEAPON_SPAWN_CHANCE = 0.05; // 5% chance a chest spawns a weapon
 
@@ -31,8 +31,18 @@ function rollChestWeapon() {
   return "axe";
 }
 
+function removeMobMesh(mob) {
+  if (!mob) return;
+  if (mob.mesh) {
+    if (mob.mesh.parent) mob.mesh.parent.remove(mob.mesh);
+    mobsGroup.remove(mob.mesh);
+    mob.mesh.visible = false;
+    mob.mesh = null;
+  }
+}
+
 function damageMob(mob, dmg, opts = {}) {
-  if (!mob || mob.hp <= 0) return;
+  if (!mob || mob.hp <= 0 || mob._dead) return;
   const isCrit = opts.crit || false;
   const finalDmg = Math.round(dmg * (isCrit ? 1.75 : 1));
   mob.hp -= finalDmg;
@@ -61,6 +71,8 @@ function damageMob(mob, dmg, opts = {}) {
   spawnParticles(mob.x, 1.1, mob.z, isPoisonTick ? 0x4ade80 : mob.type.color, 4);
 
   if (mob.hp <= 0) {
+    mob.hp = 0;
+    mob._dead = true;
     const goldGain = mob.type.gold || 0;
     state.player.gold += goldGain;
     if (goldGain > 0) showDamageNumber(mob.x, 2.95, mob.z, `+${goldGain}G`, "#facc15");
@@ -70,7 +82,9 @@ function damageMob(mob, dmg, opts = {}) {
     if (mob.isBoss) {
       showToast(`Defeated ${mob.type.colorName} ${mob.type.species}! +${goldGain}G`, "border-amber-400 text-amber-200");
     }
-    mobsGroup.remove(mob.mesh);
+    removeMobMesh(mob);
+    const idx = state.mobs.indexOf(mob);
+    if (idx !== -1) state.mobs.splice(idx, 1);
   }
 }
 
@@ -123,8 +137,9 @@ function performAttack() {
   if (wDef.type === "melee") {
     SoundFX.swing();
     let hitSomething = false;
-    for (const m of state.mobs) {
-      if (m.hp <= 0) continue;
+    for (let i = state.mobs.length - 1; i >= 0; i--) {
+      const m = state.mobs[i];
+      if (!m || m.hp <= 0) continue;
       if (Math.hypot(m.x - p.x, m.z - p.z) <= stats.range + 0.9) {
         applyPlayerDamageToMob(m, stats.dmg, { crit: Math.random() < baseCrit });
         hitSomething = true;

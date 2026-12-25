@@ -1,7 +1,9 @@
 "use strict";
 
 // Module: js/main.js
-// Wave spawning, dead-mob cleanup, audio/dead.mp3 on death, Boss + 4 Minions AI, poison damage ticks, falling key animation, flash rings, gradual Lv.1->100 visibility, and animation loop
+// Wave spawning, dead-mob cleanup, audio/dead.mp3 on death, Boss passive healing + 4 Minions AI, poison damage ticks & cleanup, falling key animation, flash rings, gradual Lv.1->100 visibility, and animation loop
+
+const BOSS_HEAL_PER_SEC = 8;
 
 function spawnWaveMob() {
   const ti = state.waveMobTypeIdx;
@@ -17,22 +19,25 @@ function spawnWaveMob() {
   state.mobs.push({
     id: uid("mob"), typeIdx: ti, type: mType, isBoss: false, isMinion: false, x, z,
     hp: maxHp, maxHp, moving: false, walkPhase: 0,
-    atkCd: 0, poisonTimer: 0, poisonTickAccum: 0, slowTimer: 0, stunTimer: 0, hitFlash: 0,
+    atkCd: 0, poisonTimer: 0, poisonTickAccum: 0, slowTimer: 0, stunTimer: 0, hitFlash: 0, healAccum: 0,
     mesh
   });
 }
 
 function clearDeadMobs() {
   for (let i = state.mobs.length - 1; i >= 0; i--) {
-    if (state.mobs[i].hp <= 0) {
-      if (state.mobs[i].mesh) mobsGroup.remove(state.mobs[i].mesh);
+    const m = state.mobs[i];
+    if (!m || m.hp <= 0 || m._dead) {
+      if (typeof removeMobMesh === "function") removeMobMesh(m);
+      else if (m && m.mesh) mobsGroup.remove(m.mesh);
       state.mobs.splice(i, 1);
     }
   }
-  const aliveMeshes = new Set(state.mobs.map(m => m.mesh));
+  const aliveMeshes = new Set(state.mobs.map(m => m.mesh).filter(Boolean));
   for (let i = mobsGroup.children.length - 1; i >= 0; i--) {
-    if (!aliveMeshes.has(mobsGroup.children[i])) {
-      mobsGroup.remove(mobsGroup.children[i]);
+    const child = mobsGroup.children[i];
+    if (!aliveMeshes.has(child)) {
+      mobsGroup.remove(child);
     }
   }
 }
@@ -108,6 +113,7 @@ function triggerBossSpecial(m, tx, tz) {
 
 function updateSimulation(dt) {
   state.time += dt;
+  state.campfireAlertCd = Math.max(0, (state.campfireAlertCd || 0) - dt);
   const p = state.player;
   p.attackCd = Math.max(0, p.attackCd - dt);
   p.swingAnim = Math.max(0, p.swingAnim - dt);
@@ -289,7 +295,23 @@ function updateSimulation(dt) {
 
     for (let i = state.mobs.length - 1; i >= 0; i--) {
       const m = state.mobs[i];
-      if (m.hp <= 0) { state.mobs.splice(i, 1); continue; }
+      if (!m || m.hp <= 0 || m._dead) {
+        if (typeof removeMobMesh === "function") removeMobMesh(m);
+        state.mobs.splice(i, 1);
+        continue;
+      }
+
+      // Boss passive healing (throttled floating text)
+      if (m.isBoss && m.hp < m.maxHp) {
+        const healAmt = BOSS_HEAL_PER_SEC * dt;
+        m.hp = Math.min(m.maxHp, m.hp + healAmt);
+        m.healAccum = (m.healAccum || 0) + healAmt;
+        if (m.healAccum >= 20) {
+          const shownHeal = Math.round(m.healAccum);
+          m.healAccum = 0;
+          showDamageNumber(m.x, 3.1, m.z, `+${shownHeal} HP`, "#34d399");
+        }
+      }
 
       if (m.poisonTimer > 0) {
         m.poisonTimer -= dt;
@@ -299,8 +321,8 @@ function updateSimulation(dt) {
         if (m.hp <= 0) {
           const shownTick = Math.max(1, Math.round(m.poisonTickAccum));
           showDamageNumber(m.x, 1.85, m.z, `${shownTick} PSN`, "#4ade80");
+          m.hp = 1; // let damageMob run full death loot, gold, and mesh removal
           damageMob(m, 1, { poisonTick: true });
-          state.mobs.splice(i, 1);
           continue;
         }
         if (m.poisonTickAccum >= 10) {
@@ -313,7 +335,9 @@ function updateSimulation(dt) {
       if (m.slowTimer > 0) m.slowTimer -= dt;
       if (m.hitFlash > 0) {
         m.hitFlash -= dt;
-        if (m.mesh.userData.bodyMat) m.mesh.userData.bodyMat.color.setHex(m.hitFlash > 0 ? 0xffffff : m.mesh.userData.baseColor);
+        if (m.mesh && m.mesh.userData.bodyMat) {
+          m.mesh.userData.bodyMat.color.setHex(m.hitFlash > 0 ? 0xffffff : m.mesh.userData.baseColor);
+        }
       }
       if (m.stunTimer > 0) { m.stunTimer -= dt; m.moving = false; continue; }
 
@@ -370,9 +394,11 @@ function updateSimulation(dt) {
         const spd = m.type.speed * (m.slowTimer > 0 ? 0.5 : 1.0);
         m.x += (dx / dist) * spd * dt;
         m.z += (dz / dist) * spd * dt;
-        m.mesh.position.x = m.x;
-        m.mesh.position.z = m.z;
-        m.mesh.rotation.y = Math.atan2(dx, dz);
+        if (m.mesh) {
+          m.mesh.position.x = m.x;
+          m.mesh.position.z = m.z;
+          m.mesh.rotation.y = Math.atan2(dx, dz);
+        }
         m.moving = true;
       } else {
         m.moving = false;
@@ -380,6 +406,11 @@ function updateSimulation(dt) {
           m.atkCd = m.isBoss ? 1.35 : 1.1;
           if (targetKind === "campfire") {
             state.campfire.hp -= m.type.dmg;
+            if (state.campfireAlertCd <= 0) {
+              state.campfireAlertCd = 8.0;
+              showToast("Your campfire is under attack!", "border-rose-500 text-rose-200");
+              speakTTS("Your campfire is under attack!");
+            }
             if (state.campfire.hp <= 0) { state.campfire.hp = 0; triggerEndgame(false); }
           } else if (targetKind === "player1") {
             damagePlayer(m.isBoss ? 280 : m.type.dmg);
@@ -425,22 +456,23 @@ function updateSimulation(dt) {
         removeProj = true;
       }
     } else if (!removeProj) {
-      for (const m of state.mobs) {
-        if (m.hp <= 0 || pr.hitIds.has(m.id)) continue;
+      for (let j = state.mobs.length - 1; j >= 0; j--) {
+        const m = state.mobs[j];
+        if (!m || m.hp <= 0 || m._dead || pr.hitIds.has(m.id)) continue;
         if (Math.hypot(m.x - pr.x, m.z - pr.z) < (m.isBoss ? 1.85 : 1.3)) {
           pr.hitIds.add(m.id);
           const hitFn = pr.fromPlayer ? applyPlayerDamageToMob : damageMob;
 
           if (pr.splash > 0) {
             spawnParticles(pr.x, 1.0, pr.z, pr.color, 10);
-            state.mobs.forEach(om => {
-              if (om.hp > 0 && Math.hypot(om.x - pr.x, om.z - pr.z) <= pr.splash) hitFn(om, pr.dmg);
+            state.mobs.slice().forEach(om => {
+              if (om && om.hp > 0 && !om._dead && Math.hypot(om.x - pr.x, om.z - pr.z) <= pr.splash) hitFn(om, pr.dmg);
             });
             removeProj = true; break;
           } else if (pr.splashCold > 0) {
             spawnParticles(pr.x, 1.0, pr.z, 0x38bdf8, 10);
-            state.mobs.forEach(om => {
-              if (om.hp > 0 && Math.hypot(om.x - pr.x, om.z - pr.z) <= pr.splashCold) hitFn(om, pr.dmg, { slow: 3.8 });
+            state.mobs.slice().forEach(om => {
+              if (om && om.hp > 0 && !om._dead && Math.hypot(om.x - pr.x, om.z - pr.z) <= pr.splashCold) hitFn(om, pr.dmg, { slow: 3.8 });
             });
             removeProj = true; break;
           } else {
@@ -448,7 +480,7 @@ function updateSimulation(dt) {
             hitFn(m, execDmg, { crit: pr.crit, poison: pr.poison, slow: pr.slow, stun: pr.stun });
 
             if (pr.chainLeft > 0) {
-              const next = state.mobs.find(nm => nm.hp > 0 && !pr.hitIds.has(nm.id) && Math.hypot(nm.x - pr.x, nm.z - pr.z) <= 10.5);
+              const next = state.mobs.find(nm => nm.hp > 0 && !nm._dead && !pr.hitIds.has(nm.id) && Math.hypot(nm.x - pr.x, nm.z - pr.z) <= 10.5);
               if (next) {
                 pr.chainLeft--;
                 const dx = next.x - pr.x, dz = next.z - pr.z, d = Math.max(0.01, Math.hypot(dx, dz));
@@ -505,8 +537,8 @@ function updateSimulation(dt) {
       SoundFX.hit();
       spawnParticles(mt.x, 0.8, mt.z, 0xc084fc, 10);
       spawnParticles(mt.x, 0.8, mt.z, 0xf97316, 6);
-      state.mobs.forEach(m => {
-        if (m.hp > 0 && Math.hypot(m.x - mt.x, m.z - mt.z) <= 3.8) {
+      state.mobs.slice().forEach(m => {
+        if (m && m.hp > 0 && !m._dead && Math.hypot(m.x - mt.x, m.z - mt.z) <= 3.8) {
           applyPlayerDamageToMob(m, mt.dmg, { slow: 3.5 });
         }
       });
@@ -574,7 +606,7 @@ function updateSimulation(dt) {
           keysRevealed: hiddenKeyMeshes.map(h => !!h.revealed),
           riddles: state.riddlesUnlocked || [],
           structures: state.structures.map(s => ({ id: s.id, t: s.type, x: s.x, z: s.z, hp: Math.round(s.hp), mhp: s.maxHp })),
-          mobs: state.mobs.map(m => ({
+          mobs: state.mobs.filter(m => m && m.mesh && m.hp > 0 && !m._dead).map(m => ({
             id: m.id, ti: m.typeIdx, boss: m.isBoss ? 1 : 0, min: m.isMinion ? 1 : 0, bIdx: m.isBoss ? m.biomeIdx : -1,
             x: +m.x.toFixed(2), z: +m.z.toFixed(2),
             hp: Math.round(m.hp), mhp: m.maxHp, r: +m.mesh.rotation.y.toFixed(2),

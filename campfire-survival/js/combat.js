@@ -1,11 +1,10 @@
 "use strict";
 
 // Module: js/combat.js
-// Damage handling, guaranteed dead-mob mesh cleanup (including poison kills), status infliction counters, gold collection counters, 5% chest weapon roll, cone projectiles, and parabolic key-drop animation
+// Damage handling, dead-mob cleanup, 2-minute boss/minion respawn queueing, status counters, gold counters, 5% chest weapon roll, cone projectiles, and parabolic key-drop animation
 
 const CHEST_WEAPON_SPAWN_CHANCE = 0.05; // 5% chance a chest spawns a weapon
 
-// Rarest-first ladder: laser_gun = 1%, machine_gun = 5%, scaling up to total 100
 const CHEST_WEAPON_LOOT = [
   { key: "laser_gun",    weight: 1  },
   { key: "machine_gun",  weight: 5  },
@@ -81,6 +80,18 @@ function damageMob(mob, dmg, opts = {}) {
     spawnParticles(mob.x, 1.0, mob.z, 0xfacc15, mob.isBoss ? 18 : 8);
     if (mob.isBoss) {
       showToast(`Defeated ${mob.type.colorName} ${mob.type.species}! +${goldGain}G`, "border-amber-400 text-amber-200");
+    }
+    if (mob.isBoss || mob.isMinion) {
+      if (!state.bossRespawns) state.bossRespawns = [];
+      state.bossRespawns.push({
+        isBoss: !!mob.isBoss,
+        isMinion: !!mob.isMinion,
+        biomeIdx: mob.biomeIdx ?? 0,
+        typeIdx: mob.typeIdx ?? 0,
+        homeX: mob.homeX ?? mob.x,
+        homeZ: mob.homeZ ?? mob.z,
+        timer: 120
+      });
     }
     removeMobMesh(mob);
     const idx = state.mobs.indexOf(mob);

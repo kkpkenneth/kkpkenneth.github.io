@@ -1,10 +1,35 @@
 "use strict";
 
 // Module: js/save-system.js
-// localStorage save/load, wave checkpoints, and retry-after-defeat support
+// localStorage save/load, wave checkpoints, auto-building snapshot sync, BGM resume on continue, and retry-after-defeat support
 
 const SAVE_STORAGE_KEY = "emberbound_3d_save_v1";
 const CHECKPOINT_STORAGE_KEY = "emberbound_3d_checkpoint_v1";
+
+function serializeAutoBuildings() {
+  const result = {};
+  if (typeof autoBuildingNodes === "undefined") return result;
+  for (const [id, node] of autoBuildingNodes.entries()) {
+    result[id] = {
+      timer: node.timer || 0,
+      unlockedLevel: node.def?.level || 1
+    };
+  }
+  return result;
+}
+
+function restoreAutoBuildingsFromSnapshot(autoSnap = {}, campfireLevel = 1) {
+  if (typeof syncCampfireAutoBuildings !== "function") return;
+  if (typeof clearAutoBuildings === "function") clearAutoBuildings();
+  syncCampfireAutoBuildings(campfireLevel);
+  if (typeof autoBuildingNodes === "undefined" || !autoSnap) return;
+  for (const [id, data] of Object.entries(autoSnap)) {
+    const node = autoBuildingNodes.get(id);
+    if (node && typeof data?.timer === "number") {
+      node.timer = data.timer;
+    }
+  }
+}
 
 function serializeGameState() {
   const p = state.player;
@@ -18,16 +43,12 @@ function serializeGameState() {
     waveTimer: state.waveTimer,
     waveMobTypeIdx: state.waveMobTypeIdx,
     campfire: { ...state.campfire },
+    autoBuildings: serializeAutoBuildings(),
     gems: [...state.gems],
     keys: [...state.keys],
     riddlesUnlocked: [...(state.riddlesUnlocked || [])],
     keyRiddles: [...(state.keyRiddles || [])],
     keysRevealed: typeof hiddenKeyMeshes !== "undefined" ? hiddenKeyMeshes.map(h => !!h.revealed) : [],
-    towerGroups: {
-      1: [...(state.towerGroups?.[1] || [])],
-      2: [...(state.towerGroups?.[2] || [])],
-      3: [...(state.towerGroups?.[3] || [])]
-    },
     player: {
       name: p.name,
       x: p.x, y: p.y, z: p.z, rotY: p.rotY,
@@ -125,12 +146,6 @@ function applySnapshotToGame(snap, { isRetry = false } = {}) {
   state.buildMode = null;
   state.meteorTargetMode = false;
   state.selectedTarget = null;
-  state.selectedGroupIds = [];
-  state.towerGroups = {
-    1: [...(snap.towerGroups?.[1] || [])],
-    2: [...(snap.towerGroups?.[2] || [])],
-    3: [...(snap.towerGroups?.[3] || [])]
-  };
 
   state.campfire = {
     hp: isRetry ? Math.max(snap.campfire?.maxHp || 850, 850) : (snap.campfire?.hp ?? 850),
@@ -197,6 +212,7 @@ function applySnapshotToGame(snap, { isRetry = false } = {}) {
   }
 
   rebuildStructuresFromSnapshot(snap.structures || []);
+  restoreAutoBuildingsFromSnapshot(snap.autoBuildings || {}, state.campfire.level);
   if (typeof rebuildPlayerMesh === "function") rebuildPlayerMesh();
 
   document.getElementById("lobby-modal")?.classList.add("hidden");
@@ -210,6 +226,9 @@ function applySnapshotToGame(snap, { isRetry = false } = {}) {
 
 function loadSavedProgress() {
   try {
+    if (typeof ensureAudio === "function") ensureAudio();
+    if (typeof startBGM === "function") startBGM();
+
     const raw = localStorage.getItem(SAVE_STORAGE_KEY);
     if (!raw) return false;
     const snap = JSON.parse(raw);
@@ -227,6 +246,9 @@ function loadSavedProgress() {
 
 function retryDefeatedWave() {
   try {
+    if (typeof ensureAudio === "function") ensureAudio();
+    if (typeof startBGM === "function") startBGM();
+
     const raw = localStorage.getItem(CHECKPOINT_STORAGE_KEY) || localStorage.getItem(SAVE_STORAGE_KEY);
     if (raw) {
       const snap = JSON.parse(raw);
@@ -248,6 +270,9 @@ function retryDefeatedWave() {
   state.player.x = 0;
   state.player.z = 6;
   state.campfire.hp = state.campfire.maxHp;
+  if (typeof syncCampfireAutoBuildings === "function") {
+    syncCampfireAutoBuildings(state.campfire.level);
+  }
   if (typeof clearDeadMobs === "function") {
     state.mobs.forEach(m => { if (typeof removeMobMesh === "function") removeMobMesh(m); });
     state.mobs = [];

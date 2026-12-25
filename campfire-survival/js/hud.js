@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/hud.js
-// HUD updates (excludes Boss & Minions from wave counter), Fog-of-War shaded minimap, Lv.1->100 visibility-scaled 3D HP bars, and endgame modal
+// HUD updates (excludes Boss & Minions from wave counter), Fog-of-War shaded minimap, Lv.1->100 visibility-scaled 3D HP bars, camera-tracking floating numbers, and endgame modal
 
 function updateHUD() {
   const cf = state.campfire;
@@ -65,7 +65,6 @@ function updateHUD() {
   const dot = document.getElementById("hud-p2-dot");
   if (dot) dot.className = `w-2 h-2 rounded-full shrink-0 ${state.p2Connected ? "bg-emerald-400" : "bg-amber-400"}`;
 
-  updateGroupRecallButtons();
   if (state.selectedTarget) renderInspector();
 }
 
@@ -162,6 +161,7 @@ function drawMinimap() {
 
 const tagPool = new Map();
 function updateFloatingTags() {
+  if (typeof updateFloatingNumbers === "function") updateFloatingNumbers();
   const overlay = document.getElementById("overlay-layer");
   const activeKeys = new Set();
   const visProg = Math.min(1, Math.max(0, (state.player.level - 1) / 99));
@@ -231,6 +231,11 @@ function updateFloatingTags() {
 function triggerEndgame(victory) {
   state.ended = true;
   const modal = document.getElementById("endgame-modal");
+  const retryBtn = document.getElementById("btn-retry-wave");
+  if (retryBtn) retryBtn.classList.toggle("hidden", !!victory);
+  if (victory && typeof clearSavedProgress === "function") {
+    clearSavedProgress(SAVE_STORAGE_KEY);
+  }
   document.getElementById("endgame-title").textContent = victory ? "All 12 Biome Gems Unlocked!" : "The Campfire Went Out";
   document.getElementById("endgame-title").className = `text-2xl font-extrabold ${victory ? "text-amber-400" : "text-rose-400"}`;
   document.getElementById("endgame-msg").textContent = victory

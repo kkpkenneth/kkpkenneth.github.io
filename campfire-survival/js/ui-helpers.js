@@ -1,7 +1,18 @@
 "use strict";
 
 // Module: js/ui-helpers.js
-// Semi-transparent helper toasts, floating damage numbers, SVG tower icons, and TTS chat log
+// Semi-transparent helper toasts, camera-tracking floating damage/resource numbers, SVG tower icons, and TTS chat log
+
+const activeFloatNumbers = [];
+
+function escapeHTML(str) {
+  return String(str ?? "")
+    .replace(/&/g, "&amp;")
+    .replace(/</g, "&lt;")
+    .replace(/>/g, "&gt;")
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
+}
 
 function showToast(msg, tone = "border-amber-400/50 text-amber-100") {
   const box = document.getElementById("toast-container");
@@ -24,7 +35,29 @@ function showDamageNumber(x, y, z, text, color = "#ffffff") {
   el.style.textShadow = "0 1px 4px rgba(2, 6, 23, 0.85)";
   el.textContent = text;
   document.getElementById("overlay-layer").appendChild(el);
-  setTimeout(() => el.remove(), 820);
+
+  activeFloatNumbers.push({ el, x, y, z, expiresAt: performance.now() + 820 });
+}
+
+function updateFloatingNumbers() {
+  const now = performance.now();
+  const vec = new THREE.Vector3();
+  for (let i = activeFloatNumbers.length - 1; i >= 0; i--) {
+    const item = activeFloatNumbers[i];
+    if (now >= item.expiresAt) {
+      item.el.remove();
+      activeFloatNumbers.splice(i, 1);
+      continue;
+    }
+    vec.set(item.x, item.y, item.z).project(camera);
+    if (vec.z > 1) {
+      item.el.style.display = "none";
+    } else {
+      item.el.style.display = "";
+      item.el.style.left = `${(vec.x * 0.5 + 0.5) * window.innerWidth}px`;
+      item.el.style.top = `${(-vec.y * 0.5 + 0.5) * window.innerHeight}px`;
+    }
+  }
 }
 
 function getTowerSVG(type, size = 20) {

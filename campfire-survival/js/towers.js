@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/towers.js
-// Raycasting, tower placement (with specific missing-resource TTS), inspector panel (enabled Campfire upgrade button for missing-resource feedback), and tower grouping (G1-G3)
+// Raycasting, tower placement (with specific missing-resource TTS), and inspector panel
 
 const raycaster = new THREE.Raycaster();
 const mouseNDC = new THREE.Vector2();
@@ -46,7 +46,7 @@ function addStructureLocal(id, type, x, z, hp, maxHp) {
   const mesh = createTowerMesh(type, false);
   mesh.position.set(x, 0, z);
   structuresGroup.add(mesh);
-  const st = { id, type, x, z, hp, maxHp, cooldown: 0, mesh };
+  const st = { id, type, x, z, hp, maxHp, level: 1, cooldown: 0, mesh };
   state.structures.push(st);
   return st;
 }
@@ -73,14 +73,6 @@ function tryPlaceStructure(x, z, type) {
   updateHUD();
 }
 
-function getSelectedStructureIds() {
-  const t = state.selectedTarget;
-  if (!t) return [];
-  if (t.kind === "structure") return [t.id];
-  if (t.kind === "group") return t.ids.filter(id => state.structures.some(s => s.id === id));
-  return [];
-}
-
 function openInspector(target) {
   cancelBuildMode();
   state.selectedTarget = target;
@@ -95,57 +87,19 @@ function closeInspector() {
   document.getElementById("inspector-panel").classList.add("hidden");
 }
 
-function toggleStructureInGroupSelection(structId) {
-  const ids = getSelectedStructureIds();
-  const idx = ids.indexOf(structId);
-  if (idx >= 0) ids.splice(idx, 1);
-  else ids.push(structId);
-  if (ids.length === 0) closeInspector();
-  else if (ids.length === 1) openInspector({ kind: "structure", id: ids[0] });
-  else openInspector({ kind: "group", ids });
-}
-
 function rebuildSelectionVisuals() {
   while (selectionVisualsGroup.children.length) selectionVisualsGroup.remove(selectionVisualsGroup.children[0]);
-  const ids = getSelectedStructureIds();
-  if (ids.length === 0) return;
-  const structs = ids.map(id => state.structures.find(s => s.id === id)).filter(Boolean);
-  const isGroup = structs.length > 1;
-  const color = isGroup ? 0x22d3ee : 0xfacc15;
-  structs.forEach(st => {
-    const ring = new THREE.Mesh(
-      new THREE.RingGeometry(1.4, 1.68, 28),
-      new THREE.MeshBasicMaterial({ color, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
-    );
-    ring.rotation.x = -Math.PI / 2;
-    ring.position.set(st.x, 0.12, st.z);
-    selectionVisualsGroup.add(ring);
-  });
-  if (isGroup) {
-    let cx = 0, cz = 0;
-    structs.forEach(s => { cx += s.x; cz += s.z; });
-    cx /= structs.length; cz /= structs.length;
-    const mat = new THREE.LineBasicMaterial({ color: 0x22d3ee, transparent: true, opacity: 0.55 });
-    structs.forEach(s => {
-      const geo = new THREE.BufferGeometry().setFromPoints([
-        new THREE.Vector3(cx, 0.25, cz),
-        new THREE.Vector3(s.x, 0.25, s.z)
-      ]);
-      selectionVisualsGroup.add(new THREE.Line(geo, mat));
-    });
-  }
-}
-
-function updateGroupRecallButtons() {
-  [1, 2, 3].forEach(slot => {
-    state.groups[slot] = state.groups[slot].filter(id => state.structures.some(s => s.id === id));
-    const btn = document.getElementById(`btn-recall-g${slot}`);
-    if (!btn) return;
-    const c = state.groups[slot].length;
-    btn.textContent = `G${slot}(${c})`;
-    btn.classList.toggle("border-cyan-400/70", c > 0);
-    btn.classList.toggle("text-cyan-200", c > 0);
-  });
+  const t = state.selectedTarget;
+  if (!t || t.kind !== "structure") return;
+  const st = state.structures.find(s => s.id === t.id);
+  if (!st) return;
+  const ring = new THREE.Mesh(
+    new THREE.RingGeometry(1.4, 1.68, 28),
+    new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+  );
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(st.x, 0.12, st.z);
+  selectionVisualsGroup.add(ring);
 }
 
 function renderInspector() {
@@ -161,11 +115,9 @@ function renderInspector() {
   const upBtn = document.getElementById("btn-insp-upgrade");
   const repBtn = document.getElementById("btn-insp-repair");
   const sellBtn = document.getElementById("btn-insp-sell");
-  const groupSec = document.getElementById("insp-group-section");
 
   if (t.kind === "campfire") {
     upWrap.classList.remove("hidden");
-    groupSec.classList.add("hidden");
     sellBtn.classList.add("hidden");
     const cf = state.campfire;
     const cur = getCampfireStats(cf.level);
@@ -192,26 +144,7 @@ function renderInspector() {
   }
 
   upWrap.classList.add("hidden");
-  groupSec.classList.remove("hidden");
   sellBtn.classList.remove("hidden");
-
-  if (t.kind === "group") {
-    const structs = getSelectedStructureIds().map(id => state.structures.find(s => s.id === id)).filter(Boolean);
-    if (structs.length === 0) { closeInspector(); return; }
-    if (structs.length === 1) { openInspector({ kind: "structure", id: structs[0].id }); return; }
-    const dmgd = structs.filter(s => s.hp < s.maxHp);
-    iconEl.innerHTML = `<svg class="w-5 h-5 text-cyan-300" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>`;
-    nameEl.textContent = `Tower Group (${structs.length})`;
-    lvEl.textContent = structs.length >= 3 ? "+10% Group Synergy Active" : "Cluster 3+ for +10% Synergy";
-    descEl.textContent = "Repair, sell, or save this tower group to G1–G3.";
-    statsEl.innerHTML = `
-      <div class="flex justify-between"><span class="text-slate-400">Selected:</span><span class="font-mono text-cyan-300">${structs.length} towers</span></div>
-      <div class="flex justify-between"><span class="text-slate-400">Damaged:</span><span class="font-mono text-emerald-300">${dmgd.length}</span></div>
-    `;
-    repBtn.textContent = `Repair All (${dmgd.length * 3}W)`;
-    sellBtn.textContent = "Sell Group";
-    return;
-  }
 
   const st = state.structures.find(s => s.id === t.id);
   if (!st) { closeInspector(); return; }

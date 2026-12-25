@@ -1,10 +1,11 @@
 "use strict";
 
 // Module: js/state.js
-// Global game state, IDs, authority check, missing-resource helpers, and stat/cost/biome formulas
+// Global game state, pause flag, IDs, authority check, missing-resource helpers, and stat/cost/biome formulas
 
 const state = {
   started: false,
+  paused: false,
   ended: false,
   mode: "solo",
   roomCode: "SOLO",
@@ -17,6 +18,7 @@ const state = {
   waveOrder: [],
   mobsToSpawn: 0,
   spawnCd: 0,
+  campfireAlertCd: 0,
   campfire: { hp: 850, maxHp: 850, level: 1 },
   player: {
     name: "Survivor",
@@ -45,6 +47,7 @@ const state = {
   keyRiddles: BIOMES.map(b => b.riddle),
   structures: [],
   mobs: [],
+  bossRespawns: [],
   trees: [],
   stones: [],
   chests: [],
@@ -56,8 +59,7 @@ const state = {
   meteorStorms: [],
   meteors: [],
   buildMode: null,
-  selectedTarget: null,
-  groups: { 1: [], 2: [], 3: [] }
+  selectedTarget: null
 };
 
 function isAuthority() { return state.mode !== "join"; }

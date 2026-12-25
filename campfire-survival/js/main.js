@@ -1,9 +1,30 @@
 "use strict";
 
 // Module: js/main.js
-// Wave spawning, dead-mob cleanup, audio/dead.mp3 on death, Boss passive healing + 4 Minions AI, poison damage ticks & cleanup, save checkpoints, falling key animation, flash rings, gradual Lv.1->100 visibility, and animation loop
+// Wave spawning, dead-mob cleanup, 2-minute boss/minion respawn loop, 2s campfire alert, Settings pause/resume, Boss passive healing, poison ticks, save checkpoints, floating campfire crystals, and animation loop
 
 const BOSS_HEAL_PER_SEC = 8;
+
+function openSettings() {
+  state.paused = true;
+  document.getElementById("settings-modal")?.classList.remove("hidden");
+  if (typeof populateVoiceDropdown === "function") populateVoiceDropdown();
+}
+
+function closeSettings() {
+  state.paused = false;
+  lastFrameTime = performance.now();
+  document.getElementById("settings-modal")?.classList.add("hidden");
+}
+
+window.addEventListener("keydown", e => {
+  if (e.key === "Escape") {
+    const modal = document.getElementById("settings-modal");
+    if (modal && !modal.classList.contains("hidden")) {
+      closeSettings();
+    }
+  }
+});
 
 function spawnWaveMob() {
   const ti = state.waveMobTypeIdx;
@@ -114,6 +135,8 @@ function triggerBossSpecial(m, tx, tz) {
 function updateSimulation(dt) {
   state.time += dt;
   state.campfireAlertCd = Math.max(0, (state.campfireAlertCd || 0) - dt);
+  if (typeof updateAutoBuildings === "function") updateAutoBuildings(dt);
+
   const p = state.player;
   p.attackCd = Math.max(0, p.attackCd - dt);
   p.swingAnim = Math.max(0, p.swingAnim - dt);
@@ -191,6 +214,47 @@ function updateSimulation(dt) {
   }
 
   if (isAuthority()) {
+    // 2-minute Boss & Minion respawn timers
+    if (state.bossRespawns && state.bossRespawns.length) {
+      for (let i = state.bossRespawns.length - 1; i >= 0; i--) {
+        const r = state.bossRespawns[i];
+        r.timer -= dt;
+        if (r.timer <= 0) {
+          const b = BIOMES[r.biomeIdx] || BIOMES[0];
+          const mType = r.isBoss ? createBossTypeForBiome(b) : (MOB_TYPES[r.typeIdx] || MOB_TYPES[0]);
+          const mesh = createMobMesh(mType);
+          mesh.position.set(r.homeX, 0, r.homeZ);
+          mobsGroup.add(mesh);
+          state.mobs.push({
+            id: uid(r.isBoss ? "boss" : "minion"),
+            typeIdx: r.isBoss ? -1 : r.typeIdx,
+            biomeIdx: r.biomeIdx,
+            isBoss: r.isBoss,
+            isMinion: r.isMinion,
+            homeX: r.homeX,
+            homeZ: r.homeZ,
+            type: mType,
+            x: r.homeX,
+            z: r.homeZ,
+            hp: mType.hp,
+            maxHp: mType.hp,
+            moving: false,
+            walkPhase: 0,
+            atkCd: 0,
+            poisonTimer: 0,
+            poisonTickAccum: 0,
+            slowTimer: 0,
+            stunTimer: 0,
+            hitFlash: 0,
+            healAccum: 0,
+            mesh
+          });
+          spawnParticles(r.homeX, 1.2, r.homeZ, mType.color, 12);
+          state.bossRespawns.splice(i, 1);
+        }
+      }
+    }
+
     if (state.waveState === "prep") {
       state.waveTimer -= dt;
       if (state.waveTimer <= 0) {
@@ -409,7 +473,7 @@ function updateSimulation(dt) {
           if (targetKind === "campfire") {
             state.campfire.hp -= m.type.dmg;
             if (state.campfireAlertCd <= 0) {
-              state.campfireAlertCd = 8.0;
+              state.campfireAlertCd = 2.0;
               showToast("Your campfire is under attack!", "border-rose-500 text-rose-200");
               speakTTS("Your campfire is under attack!");
             }
@@ -629,92 +693,94 @@ function animate(now) {
     const dt = Math.min(0.05, Math.max(0.001, ((now || performance.now()) - lastFrameTime) / 1000));
     lastFrameTime = now || performance.now();
 
-    if (state.started && !state.ended) {
+    if (state.started && !state.ended && !state.paused) {
       updateSimulation(dt);
       hudTimer += dt;
       if (hudTimer >= 0.14) { hudTimer = 0; updateHUD(); drawMinimap(); }
       updateFloatingTags();
     }
 
-    const t = performance.now() * 0.001;
-    flameOuter.scale.set(1 + Math.sin(t * 6) * 0.06, 1 + Math.cos(t * 7) * 0.09, 1 + Math.sin(t * 6) * 0.06);
-    flameInner.scale.set(1 + Math.cos(t * 8) * 0.07, 1 + Math.sin(t * 9) * 0.1, 1);
-    fireLight.intensity = 2.55 + Math.sin(t * 3.5) * 0.18;
-    campfireHalo.visible = state.campfire.level === MAX_LEVEL;
-    if (campfireHalo.visible) campfireHalo.rotation.z = t * 1.4;
+    if (!state.paused) {
+      const t = performance.now() * 0.001;
+      flameOuter.scale.set(1 + Math.sin(t * 6) * 0.06, 1 + Math.cos(t * 7) * 0.09, 1 + Math.sin(t * 6) * 0.06);
+      flameInner.scale.set(1 + Math.cos(t * 8) * 0.07, 1 + Math.sin(t * 9) * 0.1, 1);
+      fireLight.intensity = 2.55 + Math.sin(t * 3.5) * 0.18;
+      campfireHalo.visible = state.campfire.level === MAX_LEVEL;
+      if (campfireHalo.visible) campfireHalo.rotation.z = t * 1.4;
 
-    gemShrineMeshes.forEach((sh, i) => {
-      if (sh.gem.visible) {
-        sh.gem.rotation.y = t * 1.4 + i;
-        sh.gem.position.y = 2.1 + Math.sin(t * 2.5 + i) * 0.22;
-        sh.cage.rotation.y = -t * 0.8;
-      }
-    });
-
-    hiddenKeyMeshes.forEach((hk, i) => {
-      if (!hk.mesh.visible) return;
-      if (hk.fallAnim) {
-        const fa = hk.fallAnim;
-        fa.t += dt;
-        const p = Math.min(1, fa.t / fa.dur);
-        const cx = fa.sx + (fa.tx - fa.sx) * p;
-        const cz = fa.sz + (fa.tz - fa.sz) * p;
-        const arcY = fa.sy * (1 - p) + 0.55 * p + Math.sin(p * Math.PI) * 2.4;
-        hk.mesh.position.set(cx, arcY, cz);
-        hk.mesh.rotation.y = t * 8;
-        hk.mesh.rotation.z = Math.sin(p * Math.PI) * 0.6;
-        if (p >= 1) {
-          hk.mesh.rotation.z = 0;
-          hk.fallAnim = null;
-          spawnParticles(fa.tx, 0.7, fa.tz, 0xfacc15, 8);
+      gemShrineMeshes.forEach((sh, i) => {
+        if (sh.gem.visible) {
+          sh.gem.rotation.y = t * 1.4 + i;
+          sh.gem.position.y = 2.1 + Math.sin(t * 2.5 + i) * 0.22;
+          sh.cage.rotation.y = -t * 0.8;
         }
+      });
+
+      hiddenKeyMeshes.forEach((hk, i) => {
+        if (!hk.mesh.visible) return;
+        if (hk.fallAnim) {
+          const fa = hk.fallAnim;
+          fa.t += dt;
+          const p = Math.min(1, fa.t / fa.dur);
+          const cx = fa.sx + (fa.tx - fa.sx) * p;
+          const cz = fa.sz + (fa.tz - fa.sz) * p;
+          const arcY = fa.sy * (1 - p) + 0.55 * p + Math.sin(p * Math.PI) * 2.4;
+          hk.mesh.position.set(cx, arcY, cz);
+          hk.mesh.rotation.y = t * 8;
+          hk.mesh.rotation.z = Math.sin(p * Math.PI) * 0.6;
+          if (p >= 1) {
+            hk.mesh.rotation.z = 0;
+            hk.fallAnim = null;
+            spawnParticles(fa.tx, 0.7, fa.tz, 0xfacc15, 8);
+          }
+        } else {
+          hk.mesh.rotation.y = t * 2.2 + i;
+          hk.mesh.position.y = 0.55 + Math.sin(t * 3.2 + i) * 0.18;
+        }
+      });
+
+      if (state.player.dead) {
+        playerMesh.position.set(state.player.x, 0.3, state.player.z);
+        playerMesh.rotation.set(-Math.PI / 2, state.player.rotY, 0);
       } else {
-        hk.mesh.rotation.y = t * 2.2 + i;
-        hk.mesh.position.y = 0.55 + Math.sin(t * 3.2 + i) * 0.18;
+        const p1Bob = state.player.moving && state.player.y <= 0.01 ? Math.abs(Math.sin(state.player.walkPhase)) * 0.08 : 0;
+        playerMesh.position.set(state.player.x, state.player.y + p1Bob, state.player.z);
+        playerMesh.rotation.set(0, state.player.rotY, 0);
+        animateSurvivorMesh(playerMesh, state.player.walkPhase, state.player.moving, state.player.swingAnim);
       }
-    });
 
-    if (state.player.dead) {
-      playerMesh.position.set(state.player.x, 0.3, state.player.z);
-      playerMesh.rotation.set(-Math.PI / 2, state.player.rotY, 0);
-    } else {
-      const p1Bob = state.player.moving && state.player.y <= 0.01 ? Math.abs(Math.sin(state.player.walkPhase)) * 0.08 : 0;
-      playerMesh.position.set(state.player.x, state.player.y + p1Bob, state.player.z);
-      playerMesh.rotation.set(0, state.player.rotY, 0);
-      animateSurvivorMesh(playerMesh, state.player.walkPhase, state.player.moving, state.player.swingAnim);
-    }
-
-    const visProg = Math.min(1, Math.max(0, (state.player.level - 1) / 99));
-    if (typeof playerLight !== "undefined") {
-      playerLight.position.set(state.player.x, state.player.y + 3.2, state.player.z);
-      playerLight.distance = 26 + visProg * 110;
-    }
-    if (typeof hemiLight !== "undefined") hemiLight.intensity = 0.28 + visProg * 0.57;
-    if (typeof dirLight !== "undefined") dirLight.intensity = 0.26 + visProg * 0.62;
-    if (scene.fog && scene.fog.isFog) {
-      scene.fog.near = Math.max(8, camDist - 6) + visProg * 210;
-      scene.fog.far = (camDist + 20) + visProg * 300;
-    }
-
-    if (state.p2.active) {
-      const p2Bob = state.p2.moving && state.p2.y <= 0.01 ? Math.abs(Math.sin(state.p2.walkPhase)) * 0.08 : 0;
-      p2Mesh.position.set(state.p2.x, state.p2.y + p2Bob, state.p2.z);
-      p2Mesh.rotation.y = state.p2.rotY;
-      animateSurvivorMesh(p2Mesh, state.p2.walkPhase, state.p2.moving, 0);
-    }
-
-    if (state.buildMode && ghostGroup.visible) {
-      ghostGroup.position.set(hoverWorldPos.x, 0, hoverWorldPos.z);
-      const valid = getPlacementValidity(hoverWorldPos.x, hoverWorldPos.z, state.buildMode);
-      ghostRangeRing.material.color.setHex(valid ? 0x22c55e : 0xef4444);
-      if (ghostTowerMesh && ghostTowerMesh.userData.shapeMat) {
-        ghostTowerMesh.userData.shapeMat.color.setHex(valid ? TOWER_DEFS[state.buildMode].color : 0xef4444);
+      const visProg = Math.min(1, Math.max(0, (state.player.level - 1) / 99));
+      if (typeof playerLight !== "undefined") {
+        playerLight.position.set(state.player.x, state.player.y + 3.2, state.player.z);
+        playerLight.distance = 26 + visProg * 110;
       }
-    }
+      if (typeof hemiLight !== "undefined") hemiLight.intensity = 0.28 + visProg * 0.57;
+      if (typeof dirLight !== "undefined") dirLight.intensity = 0.26 + visProg * 0.62;
+      if (scene.fog && scene.fog.isFog) {
+        scene.fog.near = Math.max(8, camDist - 6) + visProg * 210;
+        scene.fog.far = (camDist + 20) + visProg * 300;
+      }
 
-    if (state.meteorTargetMode && meteorTargetRing.visible) {
-      meteorTargetRing.position.set(hoverWorldPos.x, 0, hoverWorldPos.z);
-      meteorTargetRing.rotation.y = t * 0.8;
+      if (state.p2.active) {
+        const p2Bob = state.p2.moving && state.p2.y <= 0.01 ? Math.abs(Math.sin(state.p2.walkPhase)) * 0.08 : 0;
+        p2Mesh.position.set(state.p2.x, state.p2.y + p2Bob, state.p2.z);
+        p2Mesh.rotation.y = state.p2.rotY;
+        animateSurvivorMesh(p2Mesh, state.p2.walkPhase, state.p2.moving, 0);
+      }
+
+      if (state.buildMode && ghostGroup.visible) {
+        ghostGroup.position.set(hoverWorldPos.x, 0, hoverWorldPos.z);
+        const valid = getPlacementValidity(hoverWorldPos.x, hoverWorldPos.z, state.buildMode);
+        ghostRangeRing.material.color.setHex(valid ? 0x22c55e : 0xef4444);
+        if (ghostTowerMesh && ghostTowerMesh.userData.shapeMat) {
+          ghostTowerMesh.userData.shapeMat.color.setHex(valid ? TOWER_DEFS[state.buildMode].color : 0xef4444);
+        }
+      }
+
+      if (state.meteorTargetMode && meteorTargetRing.visible) {
+        meteorTargetRing.position.set(hoverWorldPos.x, 0, hoverWorldPos.z);
+        meteorTargetRing.rotation.y = t * 0.8;
+      }
     }
 
     const cx = state.player.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;

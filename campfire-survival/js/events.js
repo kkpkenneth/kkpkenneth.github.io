@@ -148,81 +148,31 @@ document.getElementById("btn-insp-repair").addEventListener("click", () => {
     spend(repCost);
     state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 200);
     SoundFX.pickup();
-  } else {
-    const ids = getSelectedStructureIds();
-    let repairedAny = false;
-    let blockedByCost = false;
-    ids.forEach(id => {
-      const st = state.structures.find(s => s.id === id);
-      if (st && st.hp < st.maxHp) {
-        if (!canAfford(repCost)) { blockedByCost = true; return; }
-        spend(repCost);
-        repairedAny = true;
-        if (isAuthority()) st.hp = st.maxHp;
-        else if (peerConn && peerConn.open) try { peerConn.send({ type: "struct_act", act: "repair", id }); } catch (e) {}
-      }
-    });
-    if (!repairedAny && blockedByCost) notifyMissingResources(repCost);
-    else if (repairedAny) SoundFX.pickup();
+  } else if (t.kind === "structure") {
+    const st = state.structures.find(s => s.id === t.id);
+    if (!st || st.hp >= st.maxHp) return;
+    if (!canAfford(repCost)) { notifyMissingResources(repCost); return; }
+    spend(repCost);
+    if (isAuthority()) st.hp = st.maxHp;
+    else if (peerConn && peerConn.open) try { peerConn.send({ type: "struct_act", act: "repair", id: st.id }); } catch (e) {}
+    SoundFX.pickup();
   }
   renderInspector(); updateHUD();
 });
 
 document.getElementById("btn-insp-sell").addEventListener("click", () => {
-  const ids = getSelectedStructureIds();
-  if (ids.length === 0) return;
-  ids.forEach(id => {
-    const st = state.structures.find(s => s.id === id);
-    if (!st) return;
-    const d = TOWER_DEFS[st.type];
-    state.player.wood += Math.round(d.wood * 0.6);
-    state.player.gold += Math.round(d.gold * 0.6);
-    if (isAuthority()) {
-      structuresGroup.remove(st.mesh);
-    } else if (peerConn && peerConn.open) {
-      try { peerConn.send({ type: "struct_act", act: "sell", id }); } catch (e) {}
-    }
-  });
-  if (isAuthority()) state.structures = state.structures.filter(s => !ids.includes(s.id));
+  const t = state.selectedTarget;
+  if (!t || t.kind !== "structure") return;
+  const st = state.structures.find(s => s.id === t.id);
+  if (!st) return;
+  const d = TOWER_DEFS[st.type];
+  state.player.wood += Math.round(d.wood * 0.6);
+  state.player.gold += Math.round(d.gold * 0.6);
+  if (isAuthority()) {
+    structuresGroup.remove(st.mesh);
+    state.structures = state.structures.filter(s => s.id !== st.id);
+  } else if (peerConn && peerConn.open) {
+    try { peerConn.send({ type: "struct_act", act: "sell", id: st.id }); } catch (e) {}
+  }
   closeInspector(); SoundFX.chop(); updateHUD();
-});
-
-document.getElementById("btn-group-nearby").addEventListener("click", () => {
-  const ids = getSelectedStructureIds();
-  const anchor = state.structures.find(s => s.id === ids[0]);
-  if (!anchor) return;
-  const near = state.structures.filter(s => Math.hypot(s.x - anchor.x, s.z - anchor.z) <= 11).map(s => s.id);
-  if (near.length > 1) openInspector({ kind: "group", ids: near });
-  else showToast("Place more towers within 11m to group.");
-});
-
-document.getElementById("btn-group-same").addEventListener("click", () => {
-  const ids = getSelectedStructureIds();
-  const anchor = state.structures.find(s => s.id === ids[0]);
-  if (!anchor) return;
-  const same = state.structures.filter(s => s.type === anchor.type).map(s => s.id);
-  if (same.length > 1) openInspector({ kind: "group", ids: same });
-  else showToast("Only 1 tower of this type placed.");
-});
-
-document.querySelectorAll("[data-save-group]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const slot = Number(btn.dataset.saveGroup);
-    const ids = getSelectedStructureIds();
-    if (ids.length === 0) return;
-    state.groups[slot] = [...ids];
-    updateGroupRecallButtons(); SoundFX.pickup();
-    showToast(`Saved ${ids.length} tower(s) to G${slot}!`, "border-cyan-400 text-cyan-200");
-  });
-});
-
-document.querySelectorAll("[data-group-slot]").forEach(btn => {
-  btn.addEventListener("click", () => {
-    const slot = Number(btn.dataset.groupSlot);
-    const valid = (state.groups[slot] || []).filter(id => state.structures.some(s => s.id === id));
-    state.groups[slot] = valid; updateGroupRecallButtons();
-    if (valid.length === 0) { showToast(`Group G${slot} is empty.`); return; }
-    if (valid.length === 1) openInspector({ kind: "structure", id: valid[0] });
-    else openInspector({ kind: "group", ids: valid });
-  });
 });

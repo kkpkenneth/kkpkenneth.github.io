@@ -1,14 +1,35 @@
 "use strict";
 
 // Module: js/audio.js
-// Synthesized Web Audio SFX (SoundFX) and Text-to-Speech (speakTTS)
+// Synthesized Web Audio SFX, audio/dead.mp3 death sound, audio/bgm.mp3 background music, and Text-to-Speech
 
-// =========================================================================
-// 2. SYNTHESIZED WEB AUDIO SFX & TEXT-TO-SPEECH
-// =========================================================================
 let audioCtx = null;
 let sfxEnabled = true;
 let ttsEnabled = true;
+let bgmEnabled = true;
+
+const deadAudio = new Audio("audio/dead.mp3");
+deadAudio.volume = 0.85;
+
+const bgmAudio = new Audio("audio/bgm.mp3");
+bgmAudio.loop = true;
+bgmAudio.volume = 0.35;
+
+function startBGM() {
+  if (!bgmEnabled) return;
+  try {
+    bgmAudio.play().catch(() => {});
+  } catch (e) {}
+}
+
+function toggleBGM() {
+  bgmEnabled = !bgmEnabled;
+  try {
+    if (bgmEnabled) bgmAudio.play().catch(() => {});
+    else bgmAudio.pause();
+  } catch (e) {}
+  return bgmEnabled;
+}
 
 function ensureAudio() {
   try {
@@ -46,13 +67,20 @@ const SoundFX = {
   hit:     () => playTone(160, 75, 0.08, "sawtooth", 0.06),
   chop:    () => playTone(210, 95, 0.09, "square", 0.06),
   pickup:  () => playTone(520, 780, 0.11, "sine", 0.08),
-  key:     () => { playTone(660, 990, 0.18, "triangle", 0.1); },
+  key:     () => playTone(660, 990, 0.18, "triangle", 0.1),
   build:   () => playTone(280, 440, 0.14, "triangle", 0.09),
   upgrade: () => playTone(440, 880, 0.22, "triangle", 0.1),
-  levelup: () => { playTone(523, 1046, 0.28, "triangle", 0.11); },
-  special: () => { playTone(320, 920, 0.26, "sawtooth", 0.09); },
+  levelup: () => playTone(523, 1046, 0.28, "triangle", 0.11),
+  special: () => playTone(320, 920, 0.26, "sawtooth", 0.09),
   gem:     () => playTone(587, 1174, 0.32, "sine", 0.11),
-  wave:    () => playTone(180, 110, 0.35, "sawtooth", 0.09)
+  wave:    () => playTone(180, 110, 0.35, "sawtooth", 0.09),
+  dead:    () => {
+    if (!sfxEnabled) return;
+    try {
+      deadAudio.currentTime = 0;
+      deadAudio.play().catch(() => {});
+    } catch (e) {}
+  }
 };
 
 function speakTTS(text) {

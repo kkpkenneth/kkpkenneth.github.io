@@ -1,11 +1,8 @@
 "use strict";
 
 // Module: js/hud.js
-// HUD updates, 12-wedge minimap, 3D-projected HP bars/nameplates, and endgame modal
+// HUD updates (excludes Boss & Minions from wave counter), Fog-of-War shaded minimap, Lv.1->100 visibility-scaled 3D HP bars, and endgame modal
 
-// =========================================================================
-// 16. HUD, MINIMAP & FLOATING 3D HP BARS / NAMEPLATES
-// =========================================================================
 function updateHUD() {
   const cf = state.campfire;
   const p = state.player;
@@ -15,19 +12,24 @@ function updateHUD() {
   const wm = MOB_TYPES[state.waveMobTypeIdx] || MOB_TYPES[0];
   document.getElementById("hud-wave-mob").textContent = `${wm.colorName} ${wm.species}`;
   document.getElementById("hud-wave-status").textContent =
-    state.waveState === "prep" ? `Next: ${Math.ceil(state.waveTimer)}s` : `Mobs: ${state.mobs.length + state.mobsToSpawn}`;
+    state.waveState === "prep"
+      ? `Next: ${Math.ceil(state.waveTimer)}s`
+      : `Mobs: ${state.mobs.filter(m => !m.isBoss && !m.isMinion).length + state.mobsToSpawn}`;
   document.getElementById("hud-wood").textContent = p.wood;
+  const stoneEl = document.getElementById("hud-stone");
+  if (stoneEl) stoneEl.textContent = p.stone;
   document.getElementById("hud-meat").textContent = p.meat;
   document.getElementById("hud-gold").textContent = p.gold;
 
   document.getElementById("hud-player-lv").textContent = `Lv.${p.level}`;
   document.getElementById("hud-player-name").textContent = p.name;
-  document.getElementById("hud-player-hp-text").textContent = `${Math.ceil(p.hp)}/${p.maxHp}`;
+  document.getElementById("hud-player-hp-text").textContent = p.dead
+    ? `DEAD (${Math.ceil(p.respawnTimer)}s)`
+    : `${Math.ceil(p.hp)}/${p.maxHp}`;
   document.getElementById("hud-player-hp-bar").style.width = `${Math.max(0, (p.hp / p.maxHp) * 100)}%`;
   document.getElementById("hud-player-xp-bar").style.width = `${Math.min(100, (p.xp / p.xpToNext) * 100)}%`;
-  document.getElementById("hud-weapon-name").textContent = (WEAPON_DEFS[p.weapon] || WEAPON_DEFS.club).name;
+  document.getElementById("hud-weapon-name").textContent = getWeaponDisplayName(p.weapon);
 
-  // Class & Q Special Button
   const classBadge = document.getElementById("hud-player-class");
   const spBtn = document.getElementById("btn-hud-special");
   const promoteBtn = document.getElementById("btn-promote-hud");
@@ -43,7 +45,6 @@ function updateHUD() {
     promoteBtn.classList.toggle("hidden", p.level < 10);
   }
 
-  // Gems & Keys
   const collected = state.gems.filter(Boolean).length;
   const keysFound = state.keys.filter(Boolean).length;
   document.getElementById("hud-gem-count").textContent = `${collected}/12`;
@@ -68,12 +69,45 @@ function updateHUD() {
   if (state.selectedTarget) renderInspector();
 }
 
+const fogCanvas = document.createElement("canvas");
+fogCanvas.width = 116;
+fogCanvas.height = 116;
+const fogCtx = fogCanvas.getContext("2d");
+
+function resetMinimapFog() {
+  fogCtx.globalCompositeOperation = "source-over";
+  fogCtx.fillStyle = "rgba(2, 6, 23, 0.92)";
+  fogCtx.fillRect(0, 0, fogCanvas.width, fogCanvas.height);
+  revealMinimapFog(0, 0, 18);
+}
+
+function revealMinimapFog(wx, wz, worldRadiusReveal = 19) {
+  const w = fogCanvas.width, h = fogCanvas.height, cx = w / 2, cy = h / 2, r = w * 0.46;
+  const mx = cx + (wx / WORLD_RADIUS) * r;
+  const my = cy + (wz / WORLD_RADIUS) * r;
+  const pr = (worldRadiusReveal / WORLD_RADIUS) * r;
+  fogCtx.save();
+  fogCtx.globalCompositeOperation = "destination-out";
+  const grad = fogCtx.createRadialGradient(mx, my, pr * 0.45, mx, my, pr);
+  grad.addColorStop(0, "rgba(0,0,0,1)");
+  grad.addColorStop(1, "rgba(0,0,0,0)");
+  fogCtx.fillStyle = grad;
+  fogCtx.beginPath();
+  fogCtx.arc(mx, my, pr, 0, Math.PI * 2);
+  fogCtx.fill();
+  fogCtx.restore();
+}
+resetMinimapFog();
+
 function drawMinimap() {
   const c = document.getElementById("minimap-canvas");
   if (!c) return;
   const ctx = c.getContext("2d");
   const w = c.width, h = c.height, cx = w / 2, cy = h / 2, r = w * 0.46;
   ctx.clearRect(0, 0, w, h);
+
+  revealMinimapFog(state.player.x, state.player.z, 19);
+  if (state.p2.active) revealMinimapFog(state.p2.x, state.p2.z, 19);
 
   BIOMES.forEach((b, i) => {
     ctx.beginPath(); ctx.moveTo(cx, cy);
@@ -96,8 +130,25 @@ function drawMinimap() {
   ctx.fillStyle = "#38bdf8";
   state.structures.forEach(s => { const [mx, my] = toM(s.x, s.z); ctx.fillRect(mx - 1.4, my - 1.4, 2.8, 2.8); });
 
-  ctx.fillStyle = "#ef4444";
-  state.mobs.forEach(m => { const [mx, my] = toM(m.x, m.z); ctx.fillRect(mx - 1.4, my - 1.4, 2.8, 2.8); });
+  state.mobs.forEach(m => {
+    const [mx, my] = toM(m.x, m.z);
+    if (m.isBoss) {
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(Math.PI / 4);
+      ctx.fillStyle = m.type.hex || "#ef4444";
+      ctx.strokeStyle = "#facc15";
+      ctx.lineWidth = 1.2;
+      ctx.fillRect(-3.2, -3.2, 6.4, 6.4);
+      ctx.strokeRect(-3.2, -3.2, 6.4, 6.4);
+      ctx.restore();
+    } else {
+      ctx.fillStyle = "#ef4444";
+      ctx.fillRect(mx - 1.4, my - 1.4, 2.8, 2.8);
+    }
+  });
+
+  ctx.drawImage(fogCanvas, 0, 0, w, h);
 
   const [px, py] = toM(state.player.x, state.player.z);
   ctx.fillStyle = "#ffffff";
@@ -113,6 +164,9 @@ const tagPool = new Map();
 function updateFloatingTags() {
   const overlay = document.getElementById("overlay-layer");
   const activeKeys = new Set();
+  const visProg = Math.min(1, Math.max(0, (state.player.level - 1) / 99));
+  const visRadius = 26 + visProg * 180;
+  const px = state.player.x, pz = state.player.z;
 
   function placeTag(key, wx, wy, wz, hp, maxHp, label, labelColor, isLarge = false) {
     const v = new THREE.Vector3(wx, wy, wz).project(camera);
@@ -140,20 +194,33 @@ function updateFloatingTags() {
 
   placeTag("campfire", 0, 3.2, 0, state.campfire.hp, state.campfire.maxHp, `Campfire Lv.${state.campfire.level}`, "#fdba74", true);
 
-  const p1Label = `Lv.${state.player.level} ${state.player.name}${state.player.pClass ? " [" + CLASS_DEFS[state.player.pClass].badge + "]" : ""}`;
-  placeTag("p1", state.player.x, state.player.y + 2.8, state.player.z, state.player.hp, state.player.maxHp, p1Label, "#e2e8f0");
+  const p1Label = state.player.dead
+    ? `Respawning in ${Math.ceil(state.player.respawnTimer)}s...`
+    : `Lv.${state.player.level} ${state.player.name}${state.player.pClass ? " [" + CLASS_DEFS[state.player.pClass].badge + "]" : ""}`;
+  placeTag("p1", state.player.x, state.player.dead ? 1.5 : state.player.y + 2.8, state.player.z, state.player.hp, state.player.maxHp, p1Label, state.player.dead ? "#fda4af" : "#e2e8f0");
+
   if (state.p2.active) {
     const p2Label = `Lv.${state.p2.level} ${state.p2.name}${state.p2.pClass ? " [" + CLASS_DEFS[state.p2.pClass].badge + "]" : ""}`;
     placeTag("p2", state.p2.x, state.p2.y + 2.8, state.p2.z, state.p2.hp, state.p2.maxHp, p2Label, "#f9a8d4");
   }
 
   state.structures.forEach(st => {
-    placeTag(st.id, st.x, 2.7, st.z, st.hp, st.maxHp, TOWER_DEFS[st.type].short, TOWER_DEFS[st.type].hex);
+    if (Math.hypot(st.x - px, st.z - pz) > visRadius) return;
+    const isHovered = Math.hypot(st.x - hoverWorldPos.x, st.z - hoverWorldPos.z) < 2.2;
+    const label = isHovered ? TOWER_DEFS[st.type].name : "";
+    placeTag(st.id, st.x, 2.7, st.z, st.hp, st.maxHp, label, TOWER_DEFS[st.type].hex);
   });
 
   state.mobs.forEach(m => {
-    const yOff = m.type.feature === "snowman" ? 2.75 * m.type.scale : 1.9 * m.type.scale;
-    placeTag(m.id, m.x, yOff, m.z, m.hp, m.maxHp, `${m.type.colorName} ${m.type.species}`, m.type.hex);
+    if (Math.hypot(m.x - px, m.z - pz) > visRadius) return;
+    const yOff = m.isBoss
+      ? 3.1 * m.type.scale
+      : m.type.feature === "bat"
+      ? 3.7
+      : m.type.feature === "snowman"
+      ? 2.75 * m.type.scale
+      : 1.9 * m.type.scale;
+    placeTag(m.id, m.x, yOff, m.z, m.hp, m.maxHp, `${m.type.colorName} ${m.type.species}`, m.type.hex, !!m.isBoss);
   });
 
   for (const [k, el] of tagPool.entries()) {
@@ -168,7 +235,7 @@ function triggerEndgame(victory) {
   document.getElementById("endgame-title").className = `text-2xl font-extrabold ${victory ? "text-amber-400" : "text-rose-400"}`;
   document.getElementById("endgame-msg").textContent = victory
     ? `You survived to Wave ${state.wave}, solved all 12 key riddles, and conquered Emberbound!`
-    : `Your campfire fell on Wave ${state.wave}. Gather resources, build Tinkercad TD towers, and try again!`;
+    : `Your campfire fell on Wave ${state.wave}. Gather resources, build Defensive Towers, and try again!`;
   modal.classList.remove("hidden");
   speakTTS(victory ? "Victory! You unlocked all 12 biome gems!" : "Defeat. The campfire has gone out.");
 }

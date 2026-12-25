@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/multiplayer.js
-// PeerJS 2P networking, Host-authoritative snapshot sync, and Joiner reconciliation
+// PeerJS 2P networking, Host-authoritative snapshot sync (including Boss Guardians, tree keys & riddles)
 
 // =========================================================================
 // 13. AUTHORITATIVE 2P MULTIPLAYER SYNC (PeerJS)
@@ -28,13 +28,16 @@ function setupMultiplayer(mode, roomCode) {
 }
 
 function reconcileJoinerWorld(snap) {
+  const waveChanged = state.wave !== snap.wave;
   state.wave = snap.wave;
   state.waveState = snap.waveState;
   state.waveTimer = snap.waveTimer;
   state.waveMobTypeIdx = snap.waveMobTypeIdx;
   state.campfire = snap.campfire;
+  if (waveChanged) renderBuildDock();
 
-  // Sync Gems & Keys
+  // Sync Gems, Riddles & Revealed/Collected Keys
+  if (Array.isArray(snap.riddles)) state.riddlesUnlocked = snap.riddles;
   snap.gems.forEach((v, i) => {
     state.gems[i] = v;
     if (gemShrineMeshes[i]) {
@@ -45,7 +48,11 @@ function reconcileJoinerWorld(snap) {
   });
   snap.keys.forEach((v, i) => {
     state.keys[i] = v;
-    if (hiddenKeyMeshes[i]) hiddenKeyMeshes[i].mesh.visible = !v;
+    const rev = Array.isArray(snap.keysRevealed) ? !!snap.keysRevealed[i] : false;
+    if (hiddenKeyMeshes[i]) {
+      hiddenKeyMeshes[i].revealed = rev;
+      hiddenKeyMeshes[i].mesh.visible = rev && !v;
+    }
   });
 
   // Sync Structures
@@ -63,18 +70,22 @@ function reconcileJoinerWorld(snap) {
     }
   }
 
-  // Sync Mobs (exact Host spawns & movement)
+  // Sync Mobs & Boss Guardians (exact Host spawns & movement)
   const seenMobs = new Set();
   snap.mobs.forEach(sm => {
     seenMobs.add(sm.id);
     let ex = state.mobs.find(m => m.id === sm.id);
     if (!ex) {
-      const mType = MOB_TYPES[sm.ti] || MOB_TYPES[0];
+      const isBoss = !!sm.boss;
+      const mType = isBoss
+        ? createBossTypeForBiome(BIOMES[sm.bIdx] || BIOMES[0])
+        : (MOB_TYPES[sm.ti] || MOB_TYPES[0]);
       const mesh = createMobMesh(mType);
       mesh.position.set(sm.x, 0, sm.z);
       mobsGroup.add(mesh);
       ex = {
-        id: sm.id, typeIdx: sm.ti, type: mType, x: sm.x, z: sm.z,
+        id: sm.id, typeIdx: sm.ti, biomeIdx: sm.bIdx, isBoss,
+        type: mType, x: sm.x, z: sm.z,
         hp: sm.hp, maxHp: sm.mhp, moving: !!sm.mv, walkPhase: 0,
         stunTimer: sm.st || 0, slowTimer: sm.sl || 0, poisonTimer: sm.po || 0,
         hitFlash: 0, mesh
@@ -137,6 +148,15 @@ function bindPeerConn(conn) {
         } else if (data.act === "sell") {
           const s = state.structures.find(x => x.id === data.id);
           if (s) { structuresGroup.remove(s.mesh); state.structures = state.structures.filter(x => x.id !== data.id); }
+        }
+      } else if (data.type === "riddle_unlock" && isAuthority()) {
+        if (!state.riddlesUnlocked) state.riddlesUnlocked = BIOMES.map(() => false);
+        state.riddlesUnlocked[data.idx] = true;
+      } else if (data.type === "key_reveal" && isAuthority()) {
+        const hk = hiddenKeyMeshes[data.idx];
+        if (hk && !state.keys[data.idx]) {
+          hk.revealed = true;
+          hk.mesh.visible = true;
         }
       } else if (data.type === "key_pick" && isAuthority()) {
         state.keys[data.idx] = true;

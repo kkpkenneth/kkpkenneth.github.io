@@ -1,11 +1,8 @@
 "use strict";
 
 // Module: js/progression.js
-// Player XP, leveling, Level 10 class promotion modal, and Q special powers
+// Player XP, leveling, Level 10 class promotion modal (immediate 3D class outfit swap + ring flash), and Q special powers
 
-// =========================================================================
-// 4. PLAYER LEVELING & LEVEL 10 CLASS PROMOTION
-// =========================================================================
 function addXP(amount) {
   const p = state.player;
   p.xp += amount;
@@ -60,10 +57,54 @@ function promotePlayer(classKey) {
   if (classKey === "warrior") { p.maxHp += 60; p.hp += 60; }
   if (classKey === "priest") { p.maxHp += 30; p.hp += 30; }
   document.getElementById("class-modal").classList.add("hidden");
+
+  if (typeof rebuildPlayerMesh === "function") {
+    rebuildPlayerMesh();
+  }
+  if (typeof spawnClassFlashRing === "function") {
+    spawnClassFlashRing(p.x, p.z, CLASS_DEFS[classKey].color);
+  }
+  if (typeof peerConn !== "undefined" && peerConn && peerConn.open) {
+    try {
+      peerConn.send({
+        type: "pos", name: p.name, x: p.x, y: p.y, z: p.z, rotY: p.rotY,
+        walkPhase: p.walkPhase, moving: p.moving,
+        hp: p.hp, maxHp: p.maxHp, level: p.level, pClass: p.pClass,
+        weapon: p.weapon, custom: p.custom
+      });
+    } catch (e) {}
+  }
+
   SoundFX.levelup();
   spawnParticles(p.x, p.y + 1.8, p.z, 0xd946ef, 22);
   showToast(`Promoted to ${CLASS_DEFS[classKey].name}! Press Q for ${CLASS_DEFS[classKey].skillName}.`, "border-fuchsia-400 text-fuchsia-200");
   speakTTS(`Promoted to ${CLASS_DEFS[classKey].name}. Press Q to unleash ${CLASS_DEFS[classKey].skillName}.`);
+  updateHUD();
+}
+
+function cancelMeteorTargetMode() {
+  state.meteorTargetMode = false;
+  if (typeof meteorTargetRing !== "undefined") meteorTargetRing.visible = false;
+}
+
+function launchMeteorStorm(tx, tz) {
+  const p = state.player;
+  const cDef = CLASS_DEFS.mage;
+  cancelMeteorTargetMode();
+  p.specialCd = cDef.cd;
+  SoundFX.special();
+
+  state.meteorStorms.push({
+    x: tx,
+    z: tz,
+    radius: 8.5,
+    wavesLeft: 4,
+    waveTimer: 0,
+    meteorsPerWave: 5,
+    dmg: Math.round(72 + p.level * 7)
+  });
+
+  showToast("Meteor Storm summoned!", "border-purple-400 text-purple-200");
   updateHUD();
 }
 
@@ -79,12 +120,25 @@ function performSpecialAttack() {
     showToast(`Special recharging (${p.specialCd.toFixed(1)}s)...`);
     return;
   }
+
+  if (p.pClass === "mage") {
+    if (state.meteorTargetMode) {
+      cancelMeteorTargetMode();
+      return;
+    }
+    cancelBuildMode();
+    closeInspector();
+    state.meteorTargetMode = true;
+    meteorTargetRing.visible = true;
+    showToast("Click a zone to summon Meteor Storm! (Right-click/Esc to cancel)", "border-purple-400 text-purple-200");
+    return;
+  }
+
   const cDef = CLASS_DEFS[p.pClass];
   p.specialCd = cDef.cd;
   SoundFX.special();
 
   if (p.pClass === "warrior") {
-    // Seismic Slam: 10m AoE heavy damage + 2s stun
     const dmg = Math.round(130 + p.level * 12);
     spawnParticles(p.x, 0.5, p.z, 0xef4444, 24);
     showToast("Seismic Slam!", "border-red-400 text-red-200");
@@ -93,41 +147,21 @@ function performSpecialAttack() {
         applyPlayerDamageToMob(m, dmg, { stun: 2.0 });
       }
     });
-  } else if (p.pClass === "mage") {
-    // Arcane Meteor: drops on nearest mob or ahead
-    let tx = p.x + Math.sin(p.rotY) * 10, tz = p.z + Math.cos(p.rotY) * 10;
-    let near = null, best = 24;
-    state.mobs.forEach(m => {
-      if (m.hp > 0) {
-        const d = Math.hypot(m.x - p.x, m.z - p.z);
-        if (d < best) { best = d; near = m; }
-      }
-    });
-    if (near) { tx = near.x; tz = near.z; }
-    const dmg = Math.round(165 + p.level * 14);
-    spawnBeam(tx, 22, tz, tx, 0.5, tz, 0xc084fc, 0.35);
-    spawnParticles(tx, 1.2, tz, 0xa855f7, 26);
-    showToast("Arcane Meteor!", "border-purple-400 text-purple-200");
-    state.mobs.forEach(m => {
-      if (m.hp > 0 && Math.hypot(m.x - tx, m.z - tz) <= 8.5) {
-        applyPlayerDamageToMob(m, dmg, { slow: 4.0 });
-      }
-    });
   } else if (p.pClass === "archer") {
-    // Arrow Volley: 9 piercing high-velocity arrows in a forward fan
     const dmg = Math.round(75 + p.level * 8);
     showToast("Arrow Volley!", "border-emerald-400 text-emerald-200");
     for (let i = -4; i <= 4; i++) {
       const ang = p.rotY + i * 0.11;
       spawnSphereProjectile({
+        shape: "cone",
+        length: 1.15,
         x: p.x, y: p.y + 1.35, z: p.z,
         vx: Math.sin(ang) * 38, vz: Math.cos(ang) * 38,
-        dmg, radius: 0.2, color: 0x4ade80, life: 0.7,
+        dmg, radius: 0.17, color: 0x4ade80, life: 0.7,
         pierce: true, fromPlayer: true
       });
     }
   } else if (p.pClass === "priest") {
-    // Divine Sanctuary: heal self, P2, towers +100, campfire +180, knockback + damage mobs
     p.hp = Math.min(p.maxHp, p.hp + 120);
     if (isAuthority()) {
       state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 180);

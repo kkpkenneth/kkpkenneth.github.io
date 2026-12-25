@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/input.js
-// Keyboard, mouse orbit/attack, and mobile touch joystick/gesture controls
+// Keyboard, mouse orbit/attack, Mage Meteor Storm targeting, and mobile touch joystick/gesture controls
 
 // =========================================================================
 // 14. INPUTS: KEYBOARD (SPACE=JUMP, Q=SPECIAL), LEFT CLICK=ATTACK, TOUCH
@@ -35,7 +35,7 @@ window.addEventListener("keydown", (e) => {
     else m.classList.add("hidden");
   } else if (e.code === "KeyF") { eatMeat(); }
   else if (e.code === "Escape") {
-    cancelBuildMode(); closeInspector();
+    cancelBuildMode(); closeInspector(); cancelMeteorTargetMode();
     document.getElementById("arsenal-modal").classList.add("hidden");
     document.getElementById("riddle-modal").classList.add("hidden");
     document.getElementById("class-modal").classList.add("hidden");
@@ -49,11 +49,13 @@ renderer.domElement.addEventListener("mousedown", (e) => {
   ensureAudio();
   updateHoverFromMouse(e.clientX, e.clientY);
   if (e.button === 2) {
+    if (state.meteorTargetMode) { cancelMeteorTargetMode(); return; }
     if (state.buildMode) { cancelBuildMode(); return; }
     isOrbitDragging = true; lastMouseX = e.clientX; lastMouseY = e.clientY;
     return;
   }
   if (e.button === 0) {
+    if (state.meteorTargetMode) { launchMeteorStorm(hoverWorldPos.x, hoverWorldPos.z); return; }
     if (state.buildMode) { tryPlaceStructure(hoverWorldPos.x, hoverWorldPos.z, state.buildMode); return; }
     if (Math.hypot(hoverWorldPos.x, hoverWorldPos.z) < 2.6) { openInspector({ kind: "campfire" }); return; }
     const clicked = state.structures.find(s => Math.hypot(s.x - hoverWorldPos.x, s.z - hoverWorldPos.z) < 2.1);
@@ -160,7 +162,8 @@ renderer.domElement.addEventListener("touchend", (e) => {
       canvasTouchId = null;
       if (!tMoved && state.started && !state.ended) {
         updateHoverFromMouse(t.clientX, t.clientY);
-        if (state.buildMode) tryPlaceStructure(hoverWorldPos.x, hoverWorldPos.z, state.buildMode);
+        if (state.meteorTargetMode) launchMeteorStorm(hoverWorldPos.x, hoverWorldPos.z);
+        else if (state.buildMode) tryPlaceStructure(hoverWorldPos.x, hoverWorldPos.z, state.buildMode);
         else if (Math.hypot(hoverWorldPos.x, hoverWorldPos.z) < 2.8) openInspector({ kind: "campfire" });
         else {
           const c = state.structures.find(s => Math.hypot(s.x - hoverWorldPos.x, s.z - hoverWorldPos.z) < 2.4);

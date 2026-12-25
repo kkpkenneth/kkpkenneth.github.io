@@ -1,20 +1,17 @@
 "use strict";
 
 // Module: js/state.js
-// Global game state, IDs, authority check, and stat/cost/biome formulas
+// Global game state, IDs, authority check, missing-resource helpers, and stat/cost/biome formulas
 
-// =========================================================================
-// 3. GAME STATE & STAT FORMULAS
-// =========================================================================
 const state = {
   started: false,
   ended: false,
-  mode: "solo", // "solo" | "host" | "join"
+  mode: "solo",
   roomCode: "SOLO",
   p2Connected: false,
   time: 0,
   wave: 1,
-  waveState: "prep", // "prep" | "active"
+  waveState: "prep",
   waveTimer: 22,
   waveMobTypeIdx: 0,
   waveOrder: [],
@@ -26,9 +23,10 @@ const state = {
     x: 0, y: 0, vy: 0, z: 7, rotY: 0,
     walkPhase: 0, moving: false,
     hp: 180, maxHp: 180,
+    dead: false, respawnTimer: 0,
     level: 1, xp: 0, xpToNext: 35,
     pClass: null, specialCd: 0,
-    wood: 65, meat: 25, gold: 50,
+    wood: 0, stone: 0, meat: 0, gold: 0,
     weapon: "club",
     weapons: { club: 1 },
     attackCd: 0,
@@ -43,14 +41,20 @@ const state = {
   },
   gems: BIOMES.map(() => false),
   keys: BIOMES.map(() => false),
+  riddlesUnlocked: BIOMES.map(() => false),
+  keyRiddles: BIOMES.map(b => b.riddle),
   structures: [],
   mobs: [],
   trees: [],
+  stones: [],
   chests: [],
   drops: [],
   projectiles: [],
   beams: [],
   particles: [],
+  meteorTargetMode: false,
+  meteorStorms: [],
+  meteors: [],
   buildMode: null,
   selectedTarget: null,
   groups: { 1: [], 2: [], 3: [] }
@@ -62,10 +66,12 @@ let nextId = 1;
 function uid(prefix) { return `${prefix}_${nextId++}`; }
 
 function pickWaveMobType(waveNum) {
-  if (state.waveOrder.length === 0) {
-    state.waveOrder = MOB_TYPES.map((_, i) => i).sort(() => Math.random() - 0.5);
-  }
-  return state.waveOrder[(waveNum - 1) % state.waveOrder.length];
+  return (waveNum - 1) % MOB_TYPES.length;
+}
+
+function getWeaponDisplayName(key) {
+  const d = WEAPON_DEFS[key] || WEAPON_DEFS.club;
+  return d.name;
 }
 
 function getCampfireStats(lv) {
@@ -81,42 +87,62 @@ function getTowerStats(type) {
   return { hp: d.hp, dmg: d.dmg, range: d.range, cd: d.cd };
 }
 
-function getWeaponStats(key, lv) {
+function getWeaponStats(key) {
   const d = WEAPON_DEFS[key] || WEAPON_DEFS.club;
-  const mult = 1 + (lv - 1) * 0.36 + (lv === MAX_LEVEL ? 0.3 : 0);
   const lvBonus = 1 + (state.player.level - 1) * 0.04;
   let classDmg = 1.0, classCd = 1.0;
   if (state.player.pClass === "warrior" && d.type === "melee") classDmg = 1.2;
   if (state.player.pClass === "mage" && d.type !== "melee") classDmg = 1.25;
   if (state.player.pClass === "archer") classCd = 0.8;
   return {
-    dmg: Math.round(d.dmg * 1.25 * mult * lvBonus * classDmg),
-    range: d.range + (lv - 1) * 0.25,
-    cd: Math.max(0.07, d.cd * Math.pow(0.94, lv - 1) * classCd)
+    dmg: Math.round(d.dmg * 1.25 * lvBonus * classDmg),
+    range: d.range,
+    cd: Math.max(0.07, d.cd * classCd)
   };
 }
 
 function getUpgradeCost(kind, key, currentLv) {
   const scale = Math.pow(1.42, currentLv - 1);
-  if (kind === "campfire") {
-    return { wood: Math.round(14 * scale), meat: Math.round(4 * scale), gold: Math.round(12 * scale) };
-  }
-  const w = WEAPON_DEFS[key];
   return {
-    wood: Math.round((w.wood + 8) * scale * 0.7),
-    meat: Math.round((w.meat + 2) * scale * 0.6),
-    gold: Math.round((w.gold + 8) * scale * 0.75)
+    wood: Math.round(14 * scale),
+    stone: Math.round(8 * scale),
+    meat: Math.round(4 * scale),
+    gold: Math.round(12 * scale)
   };
 }
 
+function getMissingResources(cost) {
+  const p = state.player;
+  const missing = [];
+  if (p.wood < (cost.wood || 0)) missing.push("wood");
+  if (p.stone < (cost.stone || 0)) missing.push("stones");
+  if (p.meat < (cost.meat || 0)) missing.push("meat");
+  if (p.gold < (cost.gold || 0)) missing.push("gold");
+  return missing;
+}
+
+function formatMissingResourceMessage(cost) {
+  const missing = getMissingResources(cost);
+  if (missing.length === 0) return "";
+  if (missing.length === 1) return `Not enough ${missing[0]}`;
+  const last = missing.pop();
+  return `Not enough ${missing.join(", ")} and ${last}`;
+}
+
+function notifyMissingResources(cost) {
+  const msg = formatMissingResourceMessage(cost);
+  if (!msg) return;
+  showToast(msg, "border-rose-500/70 text-rose-200");
+  speakTTS(msg);
+}
+
 function canAfford(cost) {
-  return state.player.wood >= (cost.wood || 0) &&
-         state.player.meat >= (cost.meat || 0) &&
-         state.player.gold >= (cost.gold || 0);
+  return getMissingResources(cost).length === 0;
 }
 
 function spend(cost) {
   state.player.wood -= (cost.wood || 0);
+  state.player.stone -= (cost.stone || 0);
   state.player.meat -= (cost.meat || 0);
   state.player.gold -= (cost.gold || 0);
 }

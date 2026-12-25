@@ -1,23 +1,24 @@
 "use strict";
 
 // Module: js/towers.js
-// Raycasting, tower placement, inspector panel, and tower grouping (G1-G3)
+// Raycasting, tower placement (with specific missing-resource TTS), inspector panel (enabled Campfire upgrade button for missing-resource feedback), and tower grouping (G1-G3)
 
-// =========================================================================
-// 11. TOWER PLACEMENT, INSPECTOR (NO TOWER UPGRADES) & GROUPING
-// =========================================================================
 const raycaster = new THREE.Raycaster();
 const mouseNDC = new THREE.Vector2();
 const groundPlane = new THREE.Plane(new THREE.Vector3(0, 1, 0), 0);
 const hoverWorldPos = new THREE.Vector3();
 
-function getPlacementValidity(x, z, type) {
+function getPlacementSpotValid(x, z) {
   const distFire = Math.hypot(x, z);
   if (distFire < 4.2 || distFire > WORLD_RADIUS - 4) return false;
   for (const s of state.structures) {
     if (Math.hypot(s.x - x, s.z - z) < 1.85) return false;
   }
-  return canAfford(TOWER_DEFS[type]);
+  return true;
+}
+
+function getPlacementValidity(x, z, type) {
+  return getPlacementSpotValid(x, z) && canAfford(TOWER_DEFS[type]);
 }
 
 function setBuildMode(type) {
@@ -51,11 +52,16 @@ function addStructureLocal(id, type, x, z, hp, maxHp) {
 }
 
 function tryPlaceStructure(x, z, type) {
-  if (!getPlacementValidity(x, z, type)) {
-    showToast("Cannot place here (blocked or need more Wood/Gold).", "border-rose-500/70 text-rose-200");
+  const def = TOWER_DEFS[type];
+  if (!getPlacementSpotValid(x, z)) {
+    showToast("Cannot place here (too close to campfire, edge, or another tower).", "border-rose-500/70 text-rose-200");
     return;
   }
-  spend(TOWER_DEFS[type]);
+  if (!canAfford(def)) {
+    notifyMissingResources(def);
+    return;
+  }
+  spend(def);
   const stats = getTowerStats(type);
   if (isAuthority()) {
     addStructureLocal(uid("twr"), type, x, z, stats.hp, stats.hp);
@@ -63,7 +69,7 @@ function tryPlaceStructure(x, z, type) {
     try { peerConn.send({ type: "struct_act", act: "build", t: type, x, z }); } catch (e) {}
   }
   SoundFX.build();
-  spawnParticles(x, 1.0, z, TOWER_DEFS[type].color, 10);
+  spawnParticles(x, 1.0, z, def.color, 10);
   updateHUD();
 }
 
@@ -177,13 +183,14 @@ function renderInspector() {
       upBtn.disabled = true;
     } else {
       const c = getUpgradeCost("campfire", "campfire", cf.level);
-      costEl.innerHTML = `<span>Cost:</span><span class="text-amber-300">${c.wood}W · ${c.meat}M · ${c.gold}G</span>`;
-      upBtn.disabled = !canAfford(c);
+      costEl.innerHTML = `<span>Cost:</span><span class="text-amber-300">${c.wood}W · ${c.stone || 0}S · ${c.meat}M · ${c.gold}G</span>`;
+      const affordable = canAfford(c);
+      upBtn.disabled = false;
+      upBtn.classList.toggle("opacity-55", !affordable);
     }
     return;
   }
 
-  // 3D Towers cannot be upgraded
   upWrap.classList.add("hidden");
   groupSec.classList.remove("hidden");
   sellBtn.classList.remove("hidden");
@@ -212,7 +219,7 @@ function renderInspector() {
   const stats = getTowerStats(st.type);
   iconEl.innerHTML = getTowerSVG(st.type, 20);
   nameEl.textContent = d.name;
-  lvEl.textContent = "Tinkercad TD Tower";
+  lvEl.textContent = "Defensive Tower";
   descEl.textContent = d.desc;
   statsEl.innerHTML = `
     <div class="flex justify-between"><span class="text-slate-400">HP:</span><span class="font-mono text-white">${Math.round(st.hp)} / ${st.maxHp}</span></div>

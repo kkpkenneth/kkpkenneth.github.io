@@ -1,15 +1,15 @@
 "use strict";
 
 // Module: js/scene.js
-// Three.js scene, renderer, lighting, 12-biome ground, campfire, groups, and build ghost
+// Three.js scene, limited-visibility lighting & fog, player lantern, 12-biome ground, campfire, groups, build ghost, and Mage targeting ring
 
 // =========================================================================
-// 6. THREE.JS SCENE, ANTI-GLITCH LIGHTING & 12-BIOME WORLD
+// 6. THREE.JS SCENE, LIMITED-VISIBILITY LIGHTING & 12-BIOME WORLD
 // =========================================================================
 const container = document.getElementById("canvas-container");
 const scene = new THREE.Scene();
-scene.background = new THREE.Color(0x0b1324);
-scene.fog = new THREE.FogExp2(0x0b1324, 0.0082);
+scene.background = new THREE.Color(0x040711);
+scene.fog = new THREE.Fog(0x040711, 18, 44);
 
 const camera = new THREE.PerspectiveCamera(54, window.innerWidth / window.innerHeight, 0.5, 260);
 const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: "high-performance" });
@@ -18,14 +18,15 @@ renderer.setSize(window.innerWidth, window.innerHeight);
 renderer.shadowMap.enabled = true;
 renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-renderer.toneMappingExposure = 1.08;
+renderer.toneMappingExposure = 1.0;
 renderer.domElement.classList.add("three-canvas");
 container.appendChild(renderer.domElement);
 
-const hemiLight = new THREE.HemisphereLight(0x93c5fd, 0x1e293b, 0.85);
+// Dim ambient & moonlight so the world feels dark beyond the campfire and player's lantern
+const hemiLight = new THREE.HemisphereLight(0x475569, 0x090d16, 0.28);
 scene.add(hemiLight);
 
-const dirLight = new THREE.DirectionalLight(0xfff7ed, 0.88);
+const dirLight = new THREE.DirectionalLight(0xcbd5e1, 0.26);
 dirLight.position.set(36, 68, 30);
 dirLight.castShadow = true;
 dirLight.shadow.mapSize.set(2048, 2048);
@@ -38,6 +39,11 @@ dirLight.shadow.camera.right = 95;
 dirLight.shadow.camera.top = 95;
 dirLight.shadow.camera.bottom = -95;
 scene.add(dirLight);
+
+// Player Personal Lantern Light (illuminates immediate surroundings)
+const playerLight = new THREE.PointLight(0xffedd5, 2.0, 26, 1.5);
+playerLight.position.set(0, 3.2, 7);
+scene.add(playerLight);
 
 // 12-Biome Ground Sectors
 const groundGroup = new THREE.Group();
@@ -115,7 +121,7 @@ campfireHalo.rotation.x = Math.PI / 2;
 campfireHalo.position.y = 2.5;
 campfireHalo.visible = false;
 
-const fireLight = new THREE.PointLight(0xff8c2b, 2.2, 34, 1.6);
+const fireLight = new THREE.PointLight(0xff8c2b, 2.6, 36, 1.5);
 fireLight.position.set(0, 2.6, 0);
 campfireGroup.add(flameOuter, flameInner, campfireHalo, fireLight);
 scene.add(campfireGroup);
@@ -143,3 +149,21 @@ ghostRangeRing.position.y = 0.12;
 ghostGroup.add(ghostRangeRing);
 let ghostTowerMesh = null;
 scene.add(ghostGroup);
+
+// Mage Q Meteor Storm Ground Targeting Ring
+const meteorTargetRing = new THREE.Group();
+meteorTargetRing.visible = false;
+const meteorOuter = new THREE.Mesh(
+  new THREE.RingGeometry(8.1, 8.6, 48),
+  new THREE.MeshBasicMaterial({ color: 0xc084fc, side: THREE.DoubleSide, transparent: true, opacity: 0.85 })
+);
+meteorOuter.rotation.x = -Math.PI / 2;
+meteorOuter.position.y = 0.14;
+const meteorFill = new THREE.Mesh(
+  new THREE.CircleGeometry(8.1, 48),
+  new THREE.MeshBasicMaterial({ color: 0xa855f7, side: THREE.DoubleSide, transparent: true, opacity: 0.18 })
+);
+meteorFill.rotation.x = -Math.PI / 2;
+meteorFill.position.y = 0.12;
+meteorTargetRing.add(meteorOuter, meteorFill);
+scene.add(meteorTargetRing);

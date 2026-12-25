@@ -1,14 +1,17 @@
 "use strict";
 
 // Module: js/events.js
-// UI button event wiring, startGame(), chat submit, and inspector actions
+// UI button event wiring, startGame(), BGM toggle, specific missing-resource TTS feedback, chat submit, and inspector actions
 
-// =========================================================================
-// 15. BUTTON WIRING
-// =========================================================================
 function eatMeat() {
   const p = state.player;
-  if (p.meat < 1) { showToast("No Meat left! Hunt animals to get Meat."); return; }
+  if (p.dead) return;
+  if (p.meat < 1) {
+    const msg = "Not enough meat";
+    showToast(msg);
+    speakTTS(msg);
+    return;
+  }
   if (p.hp >= p.maxHp) { showToast("HP is already full."); return; }
   p.meat -= 1;
   p.hp = Math.min(p.maxHp, p.hp + 75);
@@ -18,6 +21,7 @@ function eatMeat() {
 
 function startGame(mode, roomCode) {
   ensureAudio();
+  if (typeof startBGM === "function") startBGM();
   try { if (screen.orientation && screen.orientation.lock) screen.orientation.lock("landscape").catch(() => {}); } catch (e) {}
 
   state.player.name = document.getElementById("input-player-name").value.trim() || "Survivor";
@@ -37,10 +41,22 @@ function startGame(mode, roomCode) {
   }
 
   generateWorld();
+  if (typeof resetMinimapFog === "function") resetMinimapFog();
   rebuildPlayerMesh();
   renderBuildDock();
   updateHUD();
+
+  const tut = document.getElementById("tutorial-overlay");
+  if (tut) tut.classList.remove("hidden");
+
   speakTTS("Welcome to Emberbound. Solve the 12 riddles to unlock the biome gems.");
+}
+
+const btnDismissTutorial = document.getElementById("btn-dismiss-tutorial");
+if (btnDismissTutorial) {
+  btnDismissTutorial.addEventListener("click", () => {
+    document.getElementById("tutorial-overlay").classList.add("hidden");
+  });
 }
 
 document.getElementById("btn-play-solo").addEventListener("click", () => startGame("solo", "SOLO"));
@@ -80,7 +96,6 @@ document.getElementById("btn-mobile-jump").addEventListener("click", performJump
 document.getElementById("btn-mobile-special").addEventListener("click", performSpecialAttack);
 document.getElementById("btn-play-again").addEventListener("click", () => window.location.reload());
 
-// Hideable Chat Box
 function toggleChatBox() {
   document.getElementById("chat-box-wrap").classList.toggle("hidden");
 }
@@ -89,6 +104,14 @@ document.getElementById("btn-hide-chat").addEventListener("click", () => documen
 
 document.getElementById("btn-toggle-tts").addEventListener("click", (e) => { ttsEnabled = !ttsEnabled; e.target.style.opacity = ttsEnabled ? "1" : "0.45"; });
 document.getElementById("btn-toggle-sfx").addEventListener("click", (e) => { sfxEnabled = !sfxEnabled; e.target.style.opacity = sfxEnabled ? "1" : "0.45"; });
+
+const btnToggleBgm = document.getElementById("btn-toggle-bgm");
+if (btnToggleBgm) {
+  btnToggleBgm.addEventListener("click", (e) => {
+    const on = toggleBGM();
+    e.target.style.opacity = on ? "1" : "0.45";
+  });
+}
 
 document.getElementById("chat-form").addEventListener("submit", (e) => {
   e.preventDefault();
@@ -100,14 +123,13 @@ document.getElementById("chat-form").addEventListener("submit", (e) => {
   try { if (peerConn && peerConn.open) peerConn.send({ type: "chat", sender: state.player.name, msg }); } catch (err) {}
 });
 
-// Inspector Buttons (Campfire Upgrade, Tower Repair/Sell/Grouping)
 document.getElementById("btn-insp-upgrade").addEventListener("click", () => {
   const t = state.selectedTarget;
   if (!t || t.kind !== "campfire") return;
   const cf = state.campfire;
   if (cf.level >= MAX_LEVEL) return;
   const c = getUpgradeCost("campfire", "campfire", cf.level);
-  if (!canAfford(c)) return;
+  if (!canAfford(c)) { notifyMissingResources(c); return; }
   spend(c);
   cf.level++;
   const ns = getCampfireStats(cf.level);
@@ -119,22 +141,29 @@ document.getElementById("btn-insp-upgrade").addEventListener("click", () => {
 document.getElementById("btn-insp-repair").addEventListener("click", () => {
   const t = state.selectedTarget;
   if (!t) return;
+  const repCost = { wood: 3 };
   if (t.kind === "campfire") {
-    if (!canAfford({ wood: 3 }) || state.campfire.hp >= state.campfire.maxHp) return;
-    spend({ wood: 3 });
+    if (state.campfire.hp >= state.campfire.maxHp) return;
+    if (!canAfford(repCost)) { notifyMissingResources(repCost); return; }
+    spend(repCost);
     state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 200);
     SoundFX.pickup();
   } else {
     const ids = getSelectedStructureIds();
+    let repairedAny = false;
+    let blockedByCost = false;
     ids.forEach(id => {
       const st = state.structures.find(s => s.id === id);
-      if (st && st.hp < st.maxHp && canAfford({ wood: 3 })) {
-        spend({ wood: 3 });
+      if (st && st.hp < st.maxHp) {
+        if (!canAfford(repCost)) { blockedByCost = true; return; }
+        spend(repCost);
+        repairedAny = true;
         if (isAuthority()) st.hp = st.maxHp;
         else if (peerConn && peerConn.open) try { peerConn.send({ type: "struct_act", act: "repair", id }); } catch (e) {}
       }
     });
-    SoundFX.pickup();
+    if (!repairedAny && blockedByCost) notifyMissingResources(repCost);
+    else if (repairedAny) SoundFX.pickup();
   }
   renderInspector(); updateHUD();
 });

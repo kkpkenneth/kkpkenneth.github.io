@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/main.js
-// Wave spawning, dead-mob cleanup, audio/dead.mp3 on death, Boss passive healing + 4 Minions AI, poison damage ticks & cleanup, falling key animation, flash rings, gradual Lv.1->100 visibility, and animation loop
+// Wave spawning, dead-mob cleanup, audio/dead.mp3 on death, Boss passive healing + 4 Minions AI, poison damage ticks & cleanup, save checkpoints, falling key animation, flash rings, gradual Lv.1->100 visibility, and animation loop
 
 const BOSS_HEAL_PER_SEC = 8;
 
@@ -194,6 +194,7 @@ function updateSimulation(dt) {
     if (state.waveState === "prep") {
       state.waveTimer -= dt;
       if (state.waveTimer <= 0) {
+        if (typeof saveWaveCheckpoint === "function") saveWaveCheckpoint();
         state.waveState = "active";
         state.waveMobTypeIdx = pickWaveMobType(state.wave);
         state.mobsToSpawn = 4 + state.wave * 2;
@@ -219,6 +220,8 @@ function updateSimulation(dt) {
         state.waveMobTypeIdx = pickWaveMobType(state.wave);
         p.gold += 15 + state.wave * 5;
         addXP(25);
+        if (typeof saveProgress === "function") saveProgress(false);
+        if (typeof saveWaveCheckpoint === "function") saveWaveCheckpoint();
         renderBuildDock();
         showToast(`Wave Cleared! +${15 + state.wave * 5}G, +25 XP`, "border-emerald-400 text-emerald-200");
       }
@@ -301,7 +304,6 @@ function updateSimulation(dt) {
         continue;
       }
 
-      // Boss passive healing (throttled floating text)
       if (m.isBoss && m.hp < m.maxHp) {
         const healAmt = BOSS_HEAL_PER_SEC * dt;
         m.hp = Math.min(m.maxHp, m.hp + healAmt);
@@ -321,7 +323,7 @@ function updateSimulation(dt) {
         if (m.hp <= 0) {
           const shownTick = Math.max(1, Math.round(m.poisonTickAccum));
           showDamageNumber(m.x, 1.85, m.z, `${shownTick} PSN`, "#4ade80");
-          m.hp = 1; // let damageMob run full death loot, gold, and mesh removal
+          m.hp = 1;
           damageMob(m, 1, { poisonTick: true });
           continue;
         }
@@ -733,5 +735,6 @@ window.addEventListener("resize", () => {
 
 window.onload = function () {
   initLobbyCustomization();
+  if (typeof refreshSaveUI === "function") refreshSaveUI();
   animate(performance.now());
 };

@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/config.js
-// Constants, 12 biomes & riddles, 10 towers (5x + 3x gold cost, every 5 waves), 12 weapons, 34-entry 3x-damage mineral mob roster, and Level 10 classes
+// Constants, 12 biomes & poetic key riddles, 10 towers (5x + 3x gold cost, every 5 waves), 12 weapons, 34-entry 3x-damage mineral mob roster, and Level 10 classes
 
 const WORLD_RADIUS = 92;
 const MAX_LEVEL = 7;
@@ -41,30 +41,66 @@ const BACK_OPTIONS = [
 ];
 
 const BIOMES = [
-  { id: "forest",   name: "Emerald Forest",   bossName: "Treant",    ground: 0x14532d, hex: "#22c55e", gemColor: 0x22c55e, prop: "pine",
-    keyDist: 30, keyFrac: 0.28, riddle: "Where emerald pines crowd the inner edge near the Central Camp, chop the tree hiding a golden glint." },
-  { id: "desert",   name: "Sunlit Desert",    bossName: "Sphinx",    ground: 0x92400e, hex: "#f59e0b", gemColor: 0xf59e0b, prop: "cactus",
-    keyDist: 62, keyFrac: 0.72, riddle: "Far out on the Sunlit Desert's outer dunes, fell the tall cactus on the right flank to free the key." },
-  { id: "tundra",   name: "Frost Tundra",     bossName: "Wendigo",   ground: 0x1e3a5f, hex: "#38bdf8", gemColor: 0x38bdf8, prop: "snowpine",
-    keyDist: 44, keyFrac: 0.50, riddle: "Halfway through the Frost Tundra's snowy pines, dead center in the frozen wedge, a pine conceals the key." },
-  { id: "volcano",  name: "Volcanic Caldera", bossName: "Cerberus",  ground: 0x451a1a, hex: "#ef4444", gemColor: 0xef4444, prop: "basalt",
-    keyDist: 56, keyFrac: 0.22, riddle: "Near the left border of the Volcanic Caldera, shatter the basalt spire holding the ember key." },
-  { id: "sakura",   name: "Sakura Grove",     bossName: "Kitsune",   ground: 0x50183a, hex: "#f472b6", gemColor: 0xf472b6, prop: "sakura",
-    keyDist: 28, keyFrac: 0.68, riddle: "Just beyond the camp clearing under the nearest pink Sakura blossoms on the right, chop to reveal the key." },
-  { id: "swamp",    name: "Mystic Swamp",     bossName: "Hydra",     ground: 0x1f3a2e, hex: "#4ade80", gemColor: 0x84cc16, prop: "willow",
-    keyDist: 68, keyFrac: 0.35, riddle: "Deep in the outer reaches of the Mystic Swamp, before the shrine, a gnarled willow hides the key." },
-  { id: "crystal",  name: "Crystal Cavern",   bossName: "Golem",     ground: 0x2e1065, hex: "#c084fc", gemColor: 0xc084fc, prop: "crystal",
-    keyDist: 38, keyFrac: 0.78, riddle: "In the mid-ring of the Crystal Cavern, tucked toward the right amethyst border, break the crystal formation." },
-  { id: "savanna",  name: "Golden Savanna",   bossName: "Manticore", ground: 0x713f12, hex: "#eab308", gemColor: 0xfacc15, prop: "acacia",
-    keyDist: 52, keyFrac: 0.48, riddle: "Walk straight through the heart of the Golden Savanna; halfway to the shrine an acacia guards the key." },
-  { id: "autumn",   name: "Autumn Woods",     bossName: "Harpy",     ground: 0x6b2c1a, hex: "#fb923c", gemColor: 0xf97316, prop: "autumn",
-    keyDist: 32, keyFrac: 0.24, riddle: "Close to the clearing where the Autumn Woods begin on the left edge, chop the crimson tree for the key." },
-  { id: "coral",    name: "Coral Reef",       bossName: "Kraken",    ground: 0x115e59, hex: "#2dd4bf", gemColor: 0x2dd4bf, prop: "coral",
-    keyDist: 64, keyFrac: 0.65, riddle: "Venture far into the outer Coral Reef to the right of the shrine's path and harvest the coral hiding the key." },
-  { id: "obsidian", name: "Obsidian Wastes",  bossName: "Behemoth",  ground: 0x1e1b2e, hex: "#94a3b8", gemColor: 0xe2e8f0, prop: "spire",
-    keyDist: 46, keyFrac: 0.30, riddle: "Midway across the dark Obsidian Wastes, slightly left of center, a pale key lies trapped in a spire." },
-  { id: "meadow",   name: "Meadow Highlands", bossName: "Griffin",   ground: 0x2d4f1e, hex: "#a3e635", gemColor: 0x34d399, prop: "oak",
-    keyDist: 58, keyFrac: 0.74, riddle: "High in the outer Meadow Highlands, near the right ridge of oaks, chop the ancient oak for the final key." }
+  {
+    id: "forest", name: "Emerald Forest", bossName: "Treant", ground: 0x14532d, hex: "#22c55e", gemColor: 0x22c55e, prop: "pine",
+    keyDist: 30, keyFrac: 0.28,
+    riddle: "Where needles whisper near the inner ring,\nA tall green sentinel guards the thing.\nSplit the pine before the camp grows cold,\nAnd watch the boughs release the gold."
+  },
+  {
+    id: "desert", name: "Sunlit Desert", bossName: "Sphinx", ground: 0x92400e, hex: "#f59e0b", gemColor: 0xf59e0b, prop: "cactus",
+    keyDist: 62, keyFrac: 0.72,
+    riddle: "Past shifting dunes where mirages burn,\nA ribbed green tower waits its turn.\nOn the sunlit flank where heat runs deep,\nStrike the cactus from its sandy sleep."
+  },
+  {
+    id: "tundra", name: "Frost Tundra", bossName: "Wendigo", ground: 0x1e3a5f, hex: "#38bdf8", gemColor: 0x38bdf8, prop: "snowpine",
+    keyDist: 44, keyFrac: 0.50,
+    riddle: "Beneath a sky of pale, frozen lace,\nA snow-crowned pine marks the middle place.\nClear the rime from its sturdy core,\nTo claim the key the blizzard bore."
+  },
+  {
+    id: "volcano", name: "Volcanic Caldera", bossName: "Cerberus", ground: 0x451a1a, hex: "#ef4444", gemColor: 0xef4444, prop: "basalt",
+    keyDist: 56, keyFrac: 0.22,
+    riddle: "Where embers drift on an ashen breeze,\nDark basalt columns rise like trees.\nShatter the spire on the embered rim,\nAnd draw the key from the furnace dim."
+  },
+  {
+    id: "sakura", name: "Sakura Grove", bossName: "Kitsune", ground: 0x50183a, hex: "#f472b6", gemColor: 0xf472b6, prop: "sakura",
+    keyDist: 28, keyFrac: 0.68,
+    riddle: "Soft rose petals snow across the glade,\nNear the waking fire's gentle shade.\nChop the blooming trunk on the eastern turn,\nWhere spring's bright key awaits return."
+  },
+  {
+    id: "swamp", name: "Mystic Swamp", bossName: "Hydra", ground: 0x1f3a2e, hex: "#4ade80", gemColor: 0x84cc16, prop: "willow",
+    keyDist: 68, keyFrac: 0.35,
+    riddle: "Through weeping mist and boggy ground,\nA crooked willow bends around.\nSeek the outer mire before the shrine,\nAnd free the key from the tangled vine."
+  },
+  {
+    id: "crystal", name: "Crystal Cavern", bossName: "Golem", ground: 0x2e1065, hex: "#c084fc", gemColor: 0xc084fc, prop: "crystal",
+    keyDist: 38, keyFrac: 0.78,
+    riddle: "Violet facets catch the lantern's gleam,\nIn a cavern humming like a dream.\nBreak the amethyst cluster set aside,\nWhere the prism's key stays petrified."
+  },
+  {
+    id: "savanna", name: "Golden Savanna", bossName: "Manticore", ground: 0x713f12, hex: "#eab308", gemColor: 0xfacc15, prop: "acacia",
+    keyDist: 52, keyFrac: 0.48,
+    riddle: "Across wide grass where dry winds sweep,\nA flat-topped acacia stands half-asleep.\nWalk the golden path toward the shrine,\nAnd fell the bough that holds the sign."
+  },
+  {
+    id: "autumn", name: "Autumn Woods", bossName: "Harpy", ground: 0x6b2c1a, hex: "#fb923c", gemColor: 0xf97316, prop: "autumn",
+    keyDist: 32, keyFrac: 0.24,
+    riddle: "Copper leaves fall in a russet tide,\nClose to the clearing on the western side.\nHew the scarlet maple standing near,\nTo wake the key that slumbers here."
+  },
+  {
+    id: "coral", name: "Coral Reef", bossName: "Kraken", ground: 0x115e59, hex: "#2dd4bf", gemColor: 0x2dd4bf, prop: "coral",
+    keyDist: 64, keyFrac: 0.65,
+    riddle: "In turquoise shallows far and wide,\nBranched sea-stone hides the turning tide.\nHarvest the reef off the shrine's right track,\nAnd bring the sunken key right back."
+  },
+  {
+    id: "obsidian", name: "Obsidian Wastes", bossName: "Behemoth", ground: 0x1e1b2e, hex: "#94a3b8", gemColor: 0xe2e8f0, prop: "spire",
+    keyDist: 46, keyFrac: 0.30,
+    riddle: "On glass-black plains where echoes tread,\nA pale shard gleams above the dead.\nStrike the jagged spire just left of center,\nTo earn the key for the shrine to enter."
+  },
+  {
+    id: "meadow", name: "Meadow Highlands", bossName: "Griffin", ground: 0x2d4f1e, hex: "#a3e635", gemColor: 0x34d399, prop: "oak",
+    keyDist: 58, keyFrac: 0.74,
+    riddle: "Up on the ridge where clover gleams,\nAn ancient oak outlives its dreams.\nTop the highland crown on the outer crest,\nAnd claim the key that crowns the rest."
+  }
 ];
 
 const TOWER_ORDER = [

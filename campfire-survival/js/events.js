@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/events.js
-// UI button event wiring, startGame(), BGM toggle, specific missing-resource TTS feedback, chat submit, and inspector actions
+// UI button event wiring, startGame(), BGM toggle, mobile eat/arsenal/zoom controls, specific missing-resource TTS feedback, chat submit, and inspector actions
 
 function eatMeat() {
   const p = state.player;
@@ -95,6 +95,54 @@ document.getElementById("btn-mobile-pick").addEventListener("click", performPick
 document.getElementById("btn-mobile-jump").addEventListener("click", performJump);
 document.getElementById("btn-mobile-special").addEventListener("click", performSpecialAttack);
 document.getElementById("btn-play-again").addEventListener("click", () => window.location.reload());
+
+// Mobile Eat Button (multi-touch safe)
+const btnMobileEat = document.getElementById("btn-mobile-eat");
+if (btnMobileEat) {
+  btnMobileEat.style.touchAction = "none";
+  btnMobileEat.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    eatMeat();
+  }, { passive: false });
+  btnMobileEat.addEventListener("click", eatMeat);
+}
+
+// Mobile Arsenal Button (multi-touch safe)
+const btnMobileArsenal = document.getElementById("btn-mobile-arsenal");
+if (btnMobileArsenal) {
+  btnMobileArsenal.style.touchAction = "none";
+  const openArsenal = () => {
+    renderArsenal();
+    document.getElementById("arsenal-modal").classList.remove("hidden");
+  };
+  btnMobileArsenal.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    openArsenal();
+  }, { passive: false });
+  btnMobileArsenal.addEventListener("click", openArsenal);
+}
+
+// Camera Zoom In / Out Buttons (multi-touch safe)
+const bindZoomBtn = (id, delta) => {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.style.touchAction = "none";
+  const doZoom = () => {
+    if (typeof camDist !== "undefined") {
+      camDist = Math.max(10, Math.min(38, camDist + delta));
+    }
+  };
+  el.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    doZoom();
+  }, { passive: false });
+  el.addEventListener("click", doZoom);
+};
+bindZoomBtn("btn-zoom-in", -3);
+bindZoomBtn("btn-zoom-out", 3);
 
 function toggleChatBox() {
   document.getElementById("chat-box-wrap").classList.toggle("hidden");

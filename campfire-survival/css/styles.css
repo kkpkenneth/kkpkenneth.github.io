@@ -76,30 +76,16 @@ html, body {
   }
 }
 
-@media (max-height: 540px) and (orientation: landscape) {
-  .top-bar-wrap { padding: 4px 8px !important; gap: 6px !important; }
-  #top-stats-bar { padding: 4px 8px !important; gap: 6px !important; border-radius: 12px !important; }
-  #hud-biome-pill, #btn-open-riddles, #btn-copy-room { padding: 2px 7px !important; font-size: 9px !important; }
-  #minimap-canvas { width: 74px !important; height: 74px !important; }
-  #survivor-card-wrap { display: none !important; }
-  #build-dock-wrap { bottom: 68px !important; right: 8px !important; max-width: 62vw !important; }
-  #build-dock { padding: 3px !important; gap: 3px !important; }
-  #build-dock button { min-width: 40px !important; padding: 3px 4px !important; }
-  #mobile-joystick { display: block !important; }
-  #mobile-action-btns { display: grid !important; }
-  #inspector-panel { top: 92px !important; right: 8px !important; width: 210px !important; max-height: 58vh !important; overflow-y: auto !important; padding: 8px !important; }
-  .lobby-card { padding: 12px !important; gap: 8px !important; }
-}
-
 ::-webkit-scrollbar { width: 5px; height: 5px; }
 ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.35); border-radius: 999px; }
 
 /* ========================================================================= */
-/* LANDSCAPE PHONE LAYOUT FIX                                                */
+/* UNIFIED LANDSCAPE PHONE LAYOUT                                            */
 /* ========================================================================= */
-@media (max-height: 520px) and (orientation: landscape) {
+@media (max-height: 540px) and (orientation: landscape) {
   .top-bar-wrap {
-    padding: 6px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)) !important;
+    padding: 4px max(8px, env(safe-area-inset-right)) 4px max(8px, env(safe-area-inset-left)) !important;
+    gap: 6px !important;
   }
 
   #top-stats-bar {
@@ -108,37 +94,57 @@ html, body {
     border-radius: 12px !important;
   }
 
+  #hud-biome-pill,
+  #btn-open-riddles,
+  #btn-copy-room {
+    padding: 2px 7px !important;
+    font-size: 9px !important;
+  }
+
+  /* Compact top-right icon buttons into a 2-column grid beside the minimap */
+  .top-bar-wrap > div:last-child > div:first-child {
+    display: grid !important;
+    grid-template-columns: repeat(2, auto) !important;
+    gap: 4px !important;
+  }
+
+  .top-bar-wrap > div:last-child > div:first-child button {
+    width: 28px !important;
+    height: 28px !important;
+    border-radius: 9px !important;
+  }
+
   /* Compact minimap */
   #minimap-canvas {
     width: 74px !important;
     height: 74px !important;
   }
 
-  /* Move Survivor Card to bottom-left above joystick, compact width */
+  /* Keep Survivor Card (HP, XP & Arsenal button) visible on left above joystick */
   #survivor-card-wrap {
+    display: flex !important;
     bottom: auto !important;
-    top: 76px !important;
+    top: 72px !important;
     left: max(8px, env(safe-area-inset-left)) !important;
-    width: 175px !important;
+    width: 170px !important;
     max-width: 34vw !important;
   }
 
-  /* Keep chat collapsed on phones until tapped */
   #chat-box-wrap {
-    max-height: 110px;
+    max-height: 105px;
   }
 
   #chat-log {
-    height: 40px !important;
+    height: 36px !important;
   }
 
-  /* Center the Tower Build Dock at the bottom so it never overlaps joystick or action buttons */
+  /* Fit Tower Build Dock cleanly between Joystick (left) and 3x2 Action Buttons (right) */
   #build-dock-wrap {
-    right: auto !important;
-    left: 50% !important;
-    transform: translateX(-50%) !important;
+    left: calc(112px + env(safe-area-inset-left)) !important;
+    right: calc(162px + env(safe-area-inset-right)) !important;
+    transform: none !important;
     bottom: max(6px, env(safe-area-inset-bottom)) !important;
-    max-width: calc(100vw - 240px) !important;
+    max-width: none !important;
     align-items: center !important;
   }
 
@@ -146,41 +152,78 @@ html, body {
     flex-wrap: nowrap !important;
     overflow-x: auto !important;
     justify-content: flex-start !important;
-    padding: 4px 6px !important;
-    gap: 4px !important;
+    padding: 3px 5px !important;
+    gap: 3px !important;
   }
 
-  /* Position Mobile Joystick & 2x2 Action Cluster cleanly in bottom corners */
+  #build-dock button {
+    min-width: 40px !important;
+    padding: 3px 4px !important;
+  }
+
+  /* Mobile Joystick & 3x2 Icon Action Cluster */
   #mobile-joystick {
     display: block !important;
-    left: max(10px, env(safe-area-inset-left)) !important;
+    left: max(8px, env(safe-area-inset-left)) !important;
     bottom: max(8px, env(safe-area-inset-bottom)) !important;
   }
 
   #mobile-action-btns {
     display: grid !important;
-    right: max(10px, env(safe-area-inset-right)) !important;
+    right: max(8px, env(safe-area-inset-right)) !important;
     bottom: max(8px, env(safe-area-inset-bottom)) !important;
-    gap: 6px !important;
+    gap: 5px !important;
   }
 
   #mobile-action-btns button {
     width: 44px !important;
     height: 44px !important;
-    font-size: 10px !important;
   }
 
-  /* Compact Inspector Panel so it fits on short screens */
+  /* Center Inspector / Upgrade Panel so it never overlaps minimap or action buttons */
   #inspector-panel {
-    top: 90px !important;
-    right: max(8px, env(safe-area-inset-right)) !important;
-    width: 215px !important;
-    max-height: calc(100vh - 105px) !important;
+    top: 50% !important;
+    left: 50% !important;
+    right: auto !important;
+    transform: translate(-50%, -50%) !important;
+    width: min(260px, 64vw) !important;
+    max-height: calc(100vh - 2rem) !important;
     overflow-y: auto !important;
-    padding: 8px !important;
+    padding: 10px !important;
+    z-index: 45 !important;
   }
 
-  /* Ensure Settings & Lobby modals never clip on short phone screens */
+  /* Clean centered row for Tutorial Overlay on short phone screens */
+  #tutorial-overlay:not(.hidden) {
+    display: flex !important;
+    flex-wrap: wrap !important;
+    align-content: center !important;
+    justify-content: center !important;
+    gap: 0.5rem !important;
+    padding: 0.75rem !important;
+  }
+
+  #tutorial-overlay > div {
+    position: static !important;
+    transform: none !important;
+    max-width: 30vw !important;
+    text-align: left !important;
+    align-items: flex-start !important;
+  }
+
+  #tutorial-overlay > div:last-child {
+    flex-basis: 100% !important;
+    max-width: none !important;
+    display: flex !important;
+    justify-content: center !important;
+    margin-top: 0.25rem !important;
+  }
+
+  #tutorial-overlay svg {
+    display: none !important;
+  }
+
+  /* Ensure modals never clip on short phone screens */
   #settings-modal > div,
   #lobby-modal .lobby-card,
   #arsenal-modal > div,

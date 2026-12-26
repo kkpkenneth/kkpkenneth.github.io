@@ -110,15 +110,15 @@ const TOWER_ORDER = [
 
 const TOWER_DEFS = {
   red_box:     { name: "Red Cube",              short: "Cube",   unlockWave: 1,  color: 0xef4444, hex: "#ef4444", wood: 50, gold: 360, hp: 300, dmg: 44, range: 16, cd: 0.95, desc: "Piercing spherical bolt with 25% Critical Hit chance." },
-  orange_cyl:  { name: "Orange Cylinder",       short: "Cyl",    unlockWave: 6,  color: 0xf97316, hex: "#f97316", wood: 60, gold: 450, hp: 320, dmg: 38, range: 15, cd: 1.25, desc: "Explosive Splash sphere dealing AoE damage on impact." },
-  green_cone:  { name: "Green Cone",            short: "Cone",   unlockWave: 11, color: 0x22c55e, hex: "#22c55e", wood: 50, gold: 405, hp: 280, dmg: 24, range: 16, cd: 0.88, desc: "Venom sphere inflicting Poison damage over time." },
-  yellow_pyr:  { name: "Yellow Pyramid",        short: "Pyr",    unlockWave: 16, color: 0xeab308, hex: "#eab308", wood: 60, gold: 495, hp: 300, dmg: 30, range: 15, cd: 1.30, desc: "Shockwave sphere that Stuns enemies for 1.3s." },
-  cyan_torus:  { name: "Ice Blue Torus",        short: "Torus",  unlockWave: 21, color: 0x06b6d4, hex: "#06b6d4", wood: 50, gold: 450, hp: 290, dmg: 22, range: 16, cd: 0.90, desc: "Splash Cold sphere chilling & slowing all mobs in 4.2m." },
-  pink_prism:  { name: "Pink Pentagonal Prism", short: "Prism",  unlockWave: 26, color: 0xec4899, hex: "#ec4899", wood: 70, gold: 630, hp: 290, dmg: 34, range: 17, cd: 1.10, desc: "Chain sphere ricocheting through up to 8 targets." },
-  purple_sph:  { name: "Purple Sphere",         short: "Sphere", unlockWave: 31, color: 0xa855f7, hex: "#a855f7", wood: 80, gold: 810, hp: 330, dmg: 76, range: 19, cd: 1.60, desc: "Void sphere that executes weakened targets (<25% HP)." },
-  white_cross: { name: "White Cross",           short: "Cross",  unlockWave: 36, color: 0xf8fafc, hex: "#f8fafc", wood: 60, gold: 540, hp: 360, dmg: 0,  range: 15, cd: 1.15, desc: "Heal aura restoring HP to nearby towers & players." },
-  blue_octa:   { name: "Blue Octahedron",       short: "Octa",   unlockWave: 41, color: 0x3b82f6, hex: "#3b82f6", wood: 70, gold: 630, hp: 320, dmg: 0,  range: 15, cd: 1.50, desc: "Buff aura boosting nearby towers' DMG (+30%) & Speed (+20%)." },
-  lime_star:   { name: "Lime Star Polyhedron",  short: "Star",   unlockWave: 46, color: 0x84cc16, hex: "#84cc16", wood: 70, gold: 675, hp: 290, dmg: 24, range: 17, cd: 0.30, desc: "Rapid-fire kinetic star spheres." }
+  orange_cyl:  { name: "Orange Cylinder",       short: "Cyl",    unlockWave: 3,  color: 0xf97316, hex: "#f97316", wood: 60, gold: 450, hp: 320, dmg: 38, range: 15, cd: 1.25, desc: "Explosive Splash sphere dealing AoE damage on impact." },
+  green_cone:  { name: "Green Cone",            short: "Cone",   unlockWave: 5, color: 0x22c55e, hex: "#22c55e", wood: 50, gold: 405, hp: 280, dmg: 24, range: 16, cd: 0.88, desc: "Venom sphere inflicting Poison damage over time." },
+  yellow_pyr:  { name: "Yellow Pyramid",        short: "Pyr",    unlockWave: 7, color: 0xeab308, hex: "#eab308", wood: 60, gold: 495, hp: 300, dmg: 30, range: 15, cd: 1.30, desc: "Shockwave sphere that Stuns enemies for 1.3s." },
+  cyan_torus:  { name: "Ice Blue Torus",        short: "Torus",  unlockWave: 9, color: 0x06b6d4, hex: "#06b6d4", wood: 50, gold: 450, hp: 290, dmg: 22, range: 16, cd: 0.90, desc: "Splash Cold sphere chilling & slowing all mobs in 4.2m." },
+  pink_prism:  { name: "Pink Pentagonal Prism", short: "Prism",  unlockWave: 11, color: 0xec4899, hex: "#ec4899", wood: 70, gold: 630, hp: 290, dmg: 34, range: 17, cd: 1.10, desc: "Chain sphere ricocheting through up to 8 targets." },
+  purple_sph:  { name: "Purple Sphere",         short: "Sphere", unlockWave: 13, color: 0xa855f7, hex: "#a855f7", wood: 80, gold: 810, hp: 330, dmg: 76, range: 19, cd: 1.60, desc: "Void sphere that executes weakened targets (<25% HP)." },
+  white_cross: { name: "White Cross",           short: "Cross",  unlockWave: 15, color: 0xf8fafc, hex: "#f8fafc", wood: 60, gold: 540, hp: 360, dmg: 0,  range: 15, cd: 1.15, desc: "Heal aura restoring HP to nearby towers & players." },
+  blue_octa:   { name: "Blue Octahedron",       short: "Octa",   unlockWave: 17, color: 0x3b82f6, hex: "#3b82f6", wood: 70, gold: 630, hp: 320, dmg: 0,  range: 15, cd: 1.50, desc: "Buff aura boosting nearby towers' DMG (+30%) & Speed (+20%)." },
+  lime_star:   { name: "Lime Star Polyhedron",  short: "Star",   unlockWave: 19, color: 0x84cc16, hex: "#84cc16", wood: 70, gold: 675, hp: 290, dmg: 24, range: 17, cd: 0.30, desc: "Rapid-fire kinetic star spheres." }
 };
 
 const WEAPON_ORDER = [

@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/main.js
-// Wave spawning, dead-mob cleanup, 2-minute boss/minion respawn loop, 2s campfire alert, Settings pause/resume, Boss passive healing, poison ticks, save checkpoints, floating campfire crystals, and animation loop
+// Wave spawning, dead-mob cleanup, 2-minute boss/minion respawn loop, 2s campfire alert, Settings pause/resume, Boss passive healing, poison ticks, save checkpoints, floating campfire crystals, 2P damage/death sync, and animation loop
 
 const BOSS_HEAL_PER_SEC = 8;
 const _statusBaseCol = new THREE.Color();
@@ -22,9 +22,9 @@ function updateMobStatusTone(m) {
   }
 
   let tintHex = null;
-  if (m.stunTimer > 0) tintHex = 0xfacc15;        // Stun: Yellow
-  else if (m.poisonTimer > 0) tintHex = 0x22c55e; // Poison: Green
-  else if (m.slowTimer > 0) tintHex = 0x38bdf8;   // Slow: Blue
+  if (m.stunTimer > 0) tintHex = 0xfacc15;
+  else if (m.poisonTimer > 0) tintHex = 0x22c55e;
+  else if (m.slowTimer > 0) tintHex = 0x38bdf8;
 
   if (tintHex !== null) {
     _statusBaseCol.setHex(baseHex);
@@ -107,7 +107,6 @@ function toggleFullscreen() {
   });
 });
 
-
 function spawnWaveMob() {
   const ti = state.waveMobTypeIdx;
   const mType = MOB_TYPES[ti] || MOB_TYPES[0];
@@ -147,7 +146,7 @@ function clearDeadMobs() {
 
 function damagePlayer(amount) {
   const p = state.player;
-  if (p.dead) return;
+  if (p.dead || (p.invulnTimer || 0) > 0) return;
   p.hp -= amount;
   showDamageNumber(p.x, p.y + 2.4, p.z, `-${Math.round(amount)}`, "#fb7185");
   if (p.hp <= 0) {
@@ -181,6 +180,13 @@ function triggerBossSpecial(m, tx, tz) {
       if (!p.dead && dp > 0.1) {
         p.x += ((p.x - m.x) / dp) * 4.5;
         p.z += ((p.z - m.z) / dp) * 4.5;
+      }
+    }
+    if (state.p2.active && !state.p2.dead && Math.hypot(state.p2.x - m.x, state.p2.z - m.z) <= 7.0) {
+      state.p2.hp = Math.max(0, state.p2.hp - bossDmg);
+      if (state.p2.hp <= 0) state.p2.dead = true;
+      if (peerConn && peerConn.open) {
+        try { peerConn.send({ type: "p2_hit", dmg: bossDmg }); } catch (e) {}
       }
     }
   } else if (bId === "crystal" || bId === "autumn") {
@@ -223,6 +229,7 @@ function updateSimulation(dt) {
   p.attackCd = Math.max(0, p.attackCd - dt);
   p.swingAnim = Math.max(0, p.swingAnim - dt);
   p.specialCd = Math.max(0, p.specialCd - dt);
+  p.invulnTimer = Math.max(0, (p.invulnTimer || 0) - dt);
 
   if (p.dead) {
     p.respawnTimer -= dt;
@@ -296,7 +303,6 @@ function updateSimulation(dt) {
   }
 
   if (isAuthority()) {
-    // 2-minute Boss & Minion respawn timers
     if (state.bossRespawns && state.bossRespawns.length) {
       for (let i = state.bossRespawns.length - 1; i >= 0; i--) {
         const r = state.bossRespawns[i];
@@ -484,7 +490,7 @@ function updateSimulation(dt) {
       if (m.hitFlash > 0) m.hitFlash -= dt;
       updateMobStatusTone(m);
       if (m.stunTimer > 0) { m.stunTimer -= dt; m.moving = false; continue; }
-      
+
       let tx = 0, tz = 0, targetKind = "campfire", targetStruct = null;
 
       if (m.isBoss || m.isMinion) {
@@ -496,7 +502,7 @@ function updateSimulation(dt) {
             const dP1 = Math.hypot(p.x - m.x, p.z - m.z);
             if (dP1 < bestP) { bestP = dP1; tx = p.x; tz = p.z; targetKind = "player1"; }
           }
-          if (state.p2.active) {
+          if (state.p2.active && !state.p2.dead) {
             const dP2 = Math.hypot(state.p2.x - m.x, state.p2.z - m.z);
             if (dP2 < bestP) { bestP = dP2; tx = state.p2.x; tz = state.p2.z; targetKind = "player2"; }
           }
@@ -517,7 +523,7 @@ function updateSimulation(dt) {
           const dP1 = Math.hypot(p.x - m.x, p.z - m.z);
           if (dP1 < bestPlayerDist) { bestPlayerDist = dP1; tx = p.x; tz = p.z; targetKind = "player1"; }
         }
-        if (state.p2.active) {
+        if (state.p2.active && !state.p2.dead) {
           const dP2 = Math.hypot(state.p2.x - m.x, state.p2.z - m.z);
           if (dP2 < bestPlayerDist) { bestPlayerDist = dP2; tx = state.p2.x; tz = state.p2.z; targetKind = "player2"; }
         }
@@ -555,9 +561,22 @@ function updateSimulation(dt) {
               showToast("Your campfire is under attack!", "border-rose-500 text-rose-200");
               speakTTS("Your campfire is under attack!");
             }
-            if (state.campfire.hp <= 0) { state.campfire.hp = 0; triggerEndgame(false); }
+            if (state.campfire.hp <= 0) {
+              state.campfire.hp = 0;
+              if (peerConn && peerConn.open) {
+                try { peerConn.send({ type: "endgame", victory: false }); } catch (e) {}
+              }
+              triggerEndgame(false);
+            }
           } else if (targetKind === "player1") {
             damagePlayer(m.isBoss ? 280 : m.type.dmg);
+          } else if (targetKind === "player2" && state.p2.active && !state.p2.dead) {
+            const dmg = m.isBoss ? 280 : m.type.dmg;
+            state.p2.hp = Math.max(0, state.p2.hp - dmg);
+            if (state.p2.hp <= 0) state.p2.dead = true;
+            if (peerConn && peerConn.open) {
+              try { peerConn.send({ type: "p2_hit", dmg }); } catch (e) {}
+            }
           } else if (targetStruct) {
             targetStruct.hp -= m.type.dmg;
             if (targetStruct.hp <= 0) {
@@ -596,6 +615,14 @@ function updateSimulation(dt) {
     if (!removeProj && pr.fromBoss) {
       if (!p.dead && Math.hypot(p.x - pr.x, p.z - pr.z) < 1.15) {
         damagePlayer(pr.dmg);
+        spawnParticles(pr.x, 1.2, pr.z, pr.color, 8);
+        removeProj = true;
+      } else if (state.p2.active && !state.p2.dead && Math.hypot(state.p2.x - pr.x, state.p2.z - pr.z) < 1.15) {
+        state.p2.hp = Math.max(0, state.p2.hp - pr.dmg);
+        if (state.p2.hp <= 0) state.p2.dead = true;
+        if (peerConn && peerConn.open) {
+          try { peerConn.send({ type: "p2_hit", dmg: pr.dmg }); } catch (e) {}
+        }
         spawnParticles(pr.x, 1.2, pr.z, pr.color, 8);
         removeProj = true;
       }
@@ -739,7 +766,8 @@ function updateSimulation(dt) {
       peerConn.send({
         type: "pos", name: p.name, x: p.x, y: p.y, z: p.z, rotY: p.rotY,
         walkPhase: p.walkPhase, moving: p.moving,
-        hp: p.hp, maxHp: p.maxHp, level: p.level, pClass: p.pClass,
+        hp: p.hp, maxHp: p.maxHp, dead: p.dead, respawnTimer: p.respawnTimer,
+        level: p.level, pClass: p.pClass,
         weapon: p.weapon, custom: p.custom
       });
       if (state.mode === "host") {
@@ -827,6 +855,10 @@ function animate(now) {
         animateSurvivorMesh(playerMesh, state.player.walkPhase, state.player.moving, state.player.swingAnim);
       }
 
+      if (typeof setSurvivorInvulnGlow === "function") {
+        setSurvivorInvulnGlow(playerMesh, !state.player.dead && (state.player.invulnTimer || 0) > 0, t);
+      }
+
       const visProg = Math.min(1, Math.max(0, (state.player.level - 1) / 99));
       if (typeof playerLight !== "undefined") {
         playerLight.position.set(state.player.x, state.player.y + 3.2, state.player.z);
@@ -840,10 +872,15 @@ function animate(now) {
       }
 
       if (state.p2.active) {
-        const p2Bob = state.p2.moving && state.p2.y <= 0.01 ? Math.abs(Math.sin(state.p2.walkPhase)) * 0.08 : 0;
-        p2Mesh.position.set(state.p2.x, state.p2.y + p2Bob, state.p2.z);
-        p2Mesh.rotation.y = state.p2.rotY;
-        animateSurvivorMesh(p2Mesh, state.p2.walkPhase, state.p2.moving, 0);
+        if (state.p2.dead) {
+          p2Mesh.position.set(state.p2.x, 0.3, state.p2.z);
+          p2Mesh.rotation.set(-Math.PI / 2, state.p2.rotY, 0);
+        } else {
+          const p2Bob = state.p2.moving && state.p2.y <= 0.01 ? Math.abs(Math.sin(state.p2.walkPhase)) * 0.08 : 0;
+          p2Mesh.position.set(state.p2.x, state.p2.y + p2Bob, state.p2.z);
+          p2Mesh.rotation.set(0, state.p2.rotY, 0);
+          animateSurvivorMesh(p2Mesh, state.p2.walkPhase, state.p2.moving, 0);
+        }
       }
 
       if (state.buildMode && ghostGroup.visible) {

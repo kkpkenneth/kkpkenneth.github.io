@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/multiplayer.js
-// PeerJS 2P networking, Host-authoritative snapshot sync (including Boss Guardians, tree keys, riddles, P2 death state & synced defeat)
+// PeerJS 2P networking, Host-authoritative snapshot sync (Boss Guardians, riddle-gated tree keys, P2 damage/death & synced defeat)
 
 let peer = null;
 let peerConn = null;
@@ -156,32 +156,14 @@ function bindPeerConn(conn) {
         if (data.weapon) state.p2.weapon = data.weapon;
         if (customChanged) rebuildP2Mesh();
         p2Mesh.visible = true;
-      } else if (data.type === "p2_hit" && isAuthority()) {
-        // Host-authoritative damage applied when P2 is hit by mobs/bosses
+      } else if (data.type === "p2_hit") {
         if (typeof damagePlayer === "function") {
-          const p = state.player;
-          if (!p.dead) {
-            p.hp = Math.max(0, p.hp - (data.dmg || 0));
-            if (typeof showDamageNumber === "function") {
-              showDamageNumber(p.x, p.y + 2.4, p.z, `-${Math.round(data.dmg || 0)}`, "#fb7185");
-            }
-            if (p.hp <= 0) {
-              p.dead = true;
-              p.respawnTimer = 5.0;
-              p.moving = false;
-              p.y = 0;
-              p.vy = 0;
-              if (typeof SoundFX !== "undefined" && SoundFX.dead) SoundFX.dead();
-              if (typeof cancelBuildMode === "function") cancelBuildMode();
-              showToast("You died! Respawning at the Campfire in 5s...", "border-rose-400 text-rose-200");
-              updateHUD();
-            }
-          }
+          damagePlayer(data.dmg || 0);
         }
       } else if (data.type === "heal_world" && isAuthority()) {
         applyWorldHeal(data);
       } else if (data.type === "endgame" && state.mode === "join") {
-        if (typeof triggerEndgame === "function") triggerEndgame(!!data.victory, { fromRemote: true });
+        if (typeof triggerEndgame === "function") triggerEndgame(!!data.victory);
       } else if (data.type === "chat") {
         addChatMessage(data.sender, data.msg, true);
       } else if (data.type === "sync_world" && state.mode === "join") {
@@ -205,13 +187,17 @@ function bindPeerConn(conn) {
         state.riddlesUnlocked[data.idx] = true;
       } else if (data.type === "key_reveal" && isAuthority()) {
         const hk = hiddenKeyMeshes[data.idx];
-        if (hk && !state.keys[data.idx]) {
+        const unlocked = !!(state.riddlesUnlocked && state.riddlesUnlocked[data.idx]);
+        if (hk && unlocked && !state.keys[data.idx]) {
           hk.revealed = true;
           hk.mesh.visible = true;
         }
       } else if (data.type === "key_pick" && isAuthority()) {
-        state.keys[data.idx] = true;
-        if (hiddenKeyMeshes[data.idx]) hiddenKeyMeshes[data.idx].mesh.visible = false;
+        const unlocked = !!(state.riddlesUnlocked && state.riddlesUnlocked[data.idx]);
+        if (unlocked) {
+          state.keys[data.idx] = true;
+          if (hiddenKeyMeshes[data.idx]) hiddenKeyMeshes[data.idx].mesh.visible = false;
+        }
       } else if (data.type === "gem_pick" && isAuthority()) {
         state.gems[data.idx] = true;
         if (gemShrineMeshes[data.idx]) {
@@ -219,7 +205,12 @@ function bindPeerConn(conn) {
           gemShrineMeshes[data.idx].cage.visible = false;
           gemShrineMeshes[data.idx].beam.visible = false;
         }
-        if (state.gems.every(Boolean)) triggerEndgame(true);
+        if (state.gems.every(Boolean)) {
+          if (peerConn && peerConn.open) {
+            try { peerConn.send({ type: "endgame", victory: true }); } catch (e) {}
+          }
+          triggerEndgame(true);
+        }
       }
     } catch (e) {}
   });

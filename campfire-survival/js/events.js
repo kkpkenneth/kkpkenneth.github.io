@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/events.js
-// UI button event wiring, startGame(), BGM toggle, mobile eat/arsenal/zoom controls, specific missing-resource TTS feedback, chat submit, and inspector actions
+// UI button event wiring, startGame(), BGM toggle, mobile eat/arsenal/zoom/chat controls, specific missing-resource TTS feedback, chat submit, and inspector actions
 
 function eatMeat() {
   const p = state.player;
@@ -144,11 +144,29 @@ const bindZoomBtn = (id, delta) => {
 bindZoomBtn("btn-zoom-in", -3);
 bindZoomBtn("btn-zoom-out", 3);
 
+// Chat Toggle (multi-touch safe + auto-focus on open)
 function toggleChatBox() {
-  document.getElementById("chat-box-wrap").classList.toggle("hidden");
+  const chatBox = document.getElementById("chat-box-wrap");
+  if (!chatBox) return;
+  const nowHidden = chatBox.classList.toggle("hidden");
+  if (!nowHidden) {
+    document.getElementById("chat-input")?.focus();
+  }
 }
-document.getElementById("btn-toggle-chat").addEventListener("click", toggleChatBox);
-document.getElementById("btn-hide-chat").addEventListener("click", () => document.getElementById("chat-box-wrap").classList.add("hidden"));
+
+const btnToggleChat = document.getElementById("btn-toggle-chat");
+if (btnToggleChat) {
+  btnToggleChat.style.touchAction = "none";
+  btnToggleChat.addEventListener("touchstart", (e) => {
+    e.preventDefault();
+    e.stopPropagation();
+    toggleChatBox();
+  }, { passive: false });
+  btnToggleChat.addEventListener("click", toggleChatBox);
+}
+document.getElementById("btn-hide-chat").addEventListener("click", () => {
+  document.getElementById("chat-box-wrap").classList.add("hidden");
+});
 
 document.getElementById("btn-toggle-tts").addEventListener("click", (e) => { ttsEnabled = !ttsEnabled; e.target.style.opacity = ttsEnabled ? "1" : "0.45"; });
 document.getElementById("btn-toggle-sfx").addEventListener("click", (e) => { sfxEnabled = !sfxEnabled; e.target.style.opacity = sfxEnabled ? "1" : "0.45"; });

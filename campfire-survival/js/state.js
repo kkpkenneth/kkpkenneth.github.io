@@ -25,6 +25,7 @@ const state = {
     x: 0, y: 0, vy: 0, z: 7, rotY: 0,
     walkPhase: 0, moving: false,
     hp: 180, maxHp: 180,
+    invulnTimer: 0,
     dead: false, respawnTimer: 0,
     level: 1, xp: 0, xpToNext: 35,
     pClass: null, specialCd: 0,
@@ -38,7 +39,9 @@ const state = {
   p2: {
     active: false, name: "Partner",
     x: 3, y: 0, z: 7, rotY: 0, walkPhase: 0, moving: false,
-    hp: 180, maxHp: 180, level: 1, pClass: null, weapon: "club",
+    hp: 180, maxHp: 180,
+    dead: false, respawnTimer: 0,
+    level: 1, pClass: null, weapon: "club",
     custom: { outfit: 0xec4899, skin: 0xfde2c8, hat: "ranger", back: "cape" }
   },
   gems: BIOMES.map(() => false),

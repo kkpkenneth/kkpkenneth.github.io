@@ -450,6 +450,31 @@ function buildSurvivorIntoGroup(targetGroup, data) {
   targetGroup.userData.isBow = isBow;
 }
 
+function setSurvivorInvulnGlow(mesh, active, t = 0) {
+  if (!mesh) return;
+  if (!active && !mesh.userData._invulnGlowActive) return;
+  mesh.userData._invulnGlowActive = active;
+
+  const pulse = 0.55 + Math.sin(t * 14) * 0.25;
+  mesh.traverse((obj) => {
+    const mat = obj.material;
+    if (!mat || !mat.emissive) return;
+
+    if (mat.userData._origEmissive === undefined) {
+      mat.userData._origEmissive = mat.emissive.getHex();
+      mat.userData._origEmissiveInt = mat.emissiveIntensity ?? 0;
+    }
+
+    if (active) {
+      mat.emissive.setHex(0xfacc15);
+      mat.emissiveIntensity = pulse;
+    } else {
+      mat.emissive.setHex(mat.userData._origEmissive);
+      mat.emissiveIntensity = mat.userData._origEmissiveInt;
+    }
+  });
+}
+
 function rebuildPlayerMesh() {
   buildSurvivorIntoGroup(playerMesh, state.player);
 }

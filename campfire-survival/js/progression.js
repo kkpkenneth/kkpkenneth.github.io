@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/progression.js
-// Experience, leveling, instant Level 10 Class Promotion, zone-targeted Q Specials (Mage, Archer), and instant AoE Q Specials (Warrior, Priest)
+// Experience, leveling, instant Level 10 Class Promotion, zone-targeted Q Specials (Mage, Archer), and instant AoE Q Specials (Warrior, Priest with 3s invincibility)
 
 let activeSpecialAim = null; // { pClass, mesh, ringMat, fillMat, rafId }
 
@@ -423,41 +423,41 @@ function executeClassSpecial(pClass, tx, tz) {
     if (typeof SoundFX !== "undefined" && SoundFX.special) SoundFX.special();
     playPriestSanctuaryVFX(p.x, p.z, healRadius);
 
-    // Full heal for the player
+    // Full heal + 3 seconds of invincibility (no knockback)
     p.hp = p.maxHp;
+    p.invulnTimer = 3.0;
 
-    // Heal campfire if within range around player
-    if (Math.hypot(p.x, p.z) <= healRadius + 3.0) {
-      const before = state.campfire.hp;
-      state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 180);
-      const gained = Math.round(state.campfire.hp - before);
-      if (gained > 0 && typeof showDamageNumber === "function") {
-        showDamageNumber(0, 3.4, 0, `+${gained} HP`, "#4ade80");
+    const nearCampfire = Math.hypot(p.x, p.z) <= healRadius + 3.0;
+    if (typeof sendWorldHealToHost === "function") {
+      sendWorldHealToHost({
+        x: p.x,
+        z: p.z,
+        radius: healRadius,
+        campfireHeal: nearCampfire ? 180 : 0,
+        towerHeal: 120
+      });
+    } else {
+      if (nearCampfire) {
+        state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 180);
+      }
+      state.structures.forEach(s => {
+        if (Math.hypot(s.x - p.x, s.z - p.z) <= healRadius) {
+          s.hp = Math.min(s.maxHp, s.hp + 120);
+        }
+      });
+    }
+
+    if (nearCampfire) {
+      if (typeof showDamageNumber === "function") {
+        showDamageNumber(0, 3.4, 0, "+180 HP", "#4ade80");
       }
       if (typeof spawnParticles === "function") {
         spawnParticles(0, 1.5, 0, 0x4ade80, 14);
       }
     }
 
-    // Heal nearby towers
-    state.structures.forEach(s => {
-      if (Math.hypot(s.x - p.x, s.z - p.z) <= healRadius) {
-        s.hp = Math.min(s.maxHp, s.hp + 120);
-      }
-    });
-
-    // Knock back nearby mobs
-    state.mobs.forEach(m => {
-      if (!m || m.hp <= 0 || m._dead) return;
-      const dist = Math.hypot(m.x - p.x, m.z - p.z);
-      if (dist > 0.05 && dist <= healRadius) {
-        m.x += ((m.x - p.x) / dist) * 5.0;
-        m.z += ((m.z - p.z) / dist) * 5.0;
-      }
-    });
-
     if (typeof spawnParticles === "function") spawnParticles(p.x, 1.4, p.z, 0xfacc15, 24);
-    showToast("Divine Sanctuary restored HP & structures!", "border-amber-300 text-amber-200");
+    showToast("Divine Sanctuary: Full HP, structures healed & 3s invincibility!", "border-amber-300 text-amber-200");
   }
 
   if (typeof updateHUD === "function") updateHUD();

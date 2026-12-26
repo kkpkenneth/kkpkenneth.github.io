@@ -89,18 +89,10 @@ function buildSurvivorIntoGroup(targetGroup, data) {
   targetGroup.add(torso);
 
   // Head
-  const head = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.48, 0.48), skinMat);
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 14), skinMat);
   head.position.y = 1.72;
   head.castShadow = true;
   targetGroup.add(head);
-
-  // Eyes
-  const eyeMat = new THREE.MeshBasicMaterial({ color: 0x0f172a });
-  [-0.11, 0.11].forEach(ex => {
-    const eye = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.06, 0.04), eyeMat);
-    eye.position.set(ex, 1.75, 0.24);
-    targetGroup.add(eye);
-  });
 
   // Headgear
   const hat = custom.hat || "none";

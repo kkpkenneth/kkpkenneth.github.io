@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/progression.js
-// Experience, leveling, instant Level 10 Class Promotion, zone-targeted Q Specials (Mage, Priest, Archer), and animated Warrior Stun Stomp
+// Experience, leveling, instant Level 10 Class Promotion, zone-targeted Q Specials (Mage, Archer), and instant AoE Q Specials (Warrior, Priest)
 
 let activeSpecialAim = null; // { pClass, mesh, ringMat, fillMat, rafId }
 
@@ -99,7 +99,7 @@ function selectPlayerClass(classKey) {
 }
 
 // ============================================================================
-// ZONE / CONE TARGETING FOR SPECIAL ABILITIES
+// ZONE / CONE TARGETING FOR SPECIAL ABILITIES (MAGE & ARCHER)
 // ============================================================================
 
 function getAimTargetPoint() {
@@ -205,9 +205,6 @@ function beginSpecialAim(pClass) {
   if (pClass === "mage") {
     indicator = createCircleZoneIndicator(6.5, 0xa855f7);
     label = "Meteor Storm: Click a ground zone to cast";
-  } else if (pClass === "priest") {
-    indicator = createCircleZoneIndicator(8.5, 0xfacc15);
-    label = "Divine Sanctuary: Click a ground zone to heal";
   } else if (pClass === "archer") {
     indicator = createConeZoneIndicator(18, 0.48, 0x22c55e);
     label = "Arrow Volley: Aim spread zone and click to fire";
@@ -229,7 +226,7 @@ function confirmSpecialAim() {
   executeClassSpecial(pClass, target.x, target.z);
 }
 
-// Capture left-click to cast and right-click / Escape to cancel while aiming
+// Capture left-click/tap to cast and right-click / Escape to cancel while aiming
 window.addEventListener("pointerdown", (e) => {
   if (!activeSpecialAim) return;
   if (e.target && e.target.closest && e.target.closest("button, input, select, #inspector-panel")) return;
@@ -243,6 +240,9 @@ window.addEventListener("pointerdown", (e) => {
   if (e.button === 0) {
     e.preventDefault();
     e.stopImmediatePropagation();
+    if (typeof updateHoverWorldPos === "function") {
+      updateHoverWorldPos(e.clientX, e.clientY);
+    }
     confirmSpecialAim();
   }
 }, true);
@@ -257,18 +257,16 @@ window.addEventListener("keydown", (e) => {
 }, true);
 
 // ============================================================================
-// WARRIOR STOMP ANIMATION & CLASS SPECIAL EXECUTION
+// WARRIOR STOMP, PRIEST SANCTUARY & CLASS SPECIAL EXECUTION
 // ============================================================================
 
 function playWarriorStompAnimation(x, z, radius) {
   const p = state.player;
   p.swingAnim = 0.28;
-  // Quick hop-and-slam feel
   if (p.y <= 0.1) p.vy = 6.2;
 
   if (typeof fxGroup === "undefined") return;
 
-  // Triple expanding shockwave rings
   const ringConfigs = [
     { color: 0xef4444, inner: 0.7, outer: 1.5, maxScale: radius, life: 0.55 },
     { color: 0xf97316, inner: 0.5, outer: 1.2, maxScale: radius * 0.82, life: 0.45 },
@@ -289,7 +287,6 @@ function playWarriorStompAnimation(x, z, radius) {
     state.flashRings.push({ mesh: ring, mat, life: cfg.life, maxLife: cfg.life, maxScale: cfg.maxScale });
   });
 
-  // Radial ground-spike eruption that pops up and sinks back down
   const spikesGroup = new THREE.Group();
   const spikeMat = new THREE.MeshStandardMaterial({
     color: 0xb91c1c,
@@ -344,7 +341,6 @@ function playPriestSanctuaryVFX(tx, tz, radius) {
   fxGroup.add(ring);
   state.flashRings.push({ mesh: ring, mat: ringMat, life: 0.7, maxLife: 0.7, maxScale: radius });
 
-  // Vertical golden light pillar
   const pillarMat = new THREE.MeshBasicMaterial({
     color: 0xfef08a,
     transparent: true,
@@ -423,37 +419,44 @@ function executeClassSpecial(pClass, tx, tz) {
     if (typeof spawnParticles === "function") spawnParticles(p.x, 1.35, p.z, 0x22c55e, 12);
   } else if (pClass === "priest") {
     p.specialCd = def?.cd || 12;
-    const healRadius = 8.5;
+    const healRadius = 9.0;
     if (typeof SoundFX !== "undefined" && SoundFX.special) SoundFX.special();
-    playPriestSanctuaryVFX(tx, tz, healRadius);
+    playPriestSanctuaryVFX(p.x, p.z, healRadius);
 
-    // Heal player if inside zone (or at least 50% if cast at a distance)
-    if (Math.hypot(p.x - tx, p.z - tz) <= healRadius) {
-      p.hp = p.maxHp;
-    } else {
-      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.5));
-    }
+    // Full heal for the player
+    p.hp = p.maxHp;
 
-    if (Math.hypot(tx, tz) <= healRadius + 2.5) {
+    // Heal campfire if within range around player
+    if (Math.hypot(p.x, p.z) <= healRadius + 3.0) {
+      const before = state.campfire.hp;
       state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 180);
+      const gained = Math.round(state.campfire.hp - before);
+      if (gained > 0 && typeof showDamageNumber === "function") {
+        showDamageNumber(0, 3.4, 0, `+${gained} HP`, "#4ade80");
+      }
+      if (typeof spawnParticles === "function") {
+        spawnParticles(0, 1.5, 0, 0x4ade80, 14);
+      }
     }
 
+    // Heal nearby towers
     state.structures.forEach(s => {
-      if (Math.hypot(s.x - tx, s.z - tz) <= healRadius) {
+      if (Math.hypot(s.x - p.x, s.z - p.z) <= healRadius) {
         s.hp = Math.min(s.maxHp, s.hp + 120);
       }
     });
 
+    // Knock back nearby mobs
     state.mobs.forEach(m => {
       if (!m || m.hp <= 0 || m._dead) return;
-      const dist = Math.hypot(m.x - tx, m.z - tz);
+      const dist = Math.hypot(m.x - p.x, m.z - p.z);
       if (dist > 0.05 && dist <= healRadius) {
-        m.x += ((m.x - tx) / dist) * 5.0;
-        m.z += ((m.z - tz) / dist) * 5.0;
+        m.x += ((m.x - p.x) / dist) * 5.0;
+        m.z += ((m.z - p.z) / dist) * 5.0;
       }
     });
 
-    if (typeof spawnParticles === "function") spawnParticles(tx, 1.4, tz, 0xfacc15, 24);
+    if (typeof spawnParticles === "function") spawnParticles(p.x, 1.4, p.z, 0xfacc15, 24);
     showToast("Divine Sanctuary restored HP & structures!", "border-amber-300 text-amber-200");
   }
 
@@ -468,10 +471,10 @@ function triggerClassSpecial() {
     return;
   }
 
-  // Warrior triggers immediately around the player
-  if (p.pClass === "warrior") {
+  // Warrior and Priest trigger immediately around the player
+  if (p.pClass === "warrior" || p.pClass === "priest") {
     cancelSpecialAim();
-    executeClassSpecial("warrior", p.x, p.z);
+    executeClassSpecial(p.pClass, p.x, p.z);
     return;
   }
 
@@ -481,7 +484,7 @@ function triggerClassSpecial() {
     return;
   }
 
-  // Mage, Priest, and Archer enter zone/cone selection mode
+  // Mage and Archer enter zone/cone selection mode
   beginSpecialAim(p.pClass);
 }
 

@@ -1,11 +1,8 @@
 "use strict";
 
 // Module: js/multiplayer.js
-// PeerJS 2P networking, Host-authoritative snapshot sync (including Boss Guardians, tree keys & riddles)
+// PeerJS 2P networking, Host-authoritative snapshot sync (including Boss Guardians, tree keys, riddles, P2 death state & synced defeat)
 
-// =========================================================================
-// 13. AUTHORITATIVE 2P MULTIPLAYER SYNC (PeerJS)
-// =========================================================================
 let peer = null;
 let peerConn = null;
 let syncAccum = 0;
@@ -27,6 +24,35 @@ function setupMultiplayer(mode, roomCode) {
   } catch (e) {}
 }
 
+function sendWorldHealToHost(payload) {
+  if (isAuthority()) {
+    applyWorldHeal(payload);
+    return;
+  }
+  if (peerConn && peerConn.open) {
+    try { peerConn.send({ type: "heal_world", ...payload }); } catch (e) {}
+  }
+}
+
+function applyWorldHeal(payload) {
+  if (!payload || !isAuthority()) return;
+  const cfHeal = payload.campfireHeal || 0;
+  if (cfHeal > 0 && state.campfire.hp > 0) {
+    state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + cfHeal);
+  }
+  const towerHeal = payload.towerHeal || 0;
+  const radius = payload.radius || 9;
+  const x = payload.x ?? 0;
+  const z = payload.z ?? 0;
+  if (towerHeal > 0) {
+    state.structures.forEach(s => {
+      if (Math.hypot(s.x - x, s.z - z) <= radius) {
+        s.hp = Math.min(s.maxHp, s.hp + towerHeal);
+      }
+    });
+  }
+}
+
 function reconcileJoinerWorld(snap) {
   const waveChanged = state.wave !== snap.wave;
   state.wave = snap.wave;
@@ -36,7 +62,6 @@ function reconcileJoinerWorld(snap) {
   state.campfire = snap.campfire;
   if (waveChanged) renderBuildDock();
 
-  // Sync Gems, Riddles & Revealed/Collected Keys
   if (Array.isArray(snap.riddles)) state.riddlesUnlocked = snap.riddles;
   snap.gems.forEach((v, i) => {
     state.gems[i] = v;
@@ -55,7 +80,6 @@ function reconcileJoinerWorld(snap) {
     }
   });
 
-  // Sync Structures
   const seenStruct = new Set();
   snap.structures.forEach(s => {
     seenStruct.add(s.id);
@@ -70,7 +94,6 @@ function reconcileJoinerWorld(snap) {
     }
   }
 
-  // Sync Mobs & Boss Guardians (exact Host spawns & movement)
   const seenMobs = new Set();
   snap.mobs.forEach(sm => {
     seenMobs.add(sm.id);
@@ -125,12 +148,40 @@ function bindPeerConn(conn) {
         state.p2.x = data.x; state.p2.y = data.y || 0; state.p2.z = data.z;
         state.p2.rotY = data.rotY; state.p2.walkPhase = data.walkPhase || 0; state.p2.moving = !!data.moving;
         state.p2.hp = data.hp; state.p2.maxHp = data.maxHp;
+        state.p2.dead = !!data.dead;
+        state.p2.respawnTimer = data.respawnTimer || 0;
         state.p2.level = data.level || 1; state.p2.pClass = data.pClass || null;
         const customChanged = JSON.stringify(state.p2.custom) !== JSON.stringify(data.custom) || state.p2.weapon !== data.weapon;
         if (data.custom) state.p2.custom = data.custom;
         if (data.weapon) state.p2.weapon = data.weapon;
         if (customChanged) rebuildP2Mesh();
         p2Mesh.visible = true;
+      } else if (data.type === "p2_hit" && isAuthority()) {
+        // Host-authoritative damage applied when P2 is hit by mobs/bosses
+        if (typeof damagePlayer === "function") {
+          const p = state.player;
+          if (!p.dead) {
+            p.hp = Math.max(0, p.hp - (data.dmg || 0));
+            if (typeof showDamageNumber === "function") {
+              showDamageNumber(p.x, p.y + 2.4, p.z, `-${Math.round(data.dmg || 0)}`, "#fb7185");
+            }
+            if (p.hp <= 0) {
+              p.dead = true;
+              p.respawnTimer = 5.0;
+              p.moving = false;
+              p.y = 0;
+              p.vy = 0;
+              if (typeof SoundFX !== "undefined" && SoundFX.dead) SoundFX.dead();
+              if (typeof cancelBuildMode === "function") cancelBuildMode();
+              showToast("You died! Respawning at the Campfire in 5s...", "border-rose-400 text-rose-200");
+              updateHUD();
+            }
+          }
+        }
+      } else if (data.type === "heal_world" && isAuthority()) {
+        applyWorldHeal(data);
+      } else if (data.type === "endgame" && state.mode === "join") {
+        if (typeof triggerEndgame === "function") triggerEndgame(!!data.victory, { fromRemote: true });
       } else if (data.type === "chat") {
         addChatMessage(data.sender, data.msg, true);
       } else if (data.type === "sync_world" && state.mode === "join") {

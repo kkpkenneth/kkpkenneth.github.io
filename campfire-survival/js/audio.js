@@ -241,8 +241,8 @@ function setBGM(enabled) {
   bgmEnabled = !!enabled;
   const btn = document.getElementById("btn-toggle-bgm");
   if (btn) {
+    btn.textContent = "BGM";
     btn.style.opacity = bgmEnabled ? "1" : "0.45";
-    btn.textContent = bgmEnabled ? "BGM ON" : "BGM OFF";
   }
 
   if (!bgmEnabled) {

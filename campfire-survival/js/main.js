@@ -4,6 +4,44 @@
 // Wave spawning, dead-mob cleanup, 2-minute boss/minion respawn loop, 2s campfire alert, Settings pause/resume, Boss passive healing, poison ticks, save checkpoints, floating campfire crystals, and animation loop
 
 const BOSS_HEAL_PER_SEC = 8;
+const _statusBaseCol = new THREE.Color();
+const _statusTintCol = new THREE.Color();
+
+function updateMobStatusTone(m) {
+  const mat = m?.mesh?.userData?.bodyMat;
+  if (!mat) return;
+  const baseHex = m.mesh.userData.baseColor ?? 0xffffff;
+
+  if (m.hitFlash > 0) {
+    mat.color.setHex(0xffffff);
+    if (mat.emissive) {
+      mat.emissive.setHex(0x000000);
+      mat.emissiveIntensity = 0;
+    }
+    return;
+  }
+
+  let tintHex = null;
+  if (m.stunTimer > 0) tintHex = 0xfacc15;        // Stun: Yellow
+  else if (m.poisonTimer > 0) tintHex = 0x22c55e; // Poison: Green
+  else if (m.slowTimer > 0) tintHex = 0x38bdf8;   // Slow: Blue
+
+  if (tintHex !== null) {
+    _statusBaseCol.setHex(baseHex);
+    _statusTintCol.setHex(tintHex);
+    mat.color.copy(_statusBaseCol).lerp(_statusTintCol, 0.65);
+    if (mat.emissive) {
+      mat.emissive.setHex(tintHex);
+      mat.emissiveIntensity = 0.25;
+    }
+  } else {
+    mat.color.setHex(baseHex);
+    if (mat.emissive) {
+      mat.emissive.setHex(0x000000);
+      mat.emissiveIntensity = 0;
+    }
+  }
+}
 
 function openSettings() {
   state.paused = true;
@@ -25,6 +63,50 @@ window.addEventListener("keydown", e => {
     }
   }
 });
+
+function isFullscreenActive() {
+  return !!(document.fullscreenElement || document.webkitFullscreenElement || document.msFullscreenElement);
+}
+
+function updateFullscreenButton() {
+  const btn = document.getElementById("btn-toggle-fullscreen");
+  const icon = document.getElementById("icon-fullscreen");
+  if (!btn || !icon) return;
+  const active = isFullscreenActive();
+  btn.style.boxShadow = active ? "0 0 10px rgba(56, 189, 248, 0.55)" : "none";
+  icon.innerHTML = active
+    ? `<polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/>`
+    : `<polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/>`;
+}
+
+function toggleFullscreen() {
+  const el = document.documentElement;
+  if (!isFullscreenActive()) {
+    const req = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+    if (req) {
+      Promise.resolve(req.call(el)).then(() => {
+        if (screen.orientation && screen.orientation.lock) {
+          screen.orientation.lock("landscape").catch(() => {});
+        }
+      }).catch(() => {});
+    } else {
+      showToast("Add to Home Screen for fullscreen on iOS Safari.", "border-sky-400 text-sky-200");
+    }
+  } else {
+    const exit = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+    if (exit) exit.call(document);
+  }
+}
+
+["fullscreenchange", "webkitfullscreenchange", "msfullscreenchange"].forEach(evt => {
+  document.addEventListener(evt, () => {
+    updateFullscreenButton();
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+});
+
 
 function spawnWaveMob() {
   const ti = state.waveMobTypeIdx;
@@ -135,7 +217,7 @@ function triggerBossSpecial(m, tx, tz) {
 function updateSimulation(dt) {
   state.time += dt;
   state.campfireAlertCd = Math.max(0, (state.campfireAlertCd || 0) - dt);
-  if (typeof updateAutoBuildings === "function") updateAutoBuildings(dt);
+  if (typeof updateCampfireCrystals === "function") updateCampfireCrystals(dt);
 
   const p = state.player;
   p.attackCd = Math.max(0, p.attackCd - dt);
@@ -399,14 +481,10 @@ function updateSimulation(dt) {
         }
       }
       if (m.slowTimer > 0) m.slowTimer -= dt;
-      if (m.hitFlash > 0) {
-        m.hitFlash -= dt;
-        if (m.mesh && m.mesh.userData.bodyMat) {
-          m.mesh.userData.bodyMat.color.setHex(m.hitFlash > 0 ? 0xffffff : m.mesh.userData.baseColor);
-        }
-      }
+      if (m.hitFlash > 0) m.hitFlash -= dt;
+      updateMobStatusTone(m);
       if (m.stunTimer > 0) { m.stunTimer -= dt; m.moving = false; continue; }
-
+      
       let tx = 0, tz = 0, targetKind = "campfire", targetStruct = null;
 
       if (m.isBoss || m.isMinion) {

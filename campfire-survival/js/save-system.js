@@ -1,15 +1,15 @@
 "use strict";
 
 // Module: js/save-system.js
-// localStorage save/load, wave checkpoints, auto-building snapshot sync, BGM resume on continue, and retry-after-defeat support
+// localStorage save/load, wave checkpoints, player class/outfit + boss/minion persistence, floating campfire crystals, BGM + TTS resume, and retry-after-defeat support
 
 const SAVE_STORAGE_KEY = "emberbound_3d_save_v1";
 const CHECKPOINT_STORAGE_KEY = "emberbound_3d_checkpoint_v1";
 
-function serializeAutoBuildings() {
+function serializeCrystals() {
   const result = {};
-  if (typeof autoBuildingNodes === "undefined") return result;
-  for (const [id, node] of autoBuildingNodes.entries()) {
+  if (typeof campfireCrystalNodes === "undefined") return result;
+  for (const [id, node] of campfireCrystalNodes.entries()) {
     result[id] = {
       timer: node.timer || 0,
       unlockedLevel: node.def?.level || 1
@@ -18,13 +18,13 @@ function serializeAutoBuildings() {
   return result;
 }
 
-function restoreAutoBuildingsFromSnapshot(autoSnap = {}, campfireLevel = 1) {
-  if (typeof syncCampfireAutoBuildings !== "function") return;
-  if (typeof clearAutoBuildings === "function") clearAutoBuildings();
-  syncCampfireAutoBuildings(campfireLevel);
-  if (typeof autoBuildingNodes === "undefined" || !autoSnap) return;
-  for (const [id, data] of Object.entries(autoSnap)) {
-    const node = autoBuildingNodes.get(id);
+function restoreCrystalsFromSnapshot(crystalSnap = {}, campfireLevel = 1) {
+  if (typeof syncCampfireCrystals !== "function") return;
+  if (typeof clearCampfireCrystals === "function") clearCampfireCrystals();
+  syncCampfireCrystals(campfireLevel);
+  if (typeof campfireCrystalNodes === "undefined" || !crystalSnap) return;
+  for (const [id, data] of Object.entries(crystalSnap)) {
+    const node = campfireCrystalNodes.get(id);
     if (node && typeof data?.timer === "number") {
       node.timer = data.timer;
     }
@@ -43,12 +43,28 @@ function serializeGameState() {
     waveTimer: state.waveTimer,
     waveMobTypeIdx: state.waveMobTypeIdx,
     campfire: { ...state.campfire },
-    autoBuildings: serializeAutoBuildings(),
+    crystals: serializeCrystals(),
     gems: [...state.gems],
     keys: [...state.keys],
     riddlesUnlocked: [...(state.riddlesUnlocked || [])],
     keyRiddles: [...(state.keyRiddles || [])],
     keysRevealed: typeof hiddenKeyMeshes !== "undefined" ? hiddenKeyMeshes.map(h => !!h.revealed) : [],
+    bossRespawns: (state.bossRespawns || []).map(r => ({ ...r })),
+    bossesAndMinions: state.mobs
+      .filter(m => (m.isBoss || m.isMinion) && m.hp > 0 && !m._dead)
+      .map(m => ({
+        id: m.id,
+        isBoss: !!m.isBoss,
+        isMinion: !!m.isMinion,
+        biomeIdx: m.biomeIdx ?? 0,
+        typeIdx: m.typeIdx ?? 0,
+        homeX: m.homeX ?? m.x,
+        homeZ: m.homeZ ?? m.z,
+        x: m.x,
+        z: m.z,
+        hp: m.hp,
+        maxHp: m.maxHp
+      })),
     player: {
       name: p.name,
       x: p.x, y: p.y, z: p.z, rotY: p.rotY,
@@ -79,6 +95,14 @@ function saveProgress(toast = true, storageKey = SAVE_STORAGE_KEY) {
     refreshSaveUI();
     if (toast) {
       showToast(`Progress saved (Wave ${state.wave}).`, "border-emerald-400 text-emerald-200");
+      const btn = document.getElementById("btn-save-game");
+      if (btn) {
+        btn.textContent = `Saved! (Wave ${state.wave})`;
+        clearTimeout(btn._saveResetTimer);
+        btn._saveResetTimer = setTimeout(() => {
+          btn.textContent = "Save Progress";
+        }, 1800);
+      }
     }
     return true;
   } catch (err) {
@@ -135,6 +159,7 @@ function applySnapshotToGame(snap, { isRetry = false } = {}) {
   if (!snap || !snap.player) return false;
 
   state.ended = false;
+  state.paused = false;
   state.started = true;
   state.time = snap.time || 0;
   state.wave = snap.wave || 1;
@@ -188,6 +213,42 @@ function applySnapshotToGame(snap, { isRetry = false } = {}) {
     state.mobs = [];
     clearDeadMobs();
   }
+
+  state.bossRespawns = (snap.bossRespawns || []).map(r => ({ ...r }));
+  if (Array.isArray(snap.bossesAndMinions)) {
+    snap.bossesAndMinions.forEach(bm => {
+      const b = BIOMES[bm.biomeIdx] || BIOMES[0];
+      const mType = bm.isBoss ? createBossTypeForBiome(b) : (MOB_TYPES[bm.typeIdx] || MOB_TYPES[0]);
+      const mesh = createMobMesh(mType);
+      mesh.position.set(bm.x, 0, bm.z);
+      mobsGroup.add(mesh);
+      state.mobs.push({
+        id: bm.id || uid(bm.isBoss ? "boss" : "minion"),
+        typeIdx: bm.isBoss ? -1 : bm.typeIdx,
+        biomeIdx: bm.biomeIdx,
+        isBoss: !!bm.isBoss,
+        isMinion: !!bm.isMinion,
+        homeX: bm.homeX,
+        homeZ: bm.homeZ,
+        type: mType,
+        x: bm.x,
+        z: bm.z,
+        hp: bm.hp,
+        maxHp: bm.maxHp || mType.hp,
+        moving: false,
+        walkPhase: 0,
+        atkCd: 0,
+        poisonTimer: 0,
+        poisonTickAccum: 0,
+        slowTimer: 0,
+        stunTimer: 0,
+        hitFlash: 0,
+        healAccum: 0,
+        mesh
+      });
+    });
+  }
+
   state.projectiles.forEach(pr => fxGroup.remove(pr.mesh));
   state.projectiles = [];
   state.meteorStorms = [];
@@ -212,11 +273,12 @@ function applySnapshotToGame(snap, { isRetry = false } = {}) {
   }
 
   rebuildStructuresFromSnapshot(snap.structures || []);
-  restoreAutoBuildingsFromSnapshot(snap.autoBuildings || {}, state.campfire.level);
+  restoreCrystalsFromSnapshot(snap.crystals || snap.autoBuildings || {}, state.campfire.level);
   if (typeof rebuildPlayerMesh === "function") rebuildPlayerMesh();
 
   document.getElementById("lobby-modal")?.classList.add("hidden");
   document.getElementById("endgame-modal")?.classList.add("hidden");
+  document.getElementById("settings-modal")?.classList.add("hidden");
   document.getElementById("hud-root")?.classList.remove("hidden");
 
   if (typeof renderBuildDock === "function") renderBuildDock();
@@ -236,7 +298,10 @@ function loadSavedProgress() {
       generateWorld();
     }
     const ok = applySnapshotToGame(snap, { isRetry: false });
-    if (ok) showToast(`Loaded saved run (Wave ${state.wave}).`, "border-emerald-400 text-emerald-200");
+    if (ok) {
+      showToast(`Loaded saved run (Wave ${state.wave}).`, "border-emerald-400 text-emerald-200");
+      if (typeof speakTTS === "function") speakTTS("Game continued");
+    }
     return ok;
   } catch (err) {
     showToast("Saved data was unreadable.", "border-rose-400 text-rose-200");
@@ -262,6 +327,7 @@ function retryDefeatedWave() {
   } catch (err) {}
 
   state.ended = false;
+  state.paused = false;
   state.waveState = "prep";
   state.waveTimer = 12;
   state.mobsToSpawn = 0;
@@ -270,8 +336,8 @@ function retryDefeatedWave() {
   state.player.x = 0;
   state.player.z = 6;
   state.campfire.hp = state.campfire.maxHp;
-  if (typeof syncCampfireAutoBuildings === "function") {
-    syncCampfireAutoBuildings(state.campfire.level);
+  if (typeof syncCampfireCrystals === "function") {
+    syncCampfireCrystals(state.campfire.level);
   }
   if (typeof clearDeadMobs === "function") {
     state.mobs.forEach(m => { if (typeof removeMobMesh === "function") removeMobMesh(m); });

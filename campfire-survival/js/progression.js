@@ -1,187 +1,490 @@
 "use strict";
 
 // Module: js/progression.js
-// Player XP, leveling, Level 10 class promotion modal (immediate 3D class outfit swap + ring flash), and Q special powers
+// Experience, leveling, instant Level 10 Class Promotion, zone-targeted Q Specials (Mage, Priest, Archer), and animated Warrior Stun Stomp
+
+let activeSpecialAim = null; // { pClass, mesh, ringMat, fillMat, rafId }
 
 function addXP(amount) {
   const p = state.player;
   p.xp += amount;
+  let leveledUp = false;
+
   while (p.xp >= p.xpToNext) {
     p.xp -= p.xpToNext;
     p.level++;
-    p.xpToNext = 35 + (p.level - 1) * 18;
-    p.maxHp += 12;
-    p.hp = Math.min(p.maxHp, p.hp + 25);
-    SoundFX.levelup();
-    spawnParticles(p.x, p.y + 1.5, p.z, 0xfacc15, 14);
-    showToast(`Level Up! You are now Level ${p.level}!`, "border-amber-400 text-amber-200");
-    if (p.level === 10 && !p.pClass) {
-      speakTTS("You reached Level 10! Choose your class promotion.");
+    p.xpToNext = Math.round(35 * Math.pow(1.24, p.level - 1));
+    p.maxHp += 18;
+    p.hp = p.maxHp;
+    leveledUp = true;
+  }
+
+  if (leveledUp) {
+    if (typeof SoundFX !== "undefined" && SoundFX.levelup) SoundFX.levelup();
+    if (typeof spawnParticles === "function") spawnParticles(p.x, 1.4, p.z, 0xfacc15, 16);
+    showToast(`Level Up! You reached Lv.${p.level}`, "border-amber-400 text-amber-200");
+
+    if (p.level >= 10 && !p.pClass) {
+      document.getElementById("btn-promote-hud")?.classList.remove("hidden");
       openClassModal();
     }
   }
+
+  if (typeof updateHUD === "function") updateHUD();
 }
 
 function openClassModal() {
+  const modal = document.getElementById("class-modal");
   const grid = document.getElementById("class-grid");
+  if (!modal || !grid) return;
+
+  const defs = typeof CLASS_DEFS !== "undefined" ? CLASS_DEFS : {};
   grid.innerHTML = "";
-  Object.entries(CLASS_DEFS).forEach(([key, c]) => {
+
+  Object.entries(defs).forEach(([key, def]) => {
     const card = document.createElement("div");
-    card.className = "rounded-2xl p-3.5 bg-slate-900/90 border border-slate-700 hover:border-amber-400 flex flex-col justify-between gap-2.5";
+    card.className = "flex flex-col justify-between p-4 rounded-2xl bg-slate-900/85 border border-slate-700/80 space-y-3";
     card.innerHTML = `
-      <div>
-        <div class="flex items-center justify-between">
-          <span class="text-sm font-extrabold" style="color:${c.color}">${c.name}</span>
-          <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-slate-800 text-slate-300">Q · ${c.cd}s CD</span>
+      <div class="space-y-2">
+        <div class="flex items-center justify-between gap-2">
+          <div class="text-base font-extrabold" style="color:${def.color || "#facc15"}">${def.name}</div>
+          <span class="px-2 py-0.5 rounded-lg bg-slate-800/90 border border-slate-700 text-[11px] font-mono text-slate-300 shrink-0">Q · ${def.cd || 10}s CD</span>
         </div>
-        <div class="text-[11px] font-semibold text-emerald-300 mt-1">${c.passive}</div>
-        <div class="text-xs font-bold text-white mt-2">Q: ${c.skillName}</div>
-        <p class="text-[11px] text-slate-300 mt-0.5 leading-snug">${c.skillDesc}</p>
+        <div class="text-xs font-semibold text-emerald-400">${def.passive || ""}</div>
+        <div class="space-y-0.5 pt-0.5">
+          <div class="text-xs font-extrabold text-white">Q: ${def.skillName || "Class Special"}</div>
+          <p class="text-xs text-slate-300 leading-relaxed">${def.skillDesc || ""}</p>
+        </div>
       </div>
-      <button data-promote="${key}" class="hud-btn w-full py-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 text-slate-950 font-extrabold text-xs">
-        Promote to ${c.name}
+      <button type="button" class="hud-btn w-full py-2.5 px-4 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 text-slate-950 font-extrabold text-xs shadow-lg">
+        Promote to ${def.name}
       </button>
     `;
+    card.querySelector("button").onclick = () => selectPlayerClass(key);
     grid.appendChild(card);
   });
-  grid.querySelectorAll("[data-promote]").forEach(btn => {
-    btn.addEventListener("click", () => promotePlayer(btn.dataset.promote));
-  });
-  document.getElementById("class-modal").classList.remove("hidden");
+
+  modal.classList.remove("hidden");
 }
 
-function promotePlayer(classKey) {
+function selectPlayerClass(classKey) {
+  const defs = typeof CLASS_DEFS !== "undefined" ? CLASS_DEFS : {};
+  const def = defs[classKey];
+  if (!def || state.player.pClass) return;
+
   const p = state.player;
-  if (p.pClass || !CLASS_DEFS[classKey]) return;
   p.pClass = classKey;
-  if (classKey === "warrior") { p.maxHp += 60; p.hp += 60; }
-  if (classKey === "priest") { p.maxHp += 30; p.hp += 30; }
-  document.getElementById("class-modal").classList.add("hidden");
-
-  if (typeof rebuildPlayerMesh === "function") {
-    rebuildPlayerMesh();
+  if (classKey === "warrior") {
+    p.maxHp += 60;
+    p.hp = p.maxHp;
+  } else if (classKey === "priest") {
+    p.maxHp += 30;
+    p.hp = p.maxHp;
   }
+
+  if (typeof rebuildPlayerMesh === "function") rebuildPlayerMesh();
+
   if (typeof spawnClassFlashRing === "function") {
-    spawnClassFlashRing(p.x, p.z, CLASS_DEFS[classKey].color);
-  }
-  if (typeof peerConn !== "undefined" && peerConn && peerConn.open) {
-    try {
-      peerConn.send({
-        type: "pos", name: p.name, x: p.x, y: p.y, z: p.z, rotY: p.rotY,
-        walkPhase: p.walkPhase, moving: p.moving,
-        hp: p.hp, maxHp: p.maxHp, level: p.level, pClass: p.pClass,
-        weapon: p.weapon, custom: p.custom
-      });
-    } catch (e) {}
+    spawnClassFlashRing(p.x, p.z, def.color || "#facc15");
   }
 
-  SoundFX.levelup();
-  spawnParticles(p.x, p.y + 1.8, p.z, 0xd946ef, 22);
-  showToast(`Promoted to ${CLASS_DEFS[classKey].name}! Press Q for ${CLASS_DEFS[classKey].skillName}.`, "border-fuchsia-400 text-fuchsia-200");
-  speakTTS(`Promoted to ${CLASS_DEFS[classKey].name}. Press Q to unleash ${CLASS_DEFS[classKey].skillName}.`);
-  updateHUD();
+  if (typeof SoundFX !== "undefined" && SoundFX.levelup) SoundFX.levelup();
+  document.getElementById("class-modal")?.classList.add("hidden");
+  document.getElementById("btn-promote-hud")?.classList.add("hidden");
+
+  showToast(`Promoted to ${def.name}! Press Q for your Special.`, "border-fuchsia-400 text-fuchsia-200");
+  if (typeof speakTTS === "function") speakTTS(`Promoted to ${def.name}`);
+  if (typeof updateHUD === "function") updateHUD();
+  if (typeof saveProgress === "function") saveProgress(false);
 }
 
-function cancelMeteorTargetMode() {
-  state.meteorTargetMode = false;
-  if (typeof meteorTargetRing !== "undefined") meteorTargetRing.visible = false;
-}
+// ============================================================================
+// ZONE / CONE TARGETING FOR SPECIAL ABILITIES
+// ============================================================================
 
-function launchMeteorStorm(tx, tz) {
+function getAimTargetPoint() {
   const p = state.player;
-  const cDef = CLASS_DEFS.mage;
-  cancelMeteorTargetMode();
-  p.specialCd = cDef.cd;
-  SoundFX.special();
+  if (typeof hoverWorldPos !== "undefined" && hoverWorldPos) {
+    return { x: hoverWorldPos.x, z: hoverWorldPos.z };
+  }
+  return { x: p.x + Math.sin(p.rotY) * 8, z: p.z + Math.cos(p.rotY) * 8 };
+}
 
-  state.meteorStorms.push({
-    x: tx,
-    z: tz,
-    radius: 8.5,
-    wavesLeft: 4,
-    waveTimer: 0,
-    meteorsPerWave: 5,
-    dmg: Math.round(72 + p.level * 7)
+function createCircleZoneIndicator(radius, colorHex) {
+  const g = new THREE.Group();
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.9
+  });
+  const fillMat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.22
+  });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(radius - 0.28, radius, 40), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  const fill = new THREE.Mesh(new THREE.CircleGeometry(radius - 0.28, 40), fillMat);
+  fill.rotation.x = -Math.PI / 2;
+  g.add(fill, ring);
+  g.position.y = 0.14;
+  return { mesh: g, ringMat, fillMat };
+}
+
+function createConeZoneIndicator(length, halfAngle, colorHex) {
+  const g = new THREE.Group();
+  const shape = new THREE.Shape();
+  shape.moveTo(0, 0);
+  const segs = 18;
+  for (let i = 0; i <= segs; i++) {
+    const a = -halfAngle + (i / segs) * (halfAngle * 2);
+    shape.lineTo(Math.sin(a) * length, Math.cos(a) * length);
+  }
+  shape.closePath();
+
+  const fillGeo = new THREE.ShapeGeometry(shape);
+  fillGeo.rotateX(Math.PI / 2);
+  const fillMat = new THREE.MeshBasicMaterial({
+    color: colorHex,
+    side: THREE.DoubleSide,
+    transparent: true,
+    opacity: 0.24
+  });
+  const fill = new THREE.Mesh(fillGeo, fillMat);
+
+  const edgePoints = [];
+  edgePoints.push(new THREE.Vector3(0, 0.02, 0));
+  for (let i = 0; i <= segs; i++) {
+    const a = -halfAngle + (i / segs) * (halfAngle * 2);
+    edgePoints.push(new THREE.Vector3(Math.sin(a) * length, 0.02, Math.cos(a) * length));
+  }
+  edgePoints.push(new THREE.Vector3(0, 0.02, 0));
+  const lineGeo = new THREE.BufferGeometry().setFromPoints(edgePoints);
+  const ringMat = new THREE.LineBasicMaterial({ color: colorHex, transparent: true, opacity: 0.95 });
+  const outline = new THREE.Line(lineGeo, ringMat);
+
+  g.add(fill, outline);
+  g.position.y = 0.15;
+  return { mesh: g, ringMat, fillMat };
+}
+
+function updateSpecialAimVisual() {
+  if (!activeSpecialAim) return;
+  const p = state.player;
+  const target = getAimTargetPoint();
+  const t = performance.now() * 0.005;
+  const pulse = 0.78 + Math.sin(t) * 0.18;
+  activeSpecialAim.ringMat.opacity = pulse;
+
+  if (activeSpecialAim.pClass === "archer") {
+    activeSpecialAim.mesh.position.set(p.x, 0.15, p.z);
+    const ang = Math.atan2(target.x - p.x, target.z - p.z);
+    activeSpecialAim.mesh.rotation.y = ang;
+  } else {
+    activeSpecialAim.mesh.position.set(target.x, 0.15, target.z);
+  }
+
+  activeSpecialAim.rafId = requestAnimationFrame(updateSpecialAimVisual);
+}
+
+function cancelSpecialAim() {
+  if (!activeSpecialAim) return;
+  if (activeSpecialAim.rafId) cancelAnimationFrame(activeSpecialAim.rafId);
+  if (typeof fxGroup !== "undefined" && activeSpecialAim.mesh) {
+    fxGroup.remove(activeSpecialAim.mesh);
+  }
+  activeSpecialAim = null;
+}
+
+function beginSpecialAim(pClass) {
+  cancelSpecialAim();
+  let indicator;
+  let label = "Click to cast (Right-click / Esc to cancel)";
+  if (pClass === "mage") {
+    indicator = createCircleZoneIndicator(6.5, 0xa855f7);
+    label = "Meteor Storm: Click a ground zone to cast";
+  } else if (pClass === "priest") {
+    indicator = createCircleZoneIndicator(8.5, 0xfacc15);
+    label = "Divine Sanctuary: Click a ground zone to heal";
+  } else if (pClass === "archer") {
+    indicator = createConeZoneIndicator(18, 0.48, 0x22c55e);
+    label = "Arrow Volley: Aim spread zone and click to fire";
+  } else {
+    return;
+  }
+
+  if (typeof fxGroup !== "undefined") fxGroup.add(indicator.mesh);
+  activeSpecialAim = { pClass, ...indicator, rafId: null };
+  updateSpecialAimVisual();
+  showToast(label, "border-fuchsia-400 text-fuchsia-200");
+}
+
+function confirmSpecialAim() {
+  if (!activeSpecialAim) return;
+  const pClass = activeSpecialAim.pClass;
+  const target = getAimTargetPoint();
+  cancelSpecialAim();
+  executeClassSpecial(pClass, target.x, target.z);
+}
+
+// Capture left-click to cast and right-click / Escape to cancel while aiming
+window.addEventListener("pointerdown", (e) => {
+  if (!activeSpecialAim) return;
+  if (e.target && e.target.closest && e.target.closest("button, input, select, #inspector-panel")) return;
+  if (e.button === 2) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    cancelSpecialAim();
+    showToast("Special cancelled.", "border-slate-500 text-slate-300");
+    return;
+  }
+  if (e.button === 0) {
+    e.preventDefault();
+    e.stopImmediatePropagation();
+    confirmSpecialAim();
+  }
+}, true);
+
+window.addEventListener("keydown", (e) => {
+  if (!activeSpecialAim) return;
+  if (e.key === "Escape") {
+    e.preventDefault();
+    cancelSpecialAim();
+    showToast("Special cancelled.", "border-slate-500 text-slate-300");
+  }
+}, true);
+
+// ============================================================================
+// WARRIOR STOMP ANIMATION & CLASS SPECIAL EXECUTION
+// ============================================================================
+
+function playWarriorStompAnimation(x, z, radius) {
+  const p = state.player;
+  p.swingAnim = 0.28;
+  // Quick hop-and-slam feel
+  if (p.y <= 0.1) p.vy = 6.2;
+
+  if (typeof fxGroup === "undefined") return;
+
+  // Triple expanding shockwave rings
+  const ringConfigs = [
+    { color: 0xef4444, inner: 0.7, outer: 1.5, maxScale: radius, life: 0.55 },
+    { color: 0xf97316, inner: 0.5, outer: 1.2, maxScale: radius * 0.82, life: 0.45 },
+    { color: 0xfacc15, inner: 0.4, outer: 0.9, maxScale: radius * 0.58, life: 0.35 }
+  ];
+  if (!state.flashRings) state.flashRings = [];
+  ringConfigs.forEach(cfg => {
+    const mat = new THREE.MeshBasicMaterial({
+      color: cfg.color,
+      transparent: true,
+      opacity: 0.92,
+      side: THREE.DoubleSide
+    });
+    const ring = new THREE.Mesh(new THREE.RingGeometry(cfg.inner, cfg.outer, 36), mat);
+    ring.rotation.x = -Math.PI / 2;
+    ring.position.set(x, 0.18, z);
+    fxGroup.add(ring);
+    state.flashRings.push({ mesh: ring, mat, life: cfg.life, maxLife: cfg.life, maxScale: cfg.maxScale });
   });
 
-  showToast("Meteor Storm summoned!", "border-purple-400 text-purple-200");
-  updateHUD();
+  // Radial ground-spike eruption that pops up and sinks back down
+  const spikesGroup = new THREE.Group();
+  const spikeMat = new THREE.MeshStandardMaterial({
+    color: 0xb91c1c,
+    emissive: 0xea580c,
+    emissiveIntensity: 0.45,
+    roughness: 0.6,
+    transparent: true,
+    opacity: 0.95
+  });
+  const spikeCount = 12;
+  for (let i = 0; i < spikeCount; i++) {
+    const a = (i / spikeCount) * Math.PI * 2;
+    const dist = 2.6 + (i % 2) * 2.4;
+    const spike = new THREE.Mesh(new THREE.ConeGeometry(0.42, 1.9, 5), spikeMat);
+    spike.position.set(x + Math.cos(a) * dist, 0.75, z + Math.sin(a) * dist);
+    spike.rotation.z = -Math.cos(a) * 0.28;
+    spike.rotation.x = Math.sin(a) * 0.28;
+    spikesGroup.add(spike);
+  }
+  fxGroup.add(spikesGroup);
+
+  const start = performance.now();
+  const duration = 520;
+  function animSpikes(now) {
+    const prog = Math.min(1, (now - start) / duration);
+    const scaleY = prog < 0.25 ? prog / 0.25 : 1 - (prog - 0.25) / 0.75;
+    spikesGroup.scale.set(1, Math.max(0.01, scaleY), 1);
+    spikeMat.opacity = Math.max(0, 0.95 * (1 - prog));
+    if (prog < 1) {
+      requestAnimationFrame(animSpikes);
+    } else {
+      fxGroup.remove(spikesGroup);
+      spikeMat.dispose();
+    }
+  }
+  requestAnimationFrame(animSpikes);
 }
 
-function performSpecialAttack() {
-  if (!state.started || state.ended) return;
+function playPriestSanctuaryVFX(tx, tz, radius) {
+  if (typeof fxGroup === "undefined") return;
+  if (!state.flashRings) state.flashRings = [];
+
+  const ringMat = new THREE.MeshBasicMaterial({
+    color: 0xfacc15,
+    transparent: true,
+    opacity: 0.92,
+    side: THREE.DoubleSide
+  });
+  const ring = new THREE.Mesh(new THREE.RingGeometry(0.8, 1.5, 36), ringMat);
+  ring.rotation.x = -Math.PI / 2;
+  ring.position.set(tx, 0.18, tz);
+  fxGroup.add(ring);
+  state.flashRings.push({ mesh: ring, mat: ringMat, life: 0.7, maxLife: 0.7, maxScale: radius });
+
+  // Vertical golden light pillar
+  const pillarMat = new THREE.MeshBasicMaterial({
+    color: 0xfef08a,
+    transparent: true,
+    opacity: 0.35,
+    side: THREE.DoubleSide
+  });
+  const pillar = new THREE.Mesh(new THREE.CylinderGeometry(radius * 0.45, radius * 0.6, 12, 20, 1, true), pillarMat);
+  pillar.position.set(tx, 6, tz);
+  fxGroup.add(pillar);
+
+  const start = performance.now();
+  const dur = 700;
+  function animPillar(now) {
+    const prog = Math.min(1, (now - start) / dur);
+    pillarMat.opacity = 0.35 * (1 - prog);
+    pillar.scale.set(1 + prog * 0.3, 1, 1 + prog * 0.3);
+    if (prog < 1) {
+      requestAnimationFrame(animPillar);
+    } else {
+      fxGroup.remove(pillar);
+      pillar.geometry.dispose();
+      pillarMat.dispose();
+    }
+  }
+  requestAnimationFrame(animPillar);
+}
+
+function executeClassSpecial(pClass, tx, tz) {
   const p = state.player;
-  if (!p.pClass) {
-    if (p.level >= 10) openClassModal();
-    else showToast(`Reach Level 10 to unlock your Class Special! (Currently Lv.${p.level})`, "border-amber-400 text-amber-200");
-    return;
-  }
-  if (p.specialCd > 0) {
-    showToast(`Special recharging (${p.specialCd.toFixed(1)}s)...`);
-    return;
-  }
+  const def = (typeof CLASS_DEFS !== "undefined" && CLASS_DEFS[pClass]) ? CLASS_DEFS[pClass] : null;
 
-  if (p.pClass === "mage") {
-    if (state.meteorTargetMode) {
-      cancelMeteorTargetMode();
-      return;
+  if (pClass === "warrior") {
+    p.specialCd = def?.cd || 9;
+    if (typeof SoundFX !== "undefined" && SoundFX.special) SoundFX.special();
+    playWarriorStompAnimation(p.x, p.z, 10);
+    if (typeof spawnParticles === "function") {
+      spawnParticles(p.x, 0.6, p.z, 0xef4444, 24);
+      spawnParticles(p.x, 0.9, p.z, 0xfacc15, 14);
     }
-    cancelBuildMode();
-    closeInspector();
-    state.meteorTargetMode = true;
-    meteorTargetRing.visible = true;
-    showToast("Click a zone to summon Meteor Storm! (Right-click/Esc to cancel)", "border-purple-400 text-purple-200");
-    return;
-  }
-
-  const cDef = CLASS_DEFS[p.pClass];
-  p.specialCd = cDef.cd;
-  SoundFX.special();
-
-  if (p.pClass === "warrior") {
-    const dmg = Math.round(130 + p.level * 12);
-    spawnParticles(p.x, 0.5, p.z, 0xef4444, 24);
-    showToast("Seismic Slam!", "border-red-400 text-red-200");
-    state.mobs.forEach(m => {
-      if (m.hp > 0 && Math.hypot(m.x - p.x, m.z - p.z) <= 10.5) {
-        applyPlayerDamageToMob(m, dmg, { stun: 2.0 });
-      }
-    });
-  } else if (p.pClass === "archer") {
-    const dmg = Math.round(75 + p.level * 8);
-    showToast("Arrow Volley!", "border-emerald-400 text-emerald-200");
-    for (let i = -4; i <= 4; i++) {
-      const ang = p.rotY + i * 0.11;
-      spawnSphereProjectile({
-        shape: "cone",
-        length: 1.15,
-        x: p.x, y: p.y + 1.35, z: p.z,
-        vx: Math.sin(ang) * 38, vz: Math.cos(ang) * 38,
-        dmg, radius: 0.17, color: 0x4ade80, life: 0.7,
-        pierce: true, fromPlayer: true
-      });
-    }
-  } else if (p.pClass === "priest") {
-    p.hp = Math.min(p.maxHp, p.hp + 120);
-    if (isAuthority()) {
-      state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 180);
-      state.structures.forEach(st => {
-        if (Math.hypot(st.x - p.x, st.z - p.z) <= 18) st.hp = Math.min(st.maxHp, st.hp + 100);
-      });
-    }
-    spawnParticles(p.x, 1.5, p.z, 0xfacc15, 24);
-    showToast("Divine Sanctuary! Allies Healed!", "border-amber-300 text-amber-200");
-    const dmg = Math.round(80 + p.level * 8);
-    state.mobs.forEach(m => {
-      const d = Math.hypot(m.x - p.x, m.z - p.z);
-      if (m.hp > 0 && d <= 10) {
-        applyPlayerDamageToMob(m, dmg, { stun: 1.0 });
-        if (isAuthority() && d > 0.1) {
-          m.x += ((m.x - p.x) / d) * 5;
-          m.z += ((m.z - p.z) / d) * 5;
+    const dmg = Math.round(95 + p.level * 12);
+    state.mobs.slice().forEach(m => {
+      if (m && m.hp > 0 && !m._dead && Math.hypot(m.x - p.x, m.z - p.z) <= 10) {
+        if (typeof applyPlayerDamageToMob === "function") {
+          applyPlayerDamageToMob(m, dmg, { stun: 2.0 });
         }
       }
     });
+  } else if (pClass === "mage") {
+    p.specialCd = def?.cd || 10;
+    if (typeof SoundFX !== "undefined" && SoundFX.special) SoundFX.special();
+    if (typeof spawnClassFlashRing === "function") spawnClassFlashRing(tx, tz, "#a855f7");
+    state.meteorStorms.push({
+      x: tx, z: tz, radius: 6.5,
+      wavesLeft: 3, meteorsPerWave: 5, waveTimer: 0.05,
+      dmg: Math.round(70 + p.level * 10)
+    });
+  } else if (pClass === "archer") {
+    p.specialCd = def?.cd || 7;
+    if (typeof SoundFX !== "undefined" && SoundFX.shoot) SoundFX.shoot();
+    const baseAng = Math.atan2(tx - p.x, tz - p.z);
+    p.rotY = baseAng;
+    const dmg = Math.round(65 + p.level * 9);
+    for (let k = -4; k <= 4; k++) {
+      const ang = baseAng + k * 0.12;
+      if (typeof spawnSphereProjectile === "function") {
+        spawnSphereProjectile({
+          shape: "cone",
+          length: 1.0,
+          x: p.x, y: p.y + 1.35, z: p.z,
+          vx: Math.sin(ang) * 32, vz: Math.cos(ang) * 32,
+          dmg, radius: 0.18, color: 0x22c55e, life: 0.9,
+          pierce: true, fromPlayer: true
+        });
+      }
+    }
+    if (typeof spawnParticles === "function") spawnParticles(p.x, 1.35, p.z, 0x22c55e, 12);
+  } else if (pClass === "priest") {
+    p.specialCd = def?.cd || 12;
+    const healRadius = 8.5;
+    if (typeof SoundFX !== "undefined" && SoundFX.special) SoundFX.special();
+    playPriestSanctuaryVFX(tx, tz, healRadius);
+
+    // Heal player if inside zone (or at least 50% if cast at a distance)
+    if (Math.hypot(p.x - tx, p.z - tz) <= healRadius) {
+      p.hp = p.maxHp;
+    } else {
+      p.hp = Math.min(p.maxHp, p.hp + Math.round(p.maxHp * 0.5));
+    }
+
+    if (Math.hypot(tx, tz) <= healRadius + 2.5) {
+      state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 180);
+    }
+
+    state.structures.forEach(s => {
+      if (Math.hypot(s.x - tx, s.z - tz) <= healRadius) {
+        s.hp = Math.min(s.maxHp, s.hp + 120);
+      }
+    });
+
+    state.mobs.forEach(m => {
+      if (!m || m.hp <= 0 || m._dead) return;
+      const dist = Math.hypot(m.x - tx, m.z - tz);
+      if (dist > 0.05 && dist <= healRadius) {
+        m.x += ((m.x - tx) / dist) * 5.0;
+        m.z += ((m.z - tz) / dist) * 5.0;
+      }
+    });
+
+    if (typeof spawnParticles === "function") spawnParticles(tx, 1.4, tz, 0xfacc15, 24);
+    showToast("Divine Sanctuary restored HP & structures!", "border-amber-300 text-amber-200");
   }
-  updateHUD();
+
+  if (typeof updateHUD === "function") updateHUD();
+}
+
+function triggerClassSpecial() {
+  const p = state.player;
+  if (!p.pClass || p.dead) return;
+  if (p.specialCd > 0) {
+    showToast(`Special recharging (${Math.ceil(p.specialCd)}s)`, "border-slate-500 text-slate-300");
+    return;
+  }
+
+  // Warrior triggers immediately around the player
+  if (p.pClass === "warrior") {
+    cancelSpecialAim();
+    executeClassSpecial("warrior", p.x, p.z);
+    return;
+  }
+
+  // Pressing Q a second time while aiming quick-casts at the current cursor/zone
+  if (activeSpecialAim && activeSpecialAim.pClass === p.pClass) {
+    confirmSpecialAim();
+    return;
+  }
+
+  // Mage, Priest, and Archer enter zone/cone selection mode
+  beginSpecialAim(p.pClass);
+}
+
+function performSpecialAttack() {
+  return triggerClassSpecial();
 }

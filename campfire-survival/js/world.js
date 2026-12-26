@@ -1,7 +1,7 @@
 "use strict";
 
 // Module: js/world.js
-// World generation: 12 locked shrines, keys hidden in other random zones, 12 Boss Guardians + 4 Minions each, 72 trees, 48 3x-scaled mineable stones, and 18 chests
+// World generation: 12 locked shrines, keys hidden in other random zones with poetic riddles, 12 Boss Guardians + 4 Minions each, 72 trees, 48 3x-scaled mineable stones, and 18 chests
 
 const gemShrineMeshes = [];
 const hiddenKeyMeshes = [];
@@ -152,8 +152,8 @@ function generateWorld() {
     const kx = Math.cos(keyAng) * randDist;
     const kz = Math.sin(keyAng) * randDist;
 
-    const ringDesc = randDist < 38 ? "inner ring near the camp" : randDist < 54 ? "middle reaches" : "outer wilds";
-    state.keyRiddles[idx] = `Travel to the ${zBiome.name} — chop a tree in its ${ringDesc} to uncover the ${b.name} Key.`;
+    // Poetic riddle describing the hiding area without naming the region
+    state.keyRiddles[idx] = zBiome.riddle;
 
     const keyTree = buildBiomeTreeMesh(zBiome);
     keyTree.position.set(kx, 0, kz);

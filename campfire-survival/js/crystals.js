@@ -73,15 +73,6 @@ function triggerCampfireEmberNova(novaDmg = 65) {
         if (typeof damageMob === "function") {
           damageMob(m, novaDmg, { stun: 1.0 });
         }
-        if (m.hp > 0 && !m._dead && dist > 0.05) {
-          const push = 4.2;
-          m.x += (m.x / dist) * push;
-          m.z += (m.z / dist) * push;
-          if (m.mesh) {
-            m.mesh.position.x = m.x;
-            m.mesh.position.z = m.z;
-          }
-        }
       }
     });
   }

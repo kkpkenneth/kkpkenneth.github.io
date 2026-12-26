@@ -138,6 +138,19 @@ document.getElementById("btn-insp-upgrade").addEventListener("click", () => {
   renderInspector(); updateHUD();
 });
 
+document.getElementById("btn-insp-stoke")?.addEventListener("click", () => {
+  const t = state.selectedTarget;
+  if (!t || t.kind !== "campfire") return;
+  const repCost = { wood: 3 };
+  if (state.campfire.hp >= state.campfire.maxHp) return;
+  if (!canAfford(repCost)) { notifyMissingResources(repCost); return; }
+  spend(repCost);
+  state.campfire.hp = Math.min(state.campfire.maxHp, state.campfire.hp + 200);
+  SoundFX.pickup();
+  renderInspector();
+  updateHUD();
+});
+
 document.getElementById("btn-insp-repair").addEventListener("click", () => {
   const t = state.selectedTarget;
   if (!t) return;

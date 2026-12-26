@@ -115,7 +115,7 @@ const flameInner = new THREE.Mesh(
 flameInner.position.y = 0.85;
 const campfireHalo = new THREE.Mesh(
   new THREE.TorusGeometry(2.1, 0.08, 8, 32),
-  new THREE.MeshBasicMaterial({ color: 0xfacc15 })
+  new THREE.MeshBasicMaterial({ color: 0xfacc15, transparent: true, opacity: 0.5 })
 );
 campfireHalo.rotation.x = Math.PI / 2;
 campfireHalo.position.y = 2.5;

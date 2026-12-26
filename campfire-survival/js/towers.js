@@ -113,12 +113,16 @@ function renderInspector() {
   const upWrap = document.getElementById("insp-upgrade-wrap");
   const costEl = document.getElementById("insp-cost");
   const upBtn = document.getElementById("btn-insp-upgrade");
+  const stokeBtn = document.getElementById("btn-insp-stoke");
+  const actionsRow = document.getElementById("insp-actions-row");
   const repBtn = document.getElementById("btn-insp-repair");
   const sellBtn = document.getElementById("btn-insp-sell");
 
   if (t.kind === "campfire") {
     upWrap.classList.remove("hidden");
     sellBtn.classList.add("hidden");
+    stokeBtn?.classList.remove("hidden");
+    actionsRow?.classList.add("hidden");
     const cf = state.campfire;
     const cur = getCampfireStats(cf.level);
     iconEl.innerHTML = `<svg class="w-5 h-5 text-orange-400" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c2.5 3.5 6 6 6 11a6 6 0 1 1-12 0c0-2.5 1.2-4.8 2.5-6.5.4 1.8 1.2 2.5 2 2.5 0-3 .5-5 1.5-7z"/></svg>`;
@@ -129,7 +133,6 @@ function renderInspector() {
       <div class="flex justify-between"><span class="text-slate-400">HP:</span><span class="font-mono text-white">${Math.round(cf.hp)} / ${cf.maxHp}</span></div>
       <div class="flex justify-between"><span class="text-slate-400">Warmth Heal:</span><span class="font-mono text-emerald-400">+${cur.auraHeal}/s</span></div>
     `;
-    repBtn.textContent = "Stoke (+200 HP, 3W)";
     if (cf.level >= MAX_LEVEL) {
       costEl.textContent = "MAX RADIANT TIER";
       upBtn.disabled = true;
@@ -145,6 +148,8 @@ function renderInspector() {
 
   upWrap.classList.add("hidden");
   sellBtn.classList.remove("hidden");
+  stokeBtn?.classList.add("hidden");
+  actionsRow?.classList.remove("hidden");
 
   const st = state.structures.find(s => s.id === t.id);
   if (!st) { closeInspector(); return; }

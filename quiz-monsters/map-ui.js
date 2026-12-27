@@ -983,16 +983,16 @@ const NORTH_EUROPE_MAP_GRID = [
 const WORLD_MAP_REGION_TABS = [
   { key: 'HABITAT',         btnId: 'tabHabitatMapBtn',        getLabel: () => `${(typeof OG_REGION_FULL_NAME !== 'undefined' ? OG_REGION_FULL_NAME : 'CHROMA ARCHIPELAGO')} (25)` },
   { key: 'EAST_ASIA',       btnId: 'tabEastAsiaMapBtn',       getLabel: () => 'EAST ASIA (8)' },
-  { key: 'WEST_ASIA',       btnId: 'tabWestAsiaMapBtn',       getLabel: () => 'WEST ASIA (8)' },
   { key: 'WEST_EUROPE',     btnId: 'tabWestEuropeMapBtn',     getLabel: () => 'WEST EUROPE (8)' },
-  { key: 'NORTH_EUROPE',    btnId: 'tabNorthEuropeMapBtn',    getLabel: () => 'NORTH EUROPE (8)' },
   { key: 'NORTH_AMERICA',   btnId: 'tabNorthAmericaMapBtn',   getLabel: () => 'NORTH AMERICA (8)' },
   { key: 'SOUTHERN_AFRICA', btnId: 'tabSouthernAfricaMapBtn', getLabel: () => 'AFRICA (8)' },
   { key: 'OCEANIA',         btnId: 'tabOceaniaMapBtn',        getLabel: () => 'OCEANIA (8)' },
   { key: 'SOUTH_AMERICA',   btnId: 'tabSouthAmericaMapBtn',   getLabel: () => 'SOUTH AMERICA (7)' },
   { key: 'ANTARCTICA',      btnId: 'tabAntarcticaMapBtn',     getLabel: () => 'ANTARCTICA (5)' },
-  { key: 'MEDITERRANEAN',   btnId: 'tabMediterraneanMapBtn',  getLabel: () => 'MEDITERRANEAN (8)' },
-  { key: 'SOUTH_ASIA',      btnId: 'tabSouthAsiaMapBtn',      getLabel: () => 'SOUTH ASIA (8)' }
+  { key: 'WEST_ASIA',       btnId: 'tabWestAsiaMapBtn',       getLabel: () => 'WEST ASIA (8)' },
+  { key: 'NORTH_EUROPE',    btnId: 'tabNorthEuropeMapBtn',    getLabel: () => 'NORTH EUROPE (8)' },
+  { key: 'SOUTH_ASIA',      btnId: 'tabSouthAsiaMapBtn',      getLabel: () => 'SOUTH ASIA (8)' },
+  { key: 'MEDITERRANEAN',   btnId: 'tabMediterraneanMapBtn',  getLabel: () => 'MEDITERRANEAN (8)' }
 ];
 
 function getWorldRegionMapGrid(regionKey) {
@@ -1350,16 +1350,16 @@ function openWorldMapModal() {
           <div id="worldMapTabsBar" class="flex flex-wrap items-center gap-1">
             <button id="tabHabitatMapBtn" type="button" class="pixel-btn bg-violet-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">${OG_REGION_FULL_NAME} (25)</button>
             <button id="tabEastAsiaMapBtn" type="button" class="pixel-btn bg-rose-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">EAST ASIA (8)</button>
-            <button id="tabWestAsiaMapBtn" type="button" class="pixel-btn bg-orange-600 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">WEST ASIA (8)</button>
             <button id="tabWestEuropeMapBtn" type="button" class="pixel-btn bg-emerald-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">WEST EUROPE (8)</button>
-            <button id="tabNorthEuropeMapBtn" type="button" class="pixel-btn bg-blue-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">NORTH EUROPE (8)</button>
             <button id="tabNorthAmericaMapBtn" type="button" class="pixel-btn bg-red-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">NORTH AMERICA (8)</button>
             <button id="tabSouthernAfricaMapBtn" type="button" class="pixel-btn bg-amber-600 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">AFRICA (8)</button>
             <button id="tabOceaniaMapBtn" type="button" class="pixel-btn bg-cyan-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">OCEANIA (8)</button>
             <button id="tabSouthAmericaMapBtn" type="button" class="pixel-btn bg-lime-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">SOUTH AMERICA (7)</button>
             <button id="tabAntarcticaMapBtn" type="button" class="pixel-btn bg-slate-700 text-sky-200 text-[7px] sm:text-[8px] px-2 py-1 font-bold">ANTARCTICA (5)</button>
-            <button id="tabMediterraneanMapBtn" type="button" class="pixel-btn bg-teal-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">MEDITERRANEAN (8)</button>
+            <button id="tabWestAsiaMapBtn" type="button" class="pixel-btn bg-orange-600 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">WEST ASIA (8)</button>
+            <button id="tabNorthEuropeMapBtn" type="button" class="pixel-btn bg-blue-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">NORTH EUROPE (8)</button>
             <button id="tabSouthAsiaMapBtn" type="button" class="pixel-btn bg-amber-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">SOUTH ASIA (8)</button>
+            <button id="tabMediterraneanMapBtn" type="button" class="pixel-btn bg-teal-700 text-white text-[7px] sm:text-[8px] px-2 py-1 font-bold">MEDITERRANEAN (8)</button>
             <button id="closeWorldMapBtn" type="button" class="pixel-btn bg-red-600 text-white text-[10px] px-2.5 py-1">X</button>
           </div>
         </div>

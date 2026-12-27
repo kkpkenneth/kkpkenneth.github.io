@@ -1,9 +1,10 @@
 /********************************************************************
  * doctor.js
  * South Asia Region Gimmick (INDIA): 4x4 Taj Mahal Monument &
- * Doctor Anatomy Clinic — Drag-and-Drop Organ System Puzzles
- * (Tongue Map, Digestive, Circulatory, Nervous, Skeletal, Muscular,
- *  Respiratory & Master Surgeon; uses 16x16 visuals-body.js sprites)
+ * Doctor Anatomy Clinic — 5-Tier + Bonus Drag-and-Drop Puzzles
+ * (Kids -> Body Systems -> Cells & Tissues -> Pro Bones/Muscles ->
+ *  Chief Surgeon 3-Layer Capstone + Chakras, Senses & Vet Clinic)
+ * Pulls all 16x16 sprites directly from visuals-body.js (243 entries)
  ********************************************************************/
 
 const TAJ_MAHAL_PLACEMENT = {
@@ -145,483 +146,676 @@ function drawTajMahalOnCanvas(ctx, animTick) {
 }
 
 /********************************************************************
- * DOCTOR ANATOMY PARTS (auto-pulls from visuals-body.js when loaded)
+ * TIERS & 28 REORGANIZED ANATOMY LEVELS
+ * Every slot references a part name that exists in visuals-body.js!
  ********************************************************************/
-const DOCTOR_BODY_PARTS = {
-  // --- Core & Head ---
-  brain: {
-    id: 'brain', name: 'Brain', matchNames: ['brain'],
-    fact: 'The human brain contains ~86 billion neurons and controls thought, memory, and movement.',
-    palette: { p: '#f472b6', d: '#be185d', l: '#fbcfe8', s: '#db2777' },
-    grid: ["................","....llllllll....","..llppppppppll..",".lppddppppddppl.",".lppppppppppppl.",".lppdppddppdppl.",".lppppppppppppl.",".lppddppppddppl.","..lppppppppppd..","...ddppddppdd...",".....dddddd.....","......ssss......",".......ss.......","................","................","................"]
-  },
-  eye: {
-    id: 'eye', name: 'Eye', matchNames: ['eye', 'eyes'],
-    fact: 'The retina uses rod and cone photoreceptor cells to convert light into electrical signals.',
-    palette: { p: '#38bdf8', d: '#0f172a', l: '#ffffff', s: '#94a3b8' },
-    grid: ["................","................","................","....ssssssss....","..ssllllllllss..",".slllppppppllls.",".sllppddddpplls.",".sllppdllppplls.",".sllppddddpplls.",".slllppppppllls.","..ssllllllllss..","....ssssssss....","................","................","................","................"]
-  },
-  ear: {
-    id: 'ear', name: 'Ear', matchNames: ['ear', 'ears'],
-    fact: 'Inside the inner ear, the spiral cochlea turns sound vibrations into nerve impulses and helps balance.',
-    palette: { p: '#fed7aa', d: '#c2410c', l: '#ffedd5', s: '#ea580c' },
-    grid: ["................",".....llllll.....","....lppppppd....","...lppddddppd...","...lpdppppppd...","...lpdppddppd...","...lpdpdppppd...","...lpdppddppd...","....lppddddpd...","....lppppppd....",".....lppppd.....",".....lpppd......","......ddd.......","................","................","................"]
-  },
-  nose: {
-    id: 'nose', name: 'Nose', matchNames: ['nose'],
-    fact: 'The nose warms, filters, and humidifies incoming air while housing olfactory receptors for smell.',
-    palette: { p: '#fed7aa', d: '#c2410c', l: '#ffedd5', s: '#7c2d12' },
-    grid: ["................",".......ll.......","......lppd......",".....lppppd.....",".....lppppd.....","....lppppppd....","...lppppppppd...","..lpppllllpppd..",".lppppppppppppd.",".lppsslllsspppd.","..dddddddddddd..","................","................","................","................","................"]
-  },
-  mouth: {
-    id: 'mouth', name: 'Mouth', matchNames: ['mouth / lips', 'mouth', 'lips'],
-    fact: 'Teeth mechanically break down food while salivary enzymes begin digesting starch right in the mouth.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#ffffff', s: '#fca5a5' },
-    grid: ["................","................","................","....pp....pp....","..pppppppppppp..",".ppppsssssspppp.",".ppdlllllllldpp.",".ppdldddddlddpp.",".ppdlllllllldpp.","..pppppppppppp..","...dddddddddd...","................","................","................","................","................"]
-  },
-  throat: {
-    id: 'throat', name: 'Throat', matchNames: ['throat'],
-    fact: 'The throat (pharynx & larynx) routes air into the windpipe and food into the esophagus.',
-    palette: { p: '#fed7aa', d: '#c2410c', l: '#ffedd5', s: '#fb7185' },
-    grid: ["....pppppppp....","...lppppppppd...","....lppppppd....",".....lssssd.....",".....lpsspd.....",".....lpsspd.....",".....lpsspd.....",".....lpsspd.....","....llpsspdd....","...llppssppdd...","..llpppddpppdd..","..dddddddddddd..","................","................","................","................"]
-  },
+const DOCTOR_TIERS = [
+  { id: 't1', label: '1. Kids', color: 'emerald' },
+  { id: 't2', label: '2. Systems', color: 'sky' },
+  { id: 't3', label: '3. Cells', color: 'purple' },
+  { id: 't4', label: '4. Pro', color: 'amber' },
+  { id: 't5', label: '5. Master', color: 'rose' },
+  { id: 'bonus', label: '6. Bonus', color: 'teal' }
+];
 
-  // --- Tongue Map Taste Zones ---
-  taste_bitter: {
-    id: 'taste_bitter', name: 'Bitter', matchNames: [],
-    fact: 'Bitter taste receptors help detect potentially toxic compounds; traditionally mapped to the back of the tongue.',
-    palette: { p: '#a855f7', d: '#6b21a8', l: '#e9d5ff', s: '#ffffff' },
-    grid: ["................","....llllllll....","..llppppppppll..",".lppppppppppppd.",".lppppssssppppd.",".lpppspppppsppd.",".lpppsssspppppd.",".lpppspppppsppd.",".lppppssssppppd.","..dppppppppppd..","...dddddddddd...","................","................","................","................","................"]
-  },
-  taste_sour: {
-    id: 'taste_sour', name: 'Sour', matchNames: [],
-    fact: 'Sour taste detects acidity (H+ ions) in foods like lemons and vinegar; traditionally mapped to the sides of the tongue.',
-    palette: { p: '#22c55e', d: '#15803d', l: '#bbf7d0', s: '#facc15' },
-    grid: ["................","......llll......","....llppppdd....","...lppppppppd...","..lpppsssspppd..",".lpppspppppsppd.",".lpppspppppsppd.","..lpppsssspppd..","...lppppppppd...","....dddddddd....","................","................","................","................","................","................"]
-  },
-  taste_salty: {
-    id: 'taste_salty', name: 'Salty', matchNames: [],
-    fact: 'Salty taste detects sodium ions essential for nerve and fluid balance; traditionally mapped to the front sides.',
-    palette: { p: '#38bdf8', d: '#0369a1', l: '#e0f2fe', s: '#ffffff' },
-    grid: ["................","...llllllllll...","..lppppppppppd..",".lpppsssssspppd.",".lpppsllllspppd.",".lpppsssssspppd.",".lpppsllllspppd.",".lpppsssssspppd.","..dppppppppppd..","...dddddddddd...","................","................","................","................","................","................"]
-  },
-  taste_sweet: {
-    id: 'taste_sweet', name: 'Sweet', matchNames: [],
-    fact: 'Sweet taste identifies energy-rich sugars and carbohydrates; traditionally mapped to the tip of the tongue.',
-    palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', s: '#f43f5e' },
-    grid: ["................","......ssss......","....ssppppdd....","...sppllllppd...","..spplpppppppd..","..spplpppppppd..","...sppppppppd...","....dddddddd....","................","................","................","................","................","................","................","................"]
-  },
-  taste_umami: {
-    id: 'taste_umami', name: 'Umami', matchNames: [],
-    fact: 'Umami (savory) detects amino acids like glutamate found in broths, mushrooms, and tomatoes across the center.',
-    palette: { p: '#f97316', d: '#9a3412', l: '#fed7aa', s: '#fde047' },
-    grid: ["................","....llllllll....","..llppppppppll..",".lpppsssssspppd.",".lppsppppppsppd.",".lppsppddppsppd.",".lppsppppppsppd.",".lpppsssssspppd.","..dppppppppppd..","...dddddddddd...","................","................","................","................","................","................"]
-  },
-
-  // --- Digestive System ---
-  liver: {
-    id: 'liver', name: 'Liver', matchNames: ['liver'],
-    fact: 'The liver filters blood, stores glycogen, and produces bile to help break down fats.',
-    palette: { p: '#991b1b', d: '#450a0a', l: '#ef4444', s: '#b91c1c' },
-    grid: ["................","................","................","....llllllll....","..llppppppppdd..",".lppppppppppppd.",".lppppppppppppd.",".lppppppddddddd.",".lppppdd........","..ddd...........","................","................","................","................","................","................"]
-  },
-  stomach: {
-    id: 'stomach', name: 'Stomach', matchNames: ['stomach'],
-    fact: 'The stomach churns food with hydrochloric acid and pepsin enzymes to break down proteins.',
-    palette: { p: '#f97316', d: '#9a3412', l: '#fed7aa', s: '#fb923c' },
-    grid: ["......ss........","......ss........","......ss.lll....","......ssppppp...",".....lpppppppd..","....lppppppppd..","...lpppppppppd..","...lpppppppppd..","...lppppppppd...","....dppppppd....",".....dddddd.....",".......ss.......",".......ss.......","................","................","................"]
-  },
-  duodenum: {
-    id: 'duodenum', name: 'Small Intestine', matchNames: ['jejunum', 'duodenum'],
-    fact: 'The coiled small intestine (duodenum, jejunum, ileum) absorbs ~90% of nutrients from digested food.',
-    palette: { p: '#fb7185', d: '#be123c', l: '#fecdd3', s: '#f43f5e' },
-    grid: ["................","...llllllllll...","..lppppppppppd..","..lppddddddppd..","..lppppppppppd..","..lppddddddppd..","..lppppppppppd..","..lppddddddppd..","..lppppppppppd..","...dddddddddd...","................","................","................","................","................","................"]
-  },
-  colon: {
-    id: 'colon', name: 'Colon', matchNames: ['colon'],
-    fact: 'The colon (large intestine) absorbs water and electrolytes and forms solid waste.',
-    palette: { p: '#f97316', d: '#c2410c', l: '#fed7aa', s: '#ea580c' },
-    grid: ["................","..llllllllllll..",".lppppppppppppd.",".lppddddddddppd.",".lppd......dppd.",".lppd......dppd.",".lppd......dppd.",".lppd......dppd.",".lppd......dppd.",".lppd.....ddppd.","..ddd....lppppd.","........lppddd..","........ppd.....","........dd......","................","................"]
-  },
-  appendix: {
-    id: 'appendix', name: 'Appendix', matchNames: ['appendix'],
-    fact: 'The appendix is a small pouch attached to the lower right caecum that houses beneficial gut bacteria.',
-    palette: { p: '#fb7185', d: '#be123c', l: '#fde047', s: '#f59e0b' },
-    grid: ["................","....pppp........","....ppdd........","...pppppp.......","...ppppppppp....","....pppppp......",".....dddd.......",".....ss.........",".....sll........","......sll.......",".......sll......","........ss......","................","................","................","................"]
-  },
-
-  // --- Circulatory System ---
-  heart: {
-    id: 'heart', name: 'Heart', matchNames: ['heart'],
-    fact: 'Your four-chambered heart beats about 100,000 times a day, pumping oxygen-rich blood through your body.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#38bdf8' },
-    grid: ["................","......ss..dd....","......ss..dd....","...lll....ppp...","..lpppp..ppppp..",".lppppppppppppd.",".lplppppppppppd.",".lppppppppppppd.","..pppppppppppd..","...pppppppppd...","....pppppppd....",".....pppppd.....","......pppd......",".......dd.......","................","................"]
-  },
-  aorta: {
-    id: 'aorta', name: 'Aorta', matchNames: ['aorta'],
-    fact: 'The aorta is the largest artery in the body, arching out of the heart to distribute oxygenated blood.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#dc2626' },
-    grid: [".....p.p.p......",".....p.p.p......","....lllllll.....","...lpppppppd....","..lpppppppppd...","..lppdddddppd...","..lppd...dppd...",".........dppd...",".........dppd...",".........dppd...",".........dppd...",".........dddd...","................","................","................","................"]
-  },
-  vena_cava: {
-    id: 'vena_cava', name: 'Vena Cava', matchNames: ['vena cava'],
-    fact: 'The vena cava is the large vein that returns oxygen-poor blood from the body back to the heart.',
-    palette: { p: '#3b82f6', d: '#1e3a8a', l: '#93c5fd', s: '#2563eb' },
-    grid: ["..pp.......pp...","...pp.....pp....","....pp...pp.....",".....lpppd......",".....lpppd......",".....lpppd......",".....lpppd......",".....lpppd......",".....lpppd......","....pp...pp.....","...pp.....pp....","..dd.......dd...","................","................","................","................"]
-  },
-  arteries: {
-    id: 'arteries', name: 'Arteries', matchNames: ['arteries'],
-    fact: 'Arteries have thick, muscular walls to carry high-pressure oxygenated blood away from the heart.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#dc2626' },
-    grid: ["................","......lppd......","......lppd......",".....llppdd.....","....lpp..ppd....","...lpp....ppd...","..lpp......ppd..",".lpp........ppd.",".pp..........pp.",".dd..........dd.","................","................","................","................","................","................"]
-  },
-  veins: {
-    id: 'veins', name: 'Veins', matchNames: ['veins'],
-    fact: 'Veins use one-way valves to carry blood smoothly back toward the heart.',
-    palette: { p: '#3b82f6', d: '#1e3a8a', l: '#93c5fd', s: '#2563eb' },
-    grid: ["................",".pp..........pp.",".lpp........ppd.","..lpp......ppd..","...lpp....ppd...","....lpp..ppd....",".....llppdd.....","......lppd......","......lppd......","......dddd......","................","................","................","................","................","................"]
-  },
-  blood: {
-    id: 'blood', name: 'Blood', matchNames: ['blood'],
-    fact: 'Blood transports oxygen via red blood cells, fights germs with white blood cells, and clots with platelets.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#ffffff' },
-    grid: ["................",".......pp.......","......pppp......",".....ppppp......","....pplpppp.....","....plspppp.....","...pplpppppd....","...ppppppppd....","...ppppppppd....","...ppppppddd....","....pppppdd.....",".....ddddd......","................","................","................","................"]
-  },
-
-  // --- Nervous System ---
-  cerebrum: {
-    id: 'cerebrum', name: 'Cerebrum', matchNames: ['cerebrum'],
-    fact: 'The cerebrum is the largest upper part of the brain, handling thought, language, and voluntary movement.',
-    palette: { p: '#f472b6', d: '#be185d', l: '#fde047', s: '#f59e0b' },
-    grid: ["....ssssssss....","..ssllllllllss..",".sllssllllsslls.",".slllllllllllls.",".sllsllssllslls.",".slllllllllllls.","..ssllllllllss..","...dssssssssd...","....ddddpppp....","......ddppdd....",".......dddd.....","................","................","................","................","................"]
-  },
-  cerebellum: {
-    id: 'cerebellum', name: 'Cerebellum', matchNames: ['cerebellum'],
-    fact: 'The cerebellum sits at the lower back of the brain and coordinates balance, posture, and fine motor control.',
-    palette: { p: '#f472b6', d: '#be185d', l: '#fde047', s: '#f59e0b' },
-    grid: ["....pppppppp....","..pppppppppppp..",".pppppppppppppp.","..pppppppppppp..","...ddppppppdd...",".....ddsslllls..","......dslllllls.","......dslsllsls.","......dslllllls.",".......dssssss..","................","................","................","................","................","................"]
-  },
-  medulla: {
-    id: 'medulla', name: 'Medulla', matchNames: ['medulla'],
-    fact: 'The medulla oblongata at the base of the brainstem automatically regulates breathing and heart rate.',
-    palette: { p: '#f472b6', d: '#be185d', l: '#fde047', s: '#f59e0b' },
-    grid: ["....pppppppp....","..pppppppppppp..","...ddppppppdd...","......pppp......","......ssss......","......slls......","......slls......","......slls......","......ssss......",".......dd.......","................","................","................","................","................","................"]
-  },
-  spinal_cord: {
-    id: 'spinal_cord', name: 'Spinal Cord', matchNames: ['spinal cord'],
-    fact: 'The spinal cord is the main nerve highway running down the spine, carrying signals between brain and body.',
-    palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', s: '#94a3b8' },
-    grid: ["......slls......","....sssppsss....","......slls......","....sssppsss....","......slls......","....sssppsss....","......slls......","....sssppsss....","......slls......","......spps......",".......dd.......","................","................","................","................","................"]
-  },
-  nerve: {
-    id: 'nerve', name: 'Nerve', matchNames: ['nerve'],
-    fact: 'Nerves (neurons) fire rapid electrical impulses at speeds over 100 meters per second.',
-    palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', s: '#38bdf8' },
-    grid: ["..l...l.........","...l.l..l.......","....pll.........","..llpppl........","...pppp.........","....psppp.......","...lppppp.......",".....dd.pp......",".........pp.....","..........pp....","...........pp.l.","..........lppp..","...........p.l..","................","................","................"]
-  },
-
-  // --- Skeletal System ---
-  skull: {
-    id: 'skull', name: 'Skull', matchNames: ['skull'],
-    fact: 'The skull (cranium) is a fused bony helmet of 22 bones that shields the brain.',
-    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', s: '#0f172a' },
-    grid: ["....llllllll....","..llppppppppll..",".lppppppppppppd.",".lpppssppppsppd.",".lpppssppppsppd.",".lppppppppppppd.","..lpppplpppppdd.","...ppppppppppd..","....p.p.p.p.d...","....dddddddd....","................","................","................","................","................","................"]
-  },
-  clavicle: {
-    id: 'clavicle', name: 'Clavicle', matchNames: ['clavicle'],
-    fact: 'The clavicle (collarbone) connects the breastbone to the shoulder blades, bracing the arms.',
-    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#fde047', s: '#f59e0b' },
-    grid: ["................","................","................","..ss...dd...ss..",".sllss.dd.sslls.",".sllllsddslllls.","..sssspppppppp..","....dd.pp.dd....",".......pp.......",".......dd.......","................","................","................","................","................","................"]
-  },
-  rib_cage: {
-    id: 'rib_cage', name: 'Rib Cage', matchNames: ['rib cage'],
-    fact: 'Twelve pairs of curved ribs form a flexible protective cage around the heart and lungs.',
-    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', s: '#94a3b8' },
-    grid: [".......dd.......","...llllssllll...","..lppppssppppd..",".lp....ss....pd.",".lpppppsspppppd.",".lp....ss....pd.",".lpppppsspppppd.","..lppppssppppd..","...lpp.ss.ppd...","....dd.ss.dd....","................","................","................","................","................","................"]
-  },
-  spine: {
-    id: 'spine', name: 'Spine', matchNames: ['spine / vertebrae', 'spine'],
-    fact: 'The vertebral column is a flexible stack of 33 vertebrae that supports the upper body and protects the spinal cord.',
-    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', s: '#94a3b8' },
-    grid: ["......lppd......",".....spppps.....","......dddd......",".....lppppd.....","....spppppps....","......dddd......",".....lppppd.....","....spppppps....","......dddd......",".....lppppd.....",".....spppps.....","......dddd......","................","................","................","................"]
-  },
-  pelvis: {
-    id: 'pelvis', name: 'Pelvis', matchNames: ['pelvis'],
-    fact: 'The pelvis is a strong basin-shaped ring of hip bones that transfers weight from the spine to the legs.',
-    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', s: '#94a3b8' },
-    grid: ["................","......dddd......","..llllssssllll..",".lpppppsspppppd.",".lpppppddpppppd.",".lppppppppppppd.","..lppdd..ddppd..","...lpd.ss.dpd...","...lpppsspppd...","....dpp..ppd....",".....dd..dd.....","................","................","................","................","................"]
-  },
-  femur: {
-    id: 'femur', name: 'Femur', matchNames: ['femur'],
-    fact: 'The femur (thigh bone) is the longest, heaviest, and strongest bone in the human body.',
-    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#ffffff', s: '#94a3b8' },
-    grid: ["....lll.........","...lpppd........","...lppppdd......","....ddppppd.....","......lpppd.....","......lpppd.....","......lpppd.....","......lpppd.....","......lpppd.....",".....llpppdd....","....lpppppppd...","....dppddpppd...",".....dd..ddd....","................","................","................"]
-  },
-  patella: {
-    id: 'patella', name: 'Patella', matchNames: ['kneecap / patella', 'patella'],
-    fact: 'The patella (kneecap) is a triangular bone that shields the knee joint and boosts thigh muscle leverage.',
-    palette: { p: '#f8fafc', d: '#cbd5e1', l: '#fde047', s: '#f59e0b' },
-    grid: [".....pppppp.....",".....dddddd.....",".....ssssss.....","....slllllls....","....slllllls....",".....slllls.....","......ssss......",".....pppppp.....",".....dddddd.....","................","................","................","................","................","................","................"]
-  },
-
-  // --- Muscular System & Limbs ---
-  chest: {
-    id: 'chest', name: 'Pectorals', matchNames: ['chest'],
-    fact: 'The pectoral chest muscles power pushing, lifting, and swinging movements of the arms.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#fed7aa' },
-    grid: ["......ssss......","..ssssssssssss..",".ssppppppppppss.",".ssplllpplllpss.",".ssppppppppppss.",".ssddddddddddss.",".ss.ssssssss.ss.","....dddddddd....","................","................","................","................","................","................","................","................"]
-  },
-  bicep: {
-    id: 'bicep', name: 'Bicep', matchNames: ['arm / bicep', 'arm'],
-    fact: 'The biceps brachii contracts to bend the elbow and rotate the forearm.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#fed7aa' },
-    grid: ["...ssss.........","..spppps........",".sppppps..llll..",".sppppss.lppppd.",".sppps..lppppppd",".sppppsspppppppd","..sppppppppppppd","...dddddddddddd.","................","................","................","................","................","................","................","................"]
-  },
-  forearm: {
-    id: 'forearm', name: 'Forearm', matchNames: ['forearms'],
-    fact: 'Forearm muscles control wrist movement and finger grip strength through long tendons.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#fed7aa' },
-    grid: ["................","..........sss...",".........sppps..","........lppppd..",".......lppppd...","......lppppd....",".....lppppd.....","....lppppd......","...ssssdd.......","..sssss.........","................","................","................","................","................","................"]
-  },
-  thigh: {
-    id: 'thigh', name: 'Quadriceps', matchNames: ['thigh'],
-    fact: 'The quadriceps in the front of the thigh are among the strongest muscles, powering running and jumping.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#fed7aa' },
-    grid: ["....llllllll....","....lppppppd....","....lppppppd....","....lppppppd....","....lppppppd....",".....lppppd.....",".....dddddd.....",".....ssssss.....",".....ssssss.....",".....ssssss.....","................","................","................","................","................","................"]
-  },
-  calf: {
-    id: 'calf', name: 'Calf Muscle', matchNames: ['calf'],
-    fact: 'The calf muscle (gastrocnemius) pulls the heel upward when you walk, run, or stand on tiptoe.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fca5a5', s: '#fed7aa' },
-    grid: [".....ssssss.....",".....ssssss.....","....llllsss.....","...lpppppss.....","...lpppppss.....","...lpppppss.....","....lppppss.....",".....ddssss.....","......sssss.....","......sssssss...","................","................","................","................","................","................"]
-  },
-  tendon: {
-    id: 'tendon', name: 'Tendon', matchNames: ['tendon'],
-    fact: 'Tendons are tough fibrous cords that anchor muscles to bones, transmitting pulling force.',
-    palette: { p: '#ef4444', d: '#991b1b', l: '#fde047', s: '#f8fafc' },
-    grid: ["....pppppppp....","...ppddddddpp...","....pppppppp....",".....llllll.....",".....llllll.....",".....llllll.....","....ssssssss....","...ssddddddss...","....ssssssss....","................","................","................","................","................","................","................"]
-  },
-  lungs: {
-    id: 'lungs', name: 'Lungs', matchNames: ['lungs', 'lung'],
-    fact: 'Tiny air sacs called alveoli in the lungs exchange inhaled oxygen into the bloodstream and exhale CO2.',
-    palette: { p: '#fb7185', d: '#be123c', l: '#fecdd3', s: '#cbd5e1' },
-    grid: [".......ss.......",".......ss.......","......ssss......","...ll.ssss.ll...","..lpppsssspppd..",".lppppd..dppppd.",".lppppd..dppppd.",".lppppd..dppppd.",".lppppd..dppppd.","..dddd....dddd..","................","................","................","................","................","................"]
-  },
-  hand: {
-    id: 'hand', name: 'Hand', matchNames: ['hand'],
-    fact: 'Each human hand has 27 bones, letting your opposable thumb grip tools and write with precision.',
-    palette: { p: '#fed7aa', d: '#c2410c', l: '#ffedd5', s: '#fb923c' },
-    grid: ["......ll.ll.....","....llpp.pp.ll..","....pp.p.p..pp..","..llpp.p.p..pp..","..ppppp.pp.ppp..","...ppppppppppd..","....lpppppppd...",".....dddddd.....","................","................","................","................","................","................","................","................"]
-  },
-  foot: {
-    id: 'foot', name: 'Foot', matchNames: ['foot', 'feet'],
-    fact: 'Each foot contains 26 bones and over 100 muscles, tendons, and ligaments that act as shock absorbers.',
-    palette: { p: '#fed7aa', d: '#c2410c', l: '#ffedd5', s: '#fb923c' },
-    grid: ["................",".....llll.......",".....lpppd......",".....lpppd......",".....lpppd......",".....lppppd.....",".....lppppppd...","....lppppppppd..","....dddddddddd..","................","................","................","................","................","................","................"]
-  }
+// Compact Chinese glosses for bilingual learning
+const DOCTOR_ZH_MAP = {
+  'Head': '頭', 'Forehead': '前額', 'Eyebrows': '眉毛', 'Eyelashes': '睫毛', 'Eye': '眼睛',
+  'Pupil': '瞳孔', 'Iris': '虹膜', 'Retina': '視網膜', 'Ear': '耳朵', 'Nose': '鼻子',
+  'Nostrils': '鼻孔', 'Cheek': '臉頰', 'Dimples': '酒窩', 'Philtrum': '人中', 'Mouth / Lips': '嘴',
+  'Tooth': '牙齒', 'Gums': '牙齦', 'Tongue': '舌頭', 'Uvula': '懸雍垂', 'Throat': '喉嚨',
+  "Adam's apple": '喉結', 'Skin': '皮膚', 'Mole': '痣', 'Shoulders': '肩膀', 'Armpits': '腋窩',
+  'Chest': '胸部', 'Arm / Bicep': '手臂', 'Elbows': '手肘', 'Forearms': '前臂', 'Wrist': '手腕',
+  'Hand': '手', 'Palms': '手掌', 'Fingers': '手指', 'Thumb': '大拇指', 'Index finger': '食指',
+  'Middle finger': '中指', 'Ring finger': '無名指', 'Pinky finger': '小指', 'Nails': '指甲',
+  'Waist': '腰部', 'Navel / Belly button': '肚臍', 'Hip': '髖部', 'Buttocks': '臀部', 'Leg': '腿',
+  'Thigh': '大腿', 'Knee / Bent Leg': '膝蓋', 'Calf': '小腿', 'Ankle': '腳踝', 'Foot': '腳',
+  'Heel': '腳跟', 'Sole': '腳底', 'Toes': '腳趾', 'Skeleton': '骨骼', 'Bone': '骨頭',
+  'Skull': '顱骨', 'Rib cage': '胸廓', 'Spine / Vertebrae': '脊椎', 'Clavicle': '鎖骨',
+  'Pelvis': '骨盆', 'Femur': '股骨', 'Kneecap / Patella': '髕骨', 'Tendon': '肌腱', 'Ligament': '韌帶',
+  'Brain': '腦', 'Cerebrum': '大腦', 'Cerebellum': '小腦', 'Midbrain': '中腦', 'Pons': '腦橋',
+  'Medulla': '延髓', 'Amygdala': '杏仁核', 'Hippocampus': '海馬體', 'Spinal cord': '脊髓', 'Nerve': '神經',
+  'Heart': '心臟', 'Blood': '血液', 'Blood vessels': '血管', 'Aorta': '主動脈', 'Vena cava': '腔靜脈',
+  'Arteries': '動脈', 'Veins': '靜脈', 'Lymph': '淋巴', 'Pharynx': '咽', 'Larynx': '喉',
+  'Vocal cords': '聲帶', 'Epiglottis': '會厭', 'Trachea': '氣管', 'Bronchioles': '細支氣管',
+  'Air sacs (Alveoli)': '肺泡', 'Lungs': '肺', 'Diaphragm': '橫膈膜', 'Liver': '肝臟',
+  'Gallbladder': '膽囊', 'Pancreas': '胰臟', 'Spleen': '脾臟', 'Thyroid': '甲狀腺', 'Tonsils': '扁桃體',
+  'Kidney': '腎臟', 'Bladder': '膀胱', 'Urethra': '尿道', 'Oesophagus': '食道', 'Stomach': '胃',
+  'Duodenum': '十二指腸', 'Jejunum': '空腸', 'Ileum': '迴腸', 'Caecum': '盲腸', 'Appendix': '闌尾',
+  'Colon': '結腸', 'Rectum': '直腸', 'Anus': '肛門', 'Sweet': '甜', 'Salty': '鹹', 'Sour': '酸',
+  'Bitter': '苦', 'Umami': '鮮', 'Crown Chakra': '頂輪', 'Third-eye Chakra': '眉心輪',
+  'Throat Chakra': '喉輪', 'Heart Chakra': '心輪', 'Navel Chakra': '臍輪', 'Sacral Chakra': '生殖輪',
+  'Root Chakra': '海底輪', 'Light': '光', 'Sound': '聲音', 'Taste / Flavor': '味道',
+  'Smell / Odor': '氣味', 'Texture': '質感', 'Penis': '陰莖', 'Testes': '睪丸', 'Sperm': '精子',
+  'Ovaries': '卵巢', 'Eggs (Ova)': '卵子', 'Uterus': '子宮', 'Vagina': '陰道',
+  'Cell Membrane': '細胞膜', 'Cytoplasm': '細胞質', 'Nucleus': '細胞核', 'Mitochondria': '線粒體',
+  'Ribosome': '核糖體', 'Endoplasmic Reticulum': '內質網', 'Golgi Apparatus': '高基氏體', 'Lysosome': '溶酶體',
+  'Epithelial Tissue': '上皮組織', 'Connective Tissue': '結締組織', 'Muscle Tissue': '肌肉組織', 'Nervous Tissue': '神經組織',
+  'Epidermis': '表皮', 'Dermis': '真皮', 'Sweat Gland': '汗腺', 'Hair Follicle': '毛囊',
+  'Sternum': '胸骨', 'Sacrum': '薦骨', 'Scapula': '肩胛骨', 'Humerus': '肱骨', 'Radius': '橈骨',
+  'Ulna': '尺骨', 'Carpals': '腕骨', 'Tibia': '脛骨', 'Fibula': '腓骨',
+  'Sternocleidomastoid': '胸鎖乳突肌', 'Deltoid': '三角肌', 'Pectoralis Major': '胸大肌',
+  'Biceps Brachii': '肱二頭肌', 'Rectus Abdominis': '腹直肌', 'External Oblique': '腹外斜肌',
+  'Quadriceps Femoris': '股四頭肌', 'Trapezius': '斜方肌', 'Latissimus Dorsi': '闊背肌',
+  'Triceps Brachii': '肱三頭肌', 'Gluteus Maximus': '臀大肌',
+  'Tuft': '羽冠', 'Rostrum / Beak': '喙', 'Plumage': '全身羽毛', 'Feather': '羽毛', 'Wing': '翅膀',
+  'Comb': '雞冠', 'Talon': '猛禽爪', 'Exoskeleton': '外骨骼', 'Proboscis': '口器', 'Antennae': '觸角',
+  'Stinger': '毒針', 'Tusk': '象牙', 'Fang': '尖牙', 'Carapace': '背甲', 'Plastron': '腹甲',
+  'Claw': '爪', 'Paw': '爪掌', 'Hoof': '蹄', 'Tail': '尾巴', 'Fur': '毛皮', 'Mane': '鬃毛',
+  'Whiskers': '觸鬚', 'Trunk': '象鼻', 'Snout': '吻部', 'Horn': '角', 'Antler': '鹿角', 'Pouch': '育兒袋',
+  'Mantle': '外套膜', 'Webbed foot': '蹼', 'Tentacles': '觸手', 'Gills': '鰓', 'Operculum': '鰓蓋',
+  'Fin': '鰭', 'Flipper': '鰭狀肢', 'Scale': '鱗片', 'Blowhole': '噴氣孔'
 };
 
-/********************************************************************
- * 8 ORGAN SYSTEM PUZZLE LEVELS
- ********************************************************************/
 const DOCTOR_LEVELS = [
+  // ==================== TIER 1: JUNIOR EXPLORER (KIDS) ====================
   {
-    level: 1,
-    id: 'tongue_map',
-    title: 'Tongue Map',
-    subtitle: '5 Taste Zones',
-    diagram: 'tongue',
-    timeLimit: 60,
+    level: 1, tier: 't1', id: 'face_features', title: 'My Face & Features', subtitle: 'Kids • 8 Parts',
+    diagram: 'face', hintMode: 'full', timeLimit: 85,
     slots: [
-      { partId: 'taste_bitter', label: 'Back (Bitter)',   x: 50, y: 20 },
-      { partId: 'taste_sour',   label: 'Sides (Sour)',    x: 24, y: 44 },
-      { partId: 'taste_umami',  label: 'Center (Umami)',  x: 50, y: 48 },
-      { partId: 'taste_salty',  label: 'Front Side',      x: 76, y: 62 },
-      { partId: 'taste_sweet',  label: 'Tip (Sweet)',     x: 50, y: 80 }
+      { part: 'Forehead',  label: 'Forehead',  x: 50, y: 20 },
+      { part: 'Eyebrows',  label: 'Eyebrows',  x: 50, y: 33 },
+      { part: 'Eye',       label: 'Eye',       x: 34, y: 45 },
+      { part: 'Eyelashes', label: 'Eyelashes', x: 66, y: 45 },
+      { part: 'Ear',       label: 'Ear',       x: 16, y: 52 },
+      { part: 'Nose',      label: 'Nose',      x: 50, y: 58 },
+      { part: 'Cheek',     label: 'Cheek',     x: 72, y: 64 },
+      { part: 'Mouth / Lips', label: 'Mouth',  x: 50, y: 78 }
     ]
   },
   {
-    level: 2,
-    id: 'digestive',
-    title: 'Digestive System',
-    subtitle: 'Food Breakdown',
-    diagram: 'body',
-    timeLimit: 70,
+    level: 2, tier: 't1', id: 'eye_mouth', title: 'Eye & Mouth Zoom', subtitle: 'Kids • 8 Parts',
+    diagram: 'eye_mouth', hintMode: 'full', timeLimit: 85,
     slots: [
-      { partId: 'mouth',    label: 'Oral',            x: 50, y: 22 },
-      { partId: 'throat',   label: 'Esophagus',       x: 50, y: 31 },
-      { partId: 'liver',    label: 'Upper Right',     x: 40, y: 44 },
-      { partId: 'stomach',  label: 'Upper Left',      x: 60, y: 46 },
-      { partId: 'duodenum', label: 'Mid Abdomen',     x: 50, y: 58 },
-      { partId: 'colon',    label: 'Outer Bowel',     x: 62, y: 66 },
-      { partId: 'appendix', label: 'Lower Right',     x: 38, y: 68 }
+      { part: 'Pupil',        label: 'Pupil',        x: 50, y: 22 },
+      { part: 'Iris',         label: 'Iris',         x: 32, y: 22 },
+      { part: 'Retina',       label: 'Retina',       x: 72, y: 22 },
+      { part: 'Tooth',        label: 'Teeth',        x: 34, y: 55 },
+      { part: 'Gums',         label: 'Gums',         x: 66, y: 55 },
+      { part: 'Uvula',        label: 'Uvula',        x: 50, y: 66 },
+      { part: 'Tongue',       label: 'Tongue',       x: 50, y: 78 },
+      { part: "Adam's apple", label: "Adam's Apple", x: 50, y: 90 }
     ]
   },
   {
-    level: 3,
-    id: 'circulatory',
-    title: 'Circulatory System',
-    subtitle: 'Heart & Vessels',
-    diagram: 'body',
-    timeLimit: 70,
+    level: 3, tier: 't1', id: 'upper_hand', title: 'Upper Body & Hand', subtitle: 'Kids • 9 Parts',
+    diagram: 'hand_arm', hintMode: 'full', timeLimit: 90,
     slots: [
-      { partId: 'aorta',     label: 'Upper Arch',     x: 50, y: 34 },
-      { partId: 'heart',     label: 'Left Chest',     x: 57, y: 44 },
-      { partId: 'vena_cava', label: 'Right Return',   x: 41, y: 44 },
-      { partId: 'arteries',  label: 'Arm Outflow',    x: 24, y: 52 },
-      { partId: 'veins',     label: 'Arm Return',     x: 76, y: 52 },
-      { partId: 'blood',     label: 'Circulation',    x: 50, y: 70 }
+      { part: 'Shoulders',     label: 'Shoulders', x: 24, y: 24 },
+      { part: 'Arm / Bicep',   label: 'Upper Arm', x: 24, y: 42 },
+      { part: 'Elbows',        label: 'Elbow',     x: 24, y: 58 },
+      { part: 'Forearms',      label: 'Forearm',   x: 24, y: 74 },
+      { part: 'Wrist',         label: 'Wrist',     x: 64, y: 80 },
+      { part: 'Palms',         label: 'Palm',      x: 64, y: 60 },
+      { part: 'Thumb',         label: 'Thumb',     x: 44, y: 52 },
+      { part: 'Index finger',  label: 'Index',     x: 56, y: 28 },
+      { part: 'Pinky finger',  label: 'Pinky',     x: 82, y: 36 }
     ]
   },
   {
-    level: 4,
-    id: 'nervous',
-    title: 'Nervous System',
-    subtitle: 'Brain & Nerves',
-    diagram: 'body',
-    timeLimit: 70,
+    level: 4, tier: 't1', id: 'lower_foot', title: 'Lower Body & Foot', subtitle: 'Kids • 8 Parts',
+    diagram: 'body', hintMode: 'full', timeLimit: 85,
     slots: [
-      { partId: 'cerebrum',    label: 'Upper Brain',  x: 50, y: 11 },
-      { partId: 'cerebellum',  label: 'Back Brain',   x: 62, y: 18 },
-      { partId: 'medulla',     label: 'Brainstem',    x: 50, y: 25 },
-      { partId: 'eye',         label: 'Optic Sense',  x: 38, y: 18 },
-      { partId: 'spinal_cord', label: 'Spinal Cord',  x: 50, y: 46 },
-      { partId: 'nerve',       label: 'Limb Nerves',  x: 76, y: 54 }
+      { part: 'Waist',                label: 'Waist',  x: 50, y: 48 },
+      { part: 'Navel / Belly button', label: 'Navel',  x: 50, y: 56 },
+      { part: 'Hip',                  label: 'Hip',    x: 34, y: 60 },
+      { part: 'Thigh',                label: 'Thigh',  x: 42, y: 70 },
+      { part: 'Knee / Bent Leg',      label: 'Knee',   x: 58, y: 76 },
+      { part: 'Calf',                 label: 'Calf',   x: 42, y: 83 },
+      { part: 'Ankle',                label: 'Ankle',  x: 58, y: 89 },
+      { part: 'Toes',                 label: 'Toes',   x: 42, y: 94 }
     ]
   },
   {
-    level: 5,
-    id: 'skeletal',
-    title: 'Skeletal System',
-    subtitle: '206 Bones',
-    diagram: 'body',
-    timeLimit: 75,
+    level: 5, tier: 't1', id: 'tongue_map', title: 'Tongue Taste Map', subtitle: '5 Primary Tastes',
+    diagram: 'tongue', hintMode: 'full', timeLimit: 70,
     slots: [
-      { partId: 'skull',    label: 'Cranium',         x: 50, y: 15 },
-      { partId: 'clavicle', label: 'Collarbone',      x: 50, y: 31 },
-      { partId: 'rib_cage', label: 'Chest Cage',      x: 50, y: 43 },
-      { partId: 'spine',    label: 'Backbone',        x: 36, y: 50 },
-      { partId: 'pelvis',   label: 'Hip Basin',       x: 50, y: 60 },
-      { partId: 'femur',    label: 'Thigh Bone',      x: 42, y: 73 },
-      { partId: 'patella',  label: 'Kneecap',         x: 58, y: 80 }
+      { part: 'Bitter', label: 'Back (Bitter)',   x: 50, y: 20 },
+      { part: 'Sour',   label: 'Sides (Sour)',    x: 24, y: 44 },
+      { part: 'Umami',  label: 'Center (Umami)',  x: 50, y: 48 },
+      { part: 'Salty',  label: 'Front (Salty)',   x: 76, y: 62 },
+      { part: 'Sweet',  label: 'Tip (Sweet)',     x: 50, y: 80 }
+    ]
+  },
+
+  // ==================== TIER 2: BODY SYSTEMS ====================
+  {
+    level: 6, tier: 't2', id: 'skeletal_basics', title: 'Skeletal Basics', subtitle: '206 Bones',
+    diagram: 'body', hintMode: 'region', timeLimit: 80,
+    slots: [
+      { part: 'Skull',             label: 'Head Bone',    x: 50, y: 15 },
+      { part: 'Clavicle',          label: 'Collarbone',   x: 50, y: 30 },
+      { part: 'Rib cage',          label: 'Chest Cage',   x: 50, y: 42 },
+      { part: 'Spine / Vertebrae', label: 'Backbone',     x: 35, y: 49 },
+      { part: 'Pelvis',            label: 'Hip Basin',    x: 50, y: 59 },
+      { part: 'Femur',             label: 'Thigh Bone',   x: 42, y: 73 },
+      { part: 'Kneecap / Patella', label: 'Kneecap',      x: 58, y: 80 },
+      { part: 'Ligament',          label: 'Bone-to-Bone', x: 58, y: 90 }
     ]
   },
   {
-    level: 6,
-    id: 'muscular',
-    title: 'Muscular System',
-    subtitle: 'Strength & Motion',
-    diagram: 'body',
-    timeLimit: 70,
+    level: 7, tier: 't2', id: 'nervous_sys', title: 'Brain & Nervous', subtitle: 'Brain & Signals',
+    diagram: 'brain_body', hintMode: 'region', timeLimit: 80,
     slots: [
-      { partId: 'chest',   label: 'Chest',            x: 50, y: 38 },
-      { partId: 'bicep',   label: 'Upper Arm',        x: 24, y: 43 },
-      { partId: 'forearm', label: 'Lower Arm',        x: 76, y: 55 },
-      { partId: 'thigh',   label: 'Upper Leg',        x: 42, y: 71 },
-      { partId: 'calf',    label: 'Lower Leg',        x: 58, y: 82 },
-      { partId: 'tendon',  label: 'Ankle Tendon',     x: 42, y: 90 }
+      { part: 'Cerebrum',    label: 'Upper Brain',   x: 50, y: 14 },
+      { part: 'Amygdala',    label: 'Emotion Core',  x: 34, y: 26 },
+      { part: 'Hippocampus', label: 'Memory Arch',   x: 52, y: 28 },
+      { part: 'Cerebellum',  label: 'Balance Back',  x: 70, y: 32 },
+      { part: 'Pons',        label: 'Mid Bridge',    x: 50, y: 42 },
+      { part: 'Medulla',     label: 'Lower Stem',    x: 50, y: 54 },
+      { part: 'Spinal cord', label: 'Main Highway',  x: 50, y: 70 },
+      { part: 'Nerve',       label: 'Branching',     x: 74, y: 78 }
     ]
   },
   {
-    level: 7,
-    id: 'respiratory',
-    title: 'Respiratory System',
-    subtitle: 'Breathing',
-    diagram: 'body',
-    timeLimit: 60,
+    level: 8, tier: 't2', id: 'circulatory_sys', title: 'Circulatory & Lymph', subtitle: 'Heart & Vessels',
+    diagram: 'body', hintMode: 'region', timeLimit: 80,
     slots: [
-      { partId: 'nose',   label: 'Air Intake',        x: 50, y: 19 },
-      { partId: 'throat', label: 'Windpipe',          x: 50, y: 29 },
-      { partId: 'lungs',  label: 'Chest Lungs',       x: 50, y: 42 },
-      { partId: 'heart',  label: 'Oxygen Pump',       x: 57, y: 52 }
+      { part: 'Tonsils',   label: 'Throat Defense', x: 50, y: 24 },
+      { part: 'Aorta',     label: 'Upper Arch',     x: 50, y: 34 },
+      { part: 'Heart',     label: 'Cardiac Pump',   x: 57, y: 44 },
+      { part: 'Vena cava', label: 'Right Return',   x: 40, y: 44 },
+      { part: 'Spleen',    label: 'Upper Left',     x: 64, y: 54 },
+      { part: 'Arteries',  label: 'Arm Outflow',    x: 24, y: 50 },
+      { part: 'Veins',     label: 'Arm Return',     x: 76, y: 50 },
+      { part: 'Lymph',     label: 'Immune Nodes',   x: 42, y: 68 }
     ]
   },
   {
-    level: 8,
-    id: 'master_surgeon',
-    title: 'Master Surgeon',
-    subtitle: 'Full Body Checkup',
-    diagram: 'body',
-    timeLimit: 90,
+    level: 9, tier: 't2', id: 'respiratory_sys', title: 'Respiratory System', subtitle: 'Breathing Path',
+    diagram: 'body', hintMode: 'region', timeLimit: 80,
     slots: [
-      { partId: 'brain',   label: 'Cranium',          x: 50, y: 12 },
-      { partId: 'eye',     label: 'Vision',           x: 42, y: 20 },
-      { partId: 'ear',     label: 'Hearing',          x: 62, y: 20 },
-      { partId: 'lungs',   label: 'Respiratory',      x: 50, y: 38 },
-      { partId: 'heart',   label: 'Cardiac',          x: 57, y: 46 },
-      { partId: 'liver',   label: 'Hepatic',          x: 41, y: 53 },
-      { partId: 'stomach', label: 'Digestive',        x: 57, y: 57 },
-      { partId: 'hand',    label: 'Hand',             x: 24, y: 54 },
-      { partId: 'foot',    label: 'Foot',             x: 58, y: 88 }
+      { part: 'Pharynx',            label: 'Upper Throat', x: 50, y: 20 },
+      { part: 'Epiglottis',         label: 'Air Flap',     x: 36, y: 25 },
+      { part: 'Larynx',             label: 'Voice Box',    x: 50, y: 29 },
+      { part: 'Vocal cords',        label: 'Sound Bands',  x: 64, y: 29 },
+      { part: 'Trachea',            label: 'Windpipe',     x: 50, y: 38 },
+      { part: 'Lungs',              label: 'Chest Lungs',  x: 38, y: 46 },
+      { part: 'Bronchioles',        label: 'Air Branches', x: 62, y: 46 },
+      { part: 'Air sacs (Alveoli)', label: 'Gas Exchange', x: 50, y: 53 },
+      { part: 'Diaphragm',          label: 'Dome Muscle',  x: 50, y: 61 }
+    ]
+  },
+  {
+    level: 10, tier: 't2', id: 'digestive_sys', title: 'Digestive System', subtitle: 'Full GI Tract',
+    diagram: 'body', hintMode: 'region', timeLimit: 90,
+    slots: [
+      { part: 'Oesophagus',  label: 'Food Pipe',     x: 50, y: 30 },
+      { part: 'Liver',       label: 'Upper Right',   x: 39, y: 42 },
+      { part: 'Gallbladder', label: 'Bile Sac',      x: 35, y: 50 },
+      { part: 'Stomach',     label: 'Upper Left',    x: 60, y: 44 },
+      { part: 'Pancreas',    label: 'Behind Stomach',x: 62, y: 53 },
+      { part: 'Duodenum',    label: 'Upper Small',   x: 48, y: 54 },
+      { part: 'Jejunum',     label: 'Mid Small',     x: 50, y: 62 },
+      { part: 'Colon',       label: 'Outer Bowel',   x: 63, y: 66 },
+      { part: 'Appendix',    label: 'Lower Right',   x: 37, y: 68 },
+      { part: 'Rectum',      label: 'Lower Chamber', x: 50, y: 74 }
+    ]
+  },
+  {
+    level: 11, tier: 't2', id: 'urinary_endo', title: 'Urinary & Endocrine', subtitle: 'Filters & Glands',
+    diagram: 'body', hintMode: 'region', timeLimit: 70,
+    slots: [
+      { part: 'Thyroid',  label: 'Neck Gland',   x: 50, y: 28 },
+      { part: 'Pancreas', label: 'Insulin',      x: 60, y: 46 },
+      { part: 'Kidney',   label: 'Blood Filter', x: 40, y: 52 },
+      { part: 'Bladder',  label: 'Pelvic Sac',   x: 50, y: 64 },
+      { part: 'Urethra',  label: 'Exit Tube',    x: 50, y: 75 }
+    ]
+  },
+  {
+    level: 12, tier: 't2', id: 'muscular_basics', title: 'Muscular Basics', subtitle: 'Motion & Power',
+    diagram: 'body', hintMode: 'region', timeLimit: 75,
+    slots: [
+      { part: 'Chest',       label: 'Chest',        x: 50, y: 38 },
+      { part: 'Arm / Bicep', label: 'Upper Arm',    x: 24, y: 43 },
+      { part: 'Forearms',    label: 'Lower Arm',    x: 76, y: 55 },
+      { part: 'Thigh',       label: 'Upper Leg',    x: 42, y: 70 },
+      { part: 'Calf',        label: 'Lower Leg',    x: 58, y: 82 },
+      { part: 'Tendon',      label: 'Muscle->Bone', x: 42, y: 90 }
+    ]
+  },
+
+  // ==================== TIER 3: MICROSCOPE LAB (CELLS & TISSUES) ====================
+  {
+    level: 13, tier: 't3', id: 'animal_cell', title: 'Inside an Animal Cell', subtitle: '8 Organelles',
+    diagram: 'cell_slide', hintMode: 'region', timeLimit: 85,
+    slots: [
+      { part: 'Cell Membrane',         label: 'Outer Wall',   x: 50, y: 14 },
+      { part: 'Nucleus',               label: 'DNA Core',     x: 50, y: 46 },
+      { part: 'Endoplasmic Reticulum', label: 'Folded ER',    x: 30, y: 40 },
+      { part: 'Ribosome',              label: 'Protein Dots', x: 72, y: 36 },
+      { part: 'Mitochondria',          label: 'ATP Power',    x: 28, y: 64 },
+      { part: 'Golgi Apparatus',       label: 'Packaging',    x: 70, y: 62 },
+      { part: 'Lysosome',              label: 'Recycling',    x: 50, y: 76 },
+      { part: 'Cytoplasm',             label: 'Cell Fluid',   x: 22, y: 48 }
+    ]
+  },
+  {
+    level: 14, tier: 't3', id: 'specialized_cells', title: 'Specialized Cells', subtitle: 'Cell Jobs',
+    diagram: 'body', hintMode: 'region', timeLimit: 75,
+    slots: [
+      { part: 'Nerve',             label: 'Brain Signal',  x: 50, y: 15 },
+      { part: 'Blood',             label: 'Oxygen Carry',  x: 56, y: 43 },
+      { part: 'Lymph',             label: 'Immune Cell',   x: 42, y: 46 },
+      { part: 'Muscle Tissue',     label: 'Arm Fiber',     x: 24, y: 46 },
+      { part: 'Bone',              label: 'Bone Cell',     x: 42, y: 72 },
+      { part: 'Epithelial Tissue', label: 'Skin Barrier',  x: 76, y: 54 }
+    ]
+  },
+  {
+    level: 15, tier: 't3', id: 'four_tissues', title: '4 Primary Tissues', subtitle: 'Histology Lab',
+    diagram: 'tissue_slide', hintMode: 'region', timeLimit: 65,
+    slots: [
+      { part: 'Epithelial Tissue', label: 'Lining & Skin',  x: 32, y: 32 },
+      { part: 'Connective Tissue', label: 'Bone & Blood',   x: 68, y: 32 },
+      { part: 'Muscle Tissue',     label: 'Movement',       x: 32, y: 68 },
+      { part: 'Nervous Tissue',    label: 'Fast Signals',   x: 68, y: 68 }
+    ]
+  },
+  {
+    level: 16, tier: 't3', id: 'skin_histology', title: 'Skin Histology', subtitle: 'Cross-Section',
+    diagram: 'skin_cross_section', hintMode: 'region', timeLimit: 75,
+    slots: [
+      { part: 'Epidermis',     label: 'Top Layer',    x: 34, y: 24 },
+      { part: 'Mole',          label: 'Pigment Spot', x: 66, y: 24 },
+      { part: 'Hair Follicle', label: 'Hair Root',    x: 32, y: 54 },
+      { part: 'Dermis',        label: 'Middle Layer', x: 52, y: 50 },
+      { part: 'Sweat Gland',   label: 'Cooling Coil', x: 72, y: 64 },
+      { part: 'Blood vessels', label: 'Capillaries',  x: 50, y: 80 }
+    ]
+  },
+
+  // ==================== TIER 4: PRO ANATOMY (BLIND CLINICAL) ====================
+  {
+    level: 17, tier: 't4', id: 'axial_skeleton', title: 'Axial Skeleton', subtitle: 'Pro • Blind Test',
+    diagram: 'skeleton_front', hintMode: 'blind', timeLimit: 80,
+    slots: [
+      { part: 'Skull',             label: 'Cranium',    x: 50, y: 12 },
+      { part: 'Mandible',          label: 'Jawbone',    x: 50, y: 22 },
+      { part: 'Clavicle',          label: 'Collarbone', x: 50, y: 31 },
+      { part: 'Sternum',           label: 'Breastbone', x: 50, y: 40 },
+      { part: 'Rib cage',          label: 'Ribs',       x: 36, y: 44 },
+      { part: 'Spine / Vertebrae', label: 'Vertebrae',  x: 64, y: 48 },
+      { part: 'Sacrum',            label: 'Sacrum',     x: 50, y: 60 }
+    ]
+  },
+  {
+    level: 18, tier: 't4', id: 'appendicular_skeleton', title: 'Appendicular Skeleton', subtitle: 'Pro • 10 Bones',
+    diagram: 'skeleton_front', hintMode: 'blind', timeLimit: 95,
+    slots: [
+      { part: 'Scapula',           label: 'Shoulder Blade', x: 35, y: 32 },
+      { part: 'Humerus',           label: 'Upper Arm',      x: 24, y: 42 },
+      { part: 'Radius',            label: 'Thumb Side',     x: 18, y: 56 },
+      { part: 'Ulna',              label: 'Pinky Side',     x: 30, y: 56 },
+      { part: 'Carpals',           label: 'Wrist Bones',    x: 24, y: 67 },
+      { part: 'Pelvis',            label: 'Pelvis',         x: 50, y: 58 },
+      { part: 'Femur',             label: 'Femur',          x: 42, y: 70 },
+      { part: 'Kneecap / Patella', label: 'Patella',        x: 58, y: 78 },
+      { part: 'Tibia',             label: 'Shinbone',       x: 42, y: 85 },
+      { part: 'Fibula',            label: 'Outer Leg',      x: 58, y: 88 }
+    ]
+  },
+  {
+    level: 19, tier: 't4', id: 'anterior_myology', title: 'Anterior Myology', subtitle: 'Pro • Front Muscles',
+    diagram: 'muscle_front', hintMode: 'blind', timeLimit: 90,
+    slots: [
+      { part: 'Sternocleidomastoid', label: 'Neck V',      x: 50, y: 26 },
+      { part: 'Deltoid',             label: 'Shoulder',    x: 28, y: 34 },
+      { part: 'Pectoralis Major',    label: 'Chest Fan',   x: 50, y: 38 },
+      { part: 'Biceps Brachii',      label: 'Front Arm',   x: 74, y: 44 },
+      { part: 'Rectus Abdominis',    label: 'Center Core', x: 50, y: 50 },
+      { part: 'External Oblique',    label: 'Side Core',   x: 36, y: 54 },
+      { part: 'Quadriceps Femoris',  label: 'Front Thigh', x: 42, y: 72 },
+      { part: 'Tendon',              label: 'Tendon',      x: 58, y: 88 }
+    ]
+  },
+  {
+    level: 20, tier: 't4', id: 'posterior_myology', title: 'Posterior Myology', subtitle: 'Pro • Back Muscles',
+    diagram: 'muscle_back', hintMode: 'blind', timeLimit: 85,
+    slots: [
+      { part: 'Trapezius',       label: 'Upper Back',  x: 50, y: 32 },
+      { part: 'Deltoid',         label: 'Rear Cap',    x: 28, y: 36 },
+      { part: 'Triceps Brachii', label: 'Back Arm',    x: 74, y: 44 },
+      { part: 'Latissimus Dorsi',label: 'Mid Back V',  x: 50, y: 46 },
+      { part: 'Gluteus Maximus', label: 'Glutes',      x: 50, y: 60 },
+      { part: 'Calf',            label: 'Gastroc',     x: 42, y: 80 },
+      { part: 'Tendon',          label: 'Achilles',    x: 58, y: 90 }
+    ]
+  },
+
+  // ==================== TIER 5: CHIEF SURGEON CAPSTONES ====================
+  {
+    level: 21, tier: 't5', id: 'visceral_checkup', title: 'Blind Visceral Checkup', subtitle: 'Master • 10 Organs',
+    diagram: 'body', hintMode: 'blind', timeLimit: 95,
+    slots: [
+      { part: 'Brain',    label: 'Brain',   x: 50, y: 12 },
+      { part: 'Thyroid',  label: 'Thyroid', x: 50, y: 27 },
+      { part: 'Lungs',    label: 'Lungs',   x: 38, y: 38 },
+      { part: 'Heart',    label: 'Heart',   x: 58, y: 42 },
+      { part: 'Liver',    label: 'Liver',   x: 38, y: 50 },
+      { part: 'Stomach',  label: 'Stomach', x: 60, y: 51 },
+      { part: 'Spleen',   label: 'Spleen',  x: 70, y: 56 },
+      { part: 'Kidney',   label: 'Kidney',  x: 34, y: 60 },
+      { part: 'Jejunum',  label: 'Small I.',x: 50, y: 62 },
+      { part: 'Colon',    label: 'Colon',   x: 62, y: 70 }
+    ]
+  },
+  {
+    level: 22, tier: 't5', id: 'chief_surgeon_3layer', title: 'Chief of Surgery', subtitle: '3-Layer Capstone',
+    diagram: 'body', hintMode: 'blind', timeLimit: 130,
+    layers: [
+      {
+        name: 'Layer 1/3: Skeleton',
+        slots: [
+          { part: 'Skull',             label: 'Skull',    x: 50, y: 14 },
+          { part: 'Clavicle',          label: 'Clavicle', x: 50, y: 30 },
+          { part: 'Rib cage',          label: 'Rib Cage', x: 50, y: 42 },
+          { part: 'Spine / Vertebrae', label: 'Spine',    x: 36, y: 50 },
+          { part: 'Pelvis',            label: 'Pelvis',   x: 50, y: 60 },
+          { part: 'Femur',             label: 'Femur',    x: 42, y: 74 }
+        ]
+      },
+      {
+        name: 'Layer 2/3: Vital Organs',
+        slots: [
+          { part: 'Brain',   label: 'Brain',   x: 50, y: 14 },
+          { part: 'Lungs',   label: 'Lungs',   x: 40, y: 39 },
+          { part: 'Heart',   label: 'Heart',   x: 58, y: 42 },
+          { part: 'Liver',   label: 'Liver',   x: 40, y: 51 },
+          { part: 'Stomach', label: 'Stomach', x: 58, y: 53 },
+          { part: 'Colon',   label: 'Colon',   x: 50, y: 64 }
+        ]
+      },
+      {
+        name: 'Layer 3/3: Superficial Muscles',
+        slots: [
+          { part: 'Deltoid',            label: 'Deltoid',  x: 28, y: 34 },
+          { part: 'Pectoralis Major',   label: 'Pecs',     x: 50, y: 38 },
+          { part: 'Biceps Brachii',     label: 'Biceps',   x: 74, y: 44 },
+          { part: 'Rectus Abdominis',   label: 'Abs',      x: 50, y: 52 },
+          { part: 'Quadriceps Femoris', label: 'Quads',    x: 42, y: 72 },
+          { part: 'Calf',               label: 'Calf',     x: 58, y: 84 }
+        ]
+      }
+    ]
+  },
+
+  // ==================== BONUS MODULES (INDIA, SENSES & VET CLINIC) ====================
+  {
+    level: 'B1', tier: 'bonus', id: 'seven_chakras', title: '7 Chakras (India)', subtitle: 'Taj Mahal Special',
+    diagram: 'meditate', hintMode: 'full', timeLimit: 75,
+    slots: [
+      { part: 'Crown Chakra',     label: 'Crown (Violet)',   x: 50, y: 10 },
+      { part: 'Third-eye Chakra', label: 'Third-Eye',        x: 50, y: 22 },
+      { part: 'Throat Chakra',    label: 'Throat (Blue)',    x: 50, y: 34 },
+      { part: 'Heart Chakra',     label: 'Heart (Green)',    x: 50, y: 47 },
+      { part: 'Navel Chakra',     label: 'Navel (Yellow)',   x: 50, y: 60 },
+      { part: 'Sacral Chakra',    label: 'Sacral (Orange)',  x: 50, y: 73 },
+      { part: 'Root Chakra',      label: 'Root (Red)',       x: 50, y: 86 }
+    ]
+  },
+  {
+    level: 'B2', tier: 'bonus', id: 'five_senses', title: '5 Senses & Stimuli', subtitle: 'Match Sense -> Cue',
+    diagram: 'senses_match', hintMode: 'full', timeLimit: 70,
+    slots: [
+      { part: 'Light',          label: 'Eye (Vision)',   x: 68, y: 18 },
+      { part: 'Sound',          label: 'Ear (Hearing)',  x: 68, y: 34 },
+      { part: 'Taste / Flavor', label: 'Tongue (Taste)', x: 68, y: 50 },
+      { part: 'Smell / Odor',   label: 'Nose (Smell)',   x: 68, y: 66 },
+      { part: 'Texture',        label: 'Hand (Touch)',   x: 68, y: 82 }
+    ]
+  },
+  {
+    level: 'B3', tier: 'bonus', id: 'repro_bio', title: 'Human Reproduction', subtitle: 'Optional Biology',
+    diagram: 'body', hintMode: 'region', timeLimit: 75,
+    slots: [
+      { part: 'Testes',     label: 'Male Glands',  x: 34, y: 68 },
+      { part: 'Sperm',      label: 'Male Cell',    x: 24, y: 54 },
+      { part: 'Penis',      label: 'Male Organ',   x: 36, y: 78 },
+      { part: 'Ovaries',    label: 'Female Glands',x: 66, y: 62 },
+      { part: 'Eggs (Ova)', label: 'Female Cell',  x: 76, y: 52 },
+      { part: 'Uterus',     label: 'Womb',         x: 54, y: 64 },
+      { part: 'Vagina',     label: 'Lower Canal',  x: 54, y: 78 }
+    ]
+  },
+  {
+    level: 'B4', tier: 'bonus', id: 'vet_birds_bugs', title: 'Vet: Birds & Bugs', subtitle: 'Animal Anatomy',
+    diagram: 'bird_bug', hintMode: 'full', timeLimit: 85,
+    slots: [
+      { part: 'Comb',           label: 'Crest/Comb',  x: 28, y: 18 },
+      { part: 'Rostrum / Beak', label: 'Beak',        x: 16, y: 28 },
+      { part: 'Wing',           label: 'Wing',        x: 42, y: 36 },
+      { part: 'Feather',        label: 'Feather',     x: 62, y: 28 },
+      { part: 'Talon',          label: 'Raptor Claw', x: 34, y: 52 },
+      { part: 'Antennae',       label: 'Feelers',     x: 72, y: 64 },
+      { part: 'Proboscis',      label: 'Sucking Tube',x: 56, y: 74 },
+      { part: 'Exoskeleton',    label: 'Outer Armor', x: 74, y: 78 },
+      { part: 'Stinger',        label: 'Rear Stinger',x: 86, y: 86 }
+    ]
+  },
+  {
+    level: 'B5', tier: 'bonus', id: 'vet_mammals', title: 'Vet: Mammals & Shell', subtitle: 'Animal Anatomy',
+    diagram: 'mammal_reptile', hintMode: 'full', timeLimit: 90,
+    slots: [
+      { part: 'Antler',   label: 'Branched Horn', x: 26, y: 16 },
+      { part: 'Mane',     label: 'Neck Hair',     x: 44, y: 26 },
+      { part: 'Trunk',    label: 'Elephant Nose', x: 18, y: 36 },
+      { part: 'Tusk',     label: 'Ivory Tooth',   x: 32, y: 42 },
+      { part: 'Carapace', label: 'Upper Shell',   x: 64, y: 40 },
+      { part: 'Plastron', label: 'Lower Shell',   x: 64, y: 56 },
+      { part: 'Pouch',    label: 'Belly Pocket',  x: 44, y: 62 },
+      { part: 'Tail',     label: 'Rear Tail',     x: 84, y: 50 },
+      { part: 'Paw',      label: 'Padded Foot',   x: 30, y: 82 },
+      { part: 'Hoof',     label: 'Hard Toe',      x: 56, y: 84 }
+    ]
+  },
+  {
+    level: 'B6', tier: 'bonus', id: 'vet_aquatic', title: 'Vet: Aquatic Life', subtitle: 'Marine Anatomy',
+    diagram: 'fish_marine', hintMode: 'full', timeLimit: 85,
+    slots: [
+      { part: 'Blowhole',    label: 'Top Nostril',  x: 36, y: 18 },
+      { part: 'Gills',       label: 'Water Breath', x: 34, y: 44 },
+      { part: 'Operculum',   label: 'Gill Cover',   x: 46, y: 44 },
+      { part: 'Fin',         label: 'Dorsal Fin',   x: 56, y: 28 },
+      { part: 'Scale',       label: 'Body Scales',  x: 62, y: 48 },
+      { part: 'Flipper',     label: 'Swim Paddle',  x: 48, y: 62 },
+      { part: 'Webbed foot', label: 'Webbed Foot',  x: 24, y: 74 },
+      { part: 'Mantle',      label: 'Squid Body',   x: 76, y: 68 },
+      { part: 'Tentacles',   label: 'Suction Arms', x: 76, y: 84 }
     ]
   }
 ];
 
+/********************************************************************
+ * SVG ANATOMICAL BLUEPRINTS (14 views)
+ ********************************************************************/
 function getDoctorDiagramSVG(diagramType) {
-  if (diagramType === 'tongue') {
-    return `
-      <svg viewBox="0 0 200 320" class="w-full h-[330px] max-w-[260px] pointer-events-none select-none">
-        <!-- Outer Mouth Frame -->
-        <ellipse cx="100" cy="160" rx="82" ry="138" fill="#1e1b2e" stroke="#f43f5e" stroke-width="3" stroke-dasharray="6 4" />
-        <!-- Tongue Shape -->
-        <path d="M 42 56 Q 100 30 158 56 L 166 172 Q 166 278 100 292 Q 34 278 34 172 Z" fill="#881337" stroke="#fb7185" stroke-width="4" />
-        <!-- Center Taste Groove -->
-        <line x1="100" y1="68" x2="100" y2="258" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5 5" opacity="0.65" />
-        <!-- Subtle Zone Guides -->
-        <path d="M 48 92 Q 100 112 152 92" fill="none" stroke="#c084fc" stroke-width="2" opacity="0.5" />
-        <path d="M 42 216 Q 100 236 158 216" fill="none" stroke="#facc15" stroke-width="2" opacity="0.5" />
-      </svg>
-    `;
+  const cls = 'w-full h-[340px] max-w-[270px] pointer-events-none select-none';
+  if (diagramType === 'face') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <ellipse cx="100" cy="160" rx="68" ry="96" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+      <ellipse cx="28" cy="162" rx="10" ry="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+      <ellipse cx="172" cy="162" rx="10" ry="22" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+      <path d="M55 110 Q75 100 90 110 M110 110 Q125 100 145 110" stroke="#64748b" stroke-width="3" fill="none"/>
+      <ellipse cx="72" cy="140" rx="14" ry="8" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+      <ellipse cx="128" cy="140" rx="14" ry="8" fill="#0f172a" stroke="#64748b" stroke-width="2"/>
+      <path d="M100 142 L94 182 L106 182" fill="none" stroke="#64748b" stroke-width="2.5"/>
+      <path d="M76 218 Q100 234 124 218" fill="none" stroke="#f43f5e" stroke-width="3"/>
+    </svg>`;
   }
-  return `
-    <svg viewBox="0 0 200 320" class="w-full h-[330px] max-w-[260px] pointer-events-none select-none">
-      <circle cx="100" cy="48" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="3" />
-      <rect x="90" y="76" width="20" height="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2" />
-      <rect x="64" y="92" width="72" height="106" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="3" />
-      <rect x="34" y="96" width="24" height="92" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3" />
-      <rect x="142" y="96" width="24" height="92" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3" />
-      <rect x="68" y="198" width="26" height="104" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3" />
-      <rect x="106" y="198" width="26" height="104" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3" />
-    </svg>
-  `;
+  if (diagramType === 'eye_mouth') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <rect x="14" y="16" width="172" height="110" rx="16" fill="#0f172a" stroke="#38bdf8" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <path d="M28 72 Q100 24 172 72 Q100 120 28 72 Z" fill="#1e293b" stroke="#bae6fd" stroke-width="3"/>
+      <circle cx="100" cy="72" r="24" fill="#0369a1" stroke="#38bdf8" stroke-width="2.5"/>
+      <circle cx="100" cy="72" r="10" fill="#020617"/>
+      <rect x="14" y="142" width="172" height="164" rx="16" fill="#0f172a" stroke="#fb7185" stroke-width="2.5" stroke-dasharray="5 4"/>
+      <ellipse cx="100" cy="212" rx="64" ry="44" fill="#4c0519" stroke="#f43f5e" stroke-width="3"/>
+      <path d="M56 232 Q100 206 144 232 Q100 264 56 232 Z" fill="#9f1239"/>
+      <rect x="86" y="266" width="28" height="36" rx="8" fill="#1e293b" stroke="#fbbf24" stroke-width="2"/>
+    </svg>`;
+  }
+  if (diagramType === 'hand_arm') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <rect x="20" y="64" width="54" height="200" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+      <line x1="20" y1="168" x2="74" y2="168" stroke="#64748b" stroke-width="2" stroke-dasharray="4 4"/>
+      <rect x="96" y="160" width="76" height="92" rx="18" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+      <rect x="114" y="252" width="40" height="40" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+      <rect x="78" y="144" width="20" height="44" rx="8" transform="rotate(-24 88 166)" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+      <rect x="102" y="76" width="15" height="86" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+      <rect x="120" y="64" width="15" height="98" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+      <rect x="138" y="74" width="15" height="88" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+      <rect x="156" y="96" width="14" height="68" rx="7" fill="#1e293b" stroke="#38bdf8" stroke-width="2.5"/>
+    </svg>`;
+  }
+  if (diagramType === 'tongue') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <ellipse cx="100" cy="160" rx="82" ry="138" fill="#1e1b2e" stroke="#f43f5e" stroke-width="3" stroke-dasharray="6 4"/>
+      <path d="M 42 56 Q 100 30 158 56 L 166 172 Q 166 278 100 292 Q 34 278 34 172 Z" fill="#881337" stroke="#fb7185" stroke-width="4"/>
+      <line x1="100" y1="68" x2="100" y2="258" stroke="#f43f5e" stroke-width="2" stroke-dasharray="5 5" opacity="0.65"/>
+      <path d="M 48 92 Q 100 112 152 92" fill="none" stroke="#c084fc" stroke-width="2" opacity="0.5"/>
+      <path d="M 42 216 Q 100 236 158 216" fill="none" stroke="#facc15" stroke-width="2" opacity="0.5"/>
+    </svg>`;
+  }
+  if (diagramType === 'brain_body') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <ellipse cx="100" cy="76" rx="68" ry="52" fill="#3b0764" stroke="#f472b6" stroke-width="3.5"/>
+      <ellipse cx="136" cy="110" rx="26" ry="18" fill="#581c87" stroke="#f472b6" stroke-width="2.5"/>
+      <rect x="88" y="122" width="24" height="176" rx="10" fill="#1e293b" stroke="#facc15" stroke-width="3"/>
+      <path d="M112 200 L158 232 M112 230 L162 256 M88 210 L42 242" stroke="#facc15" stroke-width="2.5" stroke-dasharray="5 4"/>
+    </svg>`;
+  }
+  if (diagramType === 'cell_slide') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <circle cx="100" cy="160" r="88" fill="#0c4a6e" stroke="#38bdf8" stroke-width="5"/>
+      <circle cx="100" cy="160" r="78" fill="#082f49" stroke="#7dd3fc" stroke-width="2" stroke-dasharray="6 4"/>
+      <circle cx="100" cy="148" r="28" fill="#581c87" stroke="#c084fc" stroke-width="3"/>
+      <circle cx="100" cy="148" r="10" fill="#3b0764"/>
+    </svg>`;
+  }
+  if (diagramType === 'tissue_slide') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <rect x="14" y="34" width="172" height="252" rx="16" fill="#0f172a" stroke="#a855f7" stroke-width="3"/>
+      <line x1="100" y1="34" x2="100" y2="286" stroke="#475569" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <line x1="14" y1="160" x2="186" y2="160" stroke="#475569" stroke-width="2.5" stroke-dasharray="6 4"/>
+    </svg>`;
+  }
+  if (diagramType === 'skin_cross_section') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <rect x="14" y="40" width="172" height="66" rx="8" fill="#7c2d12" stroke="#fed7aa" stroke-width="2.5"/>
+      <rect x="14" y="106" width="172" height="114" fill="#881337" stroke="#fb7185" stroke-width="2.5"/>
+      <rect x="14" y="220" width="172" height="64" rx="8" fill="#713f12" stroke="#facc15" stroke-width="2.5"/>
+      <text x="22" y="56" fill="#fed7aa" font-size="9" font-weight="bold">EPIDERMIS</text>
+      <text x="22" y="124" fill="#fecdd3" font-size="9" font-weight="bold">DERMIS</text>
+      <text x="22" y="238" fill="#fef08a" font-size="9" font-weight="bold">HYPODERMIS</text>
+    </svg>`;
+  }
+  if (diagramType === 'skeleton_front' || diagramType === 'muscle_front' || diagramType === 'muscle_back') {
+    const stroke = diagramType === 'skeleton_front' ? '#e2e8f0' : (diagramType === 'muscle_front' ? '#f87171' : '#fb923c');
+    const fill = diagramType === 'skeleton_front' ? '#1e293b' : '#2a1215';
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <circle cx="100" cy="44" r="24" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+      <rect x="90" y="68" width="20" height="18" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
+      <path d="M58 90 L142 90 L132 192 L68 192 Z" fill="${fill}" stroke="${stroke}" stroke-width="3"/>
+      <rect x="30" y="92" width="22" height="98" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+      <rect x="148" y="92" width="22" height="98" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+      <rect x="68" y="194" width="26" height="108" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+      <rect x="106" y="194" width="26" height="108" rx="9" fill="${fill}" stroke="${stroke}" stroke-width="2.5"/>
+      <text x="100" y="314" text-anchor="middle" fill="${stroke}" font-size="9" font-weight="bold">${diagramType.replace('_', ' ').toUpperCase()}</text>
+    </svg>`;
+  }
+  if (diagramType === 'meditate') {
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <circle cx="100" cy="64" r="26" fill="#1e1b4b" stroke="#c084fc" stroke-width="3"/>
+      <path d="M62 104 Q100 92 138 104 L144 216 Q100 232 56 216 Z" fill="#1e1b4b" stroke="#c084fc" stroke-width="3"/>
+      <ellipse cx="100" cy="252" rx="74" ry="26" fill="#1e1b4b" stroke="#a855f7" stroke-width="3"/>
+      <line x1="100" y1="24" x2="100" y2="282" stroke="#fde047" stroke-width="2" stroke-dasharray="4 4" opacity="0.6"/>
+    </svg>`;
+  }
+  if (diagramType === 'senses_match') {
+    const labels = ['EYE', 'EAR', 'TONGUE', 'NOSE', 'HAND'];
+    const ys = [58, 109, 160, 211, 262];
+    const rows = labels.map((lb, i) => `
+      <rect x="18" y="${ys[i] - 18}" width="72" height="34" rx="8" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+      <text x="54" y="${ys[i] + 3}" text-anchor="middle" fill="#e0f2fe" font-size="10" font-weight="bold">${lb}</text>
+      <line x1="90" y1="${ys[i]}" x2="118" y2="${ys[i]}" stroke="#facc15" stroke-width="2.5" stroke-dasharray="4 3"/>
+    `).join('');
+    return `<svg viewBox="0 0 200 320" class="${cls}">${rows}</svg>`;
+  }
+  if (diagramType === 'bird_bug' || diagramType === 'mammal_reptile' || diagramType === 'fish_marine') {
+    const col = diagramType === 'fish_marine' ? '#38bdf8' : (diagramType === 'bird_bug' ? '#facc15' : '#4ade80');
+    return `<svg viewBox="0 0 200 320" class="${cls}">
+      <rect x="12" y="18" width="176" height="134" rx="16" fill="#0f172a" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 4"/>
+      <rect x="12" y="168" width="176" height="134" rx="16" fill="#0f172a" stroke="${col}" stroke-width="2.5" stroke-dasharray="6 4"/>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 200 320" class="${cls}">
+    <circle cx="100" cy="48" r="28" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="90" y="76" width="20" height="16" fill="#1e293b" stroke="#38bdf8" stroke-width="2"/>
+    <rect x="64" y="92" width="72" height="106" rx="14" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="34" y="96" width="24" height="92" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="142" y="96" width="24" height="92" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="68" y="198" width="26" height="104" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+    <rect x="106" y="198" width="26" height="104" rx="10" fill="#1e293b" stroke="#38bdf8" stroke-width="3"/>
+  </svg>`;
 }
 
+/********************************************************************
+ * SPRITE & FACT LOOKUP FROM visuals-body.js (VISUAL_QUESTIONS)
+ ********************************************************************/
 const _doctorPartDataUrlCache = new Map();
 
-function getDoctorBodyPartDataURL(partId) {
-  if (_doctorPartDataUrlCache.has(partId)) return _doctorPartDataUrlCache.get(partId);
-  const def = DOCTOR_BODY_PARTS[partId];
-  if (!def) return '';
-
-  let pixelArt = null;
-  if (typeof VISUAL_QUESTIONS !== 'undefined' && Array.isArray(VISUAL_QUESTIONS) && def.matchNames && def.matchNames.length) {
-    const names = def.matchNames.map(s => s.toLowerCase());
-    const found = VISUAL_QUESTIONS.find(v => {
-      if (!v || !v.pixelArt || !v.pixelArt.grid || !v.pixelArt.palette) return false;
-      const opt0 = (Array.isArray(v.options) && v.options[0]) ? String(v.options[0]).toLowerCase() : '';
-      return names.includes(opt0);
-    });
-    if (found) pixelArt = found.pixelArt;
+function findVisualEntryByName(partName) {
+  const target = String(partName || '').toLowerCase();
+  const pools = [];
+  if (typeof BODY_VISUAL_QUESTIONS !== 'undefined' && Array.isArray(BODY_VISUAL_QUESTIONS)) pools.push(BODY_VISUAL_QUESTIONS);
+  if (typeof VISUAL_QUESTIONS !== 'undefined' && Array.isArray(VISUAL_QUESTIONS)) pools.push(VISUAL_QUESTIONS);
+  for (const list of pools) {
+    const found = list.find(v => v && Array.isArray(v.options) && v.options[0] && String(v.options[0]).toLowerCase() === target);
+    if (found) return found;
   }
+  return null;
+}
 
-  const art = pixelArt || { grid: def.grid, palette: def.palette };
+function getDoctorPartFact(partName) {
+  const entry = findVisualEntryByName(partName);
+  const zh = DOCTOR_ZH_MAP[partName] ? ` (${DOCTOR_ZH_MAP[partName]})` : '';
+  if (entry && entry.desc) return `${partName}${zh}: ${entry.desc}`;
+  return `${partName}${zh} placed in its correct anatomical position!`;
+}
+
+function getDoctorBodyPartDataURL(partName) {
+  if (_doctorPartDataUrlCache.has(partName)) return _doctorPartDataUrlCache.get(partName);
+  const entry = findVisualEntryByName(partName);
   const off = document.createElement('canvas');
   off.width = 16;
   off.height = 16;
   const octx = off.getContext('2d');
-  for (let r = 0; r < art.grid.length; r++) {
-    const rowStr = art.grid[r] || '';
-    for (let c = 0; c < rowStr.length; c++) {
-      const ch = rowStr.charAt(c);
-      if (!ch || ch === '.' || ch === ' ') continue;
-      const color = art.palette[ch];
-      if (!color) continue;
-      octx.fillStyle = color;
-      octx.fillRect(c, r, 1, 1);
+
+  if (entry && entry.pixelArt && entry.pixelArt.grid && entry.pixelArt.palette) {
+    const art = entry.pixelArt;
+    for (let r = 0; r < art.grid.length; r++) {
+      const rowStr = art.grid[r] || '';
+      for (let c = 0; c < rowStr.length; c++) {
+        const ch = rowStr.charAt(c);
+        if (!ch || ch === '.' || ch === ' ') continue;
+        const color = art.palette[ch];
+        if (!color) continue;
+        octx.fillStyle = color;
+        octx.fillRect(c, r, 1, 1);
+      }
     }
+  } else {
+    octx.fillStyle = '#38bdf8';
+    octx.fillRect(2, 2, 12, 12);
+    octx.fillStyle = '#0f172a';
+    octx.fillRect(4, 4, 8, 8);
+    octx.fillStyle = '#fde047';
+    octx.fillRect(6, 6, 4, 4);
   }
   const url = off.toDataURL();
-  _doctorPartDataUrlCache.set(partId, url);
+  _doctorPartDataUrlCache.set(partName, url);
   return url;
 }
 
@@ -694,6 +888,13 @@ function stopDoctorTimer() {
   }
 }
 
+function getActiveLevelSlots(lvl, phaseIdx = 0) {
+  if (lvl && Array.isArray(lvl.layers) && lvl.layers.length) {
+    return (lvl.layers[phaseIdx] || lvl.layers[0]).slots;
+  }
+  return lvl ? lvl.slots : [];
+}
+
 function openDoctorPuzzle() {
   if (window.state) {
     window.state.busy = true;
@@ -710,32 +911,34 @@ function openDoctorPuzzle() {
     <div class="w-full max-w-3xl retro-box p-3 sm:p-4 max-h-[94vh] flex flex-col gap-2.5 overflow-y-auto border-4 border-sky-400 bg-slate-900 text-white">
       <div class="flex items-center justify-between border-b-2 border-sky-500/60 pb-1.5 gap-2">
         <div class="min-w-0">
-          <h2 class="text-xs sm:text-sm font-bold text-sky-300 truncate">TAJ MAHAL ANATOMY CLINIC — ORGAN SYSTEM PUZZLES</h2>
-          <p class="text-[8px] text-slate-300 mt-0.5">Choose an organ system and drag each 16x16 sprite into its matching anatomical slot!</p>
+          <h2 class="text-xs sm:text-sm font-bold text-sky-300 truncate">TAJ MAHAL ANATOMY CLINIC — 5-TIER ACADEMY</h2>
+          <p class="text-[8px] text-slate-300 mt-0.5">Kids Body Parts &rarr; Body Systems &rarr; Cells &amp; Tissues &rarr; Pro Osteology/Myology &rarr; Chief Surgeon</p>
         </div>
         <div class="flex items-center gap-1.5 shrink-0">
-          <button id="docMenuBtn" type="button" class="pixel-btn bg-slate-700 hover:bg-slate-600 text-white text-[8px] px-2.5 py-1 font-bold">SYSTEMS</button>
+          <button id="docMenuBtn" type="button" class="pixel-btn bg-slate-700 hover:bg-slate-600 text-white text-[8px] px-2.5 py-1 font-bold">LEVELS</button>
           <button id="closeDoctorBtn" type="button" class="pixel-btn bg-red-600 hover:bg-red-500 text-white text-[10px] px-2.5 py-1 font-bold">X</button>
         </div>
       </div>
 
-      <!-- ORGAN SYSTEM SELECT VIEW -->
+      <!-- TIER & LEVEL SELECT VIEW -->
       <div id="docMenuView" class="flex flex-col gap-2.5">
-        <div id="docLevelGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+        <div id="docTierTabs" class="flex flex-wrap items-center gap-1.5"></div>
+        <div id="docLevelGrid" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
       </div>
 
       <!-- PUZZLE BOARD VIEW -->
       <div id="docBoardView" class="hidden flex-col gap-2">
-        <div class="flex items-center justify-between bg-slate-950 border border-sky-500/50 rounded px-2.5 py-1.5 text-[9px] font-bold">
-          <span id="docLevelTitle" class="text-amber-300">SYSTEM</span>
-          <span id="docProgressText" class="text-emerald-400">PLACED: 0 / 5</span>
-          <span class="text-sky-300">TIME: <span id="docTimeLeft">60</span>s</span>
+        <div class="flex items-center justify-between bg-slate-950 border border-sky-500/50 rounded px-2.5 py-1.5 text-[9px] font-bold gap-2">
+          <span id="docLevelTitle" class="text-amber-300 truncate">SYSTEM</span>
+          <span id="docProgressText" class="text-emerald-400 shrink-0">PLACED: 0 / 5</span>
+          <span class="text-sky-300 shrink-0">TIME: <span id="docTimeLeft">60</span>s</span>
         </div>
 
         <div class="grid grid-cols-1 sm:grid-cols-12 gap-2.5 items-stretch">
           <!-- DIAGRAM BLUEPRINT -->
-          <div class="sm:col-span-7 relative bg-slate-950 border-2 border-sky-500/60 rounded min-h-[340px] flex items-center justify-center overflow-hidden">
+          <div class="sm:col-span-7 relative bg-slate-950 border-2 border-sky-500/60 rounded min-h-[346px] flex items-center justify-center overflow-hidden">
             <div id="docDiagramWrap" class="w-full flex items-center justify-center pointer-events-none select-none"></div>
+            <div id="docUnderLayer" class="absolute inset-0 pointer-events-none opacity-35"></div>
             <div id="docSlotsLayer" class="absolute inset-0"></div>
           </div>
 
@@ -743,7 +946,7 @@ function openDoctorPuzzle() {
           <div class="sm:col-span-5 flex flex-col justify-between gap-2 bg-slate-950/90 border-2 border-slate-700 rounded p-2.5">
             <div>
               <div class="text-[8px] font-bold text-amber-300 mb-1.5">PARTS TRAY (DRAG OR CLICK):</div>
-              <div id="docPartsTray" class="grid grid-cols-2 gap-1.5"></div>
+              <div id="docPartsTray" class="grid grid-cols-2 gap-1.5 max-h-[225px] overflow-y-auto pr-0.5"></div>
             </div>
             <div class="bg-slate-900 border border-sky-500/50 rounded p-2 min-h-[68px]">
               <div class="text-[7px] font-bold text-sky-300 mb-0.5">ANATOMY NOTES</div>
@@ -759,8 +962,8 @@ function openDoctorPuzzle() {
         <p id="docResultStats" class="text-[10px] sm:text-xs text-slate-200 max-w-md"></p>
         <div class="flex items-center gap-2">
           <button id="docRetryBtn" type="button" class="pixel-btn bg-amber-500 hover:bg-amber-400 text-slate-950 text-[9px] font-bold px-4 py-2">RETRY</button>
-          <button id="docNextBtn" type="button" class="hidden pixel-btn bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-bold px-4 py-2">NEXT SYSTEM</button>
-          <button id="docBackMenuBtn" type="button" class="pixel-btn bg-slate-700 hover:bg-slate-600 text-white text-[9px] font-bold px-4 py-2">ALL SYSTEMS</button>
+          <button id="docNextBtn" type="button" class="hidden pixel-btn bg-emerald-600 hover:bg-emerald-500 text-white text-[9px] font-bold px-4 py-2">NEXT LEVEL</button>
+          <button id="docBackMenuBtn" type="button" class="pixel-btn bg-slate-700 hover:bg-slate-600 text-white text-[9px] font-bold px-4 py-2">ALL LEVELS</button>
         </div>
       </div>
     </div>
@@ -768,9 +971,12 @@ function openDoctorPuzzle() {
   document.body.appendChild(modal);
 
   _doctorState = {
+    activeTier: 't1',
     levelIdx: 0,
+    phaseIdx: 0,
     placed: new Set(),
-    selectedPartId: null,
+    completedLayers: [],
+    selectedPart: null,
     mistakes: 0,
     timeLeft: 60,
     timerId: null
@@ -805,13 +1011,34 @@ function showDoctorMenu() {
   document.getElementById('docBoardView')?.classList.add('hidden');
   document.getElementById('docResultView')?.classList.add('hidden');
 
+  const tabs = document.getElementById('docTierTabs');
   const grid = document.getElementById('docLevelGrid');
-  if (!grid) return;
-  grid.innerHTML = '';
-  const cleared = getClearedDoctorSystems();
+  if (!tabs || !grid) return;
 
+  const cleared = getClearedDoctorSystems();
+  tabs.innerHTML = '';
+  DOCTOR_TIERS.forEach(t => {
+    const tierLvls = DOCTOR_LEVELS.filter(l => l.tier === t.id);
+    const done = tierLvls.filter(l => cleared.has(l.id)).length;
+    const isAct = _doctorState.activeTier === t.id;
+    const b = document.createElement('button');
+    b.type = 'button';
+    b.className = `pixel-btn text-[8px] px-2.5 py-1.5 font-bold ${
+      isAct ? 'bg-amber-400 text-slate-950 border-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-200 border-slate-600'
+    }`;
+    b.textContent = `${t.label} (${done}/${tierLvls.length})`;
+    b.onclick = () => {
+      _doctorState.activeTier = t.id;
+      showDoctorMenu();
+    };
+    tabs.appendChild(b);
+  });
+
+  grid.innerHTML = '';
   DOCTOR_LEVELS.forEach((lvl, idx) => {
+    if (lvl.tier !== _doctorState.activeTier) return;
     const isCleared = cleared.has(lvl.id);
+    const slotCount = lvl.layers ? lvl.layers.reduce((a, ly) => a + ly.slots.length, 0) : lvl.slots.length;
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = `pixel-btn p-2.5 flex flex-col items-center justify-center gap-1 text-center ${
@@ -819,10 +1046,11 @@ function showDoctorMenu() {
         ? 'bg-emerald-950/80 hover:bg-emerald-900/80 border-emerald-400 text-white'
         : 'bg-slate-800 hover:bg-sky-900/60 border-sky-400 text-white'
     }`;
+    const modeTag = lvl.hintMode === 'blind' ? 'BLIND' : (lvl.hintMode === 'region' ? 'REGION' : 'KIDS');
     btn.innerHTML = `
-      <span class="text-[8px] font-bold ${isCleared ? 'text-emerald-300' : 'text-sky-300'}">${isCleared ? 'CLEARED' : 'SYSTEM ' + lvl.level}</span>
+      <span class="text-[8px] font-bold ${isCleared ? 'text-emerald-300' : 'text-sky-300'}">${isCleared ? 'CLEARED' : 'LV ' + lvl.level} • ${modeTag}</span>
       <span class="text-[9px] font-bold leading-tight">${lvl.title}</span>
-      <span class="text-[7px] text-amber-300">${lvl.subtitle} (${lvl.slots.length})</span>
+      <span class="text-[7px] text-amber-300">${lvl.subtitle} (${slotCount})</span>
     `;
     btn.onclick = () => startDoctorLevel(idx);
     grid.appendChild(btn);
@@ -834,8 +1062,11 @@ function startDoctorLevel(levelIdx) {
   stopDoctorTimer();
   const lvl = DOCTOR_LEVELS[levelIdx] || DOCTOR_LEVELS[0];
   _doctorState.levelIdx = levelIdx;
+  _doctorState.activeTier = lvl.tier;
+  _doctorState.phaseIdx = 0;
   _doctorState.placed = new Set();
-  _doctorState.selectedPartId = null;
+  _doctorState.completedLayers = [];
+  _doctorState.selectedPart = null;
   _doctorState.mistakes = 0;
   _doctorState.timeLeft = lvl.timeLimit;
 
@@ -847,9 +1078,12 @@ function startDoctorLevel(levelIdx) {
   const diagramWrap = document.getElementById('docDiagramWrap');
   if (diagramWrap) diagramWrap.innerHTML = getDoctorDiagramSVG(lvl.diagram);
 
-  document.getElementById('docLevelTitle').textContent = `${lvl.title.toUpperCase()}`;
+  const phaseTitle = lvl.layers ? `${lvl.title} — ${lvl.layers[0].name}` : lvl.title;
+  document.getElementById('docLevelTitle').textContent = phaseTitle.toUpperCase();
   document.getElementById('docTimeLeft').textContent = String(_doctorState.timeLeft);
-  document.getElementById('docFactBox').textContent = `Drag each ${lvl.title.toLowerCase()} part into its matching glowing slot!`;
+  document.getElementById('docFactBox').textContent = lvl.hintMode === 'blind'
+    ? 'PRO BLIND MODE: No slot labels! Drag each sprite to its true anatomical position.'
+    : `Drag each ${lvl.title.toLowerCase()} sprite into its matching glowing slot!`;
 
   renderDoctorBoard();
 
@@ -863,24 +1097,32 @@ function startDoctorLevel(levelIdx) {
   }, 1000);
 }
 
-function attemptPlaceDoctorPart(targetPartId, droppedPartId) {
-  const partToPlace = droppedPartId || _doctorState.selectedPartId;
-  if (!partToPlace || _doctorState.placed.has(targetPartId)) return;
+function attemptPlaceDoctorPart(targetPart, droppedPart) {
+  const partToPlace = droppedPart || _doctorState.selectedPart;
+  if (!partToPlace || _doctorState.placed.has(targetPart)) return;
 
   const factEl = document.getElementById('docFactBox');
-  if (partToPlace === targetPartId) {
-    _doctorState.placed.add(targetPartId);
-    _doctorState.selectedPartId = null;
+  if (partToPlace === targetPart) {
+    _doctorState.placed.add(targetPart);
+    _doctorState.selectedPart = null;
     if (typeof sfx !== 'undefined') sfx.heal();
-    const def = DOCTOR_BODY_PARTS[targetPartId];
-    if (factEl && def) {
-      factEl.textContent = `${def.name.toUpperCase()} PLACED! ${def.fact}`;
-    }
+    if (factEl) factEl.textContent = getDoctorPartFact(targetPart);
     renderDoctorBoard();
 
     const lvl = DOCTOR_LEVELS[_doctorState.levelIdx];
-    if (_doctorState.placed.size >= lvl.slots.length) {
-      setTimeout(() => finishDoctorLevel(true), 450);
+    const slots = getActiveLevelSlots(lvl, _doctorState.phaseIdx);
+    if (_doctorState.placed.size >= slots.length) {
+      if (lvl.layers && _doctorState.phaseIdx + 1 < lvl.layers.length) {
+        _doctorState.completedLayers.push(slots);
+        _doctorState.phaseIdx++;
+        _doctorState.placed = new Set();
+        const nextLayer = lvl.layers[_doctorState.phaseIdx];
+        document.getElementById('docLevelTitle').textContent = `${lvl.title} — ${nextLayer.name}`.toUpperCase();
+        if (factEl) factEl.textContent = `LAYER COMPLETE! Now assemble ${nextLayer.name}!`;
+        setTimeout(renderDoctorBoard, 400);
+      } else {
+        setTimeout(() => finishDoctorLevel(true), 450);
+      }
     }
   } else {
     _doctorState.mistakes++;
@@ -888,14 +1130,12 @@ function attemptPlaceDoctorPart(targetPartId, droppedPartId) {
     const tEl = document.getElementById('docTimeLeft');
     if (tEl) tEl.textContent = String(_doctorState.timeLeft);
     if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
-    if (factEl) {
-      factEl.textContent = 'Not quite! Check the slot location on the diagram (-3s).';
-    }
+    if (factEl) factEl.textContent = 'Not quite! Check the anatomical location (-3s).';
   }
 }
 
 let _doctorDragGhost = null;
-let _doctorDraggingPartId = null;
+let _doctorDraggingPart = null;
 let _doctorDragMoved = false;
 let _doctorDragStartX = 0;
 let _doctorDragStartY = 0;
@@ -905,14 +1145,14 @@ function cleanupDoctorDrag() {
     _doctorDragGhost.remove();
     _doctorDragGhost = null;
   }
-  _doctorDraggingPartId = null;
-  document.querySelectorAll('#docSlotsLayer button[data-part-id]').forEach(el => {
+  _doctorDraggingPart = null;
+  document.querySelectorAll('#docSlotsLayer button[data-part]').forEach(el => {
     el.classList.remove('ring-4', 'ring-sky-300', 'scale-110');
   });
 }
 
 function getDoctorSlotUnderPoint(clientX, clientY) {
-  const slots = document.querySelectorAll('#docSlotsLayer button[data-part-id]');
+  const slots = document.querySelectorAll('#docSlotsLayer button[data-part]');
   for (let i = 0; i < slots.length; i++) {
     const el = slots[i];
     const r = el.getBoundingClientRect();
@@ -923,23 +1163,23 @@ function getDoctorSlotUnderPoint(clientX, clientY) {
   return null;
 }
 
-function startDoctorPointerDrag(e, partId, def, url) {
+function startDoctorPointerDrag(e, partName, url) {
   if (e.button !== undefined && e.button !== 0) return;
   e.preventDefault();
   cleanupDoctorDrag();
 
-  _doctorDraggingPartId = partId;
+  _doctorDraggingPart = partName;
   _doctorDragMoved = false;
   _doctorDragStartX = e.clientX;
   _doctorDragStartY = e.clientY;
-  _doctorState.selectedPartId = partId;
+  _doctorState.selectedPart = partName;
 
   const ghost = document.createElement('div');
   ghost.className = 'fixed z-[80] pointer-events-none flex items-center gap-1 bg-sky-700/95 border-2 border-amber-300 rounded px-2 py-1 shadow-2xl';
   ghost.style.left = `${e.clientX}px`;
   ghost.style.top = `${e.clientY}px`;
   ghost.style.transform = 'translate(-50%, -50%) scale(1.12)';
-  ghost.innerHTML = `<img src="${url}" alt="${def.name}" class="w-8 h-8" style="image-rendering:pixelated;" /><span class="text-[8px] font-bold text-white">${def.name}</span>`;
+  ghost.innerHTML = `<img src="${url}" alt="${partName}" class="w-8 h-8" style="image-rendering:pixelated;" /><span class="text-[8px] font-bold text-white">${partName}</span>`;
   document.body.appendChild(ghost);
   _doctorDragGhost = ghost;
 
@@ -954,8 +1194,8 @@ function startDoctorPointerDrag(e, partId, def, url) {
     _doctorDragGhost.style.top = `${ev.clientY}px`;
 
     const hit = getDoctorSlotUnderPoint(ev.clientX, ev.clientY);
-    document.querySelectorAll('#docSlotsLayer button[data-part-id]').forEach(el => {
-      const isHit = el === hit && !_doctorState.placed.has(el.dataset.partId);
+    document.querySelectorAll('#docSlotsLayer button[data-part]').forEach(el => {
+      const isHit = el === hit && !_doctorState.placed.has(el.dataset.part);
       el.classList.toggle('ring-4', isHit);
       el.classList.toggle('ring-sky-300', isHit);
       el.classList.toggle('scale-110', isHit);
@@ -967,14 +1207,14 @@ function startDoctorPointerDrag(e, partId, def, url) {
     window.removeEventListener('pointerup', onUp);
     window.removeEventListener('pointercancel', onUp);
 
-    const draggedId = _doctorDraggingPartId;
+    const dragged = _doctorDraggingPart;
     const hit = getDoctorSlotUnderPoint(ev.clientX, ev.clientY);
     cleanupDoctorDrag();
 
-    if (hit && hit.dataset.partId && !_doctorState.placed.has(hit.dataset.partId)) {
-      attemptPlaceDoctorPart(hit.dataset.partId, draggedId);
+    if (hit && hit.dataset.part && !_doctorState.placed.has(hit.dataset.part)) {
+      attemptPlaceDoctorPart(hit.dataset.part, dragged);
     } else if (!_doctorDragMoved) {
-      _doctorState.selectedPartId = draggedId;
+      _doctorState.selectedPart = dragged;
       renderDoctorBoard();
     }
   };
@@ -986,54 +1226,78 @@ function startDoctorPointerDrag(e, partId, def, url) {
 
 function renderDoctorBoard() {
   const lvl = DOCTOR_LEVELS[_doctorState.levelIdx];
+  const slots = getActiveLevelSlots(lvl, _doctorState.phaseIdx);
+  const underLayer = document.getElementById('docUnderLayer');
   const slotsLayer = document.getElementById('docSlotsLayer');
   const tray = document.getElementById('docPartsTray');
   const prog = document.getElementById('docProgressText');
   if (!lvl || !slotsLayer || !tray) return;
 
-  if (prog) prog.textContent = `PLACED: ${_doctorState.placed.size} / ${lvl.slots.length}`;
+  if (prog) prog.textContent = `PLACED: ${_doctorState.placed.size} / ${slots.length}`;
+
+  if (underLayer) {
+    underLayer.innerHTML = '';
+    _doctorState.completedLayers.forEach(prevSlots => {
+      prevSlots.forEach(s => {
+        const div = document.createElement('div');
+        div.style.left = `${s.x}%`;
+        div.style.top = `${s.y}%`;
+        div.style.transform = 'translate(-50%, -50%)';
+        div.className = 'absolute w-10 h-10 flex items-center justify-center';
+        div.innerHTML = `<img src="${getDoctorBodyPartDataURL(s.part)}" alt="" class="w-8 h-8" style="image-rendering:pixelated;" />`;
+        underLayer.appendChild(div);
+      });
+    });
+  }
 
   slotsLayer.innerHTML = '';
-  lvl.slots.forEach(slot => {
-    const isPlaced = _doctorState.placed.has(slot.partId);
+  slots.forEach(slot => {
+    const isPlaced = _doctorState.placed.has(slot.part);
     const btn = document.createElement('button');
     btn.type = 'button';
-    btn.dataset.partId = slot.partId;
+    btn.dataset.part = slot.part;
     btn.style.left = `${slot.x}%`;
     btn.style.top = `${slot.y}%`;
     btn.style.transform = 'translate(-50%, -50%)';
-    btn.className = `absolute w-11 h-11 rounded-lg border-2 flex flex-col items-center justify-center transition ${
+    const isBlind = lvl.hintMode === 'blind';
+    btn.className = `absolute ${isBlind && !isPlaced ? 'w-9 h-9 rounded-full' : 'w-11 h-11 rounded-lg'} border-2 flex flex-col items-center justify-center transition ${
       isPlaced
         ? 'bg-emerald-900/90 border-emerald-400'
         : 'bg-slate-900/85 border-amber-400 hover:bg-sky-900/90 animate-pulse'
     }`;
 
     if (isPlaced) {
-      const url = getDoctorBodyPartDataURL(slot.partId);
-      btn.innerHTML = `<img src="${url}" alt="${slot.partId}" class="w-8 h-8" style="image-rendering:pixelated;" />`;
+      const url = getDoctorBodyPartDataURL(slot.part);
+      btn.innerHTML = `<img src="${url}" alt="${slot.part}" class="w-8 h-8" style="image-rendering:pixelated;" />`;
     } else {
-      btn.innerHTML = `<span class="text-[6px] font-bold text-amber-200 leading-tight px-0.5 text-center">${slot.label}</span>`;
-      btn.onclick = () => attemptPlaceDoctorPart(slot.partId, null);
+      btn.innerHTML = isBlind
+        ? `<span class="text-[9px] font-bold text-amber-300">?</span>`
+        : `<span class="text-[6px] font-bold text-amber-200 leading-tight px-0.5 text-center">${slot.label}</span>`;
+      btn.onclick = () => attemptPlaceDoctorPart(slot.part, null);
     }
     slotsLayer.appendChild(btn);
   });
 
   tray.innerHTML = '';
-  const remaining = lvl.slots.filter(s => !_doctorState.placed.has(s.partId));
+  const remaining = slots.filter(s => !_doctorState.placed.has(s.part));
   remaining.forEach(slot => {
-    const def = DOCTOR_BODY_PARTS[slot.partId];
-    const url = getDoctorBodyPartDataURL(slot.partId);
-    const isSel = _doctorState.selectedPartId === slot.partId;
+    const url = getDoctorBodyPartDataURL(slot.part);
+    const zh = DOCTOR_ZH_MAP[slot.part] || '';
+    const isSel = _doctorState.selectedPart === slot.part;
     const card = document.createElement('button');
     card.type = 'button';
+    card.title = zh ? `${slot.part} (${zh})` : slot.part;
     card.className = `pixel-btn p-1.5 flex items-center gap-1.5 text-left select-none touch-none cursor-grab active:cursor-grabbing ${
       isSel ? 'bg-sky-600 border-amber-300 ring-2 ring-amber-300 text-white' : 'bg-slate-800 hover:bg-slate-700 text-slate-100'
     }`;
     card.innerHTML = `
-      <img src="${url}" alt="${def.name}" class="w-7 h-7 shrink-0 bg-slate-900 rounded p-0.5 border border-slate-600 pointer-events-none" style="image-rendering:pixelated;" />
-      <span class="text-[8px] font-bold truncate pointer-events-none">${def.name}</span>
+      <img src="${url}" alt="${slot.part}" class="w-7 h-7 shrink-0 bg-slate-900 rounded p-0.5 border border-slate-600 pointer-events-none" style="image-rendering:pixelated;" />
+      <div class="min-w-0 pointer-events-none">
+        <div class="text-[7px] font-bold truncate">${slot.part}</div>
+        ${zh ? `<div class="text-[6px] text-amber-300 truncate">${zh}</div>` : ''}
+      </div>
     `;
-    card.addEventListener('pointerdown', (e) => startDoctorPointerDrag(e, slot.partId, def, url));
+    card.addEventListener('pointerdown', (e) => startDoctorPointerDrag(e, slot.part, url));
     tray.appendChild(card);
   });
 }
@@ -1055,7 +1319,7 @@ function finishDoctorLevel(won) {
     if (typeof sfx !== 'undefined') sfx.grandVictoryFanfare();
     titleEl.textContent = `${lvl.title.toUpperCase()} COMPLETE!`;
     titleEl.className = 'text-base sm:text-lg font-bold text-emerald-400';
-    statsEl.textContent = `Assembled all ${lvl.slots.length} parts with ${_doctorState.timeLeft}s left (${_doctorState.mistakes} mistakes)!`;
+    statsEl.textContent = `Exam cleared with ${_doctorState.timeLeft}s left (${_doctorState.mistakes} mistakes)!`;
     if (_doctorState.levelIdx + 1 < DOCTOR_LEVELS.length) {
       nextBtn?.classList.remove('hidden');
     } else {
@@ -1065,7 +1329,7 @@ function finishDoctorLevel(won) {
     if (typeof sfx !== 'undefined') sfx.wrongBuzzer();
     titleEl.textContent = 'TIME UP!';
     titleEl.className = 'text-base sm:text-lg font-bold text-rose-400';
-    statsEl.textContent = `You placed ${_doctorState.placed.size} / ${lvl.slots.length} parts. Try again!`;
+    statsEl.textContent = `Out of time on ${lvl.title}. Try again!`;
     nextBtn?.classList.add('hidden');
   }
 }
@@ -1084,9 +1348,9 @@ window.addEventListener('load', () => {
             if (typeof sfx !== 'undefined') sfx.npcChime();
             if (typeof setOverworldDialogue === 'function') {
               setOverworldDialogue(
-                'TAJ MAHAL ANATOMY CLINIC: Step onto the golden medical mat to play the Organ System Puzzles!',
+                'TAJ MAHAL ANATOMY CLINIC: Step onto the golden medical mat to play the 5-Tier Anatomy Academy!',
                 'TAJ MAHAL MONUMENT',
-                'INDIA MONUMENT - ANATOMY PUZZLE'
+                'INDIA MONUMENT - ANATOMY CLINIC'
               );
             }
             return;

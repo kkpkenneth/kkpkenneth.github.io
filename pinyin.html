@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>PinyinDuo — Learn Chinese Pinyin & 1–10 Stroke Characters</title>
+  <title>PinyinDuo — Learn Chinese Pinyin, Syllables, Spelling, Loanwords & 1–10 Stroke Characters</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><circle cx='32' cy='32' r='30' fill='%230284c7'/><circle cx='36' cy='29' r='19' fill='%234ade80'/><circle cx='39' cy='27' r='8' fill='%2314532d'/></svg>">
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
   <!-- Google Fonts: Inter & Noto Sans SC for crisp Chinese characters -->
@@ -94,6 +95,12 @@
       box-shadow: 0 3px 0 #1CB0F6;
       color: #1899D6;
     }
+    .btn-correct-choice {
+      background-color: #F1FCE8 !important;
+      border: 2px solid #58CC02 !important;
+      box-shadow: 0 3px 0 #58CC02 !important;
+      color: #46A302 !important;
+    }
     .btn-matched {
       background-color: #F1FCE8;
       border: 2px solid #58CC02;
@@ -105,6 +112,7 @@
       animation: shake 0.35s ease-in-out;
       background-color: #FFDFE0 !important;
       border-color: #FF4B4B !important;
+      box-shadow: 0 3px 0 #EA2B2B !important;
       color: #EA2B2B !important;
     }
     @keyframes shake {
@@ -165,7 +173,7 @@
       <!-- Brand -->
       <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('learn')">
         <div class="w-10 h-10 rounded-2xl bg-leaf flex items-center justify-center shadow-[0_3px_0_#46A302]">
-          <!-- Friendly Minimalist Panda Mascot SVG -->
+          <!-- Friendly Minimalist Panda / Owl-inspired Mascot SVG -->
           <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
             <circle cx="7" cy="6" r="3"/>
             <circle cx="17" cy="6" r="3"/>
@@ -180,8 +188,8 @@
 
       <!-- HUD Stats -->
       <div class="flex items-center gap-2 sm:gap-3">
-        <!-- Save Status Indicator -->
-        <div id="save-status" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-500 text-xs font-bold transition-colors" title="Progress Sync">
+        <!-- Cloud Save Status Indicator -->
+        <div id="save-status" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-500 text-xs font-bold transition-colors" title="Cloud Progress Sync">
           <span id="save-status-icon" class="inline-flex items-center">
             <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
           </span>
@@ -233,12 +241,8 @@
         <span>Pinyin Chart</span>
       </button>
       <button id="tab-strokes" onclick="switchTab('strokes')" class="nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
-        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
-        <span>1–10 Stroke Guide</span>
-      </button>
-      <button id="tab-writing" onclick="switchTab('writing')" class="nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
-        <span>Writing</span>
+        <span>1–10 Stroke Guide</span>
       </button>
     </nav>
   </header>
@@ -269,13 +273,31 @@
         <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3 mt-2">Vowels / Simple Finals (a · e · i · o · u · ü)</h3>
         <div id="pinyin-finals-grid" class="grid grid-cols-3 sm:grid-cols-6 gap-2.5 mb-6"></div>
 
-        <!-- Consonants (Standard Articulation Rows) -->
-        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">Consonants / Initials</h3>
-        <div id="pinyin-consonants-rows" class="space-y-2.5 mb-6"></div>
+        <!-- Core Initials -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">Consonants — Labials, Alveolars & Velars</h3>
+        <div id="pinyin-initials1-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5 mb-6"></div>
+
+        <!-- Tricky Initials -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">Consonants — Palatals, Retroflexes, Sibilants & Semivowels</h3>
+        <div id="pinyin-initials2-grid" class="grid grid-cols-4 sm:grid-cols-6 gap-2.5 mb-6"></div>
 
         <!-- 4 Tones Interactive Strip (Placed Separately After Vowels & Consonants) -->
         <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">The 4 Tones (mā · má · mǎ · mà)</h3>
-        <div id="pinyin-tones-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3"></div>
+        <div id="pinyin-tones-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-6"></div>
+
+        <!-- English-Sounding Borrowed Words (Loanwords) -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">English-Sounding Words / Loanwords (音译词)</h3>
+        <div id="pinyin-loanwords-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mb-6"></div>
+
+        <!-- Initial + Simple Vowel Syllables Reference Grid (b -> w) -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-1">Initial + Simple Vowel Syllables (b → w)</h3>
+        <p class="text-xs text-slate-400 mb-3">Tap any character card to hear TTS, or tap a letter pill on the left to start its typing drill. Non-existent Mandarin syllables (like "be") are noted and skipped.</p>
+        <div id="pinyin-combos-chart" class="space-y-2.5 mb-6"></div>
+
+        <!-- Ordering Food & 1–30 Kuài Reference -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">Ordering Food & Prices (1–30 块 / kuài)</h3>
+        <div id="pinyin-ordering-phrases" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4"></div>
+        <div id="pinyin-kuai-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
       </div>
     </section>
 
@@ -297,99 +319,19 @@
       </div>
     </section>
 
-    <!-- VIEW 4: DEDICATED WRITING PRACTICE TAB -->
-    <section id="view-writing" class="hidden space-y-5">
-      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm space-y-5">
-        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div>
-            <h2 class="text-xl font-extrabold text-slate-800">Writing Practice (Mizige Tracing)</h2>
-            <p class="text-sm text-slate-500">Select a stroke count and trace any character on the practice grid.</p>
-          </div>
-          <div id="writing-practiced-badge" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-leaf-soft text-leaf-dark text-xs font-extrabold self-start">
-            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
-            <span id="writing-practiced-count">0 / 46 Practiced</span>
-          </div>
-        </div>
-
-        <!-- Stroke Filter Pills -->
-        <div id="writing-filter-pills" class="flex flex-wrap gap-2"></div>
-
-        <!-- Character Picker Strip -->
-        <div id="writing-char-picker" class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2"></div>
-
-        <!-- Interactive Tracing Workspace -->
-        <div class="bg-cream rounded-3xl border-2 border-slate-200/80 p-4 sm:p-6 grid grid-cols-1 md:grid-cols-2 gap-6 items-center">
-          <!-- Left: Mizige Canvas -->
-          <div class="flex flex-col items-center gap-3">
-            <div id="writing-canvas-container" class="w-64 h-64 sm:w-72 sm:h-72 bg-white rounded-3xl border-2 border-slate-200 shadow-inner relative overflow-hidden">
-              <canvas id="writing-canvas" class="tracing-pad w-full h-full block"></canvas>
-            </div>
-            <div class="flex flex-wrap items-center justify-center gap-2">
-              <button id="btn-writing-guide" onclick="toggleWritingGuide()" class="btn-tactile btn-neutral px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-600">
-                Hide Guide
-              </button>
-              <button onclick="undoWritingStroke()" class="btn-tactile btn-neutral px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-600">
-                Undo
-              </button>
-              <button onclick="clearWritingCanvas()" class="btn-tactile btn-neutral px-3.5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-600">
-                Clear
-              </button>
-            </div>
-          </div>
-
-          <!-- Right: Character Details & Navigation -->
-          <div class="flex flex-col justify-between space-y-5">
-            <div class="space-y-3">
-              <div class="flex items-center justify-between gap-2">
-                <span id="writing-stroke-pill" class="text-xs font-extrabold uppercase tracking-wider px-3 py-1 rounded-full bg-skyduo-light text-skyduo-dark">1 Stroke</span>
-                <div class="flex items-center gap-2">
-                  <button onclick="speakCurrentWritingChar(false)" class="btn-tactile btn-blue px-3.5 py-2 rounded-xl text-white text-xs font-extrabold inline-flex items-center gap-1.5" title="Listen">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                    <span>Listen</span>
-                  </button>
-                  <button onclick="speakCurrentWritingChar(true)" class="btn-tactile btn-neutral px-3 py-2 rounded-xl text-skyduo-dark text-xs font-extrabold inline-flex items-center gap-1" title="Listen Slowly">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span>Slow</span>
-                  </button>
-                </div>
-              </div>
-
-              <div class="flex items-baseline gap-3">
-                <div id="writing-active-char" class="text-5xl font-chinese font-bold text-slate-800">一</div>
-                <div>
-                  <div id="writing-active-pinyin" class="text-xl font-extrabold text-skyduo-dark">yī</div>
-                  <div id="writing-active-meaning" class="text-sm font-bold text-slate-500">one</div>
-                </div>
-              </div>
-
-              <p id="writing-active-tip" class="text-sm font-medium text-slate-600 bg-white rounded-2xl p-3.5 border border-slate-200/80 leading-relaxed"></p>
-            </div>
-
-            <div class="space-y-2.5">
-              <button id="btn-mark-practiced" onclick="markWritingPracticed()" class="btn-tactile btn-green w-full py-3 rounded-2xl text-white font-extrabold text-sm uppercase tracking-wider">
-                Mark as Practiced (+5 XP)
-              </button>
-              <div class="grid grid-cols-2 gap-2.5">
-                <button onclick="stepWritingChar(-1)" class="btn-tactile btn-neutral py-2.5 rounded-2xl text-slate-600 font-extrabold text-xs uppercase tracking-wider">
-                  Previous
-                </button>
-                <button onclick="stepWritingChar(1)" class="btn-tactile btn-neutral py-2.5 rounded-2xl text-slate-600 font-extrabold text-xs uppercase tracking-wider">
-                  Next Character
-                </button>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
+    <!-- More Coming Soon -->
+    <div class="mt-10 text-center py-6 px-4 rounded-3xl bg-white border border-slate-200/80 shadow-xs">
+      <p class="text-sm font-extrabold text-slate-600">More coming soon</p>
+      <p class="text-xs font-medium text-slate-400 mt-1">New tones, phrases, and interactive drills are on the way.</p>
+    </div>
   </main>
 
   <!-- ==================== FULLSCREEN LESSON MODAL ==================== -->
   <div id="lesson-overlay" class="fixed inset-0 z-50 bg-cream hidden flex-col">
     <!-- Top Progress Bar -->
     <div class="max-w-2xl w-full mx-auto px-4 pt-5 pb-3 flex items-center gap-4">
-      <button onclick="exitLesson()" class="w-10 h-10 rounded-xl hover:bg-slate-200/70 flex items-center justify-center text-slate-400 hover:text-slate-600 transition-colors" title="Exit Lesson">
-        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+      <button onclick="exitLesson()" class="w-10 h-10 rounded-xl hover:bg-slate-200/70 flex items-center justify-center text-slate-400 hover:text-slate-600 text-xl font-bold transition-colors" title="Exit Lesson">
+        ✕
       </button>
       <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden">
         <div id="lesson-progress-bar" class="h-full bg-leaf rounded-full transition-all duration-300" style="width: 0%"></div>
@@ -449,7 +391,7 @@
 
   <script>
     /* =========================================================================
-       1. CURRICULUM DATA (UNIT 1: VOWELS, UNIT 2: CONSONANTS, UNIT 3: TONES, UNIT 4: 1-10 STROKES)
+       1. CURRICULUM DATA (UNIT 1: VOWELS & TONES, UNIT 2: CONSONANTS, UNIT 3: 1-10 STROKES)
     ========================================================================= */
 
     const TONE_DATA = [
@@ -543,15 +485,409 @@
 
     const CONSONANT_MAP = Object.fromEntries(ALL_CONSONANTS.map(c => [c.pinyin, c]));
 
-    // Standard Pinyin Chart articulation rows
-    const CONSONANT_CHART_ROWS = [
-      ['b', 'p', 'm', 'f'],
-      ['d', 't', 'n', 'l'],
-      ['g', 'k', 'h'],
-      ['j', 'q', 'x'],
-      ['zh', 'ch', 'sh', 'r'],
-      ['z', 'c', 's'],
-      ['y', 'w']
+    // --- INITIAL + SIMPLE VOWEL COMBINATIONS (ALL 23 INITIALS, a/o/e/i/u/ü) ---
+    // Only valid standard Mandarin syllables are quizzed; invalid ones (e.g. "be") are noted and skipped.
+    const COMBO_LETTERS_ORDER = ['b', 'p', 'm', 'f', 'd', 't', 'n', 'l', 'g', 'k', 'h', 'j', 'q', 'x', 'zh', 'ch', 'sh', 'r', 'z', 'c', 's', 'y', 'w'];
+
+    const INITIAL_VOWEL_COMBOS = {
+      b: {
+        skipped: ['e'],
+        note: 'Note: "be" does not exist in standard Mandarin (only "bei" does).',
+        items: [
+          { plain: 'ba', display: 'bā', answer: 'ba1', char: '八', meaning: 'eight', vowel: 'a', tone: 1 },
+          { plain: 'bo', display: 'bō', answer: 'bo1', char: '波', meaning: 'wave', vowel: 'o', tone: 1 },
+          { plain: 'bi', display: 'bǐ', answer: 'bi3', char: '笔', meaning: 'pen / brush', vowel: 'i', tone: 3 },
+          { plain: 'bu', display: 'bù', answer: 'bu4', char: '不', meaning: 'no / not', vowel: 'u', tone: 4 }
+        ]
+      },
+      p: {
+        skipped: ['e'],
+        note: 'Note: "pe" does not exist in standard Mandarin (only "pei" does).',
+        items: [
+          { plain: 'pa', display: 'pá', answer: 'pa2', char: '爬', meaning: 'to climb', vowel: 'a', tone: 2 },
+          { plain: 'po', display: 'pō', answer: 'po1', char: '坡', meaning: 'slope / hill', vowel: 'o', tone: 1 },
+          { plain: 'pi', display: 'pí', answer: 'pi2', char: '皮', meaning: 'skin / leather', vowel: 'i', tone: 2 },
+          { plain: 'pu', display: 'pǔ', answer: 'pu3', char: '普', meaning: 'general / common', vowel: 'u', tone: 3 }
+        ]
+      },
+      m: {
+        skipped: [],
+        note: 'Tip: m + e is a neutral-tone particle (as in 什么, "what").',
+        items: [
+          { plain: 'ma', display: 'mā', answer: 'ma1', char: '妈', meaning: 'mom', vowel: 'a', tone: 1 },
+          { plain: 'mo', display: 'mō', answer: 'mo1', char: '摸', meaning: 'to touch', vowel: 'o', tone: 1 },
+          { plain: 'me', display: 'me', answer: 'me', char: '么', meaning: 'particle (as in 什么 "what")', vowel: 'e', tone: 0 },
+          { plain: 'mi', display: 'mǐ', answer: 'mi3', char: '米', meaning: 'rice', vowel: 'i', tone: 3 },
+          { plain: 'mu', display: 'mù', answer: 'mu4', char: '木', meaning: 'wood / tree', vowel: 'u', tone: 4 }
+        ]
+      },
+      f: {
+        skipped: ['e', 'i'],
+        note: 'Note: "fe" and "fi" do not exist in standard Mandarin.',
+        items: [
+          { plain: 'fa', display: 'fǎ', answer: 'fa3', char: '法', meaning: 'law / method', vowel: 'a', tone: 3 },
+          { plain: 'fo', display: 'fó', answer: 'fo2', char: '佛', meaning: 'Buddha', vowel: 'o', tone: 2 },
+          { plain: 'fu', display: 'fú', answer: 'fu2', char: '福', meaning: 'good fortune / blessing', vowel: 'u', tone: 2 }
+        ]
+      },
+      d: {
+        skipped: ['o'],
+        note: 'Note: "do" does not exist in standard Mandarin.',
+        items: [
+          { plain: 'da', display: 'dà', answer: 'da4', char: '大', meaning: 'big', vowel: 'a', tone: 4 },
+          { plain: 'de', display: 'dé', answer: 'de2', char: '德', meaning: 'virtue / morality', vowel: 'e', tone: 2 },
+          { plain: 'di', display: 'dī', answer: 'di1', char: '低', meaning: 'low', vowel: 'i', tone: 1 },
+          { plain: 'du', display: 'dú', answer: 'du2', char: '读', meaning: 'to read', vowel: 'u', tone: 2 }
+        ]
+      },
+      t: {
+        skipped: ['o'],
+        note: 'Note: "to" does not exist in standard Mandarin.',
+        items: [
+          { plain: 'ta', display: 'tā', answer: 'ta1', char: '他', meaning: 'he / him', vowel: 'a', tone: 1 },
+          { plain: 'te', display: 'tè', answer: 'te4', char: '特', meaning: 'special', vowel: 'e', tone: 4 },
+          { plain: 'ti', display: 'tī', answer: 'ti1', char: '踢', meaning: 'to kick', vowel: 'i', tone: 1 },
+          { plain: 'tu', display: 'tù', answer: 'tu4', char: '兔', meaning: 'rabbit', vowel: 'u', tone: 4 }
+        ]
+      },
+      n: {
+        skipped: ['o'],
+        note: 'Note: "no" does not exist in standard Mandarin. For ü, you can also type "v".',
+        items: [
+          { plain: 'na', display: 'ná', answer: 'na2', char: '拿', meaning: 'to hold / take', vowel: 'a', tone: 2 },
+          { plain: 'ne', display: 'ne', answer: 'ne', char: '呢', meaning: 'question particle', vowel: 'e', tone: 0 },
+          { plain: 'ni', display: 'nǐ', answer: 'ni3', char: '你', meaning: 'you', vowel: 'i', tone: 3 },
+          { plain: 'nu', display: 'nù', answer: 'nu4', char: '怒', meaning: 'angry / anger', vowel: 'u', tone: 4 },
+          { plain: 'nü', display: 'nǚ', answer: 'nü3', alt: ['nv', 'nv3'], char: '女', meaning: 'woman / female', vowel: 'ü', tone: 3 }
+        ]
+      },
+      l: {
+        skipped: ['o'],
+        note: 'Note: "lo" is skipped (rare interjection). For ü, you can also type "v".',
+        items: [
+          { plain: 'la', display: 'là', answer: 'la4', char: '辣', meaning: 'spicy', vowel: 'a', tone: 4 },
+          { plain: 'le', display: 'lè', answer: 'le4', char: '勒', meaning: 'to rein in / tighten', vowel: 'e', tone: 4 },
+          { plain: 'li', display: 'lí', answer: 'li2', char: '梨', meaning: 'pear', vowel: 'i', tone: 2 },
+          { plain: 'lu', display: 'lù', answer: 'lu4', char: '路', meaning: 'road', vowel: 'u', tone: 4 },
+          { plain: 'lü', display: 'lǜ', answer: 'lü4', alt: ['lv', 'lv4'], char: '绿', meaning: 'green', vowel: 'ü', tone: 4 }
+        ]
+      },
+      g: {
+        skipped: ['o', 'i'],
+        note: 'Note: "go" and "gi" do not exist in standard Mandarin.',
+        items: [
+          { plain: 'ga', display: 'gā', answer: 'ga1', char: '嘎', meaning: 'quack (duck sound)', vowel: 'a', tone: 1 },
+          { plain: 'ge', display: 'gē', answer: 'ge1', char: '哥', meaning: 'older brother', vowel: 'e', tone: 1 },
+          { plain: 'gu', display: 'gǔ', answer: 'gu3', char: '鼓', meaning: 'drum', vowel: 'u', tone: 3 }
+        ]
+      },
+      k: {
+        skipped: ['o', 'i'],
+        note: 'Note: "ko" and "ki" do not exist in standard Mandarin.',
+        items: [
+          { plain: 'ka', display: 'kǎ', answer: 'ka3', char: '卡', meaning: 'card', vowel: 'a', tone: 3 },
+          { plain: 'ke', display: 'kè', answer: 'ke4', char: '课', meaning: 'class / lesson', vowel: 'e', tone: 4 },
+          { plain: 'ku', display: 'kū', answer: 'ku1', char: '哭', meaning: 'to cry', vowel: 'u', tone: 1 }
+        ]
+      },
+      h: {
+        skipped: ['o', 'i'],
+        note: 'Note: "ho" and "hi" do not exist in standard Mandarin.',
+        items: [
+          { plain: 'ha', display: 'hā', answer: 'ha1', char: '哈', meaning: 'ha / laugh', vowel: 'a', tone: 1 },
+          { plain: 'he', display: 'hé', answer: 'he2', char: '河', meaning: 'river', vowel: 'e', tone: 2 },
+          { plain: 'hu', display: 'hǔ', answer: 'hu3', char: '虎', meaning: 'tiger', vowel: 'u', tone: 3 }
+        ]
+      },
+      j: {
+        skipped: ['a', 'o', 'e'],
+        note: 'Spelling rule: j only pairs with i and ü (and ü drops its two dots).',
+        items: [
+          { plain: 'ji', display: 'jī', answer: 'ji1', char: '鸡', meaning: 'chicken', vowel: 'i', tone: 1 },
+          { plain: 'ju', display: 'jù', answer: 'ju4', char: '句', meaning: 'sentence', vowel: 'ü (spelled u)', tone: 4 }
+        ]
+      },
+      q: {
+        skipped: ['a', 'o', 'e'],
+        note: 'Spelling rule: q only pairs with i and ü (and ü drops its two dots).',
+        items: [
+          { plain: 'qi', display: 'qī', answer: 'qi1', char: '七', meaning: 'seven', vowel: 'i', tone: 1 },
+          { plain: 'qu', display: 'qù', answer: 'qu4', char: '去', meaning: 'to go', vowel: 'ü (spelled u)', tone: 4 }
+        ]
+      },
+      x: {
+        skipped: ['a', 'o', 'e'],
+        note: 'Spelling rule: x only pairs with i and ü (and ü drops its two dots).',
+        items: [
+          { plain: 'xi', display: 'xī', answer: 'xi1', char: '西', meaning: 'west', vowel: 'i', tone: 1 },
+          { plain: 'xu', display: 'xū', answer: 'xu1', char: '需', meaning: 'to need', vowel: 'ü (spelled u)', tone: 1 }
+        ]
+      },
+      zh: {
+        skipped: ['o'],
+        note: 'Note: "zho" does not exist. With zh, "i" is a buzzed retroflex vowel (not "ee").',
+        items: [
+          { plain: 'zha', display: 'zhǎ', answer: 'zha3', char: '眨', meaning: 'to blink', vowel: 'a', tone: 3 },
+          { plain: 'zhe', display: 'zhè', answer: 'zhe4', char: '这', meaning: 'this', vowel: 'e', tone: 4 },
+          { plain: 'zhi', display: 'zhī', answer: 'zhi1', char: '知', meaning: 'to know', vowel: 'i', tone: 1 },
+          { plain: 'zhu', display: 'zhū', answer: 'zhu1', char: '猪', meaning: 'pig', vowel: 'u', tone: 1 }
+        ]
+      },
+      ch: {
+        skipped: ['o'],
+        note: 'Note: "cho" does not exist. With ch, "i" is a buzzed retroflex vowel (not "ee").',
+        items: [
+          { plain: 'cha', display: 'chá', answer: 'cha2', char: '茶', meaning: 'tea', vowel: 'a', tone: 2 },
+          { plain: 'che', display: 'chē', answer: 'che1', char: '车', meaning: 'car / vehicle', vowel: 'e', tone: 1 },
+          { plain: 'chi', display: 'chī', answer: 'chi1', char: '吃', meaning: 'to eat', vowel: 'i', tone: 1 },
+          { plain: 'chu', display: 'chū', answer: 'chu1', char: '出', meaning: 'to go out / exit', vowel: 'u', tone: 1 }
+        ]
+      },
+      sh: {
+        skipped: ['o'],
+        note: 'Note: "sho" does not exist. With sh, "i" is a buzzed retroflex vowel (not "ee").',
+        items: [
+          { plain: 'sha', display: 'shā', answer: 'sha1', char: '沙', meaning: 'sand', vowel: 'a', tone: 1 },
+          { plain: 'she', display: 'shé', answer: 'she2', char: '蛇', meaning: 'snake', vowel: 'e', tone: 2 },
+          { plain: 'shi', display: 'shī', answer: 'shi1', char: '诗', meaning: 'poem', vowel: 'i', tone: 1 },
+          { plain: 'shu', display: 'shū', answer: 'shu1', char: '书', meaning: 'book', vowel: 'u', tone: 1 }
+        ]
+      },
+      r: {
+        skipped: ['a', 'o'],
+        note: 'Note: "ra" and "ro" do not exist in standard Mandarin.',
+        items: [
+          { plain: 're', display: 'rè', answer: 're4', char: '热', meaning: 'hot', vowel: 'e', tone: 4 },
+          { plain: 'ri', display: 'rì', answer: 'ri4', char: '日', meaning: 'sun / day', vowel: 'i', tone: 4 },
+          { plain: 'ru', display: 'rù', answer: 'ru4', char: '入', meaning: 'to enter', vowel: 'u', tone: 4 }
+        ]
+      },
+      z: {
+        skipped: ['o'],
+        note: 'Note: "zo" does not exist. With z, "i" is a buzzed sibilant vowel (not "ee").',
+        items: [
+          { plain: 'za', display: 'zá', answer: 'za2', char: '杂', meaning: 'mixed / miscellaneous', vowel: 'a', tone: 2 },
+          { plain: 'ze', display: 'zé', answer: 'ze2', char: '则', meaning: 'rule / standard', vowel: 'e', tone: 2 },
+          { plain: 'zi', display: 'zì', answer: 'zi4', char: '字', meaning: 'character / word', vowel: 'i', tone: 4 },
+          { plain: 'zu', display: 'zú', answer: 'zu2', char: '足', meaning: 'foot', vowel: 'u', tone: 2 }
+        ]
+      },
+      c: {
+        skipped: ['o'],
+        note: 'Note: "co" does not exist. With c, "i" is a buzzed sibilant vowel (not "ee").',
+        items: [
+          { plain: 'ca', display: 'cā', answer: 'ca1', char: '擦', meaning: 'to wipe / erase', vowel: 'a', tone: 1 },
+          { plain: 'ce', display: 'cè', answer: 'ce4', char: '测', meaning: 'to test / measure', vowel: 'e', tone: 4 },
+          { plain: 'ci', display: 'cí', answer: 'ci2', char: '词', meaning: 'word / term', vowel: 'i', tone: 2 },
+          { plain: 'cu', display: 'cù', answer: 'cu4', char: '醋', meaning: 'vinegar', vowel: 'u', tone: 4 }
+        ]
+      },
+      s: {
+        skipped: ['o'],
+        note: 'Note: "so" does not exist. With s, "i" is a buzzed sibilant vowel (not "ee").',
+        items: [
+          { plain: 'sa', display: 'sǎ', answer: 'sa3', char: '洒', meaning: 'to sprinkle', vowel: 'a', tone: 3 },
+          { plain: 'se', display: 'sè', answer: 'se4', char: '色', meaning: 'color', vowel: 'e', tone: 4 },
+          { plain: 'si', display: 'sì', answer: 'si4', char: '四', meaning: 'four', vowel: 'i', tone: 4 },
+          { plain: 'su', display: 'sù', answer: 'su4', char: '速', meaning: 'speed / fast', vowel: 'u', tone: 4 }
+        ]
+      },
+      y: {
+        skipped: [],
+        note: 'Spelling rule: after y, ü drops its two dots (written as u). "yo" is an interjection.',
+        items: [
+          { plain: 'ya', display: 'yā', answer: 'ya1', char: '鸭', meaning: 'duck', vowel: 'a', tone: 1 },
+          { plain: 'yo', display: 'yō', answer: 'yo1', char: '哟', meaning: 'oh! / hey! (interjection)', vowel: 'o', tone: 1 },
+          { plain: 'ye', display: 'yè', answer: 'ye4', char: '夜', meaning: 'night', vowel: 'e', tone: 4 },
+          { plain: 'yi', display: 'yī', answer: 'yi1', char: '一', meaning: 'one', vowel: 'i', tone: 1 },
+          { plain: 'yu', display: 'yú', answer: 'yu2', char: '鱼', meaning: 'fish', vowel: 'ü (spelled u)', tone: 2 }
+        ]
+      },
+      w: {
+        skipped: ['e', 'i'],
+        note: 'Note: "we" and "wi" do not exist as standalone syllables in standard Mandarin.',
+        items: [
+          { plain: 'wa', display: 'wā', answer: 'wa1', char: '蛙', meaning: 'frog', vowel: 'a', tone: 1 },
+          { plain: 'wo', display: 'wǒ', answer: 'wo3', char: '我', meaning: 'I / me', vowel: 'o', tone: 3 },
+          { plain: 'wu', display: 'wǔ', answer: 'wu3', char: '五', meaning: 'five', vowel: 'u', tone: 3 }
+        ]
+      }
+    };
+
+    // --- UNIT: ORDERING FOOD & PRICES (1–30 KUÀI) ---
+    const ORDERING_PHRASES = [
+      {
+        hanzi: '你好',
+        pinyin: 'nǐ hǎo',
+        spoken: 'Ni hao.',
+        english: 'Hello',
+        note: 'Polite greeting when walking up to a stall or restaurant.'
+      },
+      {
+        hanzi: '我要一个这个',
+        pinyin: 'wǒ yào yí gè zhè ge',
+        spoken: 'Wo yao yi ge zhe ge.',
+        english: 'I want one of this.',
+        note: 'Point at the menu or dish and say this—super reliable for street food.'
+      },
+      {
+        hanzi: '几块钱？',
+        pinyin: 'jǐ kuài qián?',
+        spoken: 'Ji kwai qian?',
+        english: 'How much money (in kuài)?',
+        note: 'Kuài (块) is everyday spoken yuan (元).'
+      },
+      {
+        hanzi: '谢谢',
+        pinyin: 'xièxie',
+        spoken: 'Xie xie.',
+        english: 'Thank you.',
+        note: 'Classic sign-off after ordering or paying.'
+      }
+    ];
+
+    const ZH_DIGITS = {
+      1: '一', 2: '二', 3: '三', 4: '四', 5: '五',
+      6: '六', 7: '七', 8: '八', 9: '九', 10: '十'
+    };
+    const PY_DIGITS = {
+      1: 'yī', 2: 'èr', 3: 'sān', 4: 'sì', 5: 'wǔ',
+      6: 'liù', 7: 'qī', 8: 'bā', 9: 'jiǔ', 10: 'shí'
+    };
+
+    function numberToChinese(n) {
+      if (n <= 10) return ZH_DIGITS[n];
+      if (n < 20) return '十' + ZH_DIGITS[n - 10];
+      if (n === 20) return '二十';
+      if (n < 30) return '二十' + ZH_DIGITS[n - 20];
+      return '三十';
+    }
+
+    function numberToPinyin(n) {
+      if (n <= 10) return PY_DIGITS[n];
+      if (n < 20) return 'shí ' + PY_DIGITS[n - 10];
+      if (n === 20) return 'èr shí';
+      if (n < 30) return 'èr shí ' + PY_DIGITS[n - 20];
+      return 'sān shí';
+    }
+
+    const KUAI_PRICES = Array.from({ length: 30 }, (_, idx) => {
+      const amount = idx + 1;
+      const numHanzi = numberToChinese(amount);
+      const numPinyin = numberToPinyin(amount);
+      return {
+        amount,
+        hanzi: `${numHanzi}块`,
+        speak: `${numHanzi}块钱`,
+        pinyin: `${numPinyin} kuài`,
+        english: `${amount} kuài`
+      };
+    });
+
+    // --- UNIT 4: SPELL CHARACTERS BY SOUND (PINYIN) ---
+    const SPELL_TUTORIALS = {
+      basic: [
+        {
+          badge: 'FORMULA · INITIAL + FINAL + TONE',
+          bigDisplay: 'mā',
+          subDisplay: 'm + a + Tone 1 → typed "ma1" (妈 = mom)',
+          explanation: 'Every Mandarin syllable combines an Initial (consonant), a Final (vowel/ending), and a Tone (1–4). Listen to "mā" and notice how "m + a + 1" builds the sound!',
+          speakText: '妈',
+          toneCurve: 1
+        },
+        {
+          badge: 'SPELLING EXAMPLE · TONE 4',
+          bigDisplay: 'bà',
+          subDisplay: 'b + a + Tone 4 → typed "ba4" (爸 = dad)',
+          explanation: 'Same letters, different tone! Change Tone 1 to Tone 4 and "b + a + 4" becomes "bà" (dad). Always include the tone number 1–4 when spelling.',
+          speakText: '爸',
+          toneCurve: 4
+        },
+        {
+          badge: 'SPELLING EXAMPLE · COMPOUND FINAL',
+          bigDisplay: 'shuǐ',
+          subDisplay: 'sh + ui + Tone 3 → typed "shui3" (水 = water)',
+          explanation: 'Initials like "sh" pair with compound finals like "ui". Put the tone number at the very end: "shui3".',
+          speakText: '水',
+          toneCurve: 3
+        }
+      ],
+      tricky: [
+        {
+          badge: 'TRICKY LETTER · "Q" & DROPPED DOTS',
+          bigDisplay: 'qù',
+          subDisplay: 'q + ü + Tone 4 → typed "qu4" (去 = to go)',
+          explanation: 'Pinyin "q" sounds like "ch" in "cheese". After j, q, x, or y, the vowel "ü" drops its two dots and is spelled simply as "u"—so "qù" is typed "qu4".',
+          speakText: '去',
+          toneCurve: 4
+        },
+        {
+          badge: 'TRICKY LETTER · "X"',
+          bigDisplay: 'xiǎo',
+          subDisplay: 'x + iao + Tone 3 → typed "xiao3" (小 = small)',
+          explanation: 'Pinyin "x" sounds like a light, flat-tongue "sh" as in "sheep". Combine it with "iao" and Tone 3 to spell "xiǎo" (xiao3).',
+          speakText: '小',
+          toneCurve: 3
+        },
+        {
+          badge: 'TRICKY LETTERS · "C" & "Z"',
+          bigDisplay: 'cài',
+          subDisplay: 'c + ai + Tone 4 → typed "cai4" (菜 = dish / vegetable)',
+          explanation: 'Pinyin "c" sounds like "ts" in "cats" (with a puff of air), while "z" sounds like "ds" in "beds". "c + ai + 4" spells "cài" (cai4).',
+          speakText: '菜',
+          toneCurve: 4
+        }
+      ]
+    };
+
+    const SPELL_CHARS = {
+      basic: [
+        { char: '你', answer: 'ni3', display: 'nǐ', initial: 'n', final: 'i', tone: 3, meaning: 'you' },
+        { char: '好', answer: 'hao3', display: 'hǎo', initial: 'h', final: 'ao', tone: 3, meaning: 'good' },
+        { char: '水', answer: 'shui3', display: 'shuǐ', initial: 'sh', final: 'ui', tone: 3, meaning: 'water' },
+        { char: '猫', answer: 'mao1', display: 'māo', initial: 'm', final: 'ao', tone: 1, meaning: 'cat' },
+        { char: '狗', answer: 'gou3', display: 'gǒu', initial: 'g', final: 'ou', tone: 3, meaning: 'dog' },
+        { char: '大', answer: 'da4', display: 'dà', initial: 'd', final: 'a', tone: 4, meaning: 'big' },
+        { char: '火', answer: 'huo3', display: 'huǒ', initial: 'h', final: 'uo', tone: 3, meaning: 'fire' },
+        { char: '风', answer: 'feng1', display: 'fēng', initial: 'f', final: 'eng', tone: 1, meaning: 'wind' }
+      ],
+      tricky: [
+        { char: '茶', answer: 'cha2', display: 'chá', initial: 'ch', final: 'a', tone: 2, meaning: 'tea' },
+        { char: '鱼', answer: 'yu2', display: 'yú', initial: 'y', final: 'u (ü)', tone: 2, meaning: 'fish' },
+        { char: '山', answer: 'shan1', display: 'shān', initial: 'sh', final: 'an', tone: 1, meaning: 'mountain' },
+        { char: '小', answer: 'xiao3', display: 'xiǎo', initial: 'x', final: 'iao', tone: 3, meaning: 'small' },
+        { char: '去', answer: 'qu4', display: 'qù', initial: 'q', final: 'u (ü)', tone: 4, meaning: 'to go' },
+        { char: '看', answer: 'kan4', display: 'kàn', initial: 'k', final: 'an', tone: 4, meaning: 'to look / watch' },
+        { char: '菜', answer: 'cai4', display: 'cài', initial: 'c', final: 'ai', tone: 4, meaning: 'dish / vegetable' },
+        { char: '坐', answer: 'zuo4', display: 'zuò', initial: 'z', final: 'uo', tone: 4, meaning: 'to sit' },
+        { char: '竹', answer: 'zhu2', display: 'zhú', initial: 'zh', final: 'u', tone: 2, meaning: 'bamboo' },
+        { char: '七', answer: 'qi1', display: 'qī', initial: 'q', final: 'i', tone: 1, meaning: 'seven' }
+      ]
+    };
+
+    // --- UNIT 5: ENGLISH-SOUNDING BORROWED WORDS (LOANWORDS) ---
+    const LOANWORDS = [
+      // Food & Drink
+      { hanzi: '咖啡', pinyin: 'kāfēi', english: 'Coffee', category: 'Food & Drink', group: 'food' },
+      { hanzi: '巧克力', pinyin: 'qiǎokèlì', english: 'Chocolate', category: 'Food & Drink', group: 'food' },
+      { hanzi: '披萨', pinyin: 'pīsà', english: 'Pizza', category: 'Food & Drink', group: 'food' },
+      { hanzi: '汉堡', pinyin: 'hànbǎo', english: 'Hamburger', category: 'Food & Drink', group: 'food' },
+      { hanzi: '可乐', pinyin: 'kělè', english: 'Cola', category: 'Food & Drink', group: 'food' },
+      { hanzi: '沙拉', pinyin: 'shālā', english: 'Salad', category: 'Food & Drink', group: 'food' },
+      // Everyday & Media
+      { hanzi: '沙发', pinyin: 'shāfā', english: 'Sofa', category: 'Everyday', group: 'everyday' },
+      { hanzi: '麦克风', pinyin: 'màikèfēng', english: 'Microphone', category: 'Everyday', group: 'everyday' },
+      { hanzi: '吉他', pinyin: 'jítā', english: 'Guitar', category: 'Everyday', group: 'everyday' },
+      { hanzi: '雷达', pinyin: 'léidá', english: 'Radar', category: 'Everyday', group: 'everyday' },
+      { hanzi: '卡通', pinyin: 'kǎtōng', english: 'Cartoon', category: 'Culture & Media', group: 'everyday' },
+      { hanzi: '芭蕾', pinyin: 'bālěi', english: 'Ballet', category: 'Culture & Media', group: 'everyday' },
+      // Concepts, Sports & Tech
+      { hanzi: '幽默', pinyin: 'yōumò', english: 'Humor', category: 'Concepts', group: 'concepts' },
+      { hanzi: '逻辑', pinyin: 'luójí', english: 'Logic', category: 'Concepts', group: 'concepts' },
+      { hanzi: '马拉松', pinyin: 'mǎlāsōng', english: 'Marathon', category: 'Sports', group: 'concepts' },
+      { hanzi: '维他命', pinyin: 'wéitāmìng', english: 'Vitamin', category: 'Health', group: 'concepts' },
+      { hanzi: '博客', pinyin: 'bókè', english: 'Blog', category: 'Tech', group: 'concepts' },
+      { hanzi: '引擎', pinyin: 'yǐnqíng', english: 'Engine', category: 'Tech', group: 'concepts' }
     ];
 
     // Verified Simplified Chinese 1-to-10 Stroke Characters with memory tips
@@ -667,55 +1003,104 @@
         ]
       },
       {
+        id: 'unit-combos',
+        title: 'Unit 4: Type Syllables (b → w)',
+        subtitle: 'Type ba, bo, bi, bu… with Chinese characters, meanings & TTS — for every letter',
+        colorBg: 'bg-indigo-500',
+        colorBorder: 'border-indigo-700',
+        ringHex: '#6366F1',
+        nodeBgClass: 'bg-indigo-500 shadow-[0_5px_0_#4338CA] text-white',
+        hasLetterPicker: true,
+        lessons: [
+          { id: 'cb-labials', title: 'Labials', subtitle: 'b · p · m · f', icon: 'ba', type: 'combo-group', letters: ['b', 'p', 'm', 'f'] },
+          { id: 'cb-alveolars', title: 'Alveolars', subtitle: 'd · t · n · l', icon: 'da', type: 'combo-group', letters: ['d', 't', 'n', 'l'] },
+          { id: 'cb-velars', title: 'Velars', subtitle: 'g · k · h', icon: 'ga', type: 'combo-group', letters: ['g', 'k', 'h'] },
+          { id: 'cb-palatals', title: 'Palatals', subtitle: 'j · q · x', icon: 'ji', type: 'combo-group', letters: ['j', 'q', 'x'] },
+          { id: 'cb-retroflexes', title: 'Retroflexes', subtitle: 'zh · ch · sh · r', icon: 'zh', type: 'combo-group', letters: ['zh', 'ch', 'sh', 'r'] },
+          { id: 'cb-sibilants', title: 'Sibilants', subtitle: 'z · c · s', icon: 'za', type: 'combo-group', letters: ['z', 'c', 's'] },
+          { id: 'cb-semivowels', title: 'Semivowels', subtitle: 'y · w', icon: 'ya', type: 'combo-group', letters: ['y', 'w'] }
+        ]
+      },
+      {
+        id: 'unit-spell',
+        title: 'Unit 5: Spell Characters by Sound',
+        subtitle: 'Combine Initial + Final + Tone (1–4) to spell Mandarin characters you hear',
+        colorBg: 'bg-teal-500',
+        colorBorder: 'border-teal-600',
+        ringHex: '#14B8A6',
+        nodeBgClass: 'bg-teal-500 shadow-[0_5px_0_#0D9488] text-white',
+        lessons: [
+          { id: 'sp1', title: 'Everyday Syllables', subtitle: 'Initial + Final + Tone', icon: '拼', type: 'spell-sound', group: 'basic' },
+          { id: 'sp2', title: 'Tricky Sounds', subtitle: 'q · x · c · z · zh · ch · sh', icon: 'q', type: 'spell-sound', group: 'tricky' }
+        ]
+      },
+      {
+        id: 'unit-loanwords',
+        title: 'Unit 6: English-Sounding Words',
+        subtitle: 'Spot borrowed Mandarin words (音译词) that sound like their English counterpart',
+        colorBg: 'bg-orange-500',
+        colorBorder: 'border-orange-600',
+        ringHex: '#F97316',
+        nodeBgClass: 'bg-orange-500 shadow-[0_5px_0_#EA580C] text-white',
+        lessons: [
+          { id: 'lw1', title: 'Food & Drink', subtitle: '咖啡 · 披萨 · 汉堡', icon: '咖', type: 'loanword-quiz', categoryGroup: 'food' },
+          { id: 'lw2', title: 'Everyday & Media', subtitle: '沙发 · 吉他 · 卡通', icon: '吉', type: 'loanword-quiz', categoryGroup: 'everyday' },
+          { id: 'lw3', title: 'Concepts & Tech', subtitle: '幽默 · 逻辑 · 博客', icon: '科', type: 'loanword-quiz', categoryGroup: 'concepts' }
+        ]
+      },
+      {
+        id: 'unit-ordering',
+        title: 'Unit 7: Ordering Food & Prices',
+        subtitle: '你好 · 我要一个这个 · 几块钱？ · 谢谢 + 1–30 块 (kuài)',
+        colorBg: 'bg-emerald-600',
+        colorBorder: 'border-emerald-800',
+        ringHex: '#059669',
+        nodeBgClass: 'bg-emerald-600 shadow-[0_5px_0_#065F46] text-white',
+        lessons: [
+          { id: 'ord-phrases', title: 'Ordering Phrases', subtitle: '你好 · 我要一个这个 · 几块钱？', icon: '点', type: 'ordering-phrases' },
+          { id: 'ord-1-10', title: 'Prices 1–10 块', subtitle: '一快 → 十块', icon: '10', type: 'ordering-prices', start: 1, end: 10 },
+          { id: 'ord-11-20', title: 'Prices 11–20 块', subtitle: '十一块 → 二十块', icon: '20', type: 'ordering-prices', start: 11, end: 20 },
+          { id: 'ord-21-30', title: 'Prices 21–30 块', subtitle: '二十一块 → 三十块', icon: '30', type: 'ordering-prices', start: 21, end: 30 }
+        ]
+      },
+      {
         id: 'unit-4',
-        title: 'Unit 4: Chinese Characters (1–10 Strokes)',
-        subtitle: 'Tutorial flashcards, listening, reading & matching stroke by stroke',
+        title: 'Unit 8: Chinese Characters (1–10 Strokes)',
+        subtitle: 'Tutorial flashcards, listening, matching & Mizige tracing stroke by stroke',
         colorBg: 'bg-skyduo',
         colorBorder: 'border-skyduo-dark',
         ringHex: '#1CB0F6',
         nodeBgClass: 'bg-skyduo shadow-[0_5px_0_#1899D6] text-white',
-        lessons: [1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map(n => ({
-          id: `stroke-${n}`,
-          title: `${n} ${n === 1 ? 'Stroke' : 'Strokes'}`,
-          subtitle: STROKE_CHARACTERS[n].map(c => c.char).join(' · '),
-          icon: STROKE_CHARACTERS[n][0].char,
-          type: 'strokes',
-          strokeCount: n
-        }))
+        lessons: Array.from({ length: 10 }, (_, i) => {
+          const s = i + 1;
+          const sample = STROKE_CHARACTERS[s].slice(0, 3).map(c => c.char).join(' ');
+          return {
+            id: `s${s}`,
+            title: `${s} ${s === 1 ? 'Stroke' : 'Strokes'}`,
+            subtitle: sample,
+            icon: `${s}`,
+            type: 'stroke',
+            strokeCount: s
+          };
+        })
       }
     ];
 
     const ALL_LESSONS = UNITS.flatMap(u => u.lessons);
 
     /* =========================================================================
-       2. STATE MANAGEMENT & LOCAL + CLOUD PERSISTENCE
+       2. STATE & PERSISTENCE (Cloud Sync)
     ========================================================================= */
-
-    const LOCAL_STORAGE_KEY = 'pinyinduo_progress_v2';
-
     let appState = {
       xp: 0,
       streak: 1,
       hearts: 5,
       soundOn: true,
       unlockAll: false,
-      completedLessons: {}, // { lessonId: { stars: 1, bestAccuracy: 100 } }
-      practicedChars: {}    // { '一': true, ... }
+      completedLessons: {} // { lessonId: { stars: 1, bestAccuracy: 100 } }
     };
 
-    function loadLocalState() {
-      try {
-        const raw = localStorage.getItem(LOCAL_STORAGE_KEY);
-        if (raw) {
-          const parsed = JSON.parse(raw);
-          applyLoadedState(parsed, false);
-        }
-      } catch (e) {
-        // Ignore storage restrictions
-      }
-    }
-
-    function applyLoadedState(remoteData, updateUI = true) {
+    function applyLoadedState(remoteData) {
       if (!remoteData || typeof remoteData !== 'object') return;
       appState = {
         ...appState,
@@ -726,68 +1111,50 @@
         unlockAll: typeof remoteData.unlockAll === 'boolean' ? remoteData.unlockAll : appState.unlockAll,
         completedLessons: remoteData.completedLessons && typeof remoteData.completedLessons === 'object'
           ? remoteData.completedLessons
-          : appState.completedLessons,
-        practicedChars: remoteData.practicedChars && typeof remoteData.practicedChars === 'object'
-          ? remoteData.practicedChars
-          : appState.practicedChars
+          : appState.completedLessons
       };
-      if (updateUI) {
-        updateHUD();
-        renderLearnPath();
-        renderWritingStudio(false);
-      }
+      updateHUD();
+      renderLearnPath();
     }
-    window.applyLoadedState = applyLoadedState;
 
     function updateSaveStatus(status) {
-      const wrap = document.getElementById('save-status');
-      const icon = document.getElementById('save-status-icon');
-      const text = document.getElementById('save-status-text');
-      if (!wrap || !icon || !text) return;
+      const container = document.getElementById('save-status');
+      const iconEl = document.getElementById('save-status-icon');
+      const textEl = document.getElementById('save-status-text');
+      if (!container || !iconEl || !textEl) return;
 
       if (status === 'saving' || status === 'syncing') {
-        wrap.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-500 text-xs font-bold transition-colors';
-        icon.innerHTML = '<svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
-        text.textContent = status === 'syncing' ? 'Syncing...' : 'Saving...';
+        container.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 border border-skyduo/30 text-skyduo-dark text-xs font-bold transition-colors';
+        iconEl.innerHTML = '<svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+        textEl.textContent = status === 'saving' ? 'Saving...' : 'Syncing...';
       } else if (status === 'saved') {
-        wrap.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-leaf-soft border border-leaf/40 text-leaf-dark text-xs font-bold transition-colors';
-        icon.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-        text.textContent = 'Saved';
+        container.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-leaf-soft border border-leaf/40 text-leaf-dark text-xs font-bold transition-colors';
+        iconEl.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+        textEl.textContent = 'Saved';
       } else {
-        wrap.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50 border border-amber-200 text-amber-700 text-xs font-bold transition-colors';
-        icon.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 9v4"/><path d="M12 17h.01"/><circle cx="12" cy="12" r="10"/></svg>';
-        text.textContent = 'Saved Locally';
+        container.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-400 text-xs font-bold transition-colors';
+        iconEl.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+        textEl.textContent = 'Session Only';
       }
     }
-    window.updateSaveStatus = updateSaveStatus;
 
     function saveState() {
-      try {
-        localStorage.setItem(LOCAL_STORAGE_KEY, JSON.stringify(appState));
-      } catch (e) {
-        // Ignore storage restrictions
-      }
+      updateHUD();
       if (window.cloudStorage && typeof window.cloudStorage.save === 'function') {
         window.cloudStorage.save(appState);
-      } else {
-        updateSaveStatus('saved');
       }
-      updateHUD();
     }
 
     /* =========================================================================
-       3. AUDIO ENGINE (WEB AUDIO SFX + MANDARIN WEB SPEECH API)
+       3. AUDIO ENGINE (Web Audio API SFX + Web Speech API Mandarin)
     ========================================================================= */
-
     let audioCtx = null;
     function getAudioCtx() {
       if (!audioCtx) {
-        const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-        if (AudioContextClass) audioCtx = new AudioContextClass();
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
       }
-      if (audioCtx && audioCtx.state === 'suspended') {
-        audioCtx.resume();
-      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
       return audioCtx;
     }
 
@@ -798,185 +1165,158 @@
 
       const now = ctx.currentTime;
       if (type === 'correct') {
-        [523.25, 659.25].forEach((freq, i) => {
+        // Pleasant two-note rising chime
+        [523.25, 659.25].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.08);
-          gain.gain.setValueAtTime(0.14, now + i * 0.08);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.08 + 0.22);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + i * 0.08);
-          osc.stop(now + i * 0.08 + 0.24);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.26);
         });
       } else if (type === 'wrong') {
+        // Soft low boop
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = 'triangle';
         osc.frequency.setValueAtTime(220, now);
-        osc.frequency.linearRampToValueAtTime(155, now + 0.22);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.22);
         gain.gain.setValueAtTime(0.16, now);
         gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start(now);
         osc.stop(now + 0.25);
-      } else if (type === 'tap') {
-        const osc = ctx.createOscillator();
-        const gain = ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(440, now);
-        gain.gain.setValueAtTime(0.06, now);
-        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.06);
-        osc.connect(gain);
-        gain.connect(ctx.destination);
-        osc.start(now);
-        osc.stop(now + 0.07);
       } else if (type === 'complete') {
-        [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+        // Upbeat celebratory fanfare
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
           const osc = ctx.createOscillator();
           const gain = ctx.createGain();
           osc.type = 'sine';
-          osc.frequency.setValueAtTime(freq, now + i * 0.1);
-          gain.gain.setValueAtTime(0.15, now + i * 0.1);
-          gain.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.35);
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.15, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
           osc.connect(gain);
           gain.connect(ctx.destination);
-          osc.start(now + i * 0.1);
-          osc.stop(now + i * 0.1 + 0.36);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.36);
         });
       }
     }
 
-    function speakMandarin(text, slow = false, onEnd = null) {
-      if (!appState.soundOn) {
-        if (onEnd) onEnd();
-        return;
-      }
-      if (!('speechSynthesis' in window)) {
-        if (onEnd) onEnd();
-        return;
-      }
+    function speakMandarin(text, slow = false, waveBtnId = null) {
+      if (!('speechSynthesis' in window)) return;
       try {
         window.speechSynthesis.cancel();
         const utter = new SpeechSynthesisUtterance(text);
         utter.lang = 'zh-CN';
-        utter.rate = slow ? 0.55 : 0.88;
+        utter.rate = slow ? 0.55 : 0.9;
+        utter.pitch = 1.0;
+
         const voices = window.speechSynthesis.getVoices();
-        const zhVoice = voices.find(v => v.lang && (v.lang.toLowerCase().includes('zh-cn') || v.lang.toLowerCase().includes('zh_cn')))
-          || voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
+        const zhVoice = voices.find(v => v.lang === 'zh-CN' || v.lang === 'zh_CN') ||
+                        voices.find(v => v.lang && v.lang.toLowerCase().startsWith('zh'));
         if (zhVoice) utter.voice = zhVoice;
-        if (onEnd) {
-          utter.onend = onEnd;
-          utter.onerror = onEnd;
+
+        const waveEl = waveBtnId ? document.getElementById(waveBtnId) : null;
+        if (waveEl) {
+          waveEl.classList.add('playing');
+          const stopWave = () => waveEl.classList.remove('playing');
+          utter.onend = stopWave;
+          utter.onerror = stopWave;
+          setTimeout(stopWave, slow ? 2200 : 1400);
         }
+
         window.speechSynthesis.speak(utter);
       } catch (e) {
-        if (onEnd) onEnd();
+        console.warn('Speech synthesis error:', e);
       }
-    }
-
-    if ('speechSynthesis' in window) {
-      window.speechSynthesis.onvoiceschanged = () => {
-        window.speechSynthesis.getVoices();
-      };
     }
 
     /* =========================================================================
-       4. UTILITIES, HUD & NAVIGATION
+       4. UTILITIES & SVG HELPERS
     ========================================================================= */
+    let activeStrokeFilter = 'all';
+
+    const ICONS = {
+      volumeOn: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      volumeOff: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      lock: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+      unlock: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`,
+      slow: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      shuffle: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
+      sparkle: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>`,
+      trophy: (cls = 'w-14 h-14') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+      bolt: (cls = 'w-6 h-6') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>`,
+      target: (cls = 'w-6 h-6') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`
+    };
 
     function shuffle(arr) {
-      const copy = [...arr];
-      for (let i = copy.length - 1; i > 0; i--) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
         const j = Math.floor(Math.random() * (i + 1));
-        [copy[i], copy[j]] = [copy[j], copy[i]];
+        [a[i], a[j]] = [a[j], a[i]];
       }
-      return copy;
+      return a;
     }
 
-    function getToneCurveSVG(tone, color = '#1CB0F6') {
+    function getToneCurveSVG(tone, size = 40) {
       const paths = {
-        1: 'M 10 14 L 70 14',
-        2: 'M 10 38 Q 40 30 70 10',
-        3: 'M 10 24 Q 35 44 70 18',
-        4: 'M 10 10 Q 40 20 70 40'
+        1: 'M 8 14 L 52 14',
+        2: 'M 8 34 Q 30 28 52 10',
+        3: 'M 8 22 Q 26 42 52 18',
+        4: 'M 8 10 Q 30 16 52 36'
       };
+      const colors = { 1: '#1CB0F6', 2: '#58CC02', 3: '#CE82FF', 4: '#FF4B4B' };
       return `
-        <svg viewBox="0 0 80 48" class="w-16 h-10 mx-auto" fill="none">
-          <line x1="8" y1="24" x2="72" y2="24" stroke="#E2E8F0" stroke-width="1.5" stroke-dasharray="4 4"/>
-          <path d="${paths[tone] || paths[1]}" stroke="${color}" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <svg width="${size}" height="${Math.round(size * 0.7)}" viewBox="0 0 60 44" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="${paths[tone] || paths[1]}" stroke="${colors[tone] || '#1CB0F6'}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
         </svg>
       `;
     }
 
+    /* =========================================================================
+       5. HUD, NAVIGATION & WINDING LESSON PATH
+    ========================================================================= */
     function updateHUD() {
       document.getElementById('hud-streak').textContent = appState.streak;
       document.getElementById('hud-xp').textContent = appState.xp;
       document.getElementById('hud-hearts').textContent = appState.hearts;
 
       const soundBtn = document.getElementById('btn-sound-toggle');
-      if (soundBtn) {
-        soundBtn.innerHTML = appState.soundOn
-          ? '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>'
-          : '<svg class="w-5 h-5 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
-      }
+      soundBtn.innerHTML = appState.soundOn ? ICONS.volumeOn('w-5 h-5') : ICONS.volumeOff('w-5 h-5');
 
       const unlockBtn = document.getElementById('btn-unlock-all');
       const unlockIcon = document.getElementById('unlock-icon');
       const unlockLabel = document.getElementById('unlock-label');
-      if (unlockBtn && unlockIcon && unlockLabel) {
-        if (appState.unlockAll) {
-          unlockBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 transition-colors bg-leaf-soft border-leaf text-leaf-dark';
-          unlockIcon.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>';
-          unlockLabel.textContent = 'All Unlocked';
-        } else {
-          unlockBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 transition-colors bg-white border-slate-200 text-slate-500 hover:bg-slate-50';
-          unlockIcon.innerHTML = '<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-          unlockLabel.textContent = 'Unlock All';
-        }
+      if (appState.unlockAll) {
+        unlockBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 bg-leaf-soft border-leaf text-leaf-dark transition-colors';
+        unlockIcon.innerHTML = ICONS.unlock('w-4 h-4');
+        unlockLabel.textContent = 'All Unlocked';
+      } else {
+        unlockBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100 transition-colors';
+        unlockIcon.innerHTML = ICONS.lock('w-4 h-4');
+        unlockLabel.textContent = 'Unlock All';
       }
     }
 
     function toggleSound() {
       appState.soundOn = !appState.soundOn;
       saveState();
-      if (appState.soundOn) playSFX('tap');
     }
 
     function toggleUnlockAll() {
       appState.unlockAll = !appState.unlockAll;
-      playSFX('tap');
       saveState();
       renderLearnPath();
     }
 
-    function openHeartRefillModal() {
-      document.getElementById('modal-title').textContent = 'Refill Your Hearts';
-      document.getElementById('modal-desc').textContent = 'Practice makes perfect! Refill your hearts to 5 so you can keep learning without interruption.';
-      const modal = document.getElementById('modal-backdrop');
-      modal.classList.remove('hidden');
-      modal.classList.add('flex');
-    }
-
-    function closeModal() {
-      const modal = document.getElementById('modal-backdrop');
-      modal.classList.add('hidden');
-      modal.classList.remove('flex');
-    }
-
-    function refillHearts() {
-      appState.hearts = 5;
-      playSFX('correct');
-      saveState();
-      const lessonHearts = document.getElementById('lesson-hearts');
-      if (lessonHearts) lessonHearts.textContent = appState.hearts;
-      closeModal();
-    }
-
     function switchTab(tab) {
-      ['learn', 'pinyin', 'strokes', 'writing'].forEach(t => {
+      ['learn', 'pinyin', 'strokes'].forEach(t => {
         const view = document.getElementById(`view-${t}`);
         const btn = document.getElementById(`tab-${t}`);
         if (t === tab) {
@@ -987,435 +1327,710 @@
           btn.className = 'nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-500 hover:bg-slate-100 border-2 border-transparent';
         }
       });
-      if (tab === 'writing') {
-        requestAnimationFrame(() => renderWritingStudio(true));
-      }
     }
 
     function isLessonUnlocked(lessonId) {
       if (appState.unlockAll) return true;
       const idx = ALL_LESSONS.findIndex(l => l.id === lessonId);
       if (idx <= 0) return true;
-      const prevId = ALL_LESSONS[idx - 1].id;
-      return Boolean(appState.completedLessons[prevId]);
+      return Boolean(appState.completedLessons[lessonId] || appState.completedLessons[ALL_LESSONS[idx - 1].id]);
     }
-
-    /* =========================================================================
-       5. RENDER WINDING LESSON PATH, PINYIN CHART & 1-10 STROKE GUIDE
-    ========================================================================= */
 
     function renderLearnPath() {
       const container = document.getElementById('view-learn');
-      if (!container) return;
       container.innerHTML = '';
+      const offsets = [0, 44, 66, 44, 0, -44, -66, -44];
 
-      const offsets = [0, 48, 72, 36, -32, -68, -42, 0];
+      UNITS.forEach((unit, uIdx) => {
+        const unitEl = document.createElement('div');
+        unitEl.className = 'space-y-6';
 
-      UNITS.forEach(unit => {
-        const unitWrap = document.createElement('div');
-        unitWrap.className = 'space-y-6';
-
-        const completedCount = unit.lessons.filter(l => appState.completedLessons[l.id]).length;
-        const banner = document.createElement('div');
-        banner.className = `${unit.colorBg} text-white rounded-3xl p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3`;
-        banner.innerHTML = `
-          <div>
-            <h2 class="text-xl sm:text-2xl font-extrabold tracking-tight">${unit.title}</h2>
-            <p class="text-sm text-white/90 font-medium mt-0.5">${unit.subtitle}</p>
-          </div>
-          <div class="self-start sm:self-center bg-black/15 px-3.5 py-1.5 rounded-2xl text-xs font-extrabold tracking-wide whitespace-nowrap">
-            ${completedCount} / ${unit.lessons.length} Done
+        // Unit Header Banner
+        unitEl.innerHTML = `
+          <div class="${unit.colorBg} text-white rounded-3xl p-5 sm:p-6 shadow-sm border-b-4 ${unit.colorBorder}">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">${unit.title}</h2>
+                <p class="text-xs sm:text-sm font-medium text-white/90 mt-1">${unit.subtitle}</p>
+              </div>
+              <div class="hidden sm:flex items-center justify-center w-12 h-12 rounded-2xl bg-white/20 text-2xl font-extrabold">
+                ${uIdx + 1}
+              </div>
+            </div>
           </div>
         `;
-        unitWrap.appendChild(banner);
 
-        const pathList = document.createElement('div');
-        pathList.className = 'flex flex-col items-center gap-6 py-2';
-
-        unit.lessons.forEach((lesson, idx) => {
-          const unlocked = isLessonUnlocked(lesson.id);
-          const completed = Boolean(appState.completedLessons[lesson.id]);
-          const isNext = unlocked && !completed;
-          const offsetX = offsets[idx % offsets.length];
-
-          const nodeRow = document.createElement('div');
-          nodeRow.className = 'flex flex-col items-center relative';
-          nodeRow.style.transform = `translateX(${offsetX}px)`;
-
-          const btnClass = !unlocked
-            ? 'bg-slate-200 text-slate-400 shadow-[0_5px_0_#CBD5E1] cursor-not-allowed'
-            : completed
-              ? 'bg-amberduo text-white shadow-[0_5px_0_#E5A500]'
-              : unit.nodeBgClass;
-
-          const iconHtml = !unlocked
-            ? '<svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>'
-            : `<span class="${lesson.type === 'strokes' ? 'font-chinese text-3xl' : 'text-2xl'} font-extrabold leading-none">${lesson.icon}</span>`;
-
-          const checkBadge = completed
-            ? '<span class="absolute -top-1 -right-1 w-7 h-7 rounded-full bg-leaf border-2 border-white text-white flex items-center justify-center shadow-sm"><svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg></span>'
-            : '';
-
-          const startPill = isNext
-            ? '<div class="mb-2 px-3 py-1 rounded-xl bg-white border-2 border-slate-200 text-leaf-dark font-extrabold text-xs uppercase tracking-wider shadow-xs animate-bounce">Start</div>'
-            : '';
-
-          nodeRow.innerHTML = `
-            ${startPill}
-            <button ${unlocked ? `onclick="startLesson('${lesson.id}')"` : 'disabled'}
-              class="btn-tactile relative w-20 h-20 rounded-full flex items-center justify-center ${btnClass} ${isNext ? 'ring-4 ring-offset-4 ring-leaf/40' : ''}">
-              ${iconHtml}
-              ${checkBadge}
-            </button>
-            <div class="mt-2.5 text-center max-w-[190px]">
-              <div class="font-extrabold text-sm text-slate-800 leading-tight">${lesson.title}</div>
-              <div class="text-xs font-semibold text-slate-400 mt-0.5">${lesson.subtitle}</div>
+        if (unit.hasLetterPicker) {
+          const picker = document.createElement('div');
+          picker.className = 'bg-white rounded-3xl border border-indigo-200/80 p-4 sm:p-5 shadow-xs';
+          picker.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-3">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Pick Any Letter to Practice Individually</div>
+              <div class="text-[11px] font-semibold text-slate-400">Always unlocked · 84 real Mandarin syllables</div>
+            </div>
+            <div class="grid grid-cols-4 sm:grid-cols-6 md:grid-cols-8 gap-2">
+              ${COMBO_LETTERS_ORDER.map(letter => {
+                const done = Boolean(appState.completedLessons[`combo-${letter}`]);
+                const info = INITIAL_VOWEL_COMBOS[letter];
+                const preview = info.items.map(it => it.plain).join('·');
+                return `
+                  <button onclick="startLetterCombo('${letter}')"
+                    class="btn-tactile relative rounded-xl p-2 text-center border-2 transition-colors ${done ? 'bg-amber-50 border-amberduo text-amber-700 shadow-[0_3px_0_#E5A500]' : 'bg-indigo-50/60 border-indigo-200 text-indigo-700 hover:bg-indigo-100 shadow-[0_3px_0_#C7D2FE]'}"
+                    title="Practice ${letter}: ${info.items.map(it => it.plain).join(', ')}">
+                    ${done ? '<span class="absolute top-0.5 right-1 text-[10px] font-extrabold text-amber-500">★</span>' : ''}
+                    <div class="text-lg font-extrabold leading-tight">${letter}</div>
+                    <div class="text-[9px] font-bold opacity-75 truncate">${preview}</div>
+                  </button>
+                `;
+              }).join('')}
             </div>
           `;
+          unitEl.appendChild(picker);
+        }
 
-          pathList.appendChild(nodeRow);
+        const pathWrap = document.createElement('div');
+        pathWrap.className = 'flex flex-col items-center gap-6 py-2';
+
+        unit.lessons.forEach((lesson, lIdx) => {
+          const completed = Boolean(appState.completedLessons[lesson.id]);
+          const unlocked = isLessonUnlocked(lesson.id);
+          const offsetPx = offsets[lIdx % offsets.length];
+          const ringColor = completed ? '#FFC800' : (unlocked ? unit.ringHex : '#E5E7EB');
+
+          const bgClass = completed
+            ? 'bg-amberduo shadow-[0_5px_0_#E5A500] text-white'
+            : unlocked
+              ? unit.nodeBgClass
+              : 'bg-slate-200 shadow-[0_5px_0_#CBD5E1] text-slate-400 cursor-not-allowed';
+
+          const nodeRow = document.createElement('div');
+          nodeRow.className = 'flex flex-col items-center';
+          nodeRow.style.transform = `translateX(${offsetPx}px)`;
+
+          nodeRow.innerHTML = `
+            <div class="relative group flex flex-col items-center">
+              <!-- Outer Progress Ring -->
+              <div class="relative w-24 h-24 flex items-center justify-center">
+                <svg class="absolute inset-0 w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="44" fill="none" stroke="#E5E7EB" stroke-width="6"/>
+                  <circle cx="50" cy="50" r="44" fill="none" stroke="${ringColor}" stroke-width="6"
+                    stroke-dasharray="276.46" stroke-dashoffset="${completed ? 0 : (unlocked ? 180 : 276.46)}"
+                    stroke-linecap="round"/>
+                </svg>
+                <button
+                  onclick="${unlocked ? `startLesson('${lesson.id}')` : ''}"
+                  ${unlocked ? '' : 'disabled'}
+                  class="btn-tactile w-[72px] h-[72px] rounded-full flex items-center justify-center font-extrabold text-2xl ${bgClass} relative z-10">
+                  ${completed ? '★' : lesson.icon}
+                </button>
+              </div>
+              <div class="mt-1.5 text-center bg-white/90 px-3 py-1 rounded-xl border border-slate-200/70 shadow-xs">
+                <div class="text-xs font-extrabold text-slate-700">${lesson.title}</div>
+                <div class="text-[11px] font-semibold text-slate-400 font-chinese">${lesson.subtitle}</div>
+              </div>
+            </div>
+          `;
+          pathWrap.appendChild(nodeRow);
         });
 
-        unitWrap.appendChild(pathList);
-        container.appendChild(unitWrap);
+        unitEl.appendChild(pathWrap);
+        container.appendChild(unitEl);
       });
     }
 
+    /* =========================================================================
+       6. REFERENCE TABS (PINYIN CHART & 1-10 STROKE GUIDE)
+    ========================================================================= */
     function renderPinyinChart() {
-      // 1. Vowels / Simple Finals
-      const finalsGrid = document.getElementById('pinyin-finals-grid');
-      if (finalsGrid) {
-        finalsGrid.innerHTML = SIMPLE_FINALS.map(item => `
-          <button onclick="speakMandarin('${item.speak}', false)"
-            class="btn-tactile btn-neutral rounded-2xl p-3 flex flex-col items-center justify-center hover:border-leaf">
-            <span class="text-2xl font-extrabold text-leaf-dark">${item.pinyin}</span>
-            <span class="text-[11px] font-semibold text-slate-400 mt-0.5 text-center">${item.hint}</span>
-          </button>
-        `).join('');
-      }
-
-      // 2. Consonants in standard articulation rows (b p m f, d t n l, g k h, j q x, zh ch sh r, z c s, y w)
-      const consonantsRows = document.getElementById('pinyin-consonants-rows');
-      if (consonantsRows) {
-        consonantsRows.innerHTML = CONSONANT_CHART_ROWS.map(row => {
-          const cards = row.map(key => {
-            const c = CONSONANT_MAP[key];
-            return `
-              <button onclick="speakMandarin('${c.speak}', false)"
-                class="btn-tactile btn-neutral rounded-2xl p-3 flex flex-col items-center justify-center hover:border-plum">
-                <span class="text-xl font-extrabold text-plum-dark">${c.pinyin}</span>
-                <span class="text-[10px] font-semibold text-slate-400 mt-0.5 text-center leading-tight">${c.hint}</span>
-              </button>
-            `;
-          }).join('');
-          return `<div class="grid grid-cols-4 gap-2.5">${cards}</div>`;
-        }).join('');
-      }
-
-      // 3. The 4 Tones (placed separately at the bottom)
+      // 4 Tones
       const tonesGrid = document.getElementById('pinyin-tones-grid');
-      if (tonesGrid) {
-        tonesGrid.innerHTML = TONE_DATA.slice(0, 4).map(t => `
-          <button onclick="speakMandarin('${t.hanzi}', false)"
-            class="btn-tactile btn-neutral rounded-2xl p-3.5 flex flex-col items-center justify-center hover:border-coral">
-            <span class="text-2xl font-extrabold text-coral">${t.pinyin}</span>
-            <div class="my-1">${getToneCurveSVG(t.tone, '#FF4B4B')}</div>
-            <span class="text-xs font-bold text-slate-600">${t.hanzi} · ${t.meaning}</span>
-            <span class="text-[11px] font-semibold text-slate-400 mt-0.5">Tone ${t.tone}</span>
-          </button>
-        `).join('');
-      }
-    }
+      tonesGrid.innerHTML = TONE_DATA.slice(0, 4).map(t => `
+        <button onclick="speakMandarin('${t.hanzi}')" class="btn-tactile btn-neutral rounded-2xl p-4 flex flex-col items-center text-center hover:bg-slate-50">
+          ${getToneCurveSVG(t.tone, 42)}
+          <div class="text-2xl font-extrabold text-slate-800 mt-1">${t.pinyin}</div>
+          <div class="text-sm font-chinese font-bold text-slate-500">${t.hanzi}</div>
+          <div class="text-[11px] text-slate-400 mt-1 leading-tight">${t.meaning}</div>
+        </button>
+      `).join('');
 
-    let strokeGuideFilter = 'all';
+      // Finals (A, E, I, O, U, Ü)
+      document.getElementById('pinyin-finals-grid').innerHTML = SIMPLE_FINALS.map(f => `
+        <button onclick="speakMandarin('${f.speak}')" class="btn-tactile btn-neutral rounded-2xl p-3 flex flex-col items-center hover:bg-sky-50/40">
+          <div class="text-2xl font-extrabold text-skyduo-dark">${f.display}</div>
+          <div class="text-[11px] text-slate-400 text-center mt-1 leading-tight">${f.hint}</div>
+        </button>
+      `).join('');
 
-    function setStrokeGuideFilter(val) {
-      strokeGuideFilter = val;
-      renderStrokeGuide();
+      // Consonants Group 1 (b-h)
+      document.getElementById('pinyin-initials1-grid').innerHTML = ALL_CONSONANTS.slice(0, 11).map(i => `
+        <button onclick="speakMandarin('${i.speak}')" class="btn-tactile btn-neutral rounded-2xl p-3 flex flex-col items-center hover:bg-leaf-soft/40">
+          <div class="text-xl font-extrabold text-leaf-dark">${i.pinyin}</div>
+          <div class="text-[10px] text-slate-400 text-center mt-0.5 leading-tight">${i.hint}</div>
+        </button>
+      `).join('');
+
+      // Consonants Group 2 (j-w)
+      document.getElementById('pinyin-initials2-grid').innerHTML = ALL_CONSONANTS.slice(11).map(i => `
+        <button onclick="speakMandarin('${i.speak}')" class="btn-tactile btn-neutral rounded-2xl p-3 flex flex-col items-center hover:bg-plum-light/40">
+          <div class="text-xl font-extrabold text-plum-dark">${i.pinyin}</div>
+          <div class="text-[10px] text-slate-400 text-center mt-0.5 leading-tight">${i.hint}</div>
+        </button>
+      `).join('');
+
+      // Borrowed Words / Loanwords (音译词)
+      document.getElementById('pinyin-loanwords-grid').innerHTML = LOANWORDS.map(w => `
+        <button onclick="speakMandarin('${w.hanzi}')" class="btn-tactile btn-neutral rounded-2xl p-3.5 flex flex-col items-center text-center hover:bg-orange-50/60">
+          <div class="text-2xl font-chinese font-bold text-slate-800">${w.hanzi}</div>
+          <div class="text-xs font-extrabold text-orange-600 mt-1">${w.pinyin}</div>
+          <div class="text-xs font-semibold text-slate-600 mt-0.5">${w.english}</div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-500 mt-1.5">${w.category}</span>
+        </button>
+      `).join('');
+
+      // Ordering phrases & 1–30 kuài
+      document.getElementById('pinyin-ordering-phrases').innerHTML = ORDERING_PHRASES.map(p => `
+        <button onclick="speakMandarin('${p.hanzi}')" class="btn-tactile btn-neutral rounded-2xl p-3.5 text-left hover:bg-emerald-50/60">
+          <div class="text-xl font-chinese font-bold text-slate-800">${p.hanzi}</div>
+          <div class="text-xs font-extrabold text-emerald-700 mt-0.5">${p.pinyin}</div>
+          <div class="text-xs font-semibold text-slate-600 mt-0.5">${p.english}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('pinyin-kuai-grid').innerHTML = KUAI_PRICES.map(p => `
+        <button onclick="speakMandarin('${p.speak}')" class="btn-tactile btn-neutral rounded-xl p-2.5 text-center hover:bg-emerald-50/60">
+          <div class="text-base font-chinese font-bold text-slate-800">${p.hanzi}</div>
+          <div class="text-[10px] font-extrabold text-emerald-700">${p.english}</div>
+          <div class="text-[9px] text-slate-400 truncate">${p.pinyin}</div>
+        </button>
+      `).join('');
+
+      // Initial + Simple Vowel Combos (b -> w)
+      document.getElementById('pinyin-combos-chart').innerHTML = COMBO_LETTERS_ORDER.map(letter => {
+        const group = INITIAL_VOWEL_COMBOS[letter];
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <button onclick="startLetterCombo('${letter}')"
+              class="btn-tactile sm:w-16 flex-shrink-0 px-3 py-2 rounded-xl bg-indigo-500 text-white font-extrabold text-sm shadow-[0_3px_0_#4338CA] text-center"
+              title="Practice typing ${letter} syllables">
+              ${letter}
+            </button>
+            <div class="flex flex-wrap gap-2 flex-1">
+              ${group.items.map(it => `
+                <button onclick="speakMandarin('${it.char}')"
+                  class="btn-tactile btn-neutral px-3 py-1.5 rounded-xl flex items-center gap-2 hover:bg-indigo-50/60">
+                  <span class="text-xl font-chinese font-bold text-slate-800">${it.char}</span>
+                  <span class="text-left leading-tight">
+                    <span class="block text-xs font-extrabold text-indigo-600">${it.display}</span>
+                    <span class="block text-[10px] font-semibold text-slate-400">${it.meaning}</span>
+                  </span>
+                </button>
+              `).join('')}
+              ${group.skipped.length > 0 ? `
+                <span class="self-center text-[10px] font-semibold text-slate-400 italic px-1">
+                  no ${group.skipped.map(v => letter + v).join(', ')}
+                </span>
+              ` : ''}
+            </div>
+          </div>
+        `;
+      }).join('');
     }
 
     function renderStrokeGuide() {
       const pillsEl = document.getElementById('stroke-filter-pills');
-      const gridEl = document.getElementById('stroke-guide-grid');
-      if (!pillsEl || !gridEl) return;
-
       const filters = ['all', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
       pillsEl.innerHTML = filters.map(f => {
-        const isActive = strokeGuideFilter === f;
+        const isActive = activeStrokeFilter === f;
         const label = f === 'all' ? 'All (1–10)' : `${f} ${f === 1 ? 'Stroke' : 'Strokes'}`;
         return `
-          <button onclick="setStrokeGuideFilter(${typeof f === 'string' ? `'${f}'` : f})"
+          <button onclick="setStrokeFilter(${typeof f === 'string' ? `'${f}'` : f})"
             class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${isActive ? 'bg-skyduo text-white shadow-[0_3px_0_#1899D6]' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
             ${label}
           </button>
         `;
       }).join('');
 
-      const list = strokeGuideFilter === 'all'
-        ? ALL_STROKE_ITEMS
-        : ALL_STROKE_ITEMS.filter(item => item.strokes === strokeGuideFilter);
+      const gridEl = document.getElementById('stroke-guide-grid');
+      const items = [];
+      for (let s = 1; s <= 10; s++) {
+        if (activeStrokeFilter === 'all' || activeStrokeFilter === s) {
+          STROKE_CHARACTERS[s].forEach(c => items.push({ ...c, strokes: s }));
+        }
+      }
 
-      gridEl.innerHTML = list.map(item => `
-        <button onclick="speakMandarin('${item.char}', false)"
-          class="btn-tactile btn-neutral rounded-2xl p-4 flex flex-col items-center text-center hover:border-skyduo">
-          <span class="text-[10px] font-extrabold uppercase tracking-wider px-2 py-0.5 rounded-full bg-skyduo-light text-skyduo-dark mb-1.5">${item.strokes} ${item.strokes === 1 ? 'stroke' : 'strokes'}</span>
-          <span class="text-4xl font-chinese font-bold text-slate-800 my-1">${item.char}</span>
-          <span class="text-sm font-extrabold text-skyduo-dark">${item.pinyin}</span>
-          <span class="text-xs font-semibold text-slate-500 mt-0.5">${item.meaning}</span>
+      gridEl.innerHTML = items.map(item => `
+        <button onclick="speakMandarin('${item.char}')" class="btn-tactile btn-neutral rounded-2xl p-4 flex flex-col items-center text-center hover:bg-sky-50/40 relative">
+          <span class="absolute top-2.5 right-2.5 text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${item.strokes}画</span>
+          <div class="text-4xl font-chinese font-bold text-slate-800 my-1">${item.char}</div>
+          <div class="text-sm font-extrabold text-skyduo-dark">${item.pinyin}</div>
+          <div class="text-xs font-semibold text-slate-500 mt-0.5">${item.meaning}</div>
         </button>
       `).join('');
     }
 
+    function setStrokeFilter(f) {
+      activeStrokeFilter = f;
+      renderStrokeGuide();
+    }
+
     /* =========================================================================
-       6. QUESTION GENERATORS (TUTORIAL FLASHCARDS + CUMULATIVE EXERCISES)
+       7. LESSON GENERATOR (ALWAYS STARTS WITH TUTORIAL FLASHCARDS)
     ========================================================================= */
+    let currentLesson = null;
+    let questions = [];
+    let qIndex = 0;
+    let correctCount = 0;
+    let gradableCount = 0;
+    let lessonState = 'answering'; // 'answering' | 'checked' | 'complete'
+    let selectedAnswer = null;
+    let matchState = null;
+    let traceDrawn = false;
+    let loanPinyinVisible = false;
 
-    function buildVowelQuestions() {
+    function buildQuestionsForLesson(lesson) {
       const qs = [];
 
-      // Tutorial flashcards for A, E, I, O, U, Ü in order
-      SIMPLE_FINALS.forEach((v, idx) => {
-        qs.push({
-          type: 'tutorial',
-          badge: `VOWEL TUTORIAL ${idx + 1} / ${SIMPLE_FINALS.length}`,
-          badgeColor: 'bg-leaf-soft text-leaf-dark',
-          bigLabel: v.display,
-          subLabel: `pinyin: ${v.pinyin}`,
-          explanation: v.tutorial,
-          hint: v.hint,
-          speakText: v.speak
+      // --- UNIT 1, LESSON 1: VOWELS (A, E, I, O, U, Ü) ---
+      if (lesson.type === 'pinyin-vowels') {
+        // 1. Tutorial Flashcards in strict A -> E -> I -> O -> U -> Ü order
+        SIMPLE_FINALS.forEach((v, idx) => {
+          qs.push({
+            type: 'tutorial',
+            badge: `NEW SOUND · VOWEL ${idx + 1}/6`,
+            bigDisplay: v.display,
+            subDisplay: `Sounds like ${v.hint}`,
+            explanation: v.tutorial,
+            speakText: v.speak
+          });
         });
-      });
 
-      // Listen & Choose exercises
-      const listenSet = shuffle(SIMPLE_FINALS).slice(0, 4);
-      listenSet.forEach(target => {
-        const distractors = shuffle(SIMPLE_FINALS.filter(v => v.pinyin !== target.pinyin)).slice(0, 3);
-        const options = shuffle([target, ...distractors]).map(v => ({
-          id: v.pinyin,
-          label: v.display,
-          sub: v.pinyin
-        }));
-        qs.push({
-          type: 'listen-mcq',
-          prompt: 'Listen and choose the matching vowel',
-          speakText: target.speak,
-          correctId: target.pinyin,
-          correctLabel: `${target.display} (${target.hint})`,
-          options
+        // 2. Listen & Choose (3 questions)
+        shuffle(SIMPLE_FINALS).slice(0, 3).forEach(item => {
+          const distractors = shuffle(SIMPLE_FINALS.filter(x => x.pinyin !== item.pinyin)).slice(0, 3);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen and select the vowel you hear',
+            speakText: item.speak,
+            options: shuffle([item, ...distractors]).map(x => ({ id: x.pinyin, label: x.display, sub: '' })),
+            correctId: item.pinyin,
+            correctLabel: `${item.display} — ${item.hint}`
+          });
         });
-      });
 
-      // Match pairs exercise
-      const pairItems = shuffle(SIMPLE_FINALS).slice(0, 4);
-      qs.push({
-        type: 'match-pairs',
-        prompt: 'Tap each vowel and its sound hint',
-        pairs: pairItems.map(v => ({
-          id: v.pinyin,
-          left: v.display,
-          right: v.hint,
-          speakText: v.speak
-        }))
-      });
+        // 3. Sound-to-Hint Multiple Choice (2 questions)
+        shuffle(SIMPLE_FINALS).slice(0, 2).forEach(item => {
+          const distractors = shuffle(SIMPLE_FINALS.filter(x => x.pinyin !== item.pinyin)).slice(0, 3);
+          qs.push({
+            type: 'mcq',
+            prompt: 'Which vowel matches this pronunciation?',
+            bigDisplay: item.hint,
+            isTextDisplay: true,
+            speakText: item.speak,
+            options: shuffle([item, ...distractors]).map(x => ({ id: x.pinyin, label: x.display, sub: '' })),
+            correctId: item.pinyin,
+            correctLabel: `${item.display} (${item.hint})`
+          });
+        });
 
-      return qs;
-    }
-
-    function buildConsonantGroupQuestions(lesson) {
-      const qs = [];
-      const letters = lesson.letters;
-      const pool = [...lesson.prevLetters];
-
-      const makeListenQuestion = (targetKey, activePool) => {
-        const target = CONSONANT_MAP[targetKey];
-        const others = shuffle(activePool.filter(k => k !== targetKey)).slice(0, Math.min(3, activePool.length - 1));
-        const optionKeys = shuffle([targetKey, ...others]);
-        return {
-          type: 'listen-mcq',
-          prompt: 'Listen and pick the consonant you hear',
-          mixPool: [...activePool],
-          speakText: target.speak,
-          correctId: target.pinyin,
-          correctLabel: `${target.pinyin} (${target.hint})`,
-          options: optionKeys.map(k => ({
-            id: k,
-            label: k,
-            sub: CONSONANT_MAP[k].hint
+        // 4. Match Pairs
+        const pairItems = shuffle(SIMPLE_FINALS).slice(0, 4);
+        qs.push({
+          type: 'match-pairs',
+          prompt: 'Match each vowel with its sound',
+          pairs: pairItems.map(x => ({
+            id: x.pinyin,
+            left: x.display,
+            right: x.hint,
+            speakText: x.speak
           }))
+        });
+
+        return qs;
+      }
+
+      // --- UNIT 1, LESSON 2: THE 4 TONES ---
+      if (lesson.type === 'pinyin-tones') {
+        // 1. Tutorial Flashcards for Tone 1, 2, 3, 4
+        TONE_DATA.slice(0, 4).forEach(t => {
+          qs.push({
+            type: 'tutorial',
+            badge: `TUTORIAL · TONE ${t.tone}`,
+            bigDisplay: t.mark,
+            subDisplay: `${t.title} · Example: ${t.pinyin} (${t.hanzi} = ${t.meaning})`,
+            explanation: t.desc,
+            speakText: t.hanzi,
+            toneCurve: t.tone
+          });
+        });
+
+        // 2. Tone Contour MCQ
+        shuffle(TONE_DATA.slice(0, 4)).slice(0, 2).forEach(item => {
+          const sameBase = TONE_DATA.filter(t => t.base === item.base);
+          qs.push({
+            type: 'tone-mcq',
+            prompt: `Which tone contour matches "${item.pinyin}" (${item.meaning})?`,
+            speakText: item.hanzi,
+            target: item,
+            options: shuffle(sameBase).map(t => ({
+              id: t.pinyin,
+              label: `Tone ${t.tone}`,
+              sub: t.pinyin,
+              tone: t.tone
+            })),
+            correctId: item.pinyin,
+            correctLabel: `${item.pinyin} (Tone ${item.tone})`
+          });
+        });
+
+        // 3. Listen & Choose Tone
+        shuffle(TONE_DATA).slice(0, 3).forEach(item => {
+          const sameBase = TONE_DATA.filter(t => t.base === item.base);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen carefully and choose the matching tone',
+            speakText: item.hanzi,
+            options: shuffle(sameBase).map(t => ({ id: t.pinyin, label: t.pinyin, sub: `Tone ${t.tone}` })),
+            correctId: item.pinyin,
+            correctLabel: `${item.pinyin} (${item.hanzi} — ${item.meaning})`
+          });
+        });
+
+        return qs;
+      }
+
+      // --- UNIT 2: CONSONANTS (CUMULATIVE 2 -> +1 -> MIX 3 -> +1 -> MIX) ---
+      if (lesson.type === 'consonant-group') {
+        const letters = lesson.letters;
+        const prev = lesson.prevLetters || [];
+        let activeNew = [];
+
+        const makeConsonantMixQuestion = (targetItem, currentNewPool, prevPool) => {
+          const fullPoolKeys = [...prevPool, ...currentNewPool];
+          const displayPool = fullPoolKeys.join(', ');
+          const poolObjs = fullPoolKeys.map(k => CONSONANT_MAP[k]);
+          const distractors = shuffle(poolObjs.filter(x => x.pinyin !== targetItem.pinyin)).slice(0, Math.min(3, poolObjs.length - 1));
+          return {
+            type: 'listen-mcq',
+            prompt: 'Listen and pick the consonant sound you hear',
+            mixPoolLabel: `Mixing: ${displayPool}`,
+            speakText: targetItem.speak,
+            options: shuffle([targetItem, ...distractors]).map(x => ({ id: x.pinyin, label: x.pinyin, sub: '' })),
+            correctId: targetItem.pinyin,
+            correctLabel: `${targetItem.pinyin} — ${targetItem.hint}`
+          };
         };
-      };
 
-      const makeTutorial = (key, stepLabel) => {
-        const c = CONSONANT_MAP[key];
-        return {
-          type: 'tutorial',
-          badge: stepLabel,
-          badgeColor: 'bg-plum-light text-plum-dark',
-          bigLabel: c.pinyin,
-          subLabel: c.hint,
-          explanation: c.tutorial,
-          hint: `Example sound: ${c.hint}`,
-          speakText: c.speak
-        };
-      };
-
-      // Step 1: Start with the first two letters in this group
-      const firstTwo = letters.slice(0, 2);
-      firstTwo.forEach((k, i) => {
-        pool.push(k);
-        qs.push(makeTutorial(k, `NEW CONSONANT · ${i + 1} OF ${letters.length}`));
-      });
-
-      // Exercise mixing the active pool so far
-      qs.push(makeListenQuestion(firstTwo[0], pool));
-      if (firstTwo[1]) qs.push(makeListenQuestion(firstTwo[1], pool));
-
-      // Step 2: For each remaining letter (+1), show tutorial then mix it in
-      for (let i = 2; i < letters.length; i++) {
-        const nextKey = letters[i];
-        pool.push(nextKey);
-        qs.push(makeTutorial(nextKey, `NEW CONSONANT · ${i + 1} OF ${letters.length}`));
-        qs.push(makeListenQuestion(nextKey, pool));
-        // Also reinforce one earlier letter from the cumulative pool
-        const reviewChoices = pool.filter(k => k !== nextKey);
-        if (reviewChoices.length > 0) {
-          const reviewKey = shuffle(reviewChoices)[0];
-          qs.push(makeListenQuestion(reviewKey, pool));
+        // Step A: Tutorial for Consonant #1 & Consonant #2
+        for (let i = 0; i < Math.min(2, letters.length); i++) {
+          const c = CONSONANT_MAP[letters[i]];
+          activeNew.push(c.pinyin);
+          qs.push({
+            type: 'tutorial',
+            badge: 'NEW SOUND · CONSONANT',
+            bigDisplay: c.pinyin,
+            subDisplay: `Sounds like ${c.hint}`,
+            explanation: c.tutorial,
+            speakText: c.speak
+          });
         }
+
+        // Mix Exercise of those first 2 (+ previous consonants if any)
+        const firstMixTargets = [CONSONANT_MAP[letters[0]], CONSONANT_MAP[letters[1]]];
+        firstMixTargets.forEach(t => qs.push(makeConsonantMixQuestion(t, [...activeNew], prev)));
+
+        // Step B: For each remaining consonant in this lesson: Tutorial (+1) -> Cumulative Mix!
+        for (let i = 2; i < letters.length; i++) {
+          const c = CONSONANT_MAP[letters[i]];
+          activeNew.push(c.pinyin);
+
+          // Tutorial for the new consonant
+          qs.push({
+            type: 'tutorial',
+            badge: 'NEW SOUND · +1 CONSONANT',
+            bigDisplay: c.pinyin,
+            subDisplay: `Sounds like ${c.hint}`,
+            explanation: c.tutorial,
+            speakText: c.speak
+          });
+
+          // Mix Exercise: test the newly introduced consonant + 1 from the active/previous mix
+          qs.push(makeConsonantMixQuestion(c, [...activeNew], prev));
+          const reviewPool = [...activeNew.slice(0, -1), ...prev];
+          const reviewKey = shuffle(reviewPool)[0];
+          if (reviewKey) {
+            qs.push(makeConsonantMixQuestion(CONSONANT_MAP[reviewKey], [...activeNew], prev));
+          }
+        }
+
+        // Final Cumulative Match Pairs (or Grand Mix for Lesson 9)
+        const finalPoolKeys = lesson.isGrandMix
+          ? [...activeNew, ...shuffle(prev).slice(0, 2)]
+          : (activeNew.length >= 4 ? activeNew.slice(0, 4) : [...activeNew, ...shuffle(prev).slice(0, 4 - activeNew.length)]);
+
+        qs.push({
+          type: 'match-pairs',
+          prompt: lesson.isGrandMix ? 'Grand Mix: Match these consonants with their sounds!' : 'Mix Review: Match each consonant with its sound',
+          mixPoolLabel: `Mixing: ${[...prev, ...activeNew].join(', ')}`,
+          pairs: finalPoolKeys.map(k => {
+            const c = CONSONANT_MAP[k];
+            return { id: c.pinyin, left: c.pinyin, right: c.hint, speakText: c.speak };
+          })
+        });
+
+        return qs;
       }
 
-      // Grand Mix bonus review on the final consonant lesson
-      if (lesson.isGrandMix) {
-        const grandSample = shuffle(pool).slice(0, 3);
-        grandSample.forEach(k => qs.push(makeListenQuestion(k, pool)));
+      // --- UNIT 4: INITIAL + VOWEL TYPING (SINGLE LETTER OR GROUP) ---
+      if (lesson.type === 'combo-letter' || lesson.type === 'combo-group') {
+        const lettersToRun = lesson.type === 'combo-letter' ? [lesson.letter] : lesson.letters;
+        lettersToRun.forEach(letter => {
+          const group = INITIAL_VOWEL_COMBOS[letter];
+          group.items.forEach((item, idx) => {
+            qs.push({
+              type: 'combo-input',
+              badge: `INITIAL + VOWEL · ${letter.toUpperCase()} (${idx + 1}/${group.items.length})`,
+              prompt: `Type the Pinyin syllable for "${item.char}"`,
+              letter: letter,
+              groupNote: group.note || '',
+              char: item.char,
+              meaning: item.meaning,
+              vowel: item.vowel,
+              tone: item.tone,
+              plain: item.plain,
+              display: item.display,
+              answer: item.answer,
+              alt: item.alt || [],
+              speakText: item.char,
+              showUmlautBtn: item.vowel === 'ü' && (letter === 'n' || letter === 'l'),
+              correctLabel: item.tone === 0
+                ? `${item.char} = ${item.plain} (neutral tone) — ${item.meaning}`
+                : `${item.char} = ${item.plain} (${item.display} / ${item.answer}) — ${item.meaning}`
+            });
+          });
+        });
+        return qs;
       }
 
-      // Final Match Pairs using the active cumulative pool
-      const pairKeys = shuffle([...letters, ...shuffle(lesson.prevLetters).slice(0, Math.max(0, 4 - letters.length))]).slice(0, 4);
-      qs.push({
-        type: 'match-pairs',
-        prompt: 'Match each consonant to its pronunciation tip',
-        mixPool: [...pool],
-        pairs: pairKeys.map(k => {
-          const c = CONSONANT_MAP[k];
-          return { id: c.pinyin, left: c.pinyin, right: c.hint, speakText: c.speak };
-        })
-      });
+      // --- UNIT 5: SPELL CHARACTERS BY SOUND (PINYIN) ---
+      if (lesson.type === 'spell-sound') {
+        const groupKey = lesson.group || 'basic';
+        const pool = SPELL_CHARS[groupKey];
+        const allPool = [...SPELL_CHARS.basic, ...SPELL_CHARS.tricky];
 
-      return qs;
-    }
+        SPELL_TUTORIALS[groupKey].forEach(tut => {
+          qs.push({
+            type: 'tutorial',
+            badge: tut.badge,
+            bigDisplay: tut.bigDisplay,
+            subDisplay: tut.subDisplay,
+            explanation: tut.explanation,
+            speakText: tut.speakText,
+            toneCurve: tut.toneCurve
+          });
+        });
 
-    function buildToneQuestions() {
-      const qs = [];
-      const primaryTones = TONE_DATA.slice(0, 4);
+        shuffle(pool).slice(0, 2).forEach(item => {
+          const distractors = shuffle(allPool.filter(x => x.char !== item.char && x.display !== item.display)).slice(0, 3);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen and pick the correct Pinyin spelling',
+            speakText: item.char,
+            options: shuffle([item, ...distractors]).map(x => ({ id: x.answer, label: x.display, sub: `(${x.answer})` })),
+            correctId: item.answer,
+            correctLabel: `${item.char} = ${item.display} (${item.answer}) — ${item.meaning}`
+          });
+        });
 
-      // Tutorial flashcards for the 4 tones
-      primaryTones.forEach(t => {
+        shuffle(pool).slice(0, groupKey === 'tricky' ? 5 : 4).forEach(item => {
+          qs.push({
+            type: 'spell-input',
+            prompt: 'Spell this character in Pinyin + tone number (1–4)',
+            char: item.char,
+            meaning: item.meaning,
+            speakText: item.char,
+            answer: item.answer,
+            display: item.display,
+            initial: item.initial,
+            final: item.final,
+            tone: item.tone,
+            correctLabel: `${item.char} = ${item.display} (${item.answer})`
+          });
+        });
+
+        const pairItems = shuffle(pool).slice(0, 4);
+        qs.push({
+          type: 'match-pairs',
+          prompt: 'Match each character to its Pinyin spelling',
+          pairs: pairItems.map(x => ({
+            id: x.char,
+            left: x.char,
+            right: x.display,
+            speakText: x.char
+          }))
+        });
+
+        return qs;
+      }
+
+      // --- UNIT 5: ENGLISH-SOUNDING BORROWED WORDS (4 OPTIONS ONLY) ---
+      if (lesson.type === 'loanword-quiz') {
+        const groupWords = shuffle(LOANWORDS.filter(w => w.group === lesson.categoryGroup));
+        groupWords.forEach(item => {
+          const distractors = shuffle(LOANWORDS.filter(w => w.english !== item.english)).slice(0, 3);
+          qs.push({
+            type: 'loanword-mcq',
+            prompt: 'Which of the four words is correct?',
+            hanzi: item.hanzi,
+            pinyin: item.pinyin,
+            english: item.english,
+            category: item.category,
+            speakText: item.hanzi,
+            options: shuffle([item, ...distractors]).map(w => ({ id: w.english, label: w.english, sub: '' })),
+            correctId: item.english,
+            correctLabel: `${item.hanzi} (${item.pinyin}) = ${item.english}`
+          });
+        });
+
+        return qs;
+      }
+
+      // --- UNIT 7A: ORDERING FOOD PHRASES ---
+      if (lesson.type === 'ordering-phrases') {
+        ORDERING_PHRASES.forEach((p, idx) => {
+          qs.push({
+            type: 'tutorial',
+            badge: `ORDERING PHRASE · ${idx + 1}/${ORDERING_PHRASES.length}`,
+            bigDisplay: p.hanzi,
+            isChinese: true,
+            subDisplay: `${p.pinyin} · "${p.english}"`,
+            explanation: `${p.note} (Spoken: "${p.spoken}")`,
+            speakText: p.hanzi
+          });
+        });
+
+        shuffle(ORDERING_PHRASES).forEach(item => {
+          const distractors = shuffle(ORDERING_PHRASES.filter(x => x.hanzi !== item.hanzi)).slice(0, 3);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen and pick the ordering phrase you hear',
+            speakText: item.hanzi,
+            options: shuffle([item, ...distractors]).map(x => ({
+              id: x.hanzi,
+              label: x.hanzi,
+              sub: x.english,
+              isChinese: true
+            })),
+            correctId: item.hanzi,
+            correctLabel: `${item.hanzi} (${item.pinyin}) = ${item.english}`
+          });
+        });
+
+        shuffle(ORDERING_PHRASES).slice(0, 2).forEach(item => {
+          const distractors = shuffle(ORDERING_PHRASES.filter(x => x.english !== item.english)).slice(0, 3);
+          qs.push({
+            type: 'mcq',
+            prompt: 'What does this ordering phrase mean?',
+            bigDisplay: item.hanzi,
+            bigSub: item.pinyin,
+            speakText: item.hanzi,
+            options: shuffle([item, ...distractors]).map(x => ({
+              id: x.english,
+              label: x.english,
+              sub: ''
+            })),
+            correctId: item.english,
+            correctLabel: `${item.hanzi} = ${item.english}`
+          });
+        });
+
+        return qs;
+      }
+
+      // --- UNIT 7B: PRICES 1–30 KUÀI ---
+      if (lesson.type === 'ordering-prices') {
+        const slice = KUAI_PRICES.filter(p => p.amount >= lesson.start && p.amount <= lesson.end);
+        slice.forEach(p => {
+          qs.push({
+            type: 'tutorial',
+            badge: `PRICE · ${p.amount} 块 (KUÀI)`,
+            bigDisplay: p.hanzi,
+            isChinese: true,
+            subDisplay: `${p.pinyin} · ${p.english}`,
+            explanation: `Say "${p.speak}" for ${p.amount} kuài. Note: 2 uses 二 (èr) in 二十/二十一–二十九, and 两 (liǎng) for "2 of something" (两个).`,
+            speakText: p.speak
+          });
+        });
+
+        const quizTargets = shuffle(slice).slice(0, 5);
+        quizTargets.forEach(item => {
+          const distractors = shuffle(slice.filter(x => x.amount !== item.amount)).slice(0, 3);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen to the price and pick the right amount',
+            speakText: item.speak,
+            options: shuffle([item, ...distractors]).map(x => ({
+              id: String(x.amount),
+              label: `${x.amount} 块`,
+              sub: x.hanzi
+            })),
+            correctId: String(item.amount),
+            correctLabel: `${item.hanzi} (${item.pinyin}) = ${item.english}`
+          });
+        });
+
+        return qs;
+      }
+
+      // --- UNIT 8: 1–10 STROKE CHARACTER LESSONS ---
+      const chars = STROKE_CHARACTERS[lesson.strokeCount];
+      let distractorPool = [...chars];
+      if (distractorPool.length < 4) {
+        distractorPool = [...distractorPool, ...STROKE_CHARACTERS[2]];
+      }
+
+      // 1. Tutorial Flashcards for EVERY character in the lesson
+      chars.forEach((item, idx) => {
         qs.push({
           type: 'tutorial',
-          badge: `TONE ${t.tone} TUTORIAL`,
-          badgeColor: 'bg-coral-light text-coral-dark',
-          bigLabel: t.pinyin,
-          subLabel: `${t.hanzi} · ${t.meaning}`,
-          toneCurve: t.tone,
-          explanation: t.desc,
-          hint: t.title,
-          speakText: t.hanzi
-        });
-      });
-
-      // Ear-training exercises with tone contours
-      const earTargets = shuffle(TONE_DATA).slice(0, 5);
-      earTargets.forEach(target => {
-        const sameBase = TONE_DATA.filter(t => t.base === target.base);
-        const options = sameBase.map(t => ({
-          id: t.pinyin,
-          label: t.pinyin,
-          sub: `Tone ${t.tone}`,
-          tone: t.tone
-        }));
-        qs.push({
-          type: 'tone-mcq',
-          prompt: 'Listen carefully and choose the matching tone',
-          speakText: target.hanzi,
-          correctId: target.pinyin,
-          correctLabel: `${target.pinyin} (Tone ${target.tone})`,
-          options
-        });
-      });
-
-      return qs;
-    }
-
-    function buildStrokeQuestions(strokeCount) {
-      const qs = [];
-      const chars = STROKE_CHARACTERS[strokeCount] || [];
-      const distractorPool = ALL_STROKE_ITEMS.filter(item => item.strokes !== strokeCount);
-
-      // 1. Tutorial flashcards for each character in this stroke count
-      chars.forEach((c, idx) => {
-        qs.push({
-          type: 'tutorial',
-          badge: `${strokeCount} ${strokeCount === 1 ? 'STROKE' : 'STROKES'} · ${idx + 1} / ${chars.length}`,
-          badgeColor: 'bg-skyduo-light text-skyduo-dark',
-          bigLabel: c.char,
+          badge: `TUTORIAL · ${lesson.strokeCount} ${lesson.strokeCount === 1 ? 'STROKE' : 'STROKES'} (${idx + 1}/${chars.length})`,
+          bigDisplay: item.char,
           isChinese: true,
-          subLabel: `${c.pinyin} — ${c.meaning}`,
-          explanation: `This is ${c.char} (${c.pinyin}), meaning "${c.meaning}". ${c.tip} Click to hear the sound!`,
-          hint: `${strokeCount} ${strokeCount === 1 ? 'stroke' : 'strokes'}`,
-          speakText: c.char
+          subDisplay: `${item.pinyin} · "${item.meaning}"`,
+          explanation: `This is ${item.char} (${item.pinyin}), meaning "${item.meaning}". ${item.tip} Click to hear the sound!`,
+          speakText: item.char
         });
       });
 
-      // 2. Listen & Pick the Character
-      const listenTargets = shuffle(chars).slice(0, Math.min(3, chars.length));
-      listenTargets.forEach(target => {
-        const sameLevelOthers = chars.filter(c => c.char !== target.char);
-        const needMore = Math.max(0, 3 - sameLevelOthers.length);
-        const extra = shuffle(distractorPool).slice(0, needMore);
-        const optionItems = shuffle([target, ...shuffle(sameLevelOthers).slice(0, 3), ...extra]).slice(0, 4);
+      // 2. Listen & Choose Character (2 questions)
+      shuffle(chars).slice(0, Math.min(2, chars.length)).forEach(item => {
+        const others = shuffle(distractorPool.filter(c => c.char !== item.char)).slice(0, 3);
         qs.push({
           type: 'listen-mcq',
-          prompt: 'Listen and choose the matching character',
-          speakText: target.char,
-          correctId: target.char,
-          correctLabel: `${target.char} (${target.pinyin} · ${target.meaning})`,
-          options: optionItems.map(c => ({
-            id: c.char,
-            label: c.char,
-            sub: c.pinyin,
-            isChinese: true
-          }))
+          prompt: 'Listen and pick the matching Chinese character',
+          speakText: item.char,
+          options: shuffle([item, ...others]).map(c => ({ id: c.char, label: c.char, sub: c.pinyin, isChinese: true })),
+          correctId: item.char,
+          correctLabel: `${item.char} (${item.pinyin}) — ${item.meaning}`
         });
       });
 
-      // 3. Character Meaning MCQ
-      const meaningTargets = shuffle(chars).slice(0, Math.min(2, chars.length));
-      meaningTargets.forEach(target => {
-        const sameLevelOthers = chars.filter(c => c.char !== target.char);
-        const needMore = Math.max(0, 3 - sameLevelOthers.length);
-        const extra = shuffle(distractorPool).slice(0, needMore);
-        const optionItems = shuffle([target, ...shuffle(sameLevelOthers).slice(0, 3), ...extra]).slice(0, 4);
+      // 3. Character -> Meaning MCQ (2 questions)
+      shuffle(chars).slice(0, Math.min(2, chars.length)).forEach(item => {
+        const others = shuffle(distractorPool.filter(c => c.char !== item.char)).slice(0, 3);
         qs.push({
-          type: 'reading-mcq',
+          type: 'mcq',
           prompt: 'What does this character mean?',
-          displayChar: target.char,
-          displayPinyin: target.pinyin,
-          speakText: target.char,
-          correctId: target.meaning,
-          correctLabel: `${target.meaning} (${target.char} · ${target.pinyin})`,
-          options: optionItems.map(c => ({
-            id: c.meaning,
-            label: c.meaning
-          }))
+          bigDisplay: item.char,
+          bigSub: item.pinyin,
+          speakText: item.char,
+          options: shuffle([item, ...others]).map(c => ({ id: c.meaning, label: c.meaning, sub: '' })),
+          correctId: item.meaning,
+          correctLabel: `${item.char} = ${item.meaning}`
         });
       });
 
       // 4. Match Pairs (1 question)
-      const pairSource = chars.length >= 4
-        ? shuffle(chars).slice(0, 4)
-        : [...chars, ...shuffle(distractorPool).slice(0, 4 - chars.length)];
+      const pairSource = chars.length >= 4 ? shuffle(chars).slice(0, 4) : shuffle(distractorPool).slice(0, 4);
       qs.push({
         type: 'match-pairs',
         prompt: 'Tap the matching character and meaning pairs',
@@ -1427,794 +2042,912 @@
         }))
       });
 
+      // 5. Interactive Tracing Pad (2 characters)
+      shuffle(chars).slice(0, Math.min(2, chars.length)).forEach(item => {
+        qs.push({
+          type: 'trace',
+          prompt: `Trace the ${lesson.strokeCount}-stroke character`,
+          item: item
+        });
+      });
+
       return qs;
     }
 
     /* =========================================================================
-       7. LESSON ENGINE & INTERACTIVE RENDERERS
+       8. LESSON PLAYER ENGINE
     ========================================================================= */
-
-    let currentLesson = null;
-    let questions = [];
-    let qIndex = 0;
-    let mistakes = 0;
-    let lessonState = 'answering'; // 'answering' | 'checked' | 'complete'
-    let selectedAnswer = null;
-    let matchState = null;
-
-    function buildQuestionsForLesson(lesson) {
-      if (lesson.type === 'pinyin-vowels') return buildVowelQuestions();
-      if (lesson.type === 'consonant-group') return buildConsonantGroupQuestions(lesson);
-      if (lesson.type === 'pinyin-tones') return buildToneQuestions();
-      if (lesson.type === 'strokes') return buildStrokeQuestions(lesson.strokeCount);
-      return [];
-    }
-
-    function startLesson(lessonId) {
-      const lesson = ALL_LESSONS.find(l => l.id === lessonId);
-      if (!lesson) return;
+    function startLetterCombo(letter) {
       if (appState.hearts <= 0) {
         openHeartRefillModal();
         return;
       }
-
-      currentLesson = lesson;
-      questions = buildQuestionsForLesson(lesson);
+      const group = INITIAL_VOWEL_COMBOS[letter];
+      if (!group) return;
+      currentLesson = {
+        id: `combo-${letter}`,
+        title: `Letter "${letter}" (${group.items.map(it => it.plain).join(', ')})`,
+        type: 'combo-letter',
+        letter: letter
+      };
+      questions = buildQuestionsForLesson(currentLesson);
       qIndex = 0;
-      mistakes = 0;
+      correctCount = 0;
+      gradableCount = questions.filter(q => q.type !== 'tutorial').length;
       lessonState = 'answering';
-      selectedAnswer = null;
-      matchState = null;
+      loanPinyinVisible = false;
 
-      document.getElementById('lesson-hearts').textContent = appState.hearts;
-      const overlay = document.getElementById('lesson-overlay');
-      overlay.classList.remove('hidden');
-      overlay.classList.add('flex');
-      document.body.classList.add('overflow-hidden');
+      document.getElementById('lesson-overlay').classList.remove('hidden');
+      document.getElementById('lesson-overlay').classList.add('flex');
+      document.getElementById('lesson-footer').classList.remove('hidden');
+      renderCurrentQuestion();
+    }
 
+    function startLesson(lessonId) {
+      if (appState.hearts <= 0) {
+        openHeartRefillModal();
+        return;
+      }
+      currentLesson = ALL_LESSONS.find(l => l.id === lessonId);
+      questions = buildQuestionsForLesson(currentLesson);
+      qIndex = 0;
+      correctCount = 0;
+      gradableCount = questions.filter(q => q.type !== 'tutorial').length;
+      lessonState = 'answering';
+      loanPinyinVisible = false;
+
+      document.getElementById('lesson-overlay').classList.remove('hidden');
+      document.getElementById('lesson-overlay').classList.add('flex');
+      document.getElementById('lesson-footer').classList.remove('hidden');
       renderCurrentQuestion();
     }
 
     function exitLesson() {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-      const overlay = document.getElementById('lesson-overlay');
-      overlay.classList.add('hidden');
-      overlay.classList.remove('flex');
-      document.body.classList.remove('overflow-hidden');
-      currentLesson = null;
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      document.getElementById('lesson-overlay').classList.add('hidden');
+      document.getElementById('lesson-overlay').classList.remove('flex');
       renderLearnPath();
-    }
-
-    function updateProgressBar() {
-      const pct = questions.length > 0 ? Math.round((qIndex / questions.length) * 100) : 0;
-      document.getElementById('lesson-progress-bar').style.width = `${pct}%`;
     }
 
     function resetFooter() {
       const footer = document.getElementById('lesson-footer');
-      const icon = document.getElementById('feedback-icon');
-      const title = document.getElementById('feedback-title');
-      const sub = document.getElementById('feedback-subtitle');
-      const btn = document.getElementById('btn-lesson-action');
-
       footer.className = 'border-t-2 border-slate-200 bg-white transition-colors duration-200';
-      icon.classList.add('hidden');
-      icon.innerHTML = '';
-      title.textContent = '';
-      sub.textContent = '';
+      document.getElementById('feedback-icon').classList.add('hidden');
+      document.getElementById('feedback-title').textContent = '';
+      document.getElementById('feedback-subtitle').textContent = '';
 
-      btn.disabled = true;
+      const btn = document.getElementById('btn-lesson-action');
       btn.textContent = 'Check';
+      btn.disabled = true;
       btn.className = 'btn-tactile w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-sm uppercase tracking-wider text-white bg-slate-300 cursor-not-allowed transition-all';
     }
 
-    function enableActionButton(label = 'Check', colorClass = 'btn-green') {
+    function enableActionBtn(label = 'Check', colorClass = 'btn-green') {
       const btn = document.getElementById('btn-lesson-action');
-      btn.disabled = false;
       btn.textContent = label;
-      btn.className = `btn-tactile ${colorClass} w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-sm uppercase tracking-wider text-white transition-all`;
+      btn.disabled = false;
+      btn.className = `btn-tactile ${colorClass} w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-sm uppercase tracking-wider text-white cursor-pointer transition-all`;
     }
 
-    function renderMixBadgeHTML(mixPool) {
-      if (!mixPool || !mixPool.length) return '';
-      return `
-        <div class="inline-flex items-center flex-wrap justify-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-plum-light border border-plum/40 text-plum-dark text-xs font-extrabold mb-3 max-w-full">
-          <svg class="w-3.5 h-3.5 flex-shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>
-          <span class="break-words text-left">Mixing: ${mixPool.join(', ')}</span>
-        </div>
-      `;
+    function disableActionBtn(label = 'Check') {
+      const btn = document.getElementById('btn-lesson-action');
+      btn.textContent = label;
+      btn.disabled = true;
+      btn.className = 'btn-tactile w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-sm uppercase tracking-wider text-white bg-slate-300 cursor-not-allowed transition-all';
     }
 
-    function triggerTutorialAudio(text, slow = false) {
-      const wave = document.getElementById('tutorial-soundwave');
-      if (wave) wave.classList.add('playing');
-      speakMandarin(text, slow, () => {
-        if (wave) wave.classList.remove('playing');
-      });
+    function appendSpellTone(num) {
+      if (lessonState !== 'answering') return;
+      const inp = document.getElementById('spell-input');
+      if (!inp) return;
+      inp.value = inp.value.replace(/[1-4]$/, '') + num;
+      inp.focus();
+      if (inp.value.trim().length > 0) enableActionBtn('Check', 'btn-green');
+    }
+
+    function toggleSpellHint() {
+      const hintEl = document.getElementById('spell-hint-text');
+      const btnEl = document.getElementById('spell-hint-btn');
+      if (!hintEl || !btnEl) return;
+      const isHidden = hintEl.classList.contains('hidden');
+      hintEl.classList.toggle('hidden', !isHidden);
+      btnEl.textContent = isHidden ? 'Hide Hint' : 'Show Hint';
+    }
+
+    function appendComboUmlaut() {
+      if (lessonState !== 'answering') return;
+      const inp = document.getElementById('combo-input');
+      if (!inp) return;
+      inp.value = inp.value + 'ü';
+      inp.focus();
+      if (inp.value.trim().length > 0) enableActionBtn('Check', 'btn-green');
+    }
+
+    function toggleComboHint() {
+      const hintEl = document.getElementById('combo-hint-text');
+      const btnEl = document.getElementById('combo-hint-btn');
+      if (!hintEl || !btnEl) return;
+      const isHidden = hintEl.classList.contains('hidden');
+      hintEl.classList.toggle('hidden', !isHidden);
+      btnEl.textContent = isHidden ? 'Hide Hint' : 'Show Hint';
+    }
+
+    function toggleLoanPinyin() {
+      loanPinyinVisible = !loanPinyinVisible;
+      const textEl = document.getElementById('loan-pinyin-text');
+      const btnEl = document.getElementById('loan-pinyin-btn');
+      if (textEl) textEl.classList.toggle('invisible', !loanPinyinVisible);
+      if (btnEl) btnEl.textContent = loanPinyinVisible ? 'Hide Pinyin' : 'Show Pinyin';
     }
 
     function renderCurrentQuestion() {
       lessonState = 'answering';
       selectedAnswer = null;
       matchState = null;
+      traceDrawn = false;
       resetFooter();
-      updateProgressBar();
 
+      const progressPct = Math.round((qIndex / questions.length) * 100);
+      document.getElementById('lesson-progress-bar').style.width = `${progressPct}%`;
+      document.getElementById('lesson-hearts').textContent = appState.hearts;
+
+      const q = questions[qIndex];
       const body = document.getElementById('lesson-body');
       body.innerHTML = '';
-      const q = questions[qIndex];
-      if (!q) {
-        finishLesson();
-        return;
+
+      const wrap = document.createElement('div');
+      wrap.className = 'w-full max-w-xl space-y-5 animate-pop';
+
+      const mixBadgeHTML = q.mixPoolLabel
+        ? `<div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-plum-light text-plum-dark text-xs font-extrabold tracking-wide leading-relaxed">${ICONS.shuffle('w-3.5 h-3.5 flex-shrink-0')}<span>${q.mixPoolLabel}</span></div>`
+        : '';
+
+      // --- TYPE 0: TUTORIAL FLASHCARD ---
+      if (q.type === 'tutorial') {
+        wrap.innerHTML = `
+          <div class="bg-white rounded-3xl border-2 border-slate-200/80 p-6 sm:p-8 text-center shadow-xs space-y-5">
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-skyduo-light text-skyduo-dark text-xs font-extrabold uppercase tracking-wider">
+              ${ICONS.sparkle('w-3.5 h-3.5')} ${q.badge}
+            </div>
+            <div class="flex flex-col items-center justify-center py-2">
+              ${q.toneCurve ? `<div class="mb-2">${getToneCurveSVG(q.toneCurve, 56)}</div>` : ''}
+              <div class="${q.isChinese ? 'text-7xl sm:text-8xl font-chinese' : 'text-7xl sm:text-8xl'} font-extrabold text-slate-800 leading-none">
+                ${q.bigDisplay}
+              </div>
+              <div class="text-sm font-extrabold text-skyduo-dark mt-3">${q.subDisplay}</div>
+            </div>
+            <p class="text-base sm:text-lg font-medium text-slate-600 leading-relaxed max-w-md mx-auto">
+              ${q.explanation}
+            </p>
+            <div class="flex items-center justify-center gap-3 pt-2">
+              <button id="tut-wave-btn" onclick="speakMandarin('${q.speakText}', false, 'tut-wave-btn')"
+                class="btn-tactile btn-blue px-6 py-3.5 rounded-2xl text-white font-extrabold text-sm flex items-center gap-3">
+                <span class="inline-flex items-center gap-2">${ICONS.volumeOn('w-4 h-4')} Click to Hear Sound</span>
+                <span class="flex items-center gap-0.5 h-4">
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                </span>
+              </button>
+              <button onclick="speakMandarin('${q.speakText}', true, 'tut-wave-btn')"
+                class="btn-tactile btn-neutral px-4 py-3.5 rounded-2xl text-skyduo-dark font-extrabold text-sm flex items-center gap-1.5" title="Play Slowly">
+                ${ICONS.slow('w-4 h-4')}
+                <span class="hidden sm:inline">Slow</span>
+              </button>
+            </div>
+          </div>
+        `;
+        body.appendChild(wrap);
+        // Tutorial flashcards are immediately ready to advance
+        lessonState = 'checked';
+        enableActionBtn('Continue', 'btn-green');
+        setTimeout(() => speakMandarin(q.speakText, false, 'tut-wave-btn'), 250);
       }
 
-      // 1. TUTORIAL FLASHCARD
-      if (q.type === 'tutorial') {
-        lessonState = 'tutorial';
-        const card = document.createElement('div');
-        card.className = 'w-full max-w-md bg-white rounded-3xl border-2 border-slate-200 p-6 sm:p-8 text-center shadow-sm animate-pop space-y-5';
-        card.innerHTML = `
-          <div class="inline-block px-3.5 py-1 rounded-full text-xs font-extrabold uppercase tracking-wider ${q.badgeColor || 'bg-leaf-soft text-leaf-dark'}">
+      // --- TYPE 1: LISTEN & CHOOSE ---
+      else if (q.type === 'listen-mcq') {
+        wrap.innerHTML = `
+          ${mixBadgeHTML}
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="flex items-center justify-center gap-4 py-4">
+            <button onclick="speakMandarin('${q.speakText}', false)" class="btn-tactile btn-blue w-24 h-24 rounded-3xl text-white flex flex-col items-center justify-center gap-1.5">
+              ${ICONS.volumeOn('w-8 h-8')}
+              <span class="text-xs font-extrabold uppercase">Normal</span>
+            </button>
+            <button onclick="speakMandarin('${q.speakText}', true)" class="btn-tactile btn-neutral w-20 h-20 rounded-3xl text-skyduo-dark flex flex-col items-center justify-center gap-1.5">
+              ${ICONS.slow('w-6 h-6')}
+              <span class="text-[11px] font-extrabold uppercase">Slow</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3" id="mcq-options"></div>
+        `;
+        body.appendChild(wrap);
+        renderMCQOptions(q.options);
+        setTimeout(() => speakMandarin(q.speakText, false), 250);
+      }
+
+      // --- TYPE 2: TONE CONTOUR MCQ ---
+      else if (q.type === 'tone-mcq') {
+        wrap.innerHTML = `
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="flex justify-center">
+            <button onclick="speakMandarin('${q.speakText}', false)" class="btn-tactile btn-neutral px-5 py-3 rounded-2xl flex items-center gap-3">
+              <span class="text-skyduo-dark">${ICONS.volumeOn('w-6 h-6')}</span>
+              <span class="text-2xl font-extrabold text-slate-800">${q.target.pinyin}</span>
+              <span class="text-xl font-chinese text-slate-400">${q.target.hanzi}</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3" id="mcq-options"></div>
+        `;
+        body.appendChild(wrap);
+        renderMCQOptions(q.options, true);
+        setTimeout(() => speakMandarin(q.speakText, false), 250);
+      }
+
+      // --- TYPE 3: STANDARD MCQ ---
+      else if (q.type === 'mcq') {
+        wrap.innerHTML = `
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="flex flex-col items-center justify-center py-3">
+            <button onclick="speakMandarin('${q.speakText}', false)" class="btn-tactile btn-neutral px-8 py-5 rounded-3xl flex flex-col items-center gap-1">
+              <span class="${q.isTextDisplay ? 'text-lg font-bold text-slate-700' : 'text-6xl font-chinese font-bold text-slate-800'}">${q.bigDisplay}</span>
+              ${q.bigSub ? `<span class="text-base font-extrabold text-skyduo-dark mt-1 inline-flex items-center gap-1.5">${ICONS.volumeOn('w-4 h-4')} ${q.bigSub}</span>` : `<span class="text-xs font-bold text-skyduo-dark mt-1 inline-flex items-center gap-1.5">${ICONS.volumeOn('w-3.5 h-3.5')} Tap to listen</span>`}
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3" id="mcq-options"></div>
+        `;
+        body.appendChild(wrap);
+        renderMCQOptions(q.options);
+      }
+
+      // --- TYPE 4: MATCH PAIRS ---
+      else if (q.type === 'match-pairs') {
+        matchState = {
+          leftSelected: null,
+          rightSelected: null,
+          matchedIds: new Set(),
+          total: q.pairs.length,
+          leftItems: shuffle(q.pairs.map(p => ({ id: p.id, text: p.left, speakText: p.speakText }))),
+          rightItems: shuffle(q.pairs.map(p => ({ id: p.id, text: p.right })))
+        };
+
+        wrap.innerHTML = `
+          ${mixBadgeHTML}
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4" id="match-board">
+            <div class="space-y-3" id="match-left"></div>
+            <div class="space-y-3" id="match-right"></div>
+          </div>
+        `;
+        body.appendChild(wrap);
+        renderMatchBoard();
+      }
+
+      // --- TYPE 4B: INITIAL + VOWEL TYPING (ba, bo, bi, bu...) ---
+      else if (q.type === 'combo-input') {
+        const toneText = q.tone === 0 ? 'neutral tone' : `Tone ${q.tone}`;
+        const umlautHelper = q.showUmlautBtn
+          ? `<button type="button" id="combo-umlaut-btn" onclick="appendComboUmlaut()" class="btn-tactile btn-neutral px-3.5 py-2.5 rounded-2xl text-indigo-700 font-extrabold text-base">ü</button>`
+          : '';
+        const keyboardTip = q.showUmlautBtn
+          ? `<p class="text-[11px] font-semibold text-slate-400">Tip: tap <strong>ü</strong> above, or type <strong>${q.letter}v</strong></p>`
+          : '';
+        const noteBlock = q.groupNote
+          ? `<p class="text-xs font-semibold text-indigo-700/90 bg-indigo-50 border border-indigo-200/70 rounded-xl px-3 py-1.5 inline-block">${q.groupNote}</p>`
+          : '';
+        wrap.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold uppercase tracking-wider">
             ${q.badge}
           </div>
-          <div onclick="triggerTutorialAudio('${q.speakText}', false)" class="cursor-pointer group py-2">
-            <div class="${q.isChinese ? 'font-chinese text-7xl' : 'text-7xl'} font-extrabold text-slate-800 group-hover:scale-105 transition-transform">
-              ${q.bigLabel}
-            </div>
-            ${q.toneCurve ? `<div class="mt-2">${getToneCurveSVG(q.toneCurve, '#FF4B4B')}</div>` : ''}
-            <div class="text-sm font-bold text-slate-400 mt-2">${q.subLabel || ''}</div>
-          </div>
-          <p class="text-base font-semibold text-slate-600 leading-relaxed bg-cream rounded-2xl p-4 border border-slate-200/70">
-            ${q.explanation}
-          </p>
-          <div class="flex items-center justify-center gap-3 pt-1">
-            <button onclick="triggerTutorialAudio('${q.speakText}', false)" class="btn-tactile btn-blue px-5 py-3 rounded-2xl text-white font-extrabold text-sm inline-flex items-center gap-2.5">
-              <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-              <span>Listen</span>
-              <span id="tutorial-soundwave" class="inline-flex items-center gap-0.5 h-4 ml-1">
-                <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
-                <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
-                <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
-                <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
-                <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
-              </span>
-            </button>
-            <button onclick="triggerTutorialAudio('${q.speakText}', true)" class="btn-tactile btn-neutral px-4 py-3 rounded-2xl text-skyduo-dark font-extrabold text-sm inline-flex items-center gap-1.5" title="Listen Slowly">
-              <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-              <span>Slow</span>
-            </button>
-          </div>
-        `;
-        body.appendChild(card);
-        enableActionButton('Got It', 'btn-green');
-        setTimeout(() => triggerTutorialAudio(q.speakText, false), 220);
-        return;
-      }
-
-      // 2. LISTEN MCQ / TONE MCQ / READING MCQ
-      if (q.type === 'listen-mcq' || q.type === 'tone-mcq' || q.type === 'reading-mcq') {
-        const wrap = document.createElement('div');
-        wrap.className = 'w-full max-w-lg flex flex-col items-center animate-pop';
-
-        let promptArea = `
-          ${renderMixBadgeHTML(q.mixPool)}
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 text-center mb-6">${q.prompt}</h2>
-        `;
-
-        if (q.type === 'reading-mcq') {
-          promptArea += `
-            <div onclick="speakMandarin('${q.speakText}', false)" class="cursor-pointer bg-white border-2 border-slate-200 rounded-3xl px-10 py-6 mb-6 flex flex-col items-center shadow-xs hover:border-skyduo transition-colors">
-              <span class="font-chinese text-6xl font-bold text-slate-800">${q.displayChar}</span>
-              <span class="text-sm font-extrabold text-skyduo-dark mt-2 inline-flex items-center gap-1.5">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
-                ${q.displayPinyin}
-              </span>
-            </div>
-          `;
-        } else {
-          promptArea += `
-            <div class="flex items-center justify-center gap-3 mb-7">
-              <button onclick="speakMandarin('${q.speakText}', false)" class="btn-tactile btn-blue w-20 h-20 rounded-3xl text-white flex items-center justify-center" title="Play Sound">
-                <svg class="w-9 h-9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="bg-white rounded-3xl border-2 border-slate-200/80 p-6 text-center shadow-xs space-y-4">
+            <div class="text-7xl font-chinese font-bold text-slate-800 leading-none">${q.char}</div>
+            <div class="text-base font-extrabold text-slate-600">${q.meaning}</div>
+            <div class="flex items-center justify-center gap-2.5 flex-wrap">
+              <button type="button" onclick="speakMandarin('${q.speakText}', false)" class="btn-tactile btn-blue px-5 py-2.5 rounded-2xl text-white font-extrabold text-sm inline-flex items-center gap-2">
+                ${ICONS.volumeOn('w-4 h-4')} Listen
               </button>
-              <button onclick="speakMandarin('${q.speakText}', true)" class="btn-tactile btn-neutral h-14 px-4 rounded-2xl text-skyduo-dark font-extrabold text-sm inline-flex items-center gap-1.5" title="Play Slowly">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                <span>Slow</span>
+              <button type="button" onclick="speakMandarin('${q.speakText}', true)" class="btn-tactile btn-neutral px-4 py-2.5 rounded-2xl text-skyduo-dark font-extrabold text-sm inline-flex items-center gap-1.5">
+                ${ICONS.slow('w-4 h-4')} Slow
+              </button>
+              <button type="button" id="combo-hint-btn" onclick="toggleComboHint()" class="btn-tactile btn-neutral px-4 py-2.5 rounded-2xl text-slate-600 font-extrabold text-sm">
+                Show Hint
               </button>
             </div>
-          `;
-        }
-
-        wrap.innerHTML = promptArea;
-        const grid = renderMCQOptions(q.options, q.type === 'tone-mcq');
-        wrap.appendChild(grid);
+            <p id="combo-hint-text" class="hidden text-xs font-extrabold text-indigo-700 bg-indigo-50 inline-block px-3 py-1.5 rounded-xl">
+              ${q.letter} + ${q.vowel} · ${toneText}
+            </p>
+            <div class="pt-1 max-w-xs mx-auto flex items-center gap-2">
+              <input id="combo-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+                placeholder="Type Pinyin syllable"
+                class="flex-1 text-center text-xl font-extrabold tracking-wide px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none transition-colors" />
+              ${umlautHelper}
+            </div>
+            ${keyboardTip}
+            ${noteBlock}
+          </div>
+        `;
         body.appendChild(wrap);
 
-        if (q.type !== 'reading-mcq') {
-          setTimeout(() => speakMandarin(q.speakText, false), 220);
-        }
-        return;
+        const inp = document.getElementById('combo-input');
+        inp.addEventListener('input', () => {
+          if (lessonState !== 'answering') return;
+          if (inp.value.trim().length > 0) enableActionBtn('Check', 'btn-green');
+          else disableActionBtn('Check');
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && lessonState === 'answering' && inp.value.trim().length > 0) {
+            e.preventDefault();
+            e.stopPropagation();
+            handleLessonAction();
+          }
+        });
+        setTimeout(() => {
+          speakMandarin(q.speakText, false);
+          inp.focus();
+        }, 250);
       }
 
-      // 3. MATCH PAIRS
-      if (q.type === 'match-pairs') {
-        const wrap = document.createElement('div');
-        wrap.className = 'w-full max-w-lg flex flex-col items-center animate-pop';
+      // --- TYPE 5: SPELL BY SOUND (INPUT + TONE KEYS) ---
+      else if (q.type === 'spell-input') {
         wrap.innerHTML = `
-          ${renderMixBadgeHTML(q.mixPool)}
-          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800 text-center mb-6">${q.prompt}</h2>
-          <div id="match-board" class="w-full grid grid-cols-2 gap-3 sm:gap-4"></div>
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-extrabold uppercase tracking-wider">
+            Initial + Final + Tone (1–4)
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="bg-white rounded-3xl border-2 border-slate-200/80 p-6 text-center shadow-xs space-y-4">
+            <div class="text-7xl font-chinese font-bold text-slate-800 leading-none">${q.char}</div>
+            <div class="text-sm font-bold text-slate-500">${q.meaning}</div>
+            <div class="flex items-center justify-center gap-2.5 flex-wrap">
+              <button onclick="speakMandarin('${q.speakText}', false)" class="btn-tactile btn-blue px-5 py-2.5 rounded-2xl text-white font-extrabold text-sm inline-flex items-center gap-2">
+                ${ICONS.volumeOn('w-4 h-4')} Listen
+              </button>
+              <button onclick="speakMandarin('${q.speakText}', true)" class="btn-tactile btn-neutral px-4 py-2.5 rounded-2xl text-skyduo-dark font-extrabold text-sm inline-flex items-center gap-1.5">
+                ${ICONS.slow('w-4 h-4')} Slow
+              </button>
+              <button id="spell-hint-btn" onclick="toggleSpellHint()" class="btn-tactile btn-neutral px-4 py-2.5 rounded-2xl text-slate-600 font-extrabold text-sm">
+                Show Hint
+              </button>
+            </div>
+            <p id="spell-hint-text" class="hidden text-xs font-extrabold text-teal-700 bg-teal-50 inline-block px-3 py-1.5 rounded-xl">
+              Initial: "${q.initial}" · Tone ${q.tone}
+            </p>
+            <div class="pt-1 max-w-xs mx-auto">
+              <input id="spell-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+                placeholder="Type pinyin + tone (e.g. ma1)"
+                class="w-full text-center text-xl font-extrabold tracking-wide px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 outline-none transition-colors" />
+            </div>
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              <button type="button" onclick="appendSpellTone('1')" class="tone-key-btn btn-tactile btn-neutral px-3.5 py-2 rounded-xl text-xs font-extrabold text-skyduo-dark">1 · High (ˉ)</button>
+              <button type="button" onclick="appendSpellTone('2')" class="tone-key-btn btn-tactile btn-neutral px-3.5 py-2 rounded-xl text-xs font-extrabold text-leaf-dark">2 · Rising (ˊ)</button>
+              <button type="button" onclick="appendSpellTone('3')" class="tone-key-btn btn-tactile btn-neutral px-3.5 py-2 rounded-xl text-xs font-extrabold text-plum-dark">3 · Dipping (ˇ)</button>
+              <button type="button" onclick="appendSpellTone('4')" class="tone-key-btn btn-tactile btn-neutral px-3.5 py-2 rounded-xl text-xs font-extrabold text-coral-dark">4 · Falling (ˋ)</button>
+            </div>
+          </div>
         `;
         body.appendChild(wrap);
 
-        matchState = {
-          leftItems: shuffle(q.pairs.map(p => ({ id: p.id, text: p.left, speakText: p.speakText }))),
-          rightItems: shuffle(q.pairs.map(p => ({ id: p.id, text: p.right }))),
-          selectedLeft: null,
-          selectedRight: null,
-          matchedIds: new Set(),
-          wrongIds: new Set()
-        };
-        renderMatchBoard();
+        const inp = document.getElementById('spell-input');
+        inp.addEventListener('input', () => {
+          if (lessonState !== 'answering') return;
+          if (inp.value.trim().length > 0) enableActionBtn('Check', 'btn-green');
+          else disableActionBtn('Check');
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && lessonState === 'answering' && inp.value.trim().length > 0) {
+            handleLessonAction();
+          }
+        });
+        setTimeout(() => {
+          speakMandarin(q.speakText, false);
+          inp.focus();
+        }, 250);
+      }
+
+      // --- TYPE 6: BORROWED WORDS (4 OPTIONS) ---
+      else if (q.type === 'loanword-mcq') {
+        wrap.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-extrabold uppercase tracking-wider">
+            Borrowed Word · ${q.category}
+          </div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="bg-white rounded-3xl border-2 border-slate-200/80 p-6 text-center shadow-xs space-y-3">
+            <div class="text-5xl sm:text-6xl font-chinese font-bold text-slate-800 leading-tight">${q.hanzi}</div>
+            <div id="loan-pinyin-text" class="text-base font-extrabold text-orange-600 ${loanPinyinVisible ? '' : 'invisible'}">${q.pinyin}</div>
+            <div class="flex items-center justify-center gap-2.5 flex-wrap pt-1">
+              <button onclick="speakMandarin('${q.speakText}', false)" class="btn-tactile btn-blue px-5 py-2.5 rounded-2xl text-white font-extrabold text-sm inline-flex items-center gap-2">
+                ${ICONS.volumeOn('w-4 h-4')} Listen
+              </button>
+              <button onclick="speakMandarin('${q.speakText}', true)" class="btn-tactile btn-neutral px-4 py-2.5 rounded-2xl text-skyduo-dark font-extrabold text-sm inline-flex items-center gap-1.5">
+                ${ICONS.slow('w-4 h-4')} Slow
+              </button>
+              <button id="loan-pinyin-btn" onclick="toggleLoanPinyin()" class="btn-tactile btn-neutral px-4 py-2.5 rounded-2xl text-slate-600 font-extrabold text-sm">
+                ${loanPinyinVisible ? 'Hide Pinyin' : 'Show Pinyin'}
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3" id="mcq-options"></div>
+        `;
+        body.appendChild(wrap);
+        renderMCQOptions(q.options);
+        setTimeout(() => speakMandarin(q.speakText, false), 250);
+      }
+
+      // --- TYPE 7: INTERACTIVE TRACING PAD ---
+      else if (q.type === 'trace') {
+        wrap.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+              <p class="text-sm font-semibold text-slate-500">
+                <span class="text-skyduo-dark font-extrabold">${q.item.pinyin}</span> · ${q.item.meaning}
+              </p>
+            </div>
+            <button onclick="speakMandarin('${q.item.char}', false)" class="btn-tactile btn-neutral w-12 h-12 rounded-2xl flex items-center justify-center text-skyduo-dark">${ICONS.volumeOn('w-5 h-5')}</button>
+          </div>
+          <div class="flex flex-col items-center gap-3">
+            <div id="canvas-container" class="w-64 h-64 sm:w-72 sm:h-72 bg-white rounded-3xl border-2 border-slate-200 shadow-inner relative overflow-hidden">
+              <canvas id="trace-canvas" class="tracing-pad w-full h-full block"></canvas>
+            </div>
+            <div class="flex gap-3">
+              <button onclick="clearTracingPad()" class="btn-tactile btn-neutral px-5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-600">
+                Clear Pad
+              </button>
+            </div>
+          </div>
+        `;
+        body.appendChild(wrap);
+        initTracingPad(q.item.char);
+        setTimeout(() => speakMandarin(q.item.char, false), 250);
       }
     }
 
     function renderMCQOptions(options, isToneCurve = false) {
-      const grid = document.createElement('div');
-      grid.id = 'mcq-options-grid';
-      grid.className = 'w-full grid grid-cols-2 gap-3';
-
-      options.forEach(opt => {
-        const btn = document.createElement('button');
-        btn.dataset.optionId = opt.id;
-        btn.className = 'mcq-option btn-tactile btn-neutral rounded-2xl p-4 flex flex-col items-center justify-center min-h-[5.5rem] text-slate-800';
-        btn.onclick = () => selectMCQOption(opt.id);
-
-        if (isToneCurve) {
-          btn.innerHTML = `
-            <span class="text-2xl font-extrabold">${opt.label}</span>
-            <div class="my-1">${getToneCurveSVG(opt.tone, '#1CB0F6')}</div>
-            <span class="text-xs font-bold text-slate-400">${opt.sub || ''}</span>
-          `;
-        } else {
-          btn.innerHTML = `
-            <span class="${opt.isChinese ? 'font-chinese text-4xl' : 'text-2xl'} font-extrabold">${opt.label}</span>
-            ${opt.sub ? `<span class="text-xs font-semibold text-slate-400 mt-1">${opt.sub}</span>` : ''}
-          `;
-        }
-        grid.appendChild(btn);
-      });
-      return grid;
+      const grid = document.getElementById('mcq-options');
+      grid.innerHTML = options.map(opt => `
+        <button data-opt-id="${opt.id}" onclick="selectMCQOption('${opt.id}')"
+          class="mcq-btn btn-tactile btn-neutral rounded-2xl p-4 flex flex-col items-center justify-center text-center min-h-[84px]">
+          ${isToneCurve ? getToneCurveSVG(opt.tone, 42) : ''}
+          <span class="${opt.isChinese ? 'text-4xl font-chinese font-bold' : 'text-lg font-extrabold'} text-slate-800">${opt.label}</span>
+          ${opt.sub ? `<span class="text-xs font-bold text-slate-400 mt-0.5">${opt.sub}</span>` : ''}
+        </button>
+      `).join('');
     }
 
-    function selectMCQOption(optionId) {
+    function selectMCQOption(id) {
       if (lessonState !== 'answering') return;
-      selectedAnswer = optionId;
-      playSFX('tap');
-
-      document.querySelectorAll('.mcq-option').forEach(btn => {
-        if (btn.dataset.optionId === optionId) {
-          btn.className = 'mcq-option btn-tactile btn-selected rounded-2xl p-4 flex flex-col items-center justify-center min-h-[5.5rem]';
+      selectedAnswer = id;
+      document.querySelectorAll('.mcq-btn').forEach(btn => {
+        if (btn.dataset.optId === id) {
+          btn.classList.remove('btn-neutral');
+          btn.classList.add('btn-selected');
         } else {
-          btn.className = 'mcq-option btn-tactile btn-neutral rounded-2xl p-4 flex flex-col items-center justify-center min-h-[5.5rem] text-slate-800';
+          btn.classList.remove('btn-selected');
+          btn.classList.add('btn-neutral');
         }
       });
-
-      enableActionButton('Check', 'btn-green');
+      enableActionBtn('Check', 'btn-green');
     }
 
     function renderMatchBoard() {
-      const board = document.getElementById('match-board');
-      if (!board || !matchState) return;
-      board.innerHTML = '';
+      const leftCol = document.getElementById('match-left');
+      const rightCol = document.getElementById('match-right');
 
-      const leftCol = document.createElement('div');
-      leftCol.className = 'flex flex-col gap-3';
-      matchState.leftItems.forEach(item => {
-        const isMatched = matchState.matchedIds.has(item.id);
-        const isSelected = matchState.selectedLeft === item.id;
-        const isWrong = matchState.wrongIds.has(`L:${item.id}`);
+      leftCol.innerHTML = matchState.leftItems.map(item => {
+        const matched = matchState.matchedIds.has(item.id);
+        const selected = matchState.leftSelected === item.id;
+        const cls = matched ? 'btn-matched cursor-default' : (selected ? 'btn-selected' : 'btn-neutral');
+        return `
+          <button ${matched ? 'disabled' : ''} onclick="selectMatch('left', '${item.id}', '${item.speakText || ''}')"
+            class="btn-tactile ${cls} w-full p-3.5 rounded-2xl font-extrabold text-sm sm:text-base font-chinese">
+            ${item.text}
+          </button>
+        `;
+      }).join('');
 
-        const btn = document.createElement('button');
-        btn.disabled = isMatched;
-        btn.className = `btn-tactile rounded-2xl p-3.5 font-extrabold text-base min-h-[3.75rem] ${
-          isMatched ? 'btn-matched cursor-default'
-          : isWrong ? 'btn-neutral btn-wrong-shake'
-          : isSelected ? 'btn-selected'
-          : 'btn-neutral text-slate-800'
-        }`;
-        btn.textContent = item.text;
-        btn.onclick = () => handleMatchTap('left', item.id, item.speakText);
-        leftCol.appendChild(btn);
-      });
-
-      const rightCol = document.createElement('div');
-      rightCol.className = 'flex flex-col gap-3';
-      matchState.rightItems.forEach(item => {
-        const isMatched = matchState.matchedIds.has(item.id);
-        const isSelected = matchState.selectedRight === item.id;
-        const isWrong = matchState.wrongIds.has(`R:${item.id}`);
-
-        const btn = document.createElement('button');
-        btn.disabled = isMatched;
-        btn.className = `btn-tactile rounded-2xl p-3.5 font-bold text-sm min-h-[3.75rem] ${
-          isMatched ? 'btn-matched cursor-default'
-          : isWrong ? 'btn-neutral btn-wrong-shake'
-          : isSelected ? 'btn-selected'
-          : 'btn-neutral text-slate-700'
-        }`;
-        btn.textContent = item.text;
-        btn.onclick = () => handleMatchTap('right', item.id, null);
-        rightCol.appendChild(btn);
-      });
-
-      board.appendChild(leftCol);
-      board.appendChild(rightCol);
+      rightCol.innerHTML = matchState.rightItems.map(item => {
+        const matched = matchState.matchedIds.has(item.id);
+        const selected = matchState.rightSelected === item.id;
+        const cls = matched ? 'btn-matched cursor-default' : (selected ? 'btn-selected' : 'btn-neutral');
+        return `
+          <button ${matched ? 'disabled' : ''} onclick="selectMatch('right', '${item.id}', '')"
+            class="btn-tactile ${cls} w-full p-3.5 rounded-2xl font-bold text-sm sm:text-base">
+            ${item.text}
+          </button>
+        `;
+      }).join('');
     }
 
-    function handleMatchTap(side, id, speakText) {
-      if (!matchState || lessonState !== 'answering') return;
-      if (matchState.matchedIds.has(id)) return;
-
+    function selectMatch(side, id, speakText) {
+      if (lessonState !== 'answering') return;
       if (speakText) speakMandarin(speakText, false);
-      else playSFX('tap');
 
-      if (side === 'left') {
-        matchState.selectedLeft = matchState.selectedLeft === id ? null : id;
-      } else {
-        matchState.selectedRight = matchState.selectedRight === id ? null : id;
-      }
+      if (side === 'left') matchState.leftSelected = id;
+      else matchState.rightSelected = id;
 
-      if (matchState.selectedLeft && matchState.selectedRight) {
-        const lId = matchState.selectedLeft;
-        const rId = matchState.selectedRight;
-        if (lId === rId) {
-          matchState.matchedIds.add(lId);
-          matchState.selectedLeft = null;
-          matchState.selectedRight = null;
+      renderMatchBoard();
+
+      if (matchState.leftSelected && matchState.rightSelected) {
+        if (matchState.leftSelected === matchState.rightSelected) {
+          // Correct pair!
           playSFX('correct');
+          matchState.matchedIds.add(matchState.leftSelected);
+          matchState.leftSelected = null;
+          matchState.rightSelected = null;
           renderMatchBoard();
 
-          if (matchState.matchedIds.size === matchState.leftItems.length) {
+          if (matchState.matchedIds.size === matchState.total) {
+            correctCount++;
+            showFeedback(true, 'Awesome!', 'All pairs matched!');
             lessonState = 'checked';
-            showFeedback(true, 'Great matching!', 'All pairs connected.');
           }
         } else {
-          mistakes++;
+          // Wrong pair
           playSFX('wrong');
-          matchState.wrongIds.add(`L:${lId}`);
-          matchState.wrongIds.add(`R:${rId}`);
-          renderMatchBoard();
-          setTimeout(() => {
-            if (!matchState) return;
-            matchState.wrongIds.clear();
-            matchState.selectedLeft = null;
-            matchState.selectedRight = null;
-            renderMatchBoard();
-          }, 420);
+          matchState.leftSelected = null;
+          matchState.rightSelected = null;
+          setTimeout(() => renderMatchBoard(), 280);
         }
-      } else {
-        renderMatchBoard();
       }
     }
 
     /* =========================================================================
-       8. CHECKING ANSWERS & LESSON COMPLETION
+       9. INTERACTIVE MIZIGE (米字格) TRACING CANVAS
     ========================================================================= */
+    let traceCtx = null;
+    let traceCanvas = null;
+    let traceChar = '';
+    let isDrawing = false;
 
-    function showFeedback(isCorrect, titleText, subtitleText) {
+    function initTracingPad(char) {
+      traceChar = char;
+      traceCanvas = document.getElementById('trace-canvas');
+      const container = document.getElementById('canvas-container');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+
+      traceCanvas.width = rect.width * dpr;
+      traceCanvas.height = rect.height * dpr;
+      traceCtx = traceCanvas.getContext('2d');
+      traceCtx.scale(dpr, dpr);
+
+      drawMizigeBackground(rect.width, rect.height, char);
+
+      const getPos = (e) => {
+        const r = traceCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const startDraw = (e) => {
+        if (lessonState !== 'answering') return;
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        traceCtx.beginPath();
+        traceCtx.moveTo(pos.x, pos.y);
+        traceCtx.lineCap = 'round';
+        traceCtx.lineJoin = 'round';
+        traceCtx.strokeStyle = '#1E293B';
+        traceCtx.lineWidth = 10;
+
+        if (!traceDrawn) {
+          traceDrawn = true;
+          enableActionBtn('Done', 'btn-green');
+        }
+      };
+
+      const moveDraw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        traceCtx.lineTo(pos.x, pos.y);
+        traceCtx.stroke();
+      };
+
+      const endDraw = () => {
+        isDrawing = false;
+      };
+
+      traceCanvas.addEventListener('mousedown', startDraw);
+      traceCanvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+
+      traceCanvas.addEventListener('touchstart', startDraw, { passive: false });
+      traceCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+      traceCanvas.addEventListener('touchend', endDraw);
+    }
+
+    function drawMizigeBackground(w, h, char) {
+      traceCtx.clearRect(0, 0, w, h);
+
+      // Dashed Mizige (米字格) guide grid
+      traceCtx.save();
+      traceCtx.strokeStyle = '#E2E8F0';
+      traceCtx.lineWidth = 1.5;
+      traceCtx.setLineDash([6, 6]);
+
+      // Horizontal & vertical center lines
+      traceCtx.beginPath();
+      traceCtx.moveTo(0, h / 2); traceCtx.lineTo(w, h / 2);
+      traceCtx.moveTo(w / 2, 0); traceCtx.lineTo(w / 2, h);
+      // Diagonals
+      traceCtx.moveTo(0, 0); traceCtx.lineTo(w, h);
+      traceCtx.moveTo(w, 0); traceCtx.lineTo(0, h);
+      traceCtx.stroke();
+      traceCtx.restore();
+
+      // Faint character watermark
+      traceCtx.save();
+      traceCtx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+      traceCtx.font = `700 ${Math.round(w * 0.68)}px "Noto Sans SC", sans-serif`;
+      traceCtx.textAlign = 'center';
+      traceCtx.textBaseline = 'middle';
+      traceCtx.fillText(char, w / 2, h / 2 + 6);
+      traceCtx.restore();
+    }
+
+    function clearTracingPad() {
+      if (!traceCanvas || !traceCtx) return;
+      const rect = traceCanvas.getBoundingClientRect();
+      drawMizigeBackground(rect.width, rect.height, traceChar);
+      traceDrawn = false;
+      if (lessonState === 'answering') resetFooter();
+    }
+
+    /* =========================================================================
+       10. CHECKING ANSWERS & LESSON COMPLETION
+    ========================================================================= */
+    function showFeedback(isCorrect, title, subtitle) {
       const footer = document.getElementById('lesson-footer');
       const icon = document.getElementById('feedback-icon');
-      const title = document.getElementById('feedback-title');
-      const sub = document.getElementById('feedback-subtitle');
+      const titleEl = document.getElementById('feedback-title');
+      const subEl = document.getElementById('feedback-subtitle');
 
       icon.classList.remove('hidden');
       if (isCorrect) {
-        footer.className = 'border-t-2 border-leaf/40 bg-leaf-soft transition-colors duration-200';
-        icon.className = 'w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-leaf text-white';
-        icon.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
-        title.className = 'font-extrabold text-base leading-tight text-leaf-dark';
-        sub.className = 'text-sm font-semibold text-leaf-dark/80';
-        enableActionButton('Continue', 'btn-green');
+        footer.className = 'border-t-2 border-leaf bg-leaf-light/60 transition-colors duration-200';
+        icon.className = 'w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-bold bg-leaf text-white';
+        icon.textContent = '✓';
+        titleEl.className = 'font-extrabold text-base leading-tight text-leaf-dark';
+        subEl.className = 'text-sm font-semibold text-leaf-dark/80';
+        enableActionBtn('Continue', 'btn-green');
       } else {
-        footer.className = 'border-t-2 border-coral/40 bg-coral-light transition-colors duration-200';
-        icon.className = 'w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center bg-coral text-white';
-        icon.innerHTML = '<svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>';
-        title.className = 'font-extrabold text-base leading-tight text-coral-dark';
-        sub.className = 'text-sm font-semibold text-coral-dark/80';
-        enableActionButton('Continue', 'btn-coral');
+        footer.className = 'border-t-2 border-coral bg-coral-light transition-colors duration-200';
+        icon.className = 'w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-bold bg-coral text-white';
+        icon.textContent = '✕';
+        titleEl.className = 'font-extrabold text-base leading-tight text-coral-dark';
+        subEl.className = 'text-sm font-semibold text-coral-dark/90';
+        enableActionBtn('Continue', 'btn-coral');
       }
-
-      title.textContent = titleText;
-      sub.textContent = subtitleText;
+      titleEl.textContent = title;
+      subEl.textContent = subtitle;
     }
 
     function handleLessonAction() {
-      if (lessonState === 'complete') {
-        exitLesson();
-        return;
-      }
-
       const q = questions[qIndex];
-      if (!q) return;
-
-      if (lessonState === 'tutorial') {
-        playSFX('tap');
-        qIndex++;
-        renderCurrentQuestion();
-        return;
-      }
 
       if (lessonState === 'answering') {
-        const isCorrect = selectedAnswer === q.correctId;
-        lessonState = 'checked';
+        if (q.type === 'trace') {
+          playSFX('correct');
+          correctCount++;
+          showFeedback(true, 'Great calligraphy!', `${q.item.char} (${q.item.pinyin}) — ${q.item.meaning}`);
+          lessonState = 'checked';
+          return;
+        }
 
+        if (q.type === 'combo-input') {
+          const inp = document.getElementById('combo-input');
+          const val = inp ? inp.value.trim().toLowerCase().replace(/\s+/g, '') : '';
+          if (!val) return;
+
+          inp.disabled = true;
+          const uBtn = document.getElementById('combo-umlaut-btn');
+          if (uBtn) uBtn.disabled = true;
+
+          const accepted = [q.plain, q.answer, q.display, ...(q.alt || [])].map(s => s.toLowerCase());
+          const isCorrect = accepted.includes(val);
+          if (isCorrect) {
+            playSFX('correct');
+            correctCount++;
+            inp.classList.add('border-leaf', 'bg-leaf-soft', 'text-leaf-dark');
+            showFeedback(true, 'Nicely done!', q.correctLabel);
+          } else {
+            playSFX('wrong');
+            appState.hearts = Math.max(0, appState.hearts - 1);
+            saveState();
+            document.getElementById('lesson-hearts').textContent = appState.hearts;
+            inp.classList.add('border-coral', 'bg-coral-light', 'text-coral-dark');
+            showFeedback(false, `Correct: ${q.plain}`, q.correctLabel);
+          }
+          lessonState = 'checked';
+          return;
+        }
+
+        if (q.type === 'spell-input') {
+          const inp = document.getElementById('spell-input');
+          const val = inp ? inp.value.trim().toLowerCase().replace(/\s+/g, '') : '';
+          if (!val) return;
+
+          inp.disabled = true;
+          document.querySelectorAll('.tone-key-btn').forEach(b => { b.disabled = true; });
+          const isCorrect = val === q.answer || val === q.display;
+          if (isCorrect) {
+            playSFX('correct');
+            correctCount++;
+            inp.classList.add('border-leaf', 'bg-leaf-soft', 'text-leaf-dark');
+            showFeedback(true, 'Nicely done!', q.correctLabel);
+          } else {
+            playSFX('wrong');
+            appState.hearts = Math.max(0, appState.hearts - 1);
+            saveState();
+            document.getElementById('lesson-hearts').textContent = appState.hearts;
+            inp.classList.add('border-coral', 'bg-coral-light', 'text-coral-dark');
+            showFeedback(false, 'Correct spelling:', q.correctLabel);
+          }
+          lessonState = 'checked';
+          return;
+        }
+
+        // MCQ / Listen-MCQ / Tone-MCQ / Loanword-MCQ
+        const isCorrect = selectedAnswer === q.correctId;
+        if (q.type === 'loanword-mcq') {
+          const pText = document.getElementById('loan-pinyin-text');
+          const pBtn = document.getElementById('loan-pinyin-btn');
+          if (pText) pText.classList.remove('invisible');
+          if (pBtn) pBtn.textContent = 'Hide Pinyin';
+        }
+        document.querySelectorAll('.mcq-btn').forEach(btn => {
+          btn.disabled = true;
+          if (btn.dataset.optId === q.correctId) {
+            btn.classList.remove('btn-neutral', 'btn-selected');
+            btn.classList.add('btn-correct-choice');
+          } else if (btn.dataset.optId === selectedAnswer && !isCorrect) {
+            btn.classList.remove('btn-neutral', 'btn-selected');
+            btn.classList.add('btn-wrong-shake');
+          }
+        });
         if (isCorrect) {
           playSFX('correct');
-          showFeedback(true, 'Nice work!', q.correctLabel ? `Correct: ${q.correctLabel}` : '');
+          correctCount++;
+          showFeedback(true, 'Nicely done!', q.correctLabel);
         } else {
-          mistakes++;
-          appState.hearts = Math.max(0, appState.hearts - 1);
-          document.getElementById('lesson-hearts').textContent = appState.hearts;
-          saveState();
           playSFX('wrong');
-          showFeedback(false, 'Not quite!', `Correct answer: ${q.correctLabel || q.correctId}`);
-
-          if (appState.hearts <= 0) {
-            setTimeout(() => openHeartRefillModal(), 450);
-          }
+          appState.hearts = Math.max(0, appState.hearts - 1);
+          saveState();
+          document.getElementById('lesson-hearts').textContent = appState.hearts;
+          showFeedback(false, 'Correct answer:', q.correctLabel);
         }
-        return;
-      }
-
-      if (lessonState === 'checked') {
+        lessonState = 'checked';
+      } else if (lessonState === 'checked') {
         if (appState.hearts <= 0) {
+          exitLesson();
           openHeartRefillModal();
           return;
         }
         qIndex++;
-        renderCurrentQuestion();
+        if (qIndex < questions.length) {
+          renderCurrentQuestion();
+        } else {
+          showLessonComplete();
+        }
       }
     }
 
-    function finishLesson() {
+    function showLessonComplete() {
       lessonState = 'complete';
-      document.getElementById('lesson-progress-bar').style.width = '100%';
       playSFX('complete');
 
-      const gradedCount = Math.max(1, questions.filter(q => q.type !== 'tutorial').length);
-      const accuracy = Math.max(0, Math.round(((gradedCount - Math.min(mistakes, gradedCount)) / gradedCount) * 100));
-      const xpEarned = 15 + (mistakes === 0 ? 5 : 0);
+      const accuracy = gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 100;
+      const earnedXP = 15 + Math.round(accuracy / 10);
 
-      appState.xp += xpEarned;
-      if (!appState.completedLessons[currentLesson.id]) {
-        appState.completedLessons[currentLesson.id] = { stars: 1, bestAccuracy: accuracy };
-      } else {
-        appState.completedLessons[currentLesson.id].bestAccuracy = Math.max(
-          appState.completedLessons[currentLesson.id].bestAccuracy || 0,
-          accuracy
-        );
-      }
+      appState.xp += earnedXP;
+      appState.completedLessons[currentLesson.id] = {
+        stars: 1,
+        bestAccuracy: Math.max(accuracy, appState.completedLessons[currentLesson.id]?.bestAccuracy || 0)
+      };
       saveState();
+
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      document.getElementById('lesson-footer').classList.add('hidden');
 
       const body = document.getElementById('lesson-body');
       body.innerHTML = `
-        <div class="w-full max-w-md bg-white rounded-3xl border-2 border-slate-200 p-8 text-center shadow-sm animate-pop space-y-5">
-          <div class="w-20 h-20 mx-auto rounded-3xl bg-amberduo-light text-amberduo-dark flex items-center justify-center">
-            <svg class="w-11 h-11" viewBox="0 0 24 24" fill="currentColor"><path d="M19 5h-2V3H7v2H5c-1.1 0-2 .9-2 2v1c0 2.55 1.92 4.63 4.39 4.94A5.01 5.01 0 0 0 11 15.9V19H7v2h10v-2h-4v-3.1a5.01 5.01 0 0 0 3.61-2.96C19.08 12.63 21 10.55 21 8V7c0-1.1-.9-2-2-2zM5 8V7h2v3.82C5.84 10.4 5 9.3 5 8zm14 0c0 1.3-.84 2.4-2 2.82V7h2v1z"/></svg>
+        <div class="w-full max-w-md text-center space-y-6 animate-pop py-6">
+          <div class="flex justify-center">
+            <div class="w-24 h-24 rounded-3xl bg-amber-50 border-2 border-amberduo text-amberduo-dark flex items-center justify-center">
+              ${ICONS.trophy('w-12 h-12')}
+            </div>
           </div>
           <div>
-            <h2 class="text-2xl font-extrabold text-slate-800">Lesson Complete!</h2>
-            <p class="text-sm font-semibold text-slate-500 mt-1">${currentLesson.title}</p>
+            <h2 class="text-3xl font-extrabold text-amberduo-dark">Lesson Complete!</h2>
+            <p class="text-slate-500 font-semibold mt-1">${currentLesson.title} mastered</p>
           </div>
-          <div class="grid grid-cols-2 gap-3 pt-2">
-            <div class="bg-sky-50 border-2 border-skyduo/30 rounded-2xl p-3.5">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-skyduo-dark">XP Earned</div>
-              <div class="text-2xl font-extrabold text-skyduo mt-0.5">+${xpEarned}</div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-amber-50 border-2 border-amberduo rounded-3xl p-4">
+              <div class="text-xs font-extrabold uppercase text-amber-600">Total XP</div>
+              <div class="text-3xl font-extrabold text-amber-600 mt-1 inline-flex items-center justify-center gap-1.5">+${earnedXP} ${ICONS.bolt('w-6 h-6')}</div>
             </div>
-            <div class="bg-leaf-soft border-2 border-leaf/30 rounded-2xl p-3.5">
-              <div class="text-xs font-extrabold uppercase tracking-wider text-leaf-dark">Accuracy</div>
-              <div class="text-2xl font-extrabold text-leaf-dark mt-0.5">${accuracy}%</div>
+            <div class="bg-leaf-soft border-2 border-leaf rounded-3xl p-4">
+              <div class="text-xs font-extrabold uppercase text-leaf-dark">Accuracy</div>
+              <div class="text-3xl font-extrabold text-leaf-dark mt-1 inline-flex items-center justify-center gap-1.5">${accuracy}% ${ICONS.target('w-6 h-6')}</div>
             </div>
           </div>
+          ${(() => {
+            if (currentLesson && currentLesson.type === 'combo-letter') {
+              const li = COMBO_LETTERS_ORDER.indexOf(currentLesson.letter);
+              if (li !== -1 && li + 1 < COMBO_LETTERS_ORDER.length) {
+                const nextLetter = COMBO_LETTERS_ORDER[li + 1];
+                return `
+                  <button onclick="startLetterCombo('${nextLetter}')" class="btn-tactile btn-blue w-full py-4 rounded-2xl text-white font-extrabold text-base uppercase tracking-wider">
+                    Next Letter: ${nextLetter} &rarr;
+                  </button>
+                `;
+              }
+            }
+            return '';
+          })()}
+          <button onclick="exitLesson()" class="btn-tactile btn-green w-full py-4 rounded-2xl text-white font-extrabold text-base uppercase tracking-wider">
+            Continue to Path
+          </button>
         </div>
       `;
-
-      resetFooter();
-      enableActionButton('Finish', 'btn-green');
     }
 
     /* =========================================================================
-       9. DEDICATED WRITING PRACTICE STUDIO (MIZIGE 米字格 CANVAS)
+       11. HEART REFILL MODAL
     ========================================================================= */
+    function openHeartRefillModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      document.getElementById('modal-title').textContent = appState.hearts === 5 ? 'Your Hearts are Full!' : 'Refill Your Hearts';
+      document.getElementById('modal-desc').textContent = appState.hearts === 5
+        ? 'You already have 5/5 hearts. Jump into any lesson to keep building your Mandarin streak!'
+        : `You currently have ${appState.hearts}/5 hearts. Refill them for free to continue practicing.`;
+      document.getElementById('modal-primary-btn').classList.toggle('hidden', appState.hearts === 5);
 
-    const ALL_STROKE_ITEMS = Object.entries(STROKE_CHARACTERS).flatMap(([strokeStr, list]) =>
-      list.map(item => ({ ...item, strokes: Number(strokeStr) }))
-    );
-
-    let writingStrokeFilter = 1;
-    let writingSelectedChar = ALL_STROKE_ITEMS[0].char;
-    let writingShowGuide = true;
-    let writingCtx = null;
-    let writingCanvas = null;
-    let writingCanvasBound = false;
-    let isWritingDrawing = false;
-    let writingStrokesHistory = []; // Array of paths: [[{x, y}, ...], ...]
-    let currentStrokePath = [];
-
-    function getFilteredWritingItems() {
-      if (writingStrokeFilter === 'all') return ALL_STROKE_ITEMS;
-      return ALL_STROKE_ITEMS.filter(item => item.strokes === writingStrokeFilter);
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
     }
 
-    function getActiveWritingItem() {
-      return ALL_STROKE_ITEMS.find(item => item.char === writingSelectedChar) || ALL_STROKE_ITEMS[0];
-    }
-
-    function setWritingStrokeFilter(filterVal) {
-      writingStrokeFilter = filterVal;
-      const filtered = getFilteredWritingItems();
-      if (!filtered.some(item => item.char === writingSelectedChar) && filtered.length > 0) {
-        writingSelectedChar = filtered[0].char;
-        writingStrokesHistory = [];
-      }
-      renderWritingStudio(true);
-    }
-
-    function selectWritingChar(char) {
-      writingSelectedChar = char;
-      writingStrokesHistory = [];
-      renderWritingStudio(true);
-      speakMandarin(char, false);
-    }
-
-    function stepWritingChar(delta) {
-      const filtered = getFilteredWritingItems();
-      if (!filtered.length) return;
-      const idx = filtered.findIndex(item => item.char === writingSelectedChar);
-      const nextIdx = (idx + delta + filtered.length) % filtered.length;
-      selectWritingChar(filtered[nextIdx].char);
-    }
-
-    function speakCurrentWritingChar(slow = false) {
-      const item = getActiveWritingItem();
-      if (item) speakMandarin(item.char, slow);
-    }
-
-    function toggleWritingGuide() {
-      writingShowGuide = !writingShowGuide;
-      const btn = document.getElementById('btn-writing-guide');
-      if (btn) btn.textContent = writingShowGuide ? 'Hide Guide' : 'Show Guide';
-      redrawWritingCanvas();
-    }
-
-    function undoWritingStroke() {
-      if (writingStrokesHistory.length === 0) return;
-      writingStrokesHistory.pop();
-      redrawWritingCanvas();
-    }
-
-    function clearWritingCanvas() {
-      writingStrokesHistory = [];
-      redrawWritingCanvas();
-    }
-
-    function markWritingPracticed() {
-      const item = getActiveWritingItem();
-      if (!item) return;
-      const alreadyDone = Boolean(appState.practicedChars && appState.practicedChars[item.char]);
-      if (!appState.practicedChars) appState.practicedChars = {};
-      appState.practicedChars[item.char] = true;
-      if (!alreadyDone) {
-        appState.xp += 5;
-      }
-      playSFX('correct');
+    function refillHearts() {
+      appState.hearts = 5;
       saveState();
-      renderWritingStudio(false);
+      playSFX('correct');
+      closeModal();
     }
 
-    function renderWritingStudio(resizeCanvas = false) {
-      const countEl = document.getElementById('writing-practiced-count');
-      if (countEl) {
-        const practicedTotal = Object.keys(appState.practicedChars || {}).length;
-        countEl.textContent = `${practicedTotal} / ${ALL_STROKE_ITEMS.length} Practiced`;
-      }
-
-      const pillsEl = document.getElementById('writing-filter-pills');
-      if (pillsEl) {
-        const filters = ['all', 1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
-        pillsEl.innerHTML = filters.map(f => {
-          const isActive = writingStrokeFilter === f;
-          const label = f === 'all' ? 'All (1–10)' : `${f} ${f === 1 ? 'Stroke' : 'Strokes'}`;
-          return `
-            <button onclick="setWritingStrokeFilter(${typeof f === 'string' ? `'${f}'` : f})"
-              class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${isActive ? 'bg-skyduo text-white shadow-[0_3px_0_#1899D6]' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
-              ${label}
-            </button>
-          `;
-        }).join('');
-      }
-
-      const filtered = getFilteredWritingItems();
-      const pickerEl = document.getElementById('writing-char-picker');
-      if (pickerEl) {
-        pickerEl.innerHTML = filtered.map(item => {
-          const isSelected = item.char === writingSelectedChar;
-          const isPracticed = Boolean(appState.practicedChars && appState.practicedChars[item.char]);
-          const btnStyle = isSelected
-            ? 'btn-selected'
-            : (isPracticed ? 'bg-leaf-soft border-2 border-leaf/60 text-leaf-dark shadow-[0_2px_0_#58CC02]' : 'btn-neutral text-slate-700');
-          return `
-            <button onclick="selectWritingChar('${item.char}')"
-              class="btn-tactile ${btnStyle} rounded-2xl p-2 flex flex-col items-center justify-center relative">
-              ${isPracticed ? '<span class="absolute top-1 right-1.5 text-[10px] font-extrabold text-leaf-dark">✓</span>' : ''}
-              <span class="text-2xl font-chinese font-bold leading-tight">${item.char}</span>
-              <span class="text-[10px] font-bold opacity-75">${item.pinyin}</span>
-            </button>
-          `;
-        }).join('');
-      }
-
-      const active = getActiveWritingItem();
-      if (active) {
-        document.getElementById('writing-stroke-pill').textContent = `${active.strokes} ${active.strokes === 1 ? 'Stroke' : 'Strokes'}`;
-        document.getElementById('writing-active-char').textContent = active.char;
-        document.getElementById('writing-active-pinyin').textContent = active.pinyin;
-        document.getElementById('writing-active-meaning').textContent = active.meaning;
-        document.getElementById('writing-active-tip').textContent = active.tip;
-
-        const practicedBtn = document.getElementById('btn-mark-practiced');
-        const isPracticed = Boolean(appState.practicedChars && appState.practicedChars[active.char]);
-        if (practicedBtn) {
-          practicedBtn.textContent = isPracticed ? 'Practiced ✓ (Practice Again)' : 'Mark as Practiced (+5 XP)';
-        }
-      }
-
-      const guideBtn = document.getElementById('btn-writing-guide');
-      if (guideBtn) guideBtn.textContent = writingShowGuide ? 'Hide Guide' : 'Show Guide';
-
-      if (resizeCanvas) {
-        initWritingCanvas();
-      }
-    }
-
-    function initWritingCanvas() {
-      writingCanvas = document.getElementById('writing-canvas');
-      const container = document.getElementById('writing-canvas-container');
-      if (!writingCanvas || !container) return;
-
-      const rect = container.getBoundingClientRect();
-      if (rect.width === 0 || rect.height === 0) return;
-
-      const dpr = window.devicePixelRatio || 1;
-      writingCanvas.width = rect.width * dpr;
-      writingCanvas.height = rect.height * dpr;
-      writingCtx = writingCanvas.getContext('2d');
-      writingCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
-
-      if (!writingCanvasBound) {
-        writingCanvasBound = true;
-        const getPos = (e) => {
-          const r = writingCanvas.getBoundingClientRect();
-          const clientX = e.touches ? e.touches[0].clientX : e.clientX;
-          const clientY = e.touches ? e.touches[0].clientY : e.clientY;
-          return { x: clientX - r.left, y: clientY - r.top };
-        };
-
-        const startDraw = (e) => {
-          e.preventDefault();
-          isWritingDrawing = true;
-          const pos = getPos(e);
-          currentStrokePath = [pos];
-          writingStrokesHistory.push(currentStrokePath);
-          redrawWritingCanvas();
-        };
-
-        const moveDraw = (e) => {
-          if (!isWritingDrawing) return;
-          e.preventDefault();
-          const pos = getPos(e);
-          currentStrokePath.push(pos);
-          redrawWritingCanvas();
-        };
-
-        const endDraw = () => {
-          isWritingDrawing = false;
-          currentStrokePath = [];
-        };
-
-        writingCanvas.addEventListener('mousedown', startDraw);
-        writingCanvas.addEventListener('mousemove', moveDraw);
-        window.addEventListener('mouseup', endDraw);
-
-        writingCanvas.addEventListener('touchstart', startDraw, { passive: false });
-        writingCanvas.addEventListener('touchmove', moveDraw, { passive: false });
-        writingCanvas.addEventListener('touchend', endDraw);
-
-        window.addEventListener('resize', () => {
-          const writingView = document.getElementById('view-writing');
-          if (writingView && !writingView.classList.contains('hidden')) {
-            initWritingCanvas();
-          }
-        });
-      }
-
-      redrawWritingCanvas();
-    }
-
-    function redrawWritingCanvas() {
-      if (!writingCanvas || !writingCtx) return;
-      const rect = writingCanvas.getBoundingClientRect();
-      const w = rect.width;
-      const h = rect.height;
-      if (w === 0 || h === 0) return;
-
-      writingCtx.clearRect(0, 0, w, h);
-
-      // Dashed Mizige (米字格) guide grid
-      writingCtx.save();
-      writingCtx.strokeStyle = '#E2E8F0';
-      writingCtx.lineWidth = 1.5;
-      writingCtx.setLineDash([6, 6]);
-      writingCtx.beginPath();
-      writingCtx.moveTo(0, h / 2); writingCtx.lineTo(w, h / 2);
-      writingCtx.moveTo(w / 2, 0); writingCtx.lineTo(w / 2, h);
-      writingCtx.moveTo(0, 0); writingCtx.lineTo(w, h);
-      writingCtx.moveTo(w, 0); writingCtx.lineTo(0, h);
-      writingCtx.stroke();
-      writingCtx.restore();
-
-      // Optional faint character watermark
-      const active = getActiveWritingItem();
-      if (writingShowGuide && active) {
-        writingCtx.save();
-        writingCtx.fillStyle = 'rgba(148, 163, 184, 0.25)';
-        writingCtx.font = `700 ${Math.round(w * 0.68)}px "Noto Sans SC", sans-serif`;
-        writingCtx.textAlign = 'center';
-        writingCtx.textBaseline = 'middle';
-        writingCtx.fillText(active.char, w / 2, h / 2 + 6);
-        writingCtx.restore();
-      }
-
-      // Draw saved user strokes
-      writingCtx.save();
-      writingCtx.lineCap = 'round';
-      writingCtx.lineJoin = 'round';
-      writingCtx.strokeStyle = '#1E293B';
-      writingCtx.lineWidth = 10;
-
-      writingStrokesHistory.forEach(path => {
-        if (path.length === 0) return;
-        writingCtx.beginPath();
-        writingCtx.moveTo(path[0].x, path[0].y);
-        if (path.length === 1) {
-          writingCtx.lineTo(path[0].x + 0.1, path[0].y + 0.1);
-        } else {
-          for (let i = 1; i < path.length; i++) {
-            writingCtx.lineTo(path[i].x, path[i].y);
-          }
-        }
-        writingCtx.stroke();
-      });
-      writingCtx.restore();
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
     }
 
     /* =========================================================================
-       10. INITIALIZATION
+       12. INITIALIZATION
     ========================================================================= */
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const overlay = document.getElementById('lesson-overlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      if (lessonState === 'checked') {
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        handleLessonAction();
+      }
+    });
 
     window.addEventListener('DOMContentLoaded', () => {
-      loadLocalState();
       updateHUD();
       switchTab('learn');
       renderLearnPath();
       renderPinyinChart();
       renderStrokeGuide();
-      renderWritingStudio(false);
       if (window.cloudStorage && typeof window.cloudStorage.init === 'function') {
         window.cloudStorage.init();
-      } else {
-        updateSaveStatus('saved');
       }
     });
   </script>
@@ -2241,7 +2974,6 @@
     async function persistState(state) {
       if (!currentUser || !db) {
         pendingStateToSave = state;
-        window.updateSaveStatus('saved');
         return;
       }
       try {
@@ -2253,13 +2985,13 @@
           soundOn: state.soundOn,
           unlockAll: state.unlockAll,
           completedLessons: state.completedLessons || {},
-          practicedChars: state.practicedChars || {},
           updatedAt: Date.now()
         };
         await setDoc(getProgressDocRef(currentUser.uid), payload, { merge: true });
         window.updateSaveStatus('saved');
       } catch (err) {
-        window.updateSaveStatus('local');
+        console.error('Failed to save progress:', err);
+        window.updateSaveStatus('offline');
       }
     }
 
@@ -2267,47 +2999,59 @@
       if (initialized) return;
       initialized = true;
 
-      if (typeof __firebase_config === 'undefined' || !__firebase_config) {
-        window.updateSaveStatus('saved');
-        return;
-      }
-
       try {
-        window.updateSaveStatus('syncing');
-        const firebaseConfig = typeof __firebase_config === 'string'
-          ? JSON.parse(__firebase_config)
-          : __firebase_config;
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          window.updateSaveStatus('offline');
+          return;
+        }
 
+        window.updateSaveStatus('syncing');
+        const firebaseConfig = JSON.parse(__firebase_config);
         const app = initializeApp(firebaseConfig);
         auth = getAuth(app);
         db = getFirestore(app);
 
+        // Authenticate before any database queries
         if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
-          const cred = await signInWithCustomToken(auth, __initial_auth_token);
-          currentUser = cred.user;
+          await signInWithCustomToken(auth, __initial_auth_token);
         } else {
-          const cred = await signInAnonymously(auth);
-          currentUser = cred.user;
+          await signInAnonymously(auth);
         }
 
-        if (currentUser) {
-          unsubscribeSnapshot = onSnapshot(getProgressDocRef(currentUser.uid), (snap) => {
-            if (snap.exists()) {
-              window.applyLoadedState(snap.data());
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          window.updateSaveStatus('offline');
+          return;
+        }
+
+        // Subscribe to real-time progress updates
+        const progressRef = getProgressDocRef(currentUser.uid);
+        unsubscribeSnapshot = onSnapshot(
+          progressRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              window.applyLoadedState(snapshot.data());
+            } else if (pendingStateToSave) {
+              persistState(pendingStateToSave);
+              pendingStateToSave = null;
             }
             window.updateSaveStatus('saved');
-          }, () => {
-            window.updateSaveStatus('local');
-          });
-
-          if (pendingStateToSave) {
-            const toSave = pendingStateToSave;
-            pendingStateToSave = null;
-            await persistState(toSave);
+          },
+          (error) => {
+            console.error('Progress sync listener error:', error);
+            window.updateSaveStatus('offline');
           }
+        );
+
+        // Flush any changes made while authentication was completing
+        if (pendingStateToSave) {
+          const toSave = pendingStateToSave;
+          pendingStateToSave = null;
+          await persistState(toSave);
         }
       } catch (err) {
-        window.updateSaveStatus('local');
+        console.error('Cloud storage initialization failed:', err);
+        window.updateSaveStatus('offline');
       }
     }
 
@@ -2316,7 +3060,8 @@
       save: persistState
     };
 
-    if (document.readyState === 'complete' || document.readyState === 'interactive') {
+    // If DOMContentLoaded already fired before this module loaded, initialize immediately
+    if (document.readyState !== 'loading') {
       initCloudStorage();
     }
   </script>

@@ -1,0 +1,2405 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Accent Coq</title>
+  <!-- French Rooster SVG Favicon -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='%2358CC02'><path d='M12 2c1.2 0 2.1.7 2.5 1.7.9-.4 2-.2 2.6.5.6.7.6 1.8.1 2.6 1.4.4 2.3 1.7 2.3 3.2 0 2.2-1.6 3.7-3.4 4.5l2.6 4.5h-2.4l-2.1-3.6H11V21H9v-2.6H6.5L4.5 21H2.2l2.6-4.5C3.5 15.6 3 14.1 3 12.5c0-3.3 2.5-5.8 5.6-6.3C8.9 4.5 10.2 2 12 2z'/></svg>">
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'sans-serif'],
+            french: ['Inter', 'sans-serif'],
+          },
+          colors: {
+            leaf: {
+              DEFAULT: '#58CC02',
+              dark: '#46A302',
+              light: '#D7FFB8',
+              soft: '#F1FCE8'
+            },
+            skyduo: {
+              DEFAULT: '#1CB0F6',
+              dark: '#1899D6',
+              light: '#DDF4FF'
+            },
+            coral: {
+              DEFAULT: '#FF4B4B',
+              dark: '#EA2B2B',
+              light: '#FFDFE0'
+            },
+            amberduo: {
+              DEFAULT: '#FFC800',
+              dark: '#E5A500',
+              light: '#FFF5CC'
+            },
+            plum: {
+              DEFAULT: '#CE82FF',
+              dark: '#A568CC',
+              light: '#F5E8FF'
+            },
+            cream: '#FAFBF8'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    /* Tactile Duolingo-style 3D flat buttons without harsh borders */
+    .btn-tactile {
+      transition: transform 0.08s ease, box-shadow 0.08s ease, background-color 0.15s ease;
+    }
+    .btn-tactile:active:not(:disabled) {
+      transform: translateY(3px);
+    }
+    .btn-green {
+      background-color: #58CC02;
+      box-shadow: 0 4px 0 #46A302;
+    }
+    .btn-green:active:not(:disabled) {
+      box-shadow: 0 1px 0 #46A302;
+    }
+    .btn-blue {
+      background-color: #1CB0F6;
+      box-shadow: 0 4px 0 #1899D6;
+    }
+    .btn-blue:active:not(:disabled) {
+      box-shadow: 0 1px 0 #1899D6;
+    }
+    .btn-coral {
+      background-color: #FF4B4B;
+      box-shadow: 0 4px 0 #EA2B2B;
+    }
+    .btn-coral:active:not(:disabled) {
+      box-shadow: 0 1px 0 #EA2B2B;
+    }
+    .btn-neutral {
+      background-color: #FFFFFF;
+      box-shadow: 0 3px 0 #E5E7EB;
+      border: 2px solid #E5E7EB;
+    }
+    .btn-neutral:active:not(:disabled) {
+      box-shadow: 0 1px 0 #E5E7EB;
+    }
+    .btn-selected {
+      background-color: #DDF4FF;
+      border: 2px solid #1CB0F6;
+      box-shadow: 0 3px 0 #1CB0F6;
+      color: #1899D6;
+    }
+    .btn-correct-choice {
+      background-color: #F1FCE8 !important;
+      border: 2px solid #58CC02 !important;
+      box-shadow: 0 3px 0 #58CC02 !important;
+      color: #46A302 !important;
+    }
+    .btn-matched {
+      background-color: #F1FCE8;
+      border: 2px solid #58CC02;
+      box-shadow: 0 2px 0 #58CC02;
+      color: #46A302;
+      opacity: 0.65;
+    }
+    .btn-wrong-shake {
+      animation: shake 0.35s ease-in-out;
+      background-color: #FFDFE0 !important;
+      border-color: #FF4B4B !important;
+      box-shadow: 0 3px 0 #EA2B2B !important;
+      color: #EA2B2B !important;
+    }
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    @keyframes popIn {
+      0% { transform: scale(0.92); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+    .animate-pop {
+      animation: popIn 0.25s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+    }
+    /* Animated soundwave bars for tutorial flashcards */
+    @keyframes wavePulse {
+      0%, 100% { transform: scaleY(0.35); }
+      50% { transform: scaleY(1); }
+    }
+    .soundwave-bar {
+      transform-origin: center;
+      transform: scaleY(0.4);
+      transition: transform 0.2s ease;
+    }
+    .playing .soundwave-bar {
+      animation: wavePulse 0.55s ease-in-out infinite;
+    }
+    .playing .soundwave-bar:nth-child(2) { animation-delay: 0.1s; }
+    .playing .soundwave-bar:nth-child(3) { animation-delay: 0.2s; }
+    .playing .soundwave-bar:nth-child(4) { animation-delay: 0.12s; }
+    .playing .soundwave-bar:nth-child(5) { animation-delay: 0.05s; }
+    /* Custom scrollbar */
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #F3F4F6;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #D1D5DB;
+      border-radius: 9999px;
+    }
+    /* Prevent touch scroll while drawing on canvas */
+    canvas.tracing-pad {
+      touch-action: none;
+      cursor: crosshair;
+    }
+  </style>
+</head>
+<body class="bg-cream text-slate-800 font-sans min-h-screen flex flex-col selection:bg-leaf-light selection:text-leaf-dark">
+
+  <!-- ==================== TOP HUD BAR ==================== -->
+  <header class="sticky top-0 z-30 bg-white/95 backdrop-blur border-b border-slate-200/80">
+    <div class="max-w-4xl mx-auto px-3 sm:px-5 h-16 flex items-center justify-between gap-2">
+      <!-- Brand -->
+      <div class="flex items-center gap-2.5 cursor-pointer" onclick="switchTab('learn')">
+        <div class="w-10 h-10 rounded-2xl bg-leaf flex items-center justify-center shadow-[0_3px_0_#46A302]">
+          <!-- Friendly Minimalist French Rooster Mascot SVG -->
+          <svg class="w-6 h-6 text-white" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2c1.2 0 2.1.7 2.5 1.7.9-.4 2-.2 2.6.5.6.7.6 1.8.1 2.6 1.4.4 2.3 1.7 2.3 3.2 0 2.2-1.6 3.7-3.4 4.5l2.6 4.5h-2.4l-2.1-3.6H11V21H9v-2.6H6.5L4.5 21H2.2l2.6-4.5C3.5 15.6 3 14.1 3 12.5c0-3.3 2.5-5.8 5.6-6.3C8.9 4.5 10.2 2 12 2z"/>
+          </svg>
+        </div>
+        <div class="hidden sm:block">
+          <h1 class="font-extrabold text-lg tracking-tight text-slate-800 leading-none">Accent Coq</h1>
+          <p class="text-[11px] font-semibold text-slate-400">French & Accents</p>
+        </div>
+      </div>
+
+      <!-- HUD Stats -->
+      <div class="flex items-center gap-2 sm:gap-3">
+        <!-- Cloud Save Status Indicator -->
+        <div id="save-status" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-500 text-xs font-bold transition-colors" title="Cloud Progress Sync">
+          <span id="save-status-icon" class="inline-flex items-center">
+            <svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+          </span>
+          <span id="save-status-text">Syncing...</span>
+        </div>
+
+        <!-- Unlock All Toggle -->
+        <button id="btn-unlock-all" onclick="toggleUnlockAll()" title="Toggle Unlock All Lessons"
+          class="flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 transition-colors">
+          <span id="unlock-icon" class="inline-flex items-center">
+            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          </span>
+          <span class="hidden md:inline" id="unlock-label">Unlock All</span>
+        </button>
+
+        <!-- Streak -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-amber-50 text-amber-600 font-extrabold text-sm" title="Daily Streak">
+          <svg class="w-4 h-4 text-amber-500" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c.6 3.5-1.5 5.8-2.6 7.4-.9 1.3-1.4 2.3-1.4 3.6a4 4 0 0 0 8 0c0-1.6-.8-3.1-1.9-4.5-.2 1.3-.9 2.2-1.7 2.7.5-2.1.4-4.9-.4-9.2zM12 22a6.5 6.5 0 0 1-6.5-6.5c0-2.6 1.3-4.6 2.8-6.6C9.7 7 11 5.2 11 2.5a.5.5 0 0 1 .8-.4c2.8 2 4.7 5.2 5.2 8.2.5-.6.9-1.3 1.1-2.1a.5.5 0 0 1 .9-.1c1 1.7 1.5 3.6 1.5 5.4A6.5 6.5 0 0 1 12 22z"/></svg>
+          <span id="hud-streak">1</span>
+        </div>
+
+        <!-- XP -->
+        <div class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-sky-50 text-skyduo-dark font-extrabold text-sm" title="Total XP">
+          <svg class="w-4 h-4 text-skyduo" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>
+          <span id="hud-xp">0</span>
+        </div>
+
+        <!-- Hearts -->
+        <button onclick="openHeartRefillModal()" class="flex items-center gap-1 px-2.5 py-1.5 rounded-xl bg-rose-50 text-coral font-extrabold text-sm hover:bg-rose-100 transition-colors" title="Hearts (Click to refill when low)">
+          <svg class="w-4 h-4 text-coral" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+          <span id="hud-hearts">5</span>
+        </button>
+
+        <!-- Sound Toggle -->
+        <button id="btn-sound-toggle" onclick="toggleSound()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center transition-colors" title="Toggle Sound">
+          <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Navigation Tabs -->
+    <nav class="max-w-4xl mx-auto px-3 sm:px-5 flex gap-1 sm:gap-2 pb-2 overflow-x-auto">
+      <button id="tab-learn" onclick="switchTab('learn')" class="nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="1 6 1 22 8 18 16 22 23 18 23 2 16 6 8 2 1 6"/><line x1="8" y1="2" x2="8" y2="18"/><line x1="16" y1="6" x2="16" y2="22"/></svg>
+        <span>Learn Path</span>
+      </button>
+      <button id="tab-sounds" onclick="switchTab('sounds')" class="nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+        <span>Sounds & Accents</span>
+      </button>
+      <button id="tab-guide" onclick="switchTab('guide')" class="nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2">
+        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 19l7-7 3 3-7 7-3-3z"/><path d="M18 13l-1.5-7.5L2 2l3.5 14.5L13 18l5-5z"/><path d="M2 2l7.586 7.586"/><circle cx="11" cy="11" r="2"/></svg>
+        <span>Accent & Word Guide</span>
+      </button>
+    </nav>
+  </header>
+
+  <!-- ==================== MAIN CONTENT VIEWS ==================== -->
+  <main class="flex-1 max-w-4xl w-full mx-auto px-4 py-6 pb-20">
+
+    <!-- VIEW 1: WINDING LESSON PATH -->
+    <section id="view-learn" class="space-y-10">
+      <!-- Populated dynamically by JS -->
+    </section>
+
+    <!-- VIEW 2: SOUNDS & ACCENTS BOARD -->
+    <section id="view-sounds" class="hidden space-y-6">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-4">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Interactive French Sound Board</h2>
+            <p class="text-sm text-slate-500">Tap any card to hear native French pronunciation (fr-FR).</p>
+          </div>
+          <span class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-full bg-leaf-soft text-leaf-dark self-start">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/></svg>
+            Audio Powered by Web Speech
+          </span>
+        </div>
+
+        <!-- Oral Vowels -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3 mt-2">Oral Vowels (a · e · i · o · u · ou)</h3>
+        <div id="oral-vowels-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5 mb-6"></div>
+
+        <!-- Nasal Vowels -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">Nasal Vowels (an · en · on · un)</h3>
+        <div id="nasal-vowels-grid" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 mb-6"></div>
+
+        <!-- Accents Strip -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">French Accents & Cedilla (é · è · ê · ë · à · ù · ç)</h3>
+        <div id="accents-grid" class="grid grid-cols-2 sm:grid-cols-4 md:grid-cols-7 gap-2.5 mb-6"></div>
+
+        <!-- Key Consonants -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">Key Consonants (p → w)</h3>
+        <div id="consonants-grid" class="grid grid-cols-3 sm:grid-cols-6 md:grid-cols-8 gap-2.5 mb-6"></div>
+
+        <!-- Cognates & Loanwords -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">Cognates & Borrowed Words</h3>
+        <div id="cognates-grid" class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-2.5 mb-6"></div>
+
+        <!-- Syllable & Liaison Reference Chart -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-1">Syllable & Liaison Combinations</h3>
+        <p class="text-xs text-slate-400 mb-3">Tap any syllable card to hear TTS, or tap a letter pill on the left to launch its typing drill.</p>
+        <div id="syllables-chart" class="space-y-2.5 mb-6"></div>
+
+        <!-- Ordering at a Café & 1–30 € -->
+        <h3 class="text-sm font-extrabold uppercase tracking-wider text-slate-400 mb-3">Ordering at a Café & Prices (1–30 €)</h3>
+        <div id="cafe-phrases-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-4"></div>
+        <div id="euros-grid" class="grid grid-cols-3 sm:grid-cols-5 md:grid-cols-6 gap-2"></div>
+      </div>
+    </section>
+
+    <!-- VIEW 3: ACCENT & WORD GUIDE -->
+    <section id="view-guide" class="hidden space-y-5">
+      <div class="bg-white rounded-3xl p-5 sm:p-6 border border-slate-200/80 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-5">
+          <div>
+            <h2 class="text-xl font-extrabold text-slate-800">Accent & Sight Word Guide</h2>
+            <p class="text-sm text-slate-500">Filter by category and tap any card to hear French pronunciation.</p>
+          </div>
+        </div>
+
+        <!-- Filter Pills -->
+        <div id="guide-filter-pills" class="flex flex-wrap gap-2 mb-6"></div>
+
+        <!-- Guide Cards Grid -->
+        <div id="guide-cards-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-3"></div>
+      </div>
+    </section>
+
+    <!-- More Coming Soon -->
+    <div class="mt-10 text-center py-6 px-4 rounded-3xl bg-white border border-slate-200/80 shadow-xs">
+      <p class="text-sm font-extrabold text-slate-600">More coming soon</p>
+      <p class="text-xs font-medium text-slate-400 mt-1">New liaison drills, idioms, and conversational scenarios are on the way.</p>
+    </div>
+  </main>
+
+  <!-- ==================== FULLSCREEN LESSON MODAL ==================== -->
+  <div id="lesson-overlay" class="fixed inset-0 z-50 bg-cream hidden flex-col">
+    <!-- Top Progress Bar -->
+    <div class="max-w-2xl w-full mx-auto px-4 pt-5 pb-3 flex items-center gap-4">
+      <button onclick="exitLesson()" class="w-10 h-10 rounded-xl hover:bg-slate-200/70 flex items-center justify-center text-slate-400 hover:text-slate-600 text-xl font-bold transition-colors" title="Exit Lesson">
+        ✕
+      </button>
+      <div class="flex-1 h-4 bg-slate-200 rounded-full overflow-hidden">
+        <div id="lesson-progress-bar" class="h-full bg-leaf rounded-full transition-all duration-300" style="width: 0%"></div>
+      </div>
+      <div class="flex items-center gap-1 font-extrabold text-coral text-sm">
+        <svg class="w-4 h-4 text-coral" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        <span id="lesson-hearts">5</span>
+      </div>
+    </div>
+
+    <!-- Exercise Container -->
+    <div id="lesson-body" class="flex-1 overflow-y-auto px-4 py-4 flex flex-col items-center justify-center max-w-2xl w-full mx-auto">
+      <!-- Dynamic exercise renders here -->
+    </div>
+
+    <!-- Bottom Feedback & Action Bar -->
+    <div id="lesson-footer" class="border-t-2 border-slate-200 bg-white transition-colors duration-200">
+      <div class="max-w-2xl mx-auto px-4 py-4 sm:py-5 flex flex-col sm:flex-row items-center justify-between gap-3">
+        <!-- Feedback Message -->
+        <div id="feedback-area" class="flex items-center gap-3 w-full sm:w-auto min-h-[2.5rem]">
+          <div id="feedback-icon" class="hidden w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-bold"></div>
+          <div>
+            <p id="feedback-title" class="font-extrabold text-base leading-tight"></p>
+            <p id="feedback-subtitle" class="text-sm font-medium opacity-90"></p>
+          </div>
+        </div>
+
+        <!-- Action Button -->
+        <button id="btn-lesson-action" onclick="handleLessonAction()" disabled
+          class="btn-tactile w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-sm uppercase tracking-wider text-white bg-slate-300 cursor-not-allowed transition-all">
+          Check
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== HEART REFILL MODAL ==================== -->
+  <div id="modal-backdrop" class="fixed inset-0 z-50 bg-slate-900/40 backdrop-blur-xs hidden items-center justify-center p-4">
+    <div class="bg-white rounded-3xl max-w-sm w-full p-6 text-center shadow-xl animate-pop">
+      <div class="flex justify-center mb-3" id="modal-icon">
+        <div class="w-16 h-16 rounded-2xl bg-rose-50 text-coral flex items-center justify-center">
+          <svg class="w-9 h-9" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>
+        </div>
+      </div>
+      <h3 class="text-xl font-extrabold text-slate-800 mb-2" id="modal-title">Refill Your Hearts</h3>
+      <p class="text-sm text-slate-500 mb-6" id="modal-desc">Practice makes perfect! Refill your hearts to 5 so you can keep learning without interruption.</p>
+      <div class="flex flex-col gap-2.5">
+        <button id="modal-primary-btn" onclick="refillHearts()" class="btn-tactile btn-green w-full py-3 rounded-2xl text-white font-extrabold text-sm uppercase tracking-wide">
+          Refill to 5 Hearts
+        </button>
+        <button onclick="closeModal()" class="w-full py-2.5 rounded-2xl text-slate-500 font-bold text-sm hover:bg-slate-100 transition-colors">
+          Close
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /* =========================================================================
+       1. FRENCH CURRICULUM DATA
+    ========================================================================= */
+
+    const ORAL_VOWELS = [
+      {
+        id: 'a', display: 'a', ipa: '/a/', speak: 'ami', hint: 'open "ah" as in father',
+        tutorial: 'French "a" is a bright, open "ah" sound—like in "ami" (friend). Keep your jaw relaxed and clear.'
+      },
+      {
+        id: 'e', display: 'e', ipa: '/ə/', speak: 'le', hint: 'soft "uh" (schwa)',
+        tutorial: 'Standalone French "e" is a rounded schwa—like "le" (the). Rounded lips, no English glide.'
+      },
+      {
+        id: 'i', display: 'i', ipa: '/i/', speak: 'lit', hint: 'crisp "ee" without glide',
+        tutorial: 'French "i" is a pure, taut "ee"—like in "lit" (bed) or "merci".'
+      },
+      {
+        id: 'o', display: 'o', ipa: '/ɔ/ ~ /o/', speak: 'mot', hint: 'open or rounded "oh"',
+        tutorial: 'French "o" can be open like "porte" or closed/rounded like "mot" (word).'
+      },
+      {
+        id: 'u', display: 'u', ipa: '/y/', speak: 'tu', hint: 'say "ee" with rounded lips',
+        tutorial: 'French "u" is famous: place your tongue for "ee" while rounding your lips tightly—as in "tu" (you).'
+      },
+      {
+        id: 'ou', display: 'ou', ipa: '/u/', speak: 'bonjour', hint: 'deep "oo" as in boot',
+        tutorial: 'The digraph "ou" makes a deep, rounded "oo" sound—as in "bonjour" (hello).'
+      }
+    ];
+
+    const NASAL_VOWELS = [
+      { id: 'an', display: 'an / en', ipa: '/ɑ̃/', speak: 'France', hint: 'nasal "ah" (France)' },
+      { id: 'on', display: 'on', ipa: '/ɔ̃/', speak: 'bon', hint: 'nasal "oh" (bon)' },
+      { id: 'in', display: 'in / ain', ipa: '/ɛ̃/', speak: 'pain', hint: 'nasal "eh" (pain)' },
+      { id: 'un', display: 'un', ipa: '/œ̃/', speak: 'un', hint: 'nasal rounded "uh" (un)' }
+    ];
+
+    const ACCENT_DATA = [
+      {
+        symbol: 'é', name: 'Accent aigu', example: 'café', meaning: 'coffee', ipa: '/e/',
+        desc: 'Acute accent: always pronounced as a crisp, closed "ay" sound (like "café").'
+      },
+      {
+        symbol: 'è', name: 'Accent grave', example: 'père', meaning: 'father', ipa: '/ɛ/',
+        desc: 'Grave accent on e: pronounced as an open "eh" sound (like "père").'
+      },
+      {
+        symbol: 'ê', name: 'Circonflexe', example: 'forêt', meaning: 'forest', ipa: '/ɛ/',
+        desc: 'Circumflex: often marks a historically dropped "s" (forêt = forest) and opens the vowel.'
+      },
+      {
+        symbol: 'ë', name: 'Tréma', example: 'Noël', meaning: 'Christmas', ipa: '/ɛ/',
+        desc: 'Diaeresis: tells you to pronounce the vowel separately from the letter before it (No-ël).'
+      },
+      {
+        symbol: 'à', name: 'Grave on à', example: 'là', meaning: 'there', ipa: '/a/',
+        desc: 'Grave accent on "a" distinguishes meaning (à = to, là = there) without changing the sound.'
+      },
+      {
+        symbol: 'ù', name: 'Grave on ù', example: 'où', meaning: 'where', ipa: '/u/',
+        desc: 'Only appears in "où" (where) to distinguish it from "ou" (or).'
+      },
+      {
+        symbol: 'ç', name: 'Cédille', example: 'français', meaning: 'French', ipa: '/s/',
+        desc: 'Cedilla under c: keeps the "s" sound before a, o, or u (français, garçon).'
+      }
+    ];
+
+    const FRENCH_CONSONANTS = [
+      // Labials
+      { letter: 'p', speak: 'pain', hint: 'soft "p" (pain)', tutorial: 'French "p" has less air puff than English "p"—as in "pain" (bread).' },
+      { letter: 'b', speak: 'bon', hint: 'clear "b" (bon)', tutorial: 'French "b" is crisp and voiced—as in "bon" (good).' },
+      { letter: 'm', speak: 'merci', hint: '"m" in merci', tutorial: 'French "m" matches English "m"—as in "merci" (thank you).' },
+      { letter: 'f', speak: 'fromage', hint: '"f" in fromage', tutorial: 'French "f" matches English "f"—as in "fromage" (cheese).' },
+      // Dentals
+      { letter: 't', speak: 'table', hint: 'dental "t" (table)', tutorial: 'Touch your tongue to your upper teeth for "t"—as in "table".' },
+      { letter: 'd', speak: 'demain', hint: 'dental "d" (demain)', tutorial: 'Touch your tongue to your upper teeth for "d"—as in "demain" (tomorrow).' },
+      { letter: 'n', speak: 'non', hint: '"n" in non', tutorial: 'Clean dental "n"—as in "non" (no).' },
+      { letter: 'l', speak: 'livre', hint: 'light "l" (livre)', tutorial: 'French "l" is bright and forward—as in "livre" (book).' },
+      // Velars
+      { letter: 'k', speak: 'kilo', hint: '"k" in kilo', tutorial: 'Crisp "k" sound—as in "kilo".' },
+      { letter: 'g', speak: 'gare', hint: 'hard "g" (gare)', tutorial: 'Before a, o, u, "g" is hard—as in "gare" (station).' },
+      // Fricatives
+      { letter: 's', speak: 'salut', hint: '"s" in salut', tutorial: 'Crisp "s"—as in "salut" (hi).' },
+      { letter: 'z', speak: 'zéro', hint: '"z" in zéro', tutorial: 'Voiced "z"—as in "zéro".' },
+      { letter: 'ch', speak: 'chat', hint: '"sh" in chat', tutorial: 'French "ch" is always "sh"—as in "chat" (cat).' },
+      { letter: 'j', speak: 'jour', hint: '"zh" in jour', tutorial: 'French "j" is a soft "zh" (like "measure")—as in "jour" (day).' },
+      // Liquids & Glides
+      { letter: 'r', speak: 'rouge', hint: 'throaty uvular "r"', tutorial: 'French "r" is articulated gently at the back of the throat—as in "rouge" (red).' },
+      { letter: 'v', speak: 'vin', hint: '"v" in vin', tutorial: 'Voiced "v"—as in "vin" (wine).' },
+      { letter: 'y', speak: 'yeux', hint: '"y" glide (yeux)', tutorial: 'Glide "y"—as in "yeux" (eyes).' },
+      { letter: 'w', speak: 'wagon', hint: '"w" glide (wagon)', tutorial: 'Mostly in loanwords—as in "wagon".' }
+    ];
+
+    const CONSONANT_MAP = Object.fromEntries(FRENCH_CONSONANTS.map(c => [c.letter, c]));
+
+    // Syllable combinations for Unit 4 & Sounds tab
+    const SYLLABLE_LETTERS_ORDER = ['p', 'b', 'm', 'f', 't', 'd', 'n', 'l', 'c', 'g', 's', 'r'];
+
+    const FRENCH_SYLLABLES = {
+      p: {
+        note: 'p + é/è/a/o/u builds core French words.',
+        items: [
+          { plain: 'pa', display: 'pa', answer: 'pa', word: 'papa', meaning: 'dad', ipa: '/pa/' },
+          { plain: 'pe', display: 'pé', answer: 'pe', word: 'pépé', meaning: 'grandpa', ipa: '/pe/' },
+          { plain: 'po', display: 'po', answer: 'po', word: 'pot', meaning: 'jar / pot', ipa: '/po/' },
+          { plain: 'pu', display: 'pu', answer: 'pu', word: 'pur', meaning: 'pure', ipa: '/py/' }
+        ]
+      },
+      b: {
+        note: 'b + vowel produces everyday French roots.',
+        items: [
+          { plain: 'ba', display: 'ba', answer: 'ba', word: 'bas', meaning: 'low / stocking', ipa: '/ba/' },
+          { plain: 'be', display: 'bé', answer: 'be', word: 'bébé', meaning: 'baby', ipa: '/be/' },
+          { plain: 'bo', display: 'bo', answer: 'bo', word: 'bon', meaning: 'good', ipa: '/bɔ̃/' },
+          { plain: 'bu', display: 'bu', answer: 'bu', word: 'but', meaning: 'goal', ipa: '/by/' }
+        ]
+      },
+      m: {
+        note: 'm + accents create classic greetings and nouns.',
+        items: [
+          { plain: 'ma', display: 'ma', answer: 'ma', word: 'maman', meaning: 'mom', ipa: '/ma/' },
+          { plain: 'mé', display: 'mé', answer: 'mé', word: 'météo', meaning: 'weather', ipa: '/me/' },
+          { plain: 'mè', display: 'mè', answer: 'mè', word: 'mère', meaning: 'mother', ipa: '/mɛ/' },
+          { plain: 'mu', display: 'mu', answer: 'mu', word: 'mur', meaning: 'wall', ipa: '/my/' }
+        ]
+      },
+      f: {
+        note: 'f + vowel pairs cleanly with French nouns.',
+        items: [
+          { plain: 'fa', display: 'fa', answer: 'fa', word: 'facile', meaning: 'easy', ipa: '/fa/' },
+          { plain: 'fé', display: 'fé', answer: 'fé', word: 'fée', meaning: 'fairy', ipa: '/fe/' },
+          { plain: 'fê', display: 'fê', answer: 'fête', meaning: 'party / festival', ipa: '/fɛ/' },
+          { plain: 'fu', display: 'fu', answer: 'futur', meaning: 'future', ipa: '/fy/' }
+        ]
+      },
+      t: {
+        note: 't + vowel with dental articulation.',
+        items: [
+          { plain: 'ta', display: 'ta', answer: 'ta', word: 'table', meaning: 'table', ipa: '/ta/' },
+          { plain: 'té', display: 'té', answer: 'télé', meaning: 'TV', ipa: '/te/' },
+          { plain: 'to', display: 'to', answer: 'tôt', meaning: 'early', ipa: '/to/' },
+          { plain: 'tu', display: 'tu', answer: 'tu', meaning: 'you (informal)', ipa: '/ty/' }
+        ]
+      },
+      d: {
+        note: 'd + vowel for time and places.',
+        items: [
+          { plain: 'da', display: 'da', answer: 'da', word: 'dame', meaning: 'lady', ipa: '/da/' },
+          { plain: 'dé', display: 'dé', answer: 'déjà', meaning: 'already', ipa: '/de/' },
+          { plain: 'do', display: 'do', answer: 'dos', meaning: 'back', ipa: '/do/' },
+          { plain: 'du', display: 'du', answer: 'dur', meaning: 'hard', ipa: '/dy/' }
+        ]
+      },
+      n: {
+        note: 'n + vowel and diaeresis.',
+        items: [
+          { plain: 'na', display: 'na', answer: 'na', word: 'nature', meaning: 'nature', ipa: '/na/' },
+          { plain: 'né', display: 'né', answer: 'né', word: 'born', ipa: '/ne/' },
+          { plain: 'no', display: 'no', answer: 'no', word: 'notre', meaning: 'our', ipa: '/nɔ/' },
+          { plain: 'nu', display: 'nu', answer: 'nu', word: 'nuit', meaning: 'night', ipa: '/nɥi/' }
+        ]
+      },
+      l: {
+        note: 'l + vowel for articles and adjectives.',
+        items: [
+          { plain: 'la', display: 'la', answer: 'la', word: 'là', meaning: 'there', ipa: '/la/' },
+          { plain: 'lé', display: 'lé', answer: 'léger', meaning: 'light', ipa: '/le/' },
+          { plain: 'lo', display: 'lo', answer: 'local', meaning: 'local', ipa: '/lɔ/' },
+          { plain: 'lu', display: 'lu', answer: 'lune', meaning: 'moon', ipa: '/ly/' }
+        ]
+      },
+      c: {
+        note: 'Use ç before a/o/u for /s/, or c before e/i.',
+        items: [
+          { plain: 'ça', display: 'ça', answer: 'ça', word: 'ça', meaning: 'that / it', ipa: '/sa/' },
+          { plain: 'cé', display: 'cé', answer: 'cé', word: 'céder', meaning: 'to yield', ipa: '/se/' },
+          { plain: 'co', display: 'co', answer: 'co', word: 'copain', meaning: 'friend', ipa: '/kɔ/' },
+          { plain: 'cu', display: 'cu', answer: 'cu', word: 'cuisine', meaning: 'kitchen', ipa: '/ky/' }
+        ]
+      },
+      g: {
+        note: 'g + vowel in everyday French.',
+        items: [
+          { plain: 'ga', display: 'ga', answer: 'ga', word: 'gare', meaning: 'station', ipa: '/ɡa/' },
+          { plain: 'gé', display: 'gé', answer: 'gé', word: 'général', meaning: 'general', ipa: '/ʒe/' },
+          { plain: 'go', display: 'go', answer: 'go', word: 'gomme', meaning: 'eraser', ipa: '/ɡɔ/' },
+          { plain: 'gu', display: 'gu', answer: 'gu', word: 'guide', meaning: 'guide', ipa: '/ɡi/' }
+        ]
+      },
+      s: {
+        note: 's + vowel with crisp sibilance.',
+        items: [
+          { plain: 'sa', display: 'sa', answer: 'sa', word: 'salut', meaning: 'hi', ipa: '/sa/' },
+          { plain: 'sé', display: 'sé', answer: 'sé', word: 'série', meaning: 'series', ipa: '/se/' },
+          { plain: 'so', display: 'so', answer: 'so', word: 'soleil', meaning: 'sun', ipa: '/sɔ/' },
+          { plain: 'su', display: 'su', answer: 'su', word: 'sucre', meaning: 'sugar', ipa: '/sy/' }
+        ]
+      },
+      r: {
+        note: 'r + vowel with uvular French r.',
+        items: [
+          { plain: 'ra', display: 'ra', answer: 'ra', word: 'rare', meaning: 'rare', ipa: '/ʁa/' },
+          { plain: 'ré', display: 'ré', answer: 'ré', word: 'réveil', meaning: 'alarm', ipa: '/ʁe/' },
+          { plain: 'ro', display: 'ro', answer: 'ro', word: 'rose', meaning: 'pink / rose', ipa: '/ʁo/' },
+          { plain: 'ru', display: 'ru', answer: 'ru', word: 'rue', meaning: 'street', ipa: '/ʁy/' }
+        ]
+      }
+    };
+
+    const SPELL_TUTORIALS = {
+      basic: [
+        {
+          badge: 'SPELLING RULE · ACCENT AIGU',
+          bigDisplay: 'café',
+          subDisplay: 'c + a + f + é → /kafe/ (coffee)',
+          explanation: 'The acute accent (é) locks in a crisp "ay" sound at the end of words like "café". Use the accent helper buttons below when typing.',
+          speakText: 'café'
+        },
+        {
+          badge: 'SPELLING RULE · SILENT FINAL CONSONANTS',
+          bigDisplay: 'salut',
+          subDisplay: 's + a + l + u + t → /saly/ (hi / bye)',
+          explanation: 'In French, final consonants like -t, -s, and -d are often silent. "Salut" sounds like "sa-lu".',
+          speakText: 'salut'
+        }
+      ],
+      tricky: [
+        {
+          badge: 'TRICKY ACCENT · CÉDILLA',
+          bigDisplay: 'français',
+          subDisplay: 'ç before a/o/u → /s/ sound',
+          explanation: 'The cedilla (ç) turns a hard "k" into a soft "s" before a, o, or u. Tap "ç" on the helper bar to spell "français".',
+          speakText: 'français'
+        },
+        {
+          badge: 'TRICKY ACCENT · GRAVE & DIAERESIS',
+          bigDisplay: 'Noël',
+          subDisplay: 'ë separates the vowels → No-ël',
+          explanation: 'The diaeresis (ë) tells you to pronounce the vowel on its own instead of blending it into the preceding letter.',
+          speakText: 'Noël'
+        }
+      ]
+    };
+
+    const SPELL_WORDS = {
+      basic: [
+        { word: 'café', ipa: '/kafe/', meaning: 'coffee', hint: 'Uses é', alts: ['cafe'] },
+        { word: 'merci', ipa: '/mɛʁsi/', meaning: 'thank you', hint: 'Starts with m' },
+        { word: 'salut', ipa: '/saly/', meaning: 'hi / bye', hint: 'Silent final t' },
+        { word: 'livre', ipa: '/livʁ/', meaning: 'book', hint: 'Starts with l' },
+        { word: 'table', ipa: '/tabl/', meaning: 'table', hint: 'Starts with t' },
+        { word: 'pain', ipa: '/pɛ̃/', meaning: 'bread', hint: 'Nasal vowel' }
+      ],
+      tricky: [
+        { word: 'français', ipa: '/fʁɑ̃sɛ/', meaning: 'French', hint: 'Uses ç', alts: ['francais'] },
+        { word: 'garçon', ipa: '/ɡaʁsɔ̃/', meaning: 'boy / waiter', hint: 'Uses ç' },
+        { word: 'forêt', ipa: '/fɔʁɛ/', meaning: 'forest', hint: 'Uses ê', alts: ['foret'] },
+        { word: 'Noël', ipa: '/nɔɛl/', meaning: 'Christmas', hint: 'Uses ë', alts: ['noel'] },
+        { word: 'où', ipa: '/u/', meaning: 'where', hint: 'Uses ù', alts: ['ou'] },
+        { word: 'père', ipa: '/pɛʁ/', meaning: 'father', hint: 'Uses è', alts: ['pere'] }
+      ]
+    };
+
+    const COGNATES = [
+      { french: 'café', ipa: '/kafe/', english: 'Coffee', category: 'Café & Food', group: 'food' },
+      { french: 'croissant', ipa: '/kʁwasɑ̃/', english: 'Croissant', category: 'Café & Food', group: 'food' },
+      { french: 'baguette', ipa: '/baɡɛt/', english: 'Baguette', category: 'Café & Food', group: 'food' },
+      { french: 'restaurant', ipa: '/ʁɛstɔʁɑ̃/', english: 'Restaurant', category: 'Café & Food', group: 'food' },
+      { french: 'fromage', ipa: '/fʁɔmaʒ/', english: 'Cheese', category: 'Café & Food', group: 'food' },
+      { french: 'chocolat', ipa: '/ʃɔkɔla/', english: 'Chocolate', category: 'Café & Food', group: 'food' },
+      { french: 'cinéma', ipa: '/sinema/', english: 'Cinema', category: 'Culture & Arts', group: 'culture' },
+      { french: 'ballet', ipa: '/balɛ/', english: 'Ballet', category: 'Culture & Arts', group: 'culture' },
+      { french: 'musée', ipa: '/myze/', english: 'Museum', category: 'Culture & Arts', group: 'culture' },
+      { french: 'théâtre', ipa: '/teatʁ/', english: 'Theater', category: 'Culture & Arts', group: 'culture' },
+      { french: 'garage', ipa: '/ɡaʁaʒ/', english: 'Garage', category: 'Everyday Life', group: 'everyday' },
+      { french: 'hôtel', ipa: '/otɛl/', english: 'Hotel', category: 'Everyday Life', group: 'everyday' },
+      { french: 'passeport', ipa: '/paspɔʁ/', english: 'Passport', category: 'Everyday Life', group: 'everyday' },
+      { french: 'menu', ipa: '/məny/', english: 'Menu', category: 'Everyday Life', group: 'everyday' }
+    ];
+
+    const CAFE_PHRASES = [
+      { french: 'Bonjour', ipa: '/bɔ̃ʒuʁ/', english: 'Hello / Good day', note: 'Polite greeting entering a café or shop.' },
+      { french: 'Je voudrais ça', ipa: '/ʒə vudʁɛ sa/', english: 'I would like that', note: 'Point at the menu and ask politely.' },
+      { french: 'C’est combien ?', ipa: '/sɛ kɔ̃bjɛ̃/', english: 'How much is it?', note: 'Essential price question.' },
+      { french: 'Merci', ipa: '/mɛʁsi/', english: 'Thank you', note: 'Friendly closing after ordering.' }
+    ];
+
+    const FR_NUMS = {
+      1: 'un', 2: 'deux', 3: 'trois', 4: 'quatre', 5: 'cinq',
+      6: 'six', 7: 'sept', 8: 'huit', 9: 'neuf', 10: 'dix',
+      11: 'onze', 12: 'douze', 13: 'treize', 14: 'quatorze', 15: 'quinze',
+      16: 'seize', 17: 'dix-sept', 18: 'dix-huit', 19: 'dix-neuf', 20: 'vingt',
+      21: 'vingt et un', 22: 'vingt-deux', 23: 'vingt-trois', 24: 'vingt-quatre', 25: 'vingt-cinq',
+      26: 'vingt-six', 27: 'vingt-sept', 28: 'vingt-huit', 29: 'vingt-neuf', 30: 'trente'
+    };
+
+    const EURO_PRICES = Array.from({ length: 30 }, (_, i) => {
+      const amount = i + 1;
+      const numWord = FR_NUMS[amount];
+      const unit = amount === 1 ? 'euro' : 'euros';
+      return {
+        amount,
+        french: `${numWord} ${unit}`,
+        symbol: `${amount} €`,
+        speak: `${amount} euros`
+      };
+    });
+
+    const TRACE_ITEMS = [
+      { char: 'é', label: 'Accent aigu', meaning: 'as in café', category: 'Accents' },
+      { char: 'è', label: 'Accent grave', meaning: 'as in père', category: 'Accents' },
+      { char: 'ê', label: 'Circonflexe', meaning: 'as in forêt', category: 'Accents' },
+      { char: 'ç', label: 'Cédille', meaning: 'as in français', category: 'Accents' },
+      { char: 'bonjour', label: 'Bonjour', meaning: 'hello', category: 'Sight Words' },
+      { char: 'merci', label: 'Merci', meaning: 'thank you', category: 'Sight Words' },
+      { char: 'café', label: 'Café', meaning: 'coffee', category: 'Sight Words' },
+      { char: 'oui', label: 'Oui', meaning: 'yes', category: 'Sight Words' }
+    ];
+
+    const UNITS = [
+      {
+        id: 'unit-1',
+        title: 'Unit 1: Oral Vowels',
+        subtitle: 'Tutorial flashcards for a, e, i, o, u, ou + listening & matching',
+        colorBg: 'bg-leaf',
+        colorBorder: 'border-leaf-dark',
+        ringHex: '#58CC02',
+        nodeBgClass: 'bg-leaf shadow-[0_5px_0_#46A302] text-white',
+        lessons: [
+          { id: 'u1-vowels', title: 'Oral Vowels', subtitle: 'a · e · i · o · u · ou', icon: 'a', type: 'french-vowels' }
+        ]
+      },
+      {
+        id: 'unit-2',
+        title: 'Unit 2: French Consonants (Cumulative Mix)',
+        subtitle: 'Build up from labials & dentals to fricatives and Grand Mix',
+        colorBg: 'bg-plum',
+        colorBorder: 'border-plum-dark',
+        ringHex: '#CE82FF',
+        nodeBgClass: 'bg-plum shadow-[0_5px_0_#A568CC] text-white',
+        lessons: [
+          { id: 'c1', title: 'Labials', subtitle: 'p · b · m · f', icon: 'p', type: 'consonant-group', letters: ['p', 'b', 'm', 'f'], prevLetters: [] },
+          { id: 'c2', title: 'Dentals', subtitle: 't · d · n · l', icon: 't', type: 'consonant-group', letters: ['t', 'd', 'n', 'l'], prevLetters: ['p', 'b', 'm', 'f'] },
+          { id: 'c3', title: 'Velars', subtitle: 'k · g', icon: 'k', type: 'consonant-group', letters: ['k', 'g'], prevLetters: ['p', 'b', 'm', 'f', 't', 'd', 'n', 'l'] },
+          { id: 'c4', title: 'Fricatives', subtitle: 's · z · ch · j', icon: 'ch', type: 'consonant-group', letters: ['s', 'z', 'ch', 'j'], prevLetters: ['p', 'b', 'm', 'f', 't', 'd', 'n', 'l', 'k', 'g'] },
+          { id: 'c5', title: 'Liquids & Grand Mix', subtitle: 'r · v · y · w', icon: 'r', type: 'consonant-group', letters: ['r', 'v', 'y', 'w'], prevLetters: ['p', 'b', 'm', 'f', 't', 'd', 'n', 'l', 'k', 'g', 's', 'z', 'ch', 'j'], isGrandMix: true }
+        ]
+      },
+      {
+        id: 'unit-3',
+        title: 'Unit 3: Accents & Liaison',
+        subtitle: 'Master é, è, ê, ë, à, ù, ç with tutorials and ear training',
+        colorBg: 'bg-coral',
+        colorBorder: 'border-coral-dark',
+        ringHex: '#FF4B4B',
+        nodeBgClass: 'bg-coral shadow-[0_5px_0_#EA2B2B] text-white',
+        lessons: [
+          { id: 'u3-accents', title: 'Accents & Cédille', subtitle: 'é · è · ê · ç', icon: 'é', type: 'french-accents' }
+        ]
+      },
+      {
+        id: 'unit-combos',
+        title: 'Unit 4: Type Syllables & Accents',
+        subtitle: 'Practice typing French syllables with accent helper buttons',
+        colorBg: 'bg-indigo-500',
+        colorBorder: 'border-indigo-700',
+        ringHex: '#6366F1',
+        nodeBgClass: 'bg-indigo-500 shadow-[0_5px_0_#4338CA] text-white',
+        hasLetterPicker: true,
+        lessons: [
+          { id: 'cb-labials', title: 'Labial Syllables', subtitle: 'p · b · m · f', icon: 'pa', type: 'combo-group', letters: ['p', 'b', 'm', 'f'] },
+          { id: 'cb-dentals', title: 'Dental Syllables', subtitle: 't · d · n · l', icon: 'ta', type: 'combo-group', letters: ['t', 'd', 'n', 'l'] },
+          { id: 'cb-velars', title: 'Velar & Cédille', subtitle: 'c · g · s · r', icon: 'ça', type: 'combo-group', letters: ['c', 'g', 's', 'r'] }
+        ]
+      },
+      {
+        id: 'unit-spell',
+        title: 'Unit 5: Spell French Words',
+        subtitle: 'Everyday & accented French words with hints, audio & matching',
+        colorBg: 'bg-teal-500',
+        colorBorder: 'border-teal-600',
+        ringHex: '#14B8A6',
+        nodeBgClass: 'bg-teal-500 shadow-[0_5px_0_#0D9488] text-white',
+        lessons: [
+          { id: 'sp1', title: 'Everyday Words', subtitle: 'café · merci · salut', icon: 'é', type: 'spell-word', group: 'basic' },
+          { id: 'sp2', title: 'Tricky Accents', subtitle: 'français · forêt · Noël', icon: 'ç', type: 'spell-word', group: 'tricky' }
+        ]
+      },
+      {
+        id: 'unit-cognates',
+        title: 'Unit 6: Cognates & Borrowed Words',
+        subtitle: 'Recognize French words that share roots with English',
+        colorBg: 'bg-orange-500',
+        colorBorder: 'border-orange-600',
+        ringHex: '#F97316',
+        nodeBgClass: 'bg-orange-500 shadow-[0_5px_0_#EA580C] text-white',
+        lessons: [
+          { id: 'lw1', title: 'Café & Food', subtitle: 'café · croissant · baguette', icon: '🥐', type: 'cognate-quiz', categoryGroup: 'food' },
+          { id: 'lw2', title: 'Culture & Everyday', subtitle: 'cinéma · musée · hôtel', icon: '🎭', type: 'cognate-quiz', categoryGroup: 'culture' }
+        ]
+      },
+      {
+        id: 'unit-cafe',
+        title: 'Unit 7: Ordering at a Café & 1–30 €',
+        subtitle: 'Bonjour · Je voudrais ça · C’est combien ? + 1–30 euros',
+        colorBg: 'bg-emerald-600',
+        colorBorder: 'border-emerald-800',
+        ringHex: '#059669',
+        nodeBgClass: 'bg-emerald-600 shadow-[0_5px_0_#065F46] text-white',
+        lessons: [
+          { id: 'ord-phrases', title: 'Café Phrases', subtitle: 'Bonjour · C’est combien ?', icon: '☕', type: 'cafe-phrases' },
+          { id: 'ord-1-10', title: 'Prices 1–10 €', subtitle: 'un euro → dix euros', icon: '10', type: 'cafe-prices', start: 1, end: 10 },
+          { id: 'ord-11-20', title: 'Prices 11–20 €', subtitle: 'onze → vingt euros', icon: '20', type: 'cafe-prices', start: 11, end: 20 },
+          { id: 'ord-21-30', title: 'Prices 21–30 €', subtitle: 'vingt et un → trente', icon: '30', type: 'cafe-prices', start: 21, end: 30 }
+        ]
+      },
+      {
+        id: 'unit-8',
+        title: 'Unit 8: Accents & Sight Words Tracing',
+        subtitle: 'Interactive canvas tracing with guide grid for accents & words',
+        colorBg: 'bg-skyduo',
+        colorBorder: 'border-skyduo-dark',
+        ringHex: '#1CB0F6',
+        nodeBgClass: 'bg-skyduo shadow-[0_5px_0_#1899D6] text-white',
+        lessons: [
+          { id: 'tr-accents', title: 'Trace Accents', subtitle: 'é · è · ê · ç', icon: '✎', type: 'trace-group', category: 'Accents' },
+          { id: 'tr-words', title: 'Trace Sight Words', subtitle: 'bonjour · merci · café', icon: '★', type: 'trace-group', category: 'Sight Words' }
+        ]
+      }
+    ];
+
+    const ALL_LESSONS = UNITS.flatMap(u => u.lessons);
+
+    /* =========================================================================
+       2. STATE & CLOUD PERSISTENCE
+    ========================================================================= */
+    let appState = {
+      xp: 0,
+      streak: 1,
+      hearts: 5,
+      soundOn: true,
+      unlockAll: false,
+      completedLessons: {}
+    };
+
+    function applyLoadedState(remoteData) {
+      if (!remoteData || typeof remoteData !== 'object') return;
+      appState = {
+        ...appState,
+        xp: typeof remoteData.xp === 'number' ? remoteData.xp : appState.xp,
+        streak: typeof remoteData.streak === 'number' ? remoteData.streak : appState.streak,
+        hearts: typeof remoteData.hearts === 'number' ? remoteData.hearts : appState.hearts,
+        soundOn: typeof remoteData.soundOn === 'boolean' ? remoteData.soundOn : appState.soundOn,
+        unlockAll: typeof remoteData.unlockAll === 'boolean' ? remoteData.unlockAll : appState.unlockAll,
+        completedLessons: remoteData.completedLessons && typeof remoteData.completedLessons === 'object'
+          ? remoteData.completedLessons
+          : appState.completedLessons
+      };
+      updateHUD();
+      renderLearnPath();
+    }
+
+    function updateSaveStatus(status) {
+      const container = document.getElementById('save-status');
+      const iconEl = document.getElementById('save-status-icon');
+      const textEl = document.getElementById('save-status-text');
+      if (!container || !iconEl || !textEl) return;
+
+      if (status === 'saving' || status === 'syncing') {
+        container.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-sky-50 border border-skyduo/30 text-skyduo-dark text-xs font-bold transition-colors';
+        iconEl.innerHTML = '<svg class="w-3.5 h-3.5 animate-spin" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+        textEl.textContent = status === 'saving' ? 'Saving...' : 'Syncing...';
+      } else if (status === 'saved') {
+        container.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-leaf-soft border border-leaf/40 text-leaf-dark text-xs font-bold transition-colors';
+        iconEl.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+        textEl.textContent = 'Saved';
+      } else {
+        container.className = 'hidden sm:flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-50 border border-slate-200/80 text-slate-400 text-xs font-bold transition-colors';
+        iconEl.innerHTML = '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.5 19H9a7 7 0 1 1 6.71-9h1.79a4.5 4.5 0 1 1 0 9Z"/></svg>';
+        textEl.textContent = 'Session Only';
+      }
+    }
+
+    function saveState() {
+      updateHUD();
+      if (window.cloudStorage && typeof window.cloudStorage.save === 'function') {
+        window.cloudStorage.save(appState);
+      }
+    }
+
+    /* =========================================================================
+       3. AUDIO ENGINE (Web Audio API SFX + Web Speech API fr-FR)
+    ========================================================================= */
+    let audioCtx = null;
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === 'suspended') audioCtx.resume();
+      return audioCtx;
+    }
+
+    function playSFX(type) {
+      if (!appState.soundOn) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      if (type === 'correct') {
+        [523.25, 659.25].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.09);
+          gain.gain.setValueAtTime(0.14, now + idx * 0.09);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.09 + 0.25);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.09);
+          osc.stop(now + idx * 0.09 + 0.26);
+        });
+      } else if (type === 'wrong') {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'triangle';
+        osc.frequency.setValueAtTime(220, now);
+        osc.frequency.exponentialRampToValueAtTime(150, now + 0.22);
+        gain.gain.setValueAtTime(0.16, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.24);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(now);
+        osc.stop(now + 0.25);
+      } else if (type === 'complete') {
+        [523.25, 659.25, 783.99, 1046.5].forEach((freq, idx) => {
+          const osc = ctx.createOscillator();
+          const gain = ctx.createGain();
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(freq, now + idx * 0.11);
+          gain.gain.setValueAtTime(0.15, now + idx * 0.11);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.11 + 0.35);
+          osc.connect(gain);
+          gain.connect(ctx.destination);
+          osc.start(now + idx * 0.11);
+          osc.stop(now + idx * 0.11 + 0.36);
+        });
+      }
+    }
+
+    function speakFrench(text, slow = false, waveBtnId = null) {
+      if (!('speechSynthesis' in window)) return;
+      try {
+        window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.lang = 'fr-FR';
+        utter.rate = slow ? 0.58 : 0.94;
+        utter.pitch = 1.0;
+
+        const voices = window.speechSynthesis.getVoices();
+        const frVoice = voices.find(v => v.lang === 'fr-FR' || v.lang === 'fr_FR') ||
+                       voices.find(v => v.lang && v.lang.toLowerCase().startsWith('fr'));
+        if (frVoice) utter.voice = frVoice;
+
+        const waveEl = waveBtnId ? document.getElementById(waveBtnId) : null;
+        if (waveEl) {
+          waveEl.classList.add('playing');
+          const stopWave = () => waveEl.classList.remove('playing');
+          utter.onend = stopWave;
+          utter.onerror = stopWave;
+          setTimeout(stopWave, slow ? 2200 : 1400);
+        }
+
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        console.warn('Speech synthesis error:', e);
+      }
+    }
+
+    /* =========================================================================
+       4. UTILITIES & SVG HELPERS
+    ========================================================================= */
+    let activeGuideFilter = 'all';
+
+    const ICONS = {
+      volumeOn: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>`,
+      volumeOff: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>`,
+      lock: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`,
+      unlock: (cls = 'w-4 h-4') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 9.9-1"/></svg>`,
+      slow: (cls = 'w-5 h-5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>`,
+      shuffle: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 3 21 3 21 8"/><line x1="4" y1="20" x2="21" y2="3"/><polyline points="21 16 21 21 16 21"/><line x1="15" y1="15" x2="21" y2="21"/><line x1="4" y1="4" x2="9" y2="9"/></svg>`,
+      sparkle: (cls = 'w-3.5 h-3.5') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2.4 7.2L22 12l-7.6 2.8L12 22l-2.4-7.2L2 12l7.6-2.8L12 2z"/></svg>`,
+      trophy: (cls = 'w-14 h-14') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>`,
+      bolt: (cls = 'w-6 h-6') => `<svg class="${cls}" viewBox="0 0 24 24" fill="currentColor"><path d="M13 2 4 14h6l-1 8 9-12h-6l1-8z"/></svg>`,
+      target: (cls = 'w-6 h-6') => `<svg class="${cls}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="6"/><circle cx="12" cy="12" r="2"/></svg>`
+    };
+
+    function shuffle(arr) {
+      const a = [...arr];
+      for (let i = a.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [a[i], a[j]] = [a[j], a[i]];
+      }
+      return a;
+    }
+
+    /* =========================================================================
+       5. HUD, NAVIGATION & WINDING LESSON PATH
+    ========================================================================= */
+    function updateHUD() {
+      document.getElementById('hud-streak').textContent = appState.streak;
+      document.getElementById('hud-xp').textContent = appState.xp;
+      document.getElementById('hud-hearts').textContent = appState.hearts;
+
+      const soundBtn = document.getElementById('btn-sound-toggle');
+      soundBtn.innerHTML = appState.soundOn ? ICONS.volumeOn('w-5 h-5') : ICONS.volumeOff('w-5 h-5');
+
+      const unlockBtn = document.getElementById('btn-unlock-all');
+      const unlockIcon = document.getElementById('unlock-icon');
+      const unlockLabel = document.getElementById('unlock-label');
+      if (appState.unlockAll) {
+        unlockBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 bg-leaf-soft border-leaf text-leaf-dark transition-colors';
+        unlockIcon.innerHTML = ICONS.unlock('w-4 h-4');
+        unlockLabel.textContent = 'All Unlocked';
+      } else {
+        unlockBtn.className = 'flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs font-bold border-2 bg-slate-50 border-slate-200 text-slate-500 hover:bg-slate-100 transition-colors';
+        unlockIcon.innerHTML = ICONS.lock('w-4 h-4');
+        unlockLabel.textContent = 'Unlock All';
+      }
+    }
+
+    function toggleSound() {
+      appState.soundOn = !appState.soundOn;
+      saveState();
+    }
+
+    function toggleUnlockAll() {
+      appState.unlockAll = !appState.unlockAll;
+      saveState();
+      renderLearnPath();
+    }
+
+    function switchTab(tab) {
+      ['learn', 'sounds', 'guide'].forEach(t => {
+        const view = document.getElementById(`view-${t}`);
+        const btn = document.getElementById(`tab-${t}`);
+        if (t === tab) {
+          view.classList.remove('hidden');
+          btn.className = 'nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 bg-skyduo-light text-skyduo-dark border-2 border-skyduo/40';
+        } else {
+          view.classList.add('hidden');
+          btn.className = 'nav-tab flex-1 sm:flex-none px-4 py-2 rounded-xl font-bold text-sm transition-all flex items-center justify-center gap-2 text-slate-500 hover:bg-slate-100 border-2 border-transparent';
+        }
+      });
+    }
+
+    function isLessonUnlocked(lessonId) {
+      if (appState.unlockAll) return true;
+      const idx = ALL_LESSONS.findIndex(l => l.id === lessonId);
+      if (idx <= 0) return true;
+      return Boolean(appState.completedLessons[lessonId] || appState.completedLessons[ALL_LESSONS[idx - 1].id]);
+    }
+
+    function renderLearnPath() {
+      const container = document.getElementById('view-learn');
+      container.innerHTML = '';
+      const offsets = [0, 44, 66, 44, 0, -44, -66, -44];
+
+      UNITS.forEach((unit, uIdx) => {
+        const unitEl = document.createElement('div');
+        unitEl.className = 'space-y-6';
+
+        unitEl.innerHTML = `
+          <div class="${unit.colorBg} text-white rounded-3xl p-5 sm:p-6 shadow-sm border-b-4 ${unit.colorBorder}">
+            <div class="flex items-center justify-between gap-4">
+              <div>
+                <h2 class="text-lg sm:text-xl font-extrabold tracking-tight">${unit.title}</h2>
+                <p class="text-xs sm:text-sm font-medium text-white/90 mt-1">${unit.subtitle}</p>
+              </div>
+              <div class="hidden sm:flex items-center justify-center w-12 h-12 rounded-2xl bg-white/20 text-2xl font-extrabold">
+                ${uIdx + 1}
+              </div>
+            </div>
+          </div>
+        `;
+
+        if (unit.hasLetterPicker) {
+          const picker = document.createElement('div');
+          picker.className = 'bg-white rounded-3xl border border-indigo-200/80 p-4 sm:p-5 shadow-xs';
+          picker.innerHTML = `
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1.5 mb-3">
+              <div class="text-xs font-extrabold uppercase tracking-wider text-indigo-600">Pick Any Letter to Practice Individually</div>
+              <div class="text-[11px] font-semibold text-slate-400">Always unlocked · French syllable drills</div>
+            </div>
+            <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+              ${SYLLABLE_LETTERS_ORDER.map(letter => {
+                const done = Boolean(appState.completedLessons[`combo-${letter}`]);
+                const info = FRENCH_SYLLABLES[letter];
+                const preview = info.items.map(it => it.display).join('·');
+                return `
+                  <button onclick="startLetterCombo('${letter}')"
+                    class="btn-tactile relative rounded-xl p-2 text-center border-2 transition-colors ${done ? 'bg-amber-50 border-amberduo text-amber-700 shadow-[0_3px_0_#E5A500]' : 'bg-indigo-50/60 border-indigo-200 text-indigo-700 hover:bg-indigo-100 shadow-[0_3px_0_#C7D2FE]'}"
+                    title="Practice ${letter}: ${preview}">
+                    ${done ? '<span class="absolute top-0.5 right-1 text-[10px] font-extrabold text-amber-500">★</span>' : ''}
+                    <div class="text-lg font-extrabold leading-tight">${letter}</div>
+                    <div class="text-[10px] font-bold opacity-75 truncate">${preview}</div>
+                  </button>
+                `;
+              }).join('')}
+            </div>
+          `;
+          unitEl.appendChild(picker);
+        }
+
+        const pathWrap = document.createElement('div');
+        pathWrap.className = 'flex flex-col items-center gap-6 py-2';
+
+        unit.lessons.forEach((lesson, lIdx) => {
+          const completed = Boolean(appState.completedLessons[lesson.id]);
+          const unlocked = isLessonUnlocked(lesson.id);
+          const offsetPx = offsets[lIdx % offsets.length];
+          const ringColor = completed ? '#FFC800' : (unlocked ? unit.ringHex : '#E5E7EB');
+
+          const bgClass = completed
+            ? 'bg-amberduo shadow-[0_5px_0_#E5A500] text-white'
+            : unlocked
+              ? unit.nodeBgClass
+              : 'bg-slate-200 shadow-[0_5px_0_#CBD5E1] text-slate-400 cursor-not-allowed';
+
+          const nodeRow = document.createElement('div');
+          nodeRow.className = 'flex flex-col items-center';
+          nodeRow.style.transform = `translateX(${offsetPx}px)`;
+
+          nodeRow.innerHTML = `
+            <div class="relative group flex flex-col items-center">
+              <div class="relative w-24 h-24 flex items-center justify-center">
+                <svg class="absolute inset-0 w-24 h-24 -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="44" fill="none" stroke="#E5E7EB" stroke-width="6"/>
+                  <circle cx="50" cy="50" r="44" fill="none" stroke="${ringColor}" stroke-width="6"
+                    stroke-dasharray="276.46" stroke-dashoffset="${completed ? 0 : (unlocked ? 180 : 276.46)}"
+                    stroke-linecap="round"/>
+                </svg>
+                <button
+                  onclick="${unlocked ? `startLesson('${lesson.id}')` : ''}"
+                  ${unlocked ? '' : 'disabled'}
+                  class="btn-tactile w-[72px] h-[72px] rounded-full flex items-center justify-center font-extrabold text-2xl ${bgClass} relative z-10">
+                  ${completed ? '★' : lesson.icon}
+                </button>
+              </div>
+              <div class="mt-1.5 text-center bg-white/90 px-3 py-1 rounded-xl border border-slate-200/70 shadow-xs">
+                <div class="text-xs font-extrabold text-slate-700">${lesson.title}</div>
+                <div class="text-[11px] font-semibold text-slate-400">${lesson.subtitle}</div>
+              </div>
+            </div>
+          `;
+          pathWrap.appendChild(nodeRow);
+        });
+
+        unitEl.appendChild(pathWrap);
+        container.appendChild(unitEl);
+      });
+    }
+
+    /* =========================================================================
+       6. REFERENCE TABS (SOUNDS & ACCENTS + ACCENT & WORD GUIDE)
+    ========================================================================= */
+    function renderSoundsBoard() {
+      document.getElementById('oral-vowels-grid').innerHTML = ORAL_VOWELS.map(v => `
+        <button onclick="speakFrench('${v.speak}')" class="btn-tactile btn-neutral rounded-2xl p-3 flex flex-col items-center text-center hover:bg-sky-50/40">
+          <div class="text-2xl font-extrabold text-skyduo-dark">${v.display}</div>
+          <div class="text-[11px] font-bold text-slate-500">${v.ipa}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">${v.hint}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('nasal-vowels-grid').innerHTML = NASAL_VOWELS.map(v => `
+        <button onclick="speakFrench('${v.speak}')" class="btn-tactile btn-neutral rounded-2xl p-3 flex flex-col items-center text-center hover:bg-plum-light/40">
+          <div class="text-xl font-extrabold text-plum-dark">${v.display}</div>
+          <div class="text-[11px] font-bold text-slate-500">${v.ipa}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">${v.hint}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('accents-grid').innerHTML = ACCENT_DATA.map(a => `
+        <button onclick="speakFrench('${a.example}')" class="btn-tactile btn-neutral rounded-2xl p-3 flex flex-col items-center text-center hover:bg-rose-50/50">
+          <div class="text-3xl font-extrabold text-coral-dark">${a.symbol}</div>
+          <div class="text-xs font-extrabold text-slate-800 mt-0.5">${a.example}</div>
+          <div class="text-[10px] font-semibold text-slate-400">${a.meaning}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('consonants-grid').innerHTML = FRENCH_CONSONANTS.map(c => `
+        <button onclick="speakFrench('${c.speak}')" class="btn-tactile btn-neutral rounded-2xl p-2.5 flex flex-col items-center text-center hover:bg-leaf-soft/40">
+          <div class="text-xl font-extrabold text-leaf-dark">${c.letter}</div>
+          <div class="text-[10px] text-slate-400 mt-0.5 leading-tight">${c.hint}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('cognates-grid').innerHTML = COGNATES.map(w => `
+        <button onclick="speakFrench('${w.french}')" class="btn-tactile btn-neutral rounded-2xl p-3.5 flex flex-col items-center text-center hover:bg-orange-50/60">
+          <div class="text-xl font-extrabold text-slate-800">${w.french}</div>
+          <div class="text-xs font-bold text-orange-600 mt-0.5">${w.ipa}</div>
+          <div class="text-xs font-semibold text-slate-600 mt-0.5">${w.english}</div>
+          <span class="text-[10px] font-bold px-2 py-0.5 rounded-full bg-orange-50 text-orange-500 mt-1.5">${w.category}</span>
+        </button>
+      `).join('');
+
+      document.getElementById('syllables-chart').innerHTML = SYLLABLE_LETTERS_ORDER.map(letter => {
+        const group = FRENCH_SYLLABLES[letter];
+        return `
+          <div class="flex flex-col sm:flex-row sm:items-center gap-2 p-2.5 rounded-2xl bg-slate-50 border border-slate-200/70">
+            <button onclick="startLetterCombo('${letter}')"
+              class="btn-tactile sm:w-16 flex-shrink-0 px-3 py-2 rounded-xl bg-indigo-500 text-white font-extrabold text-sm shadow-[0_3px_0_#4338CA] text-center"
+              title="Practice typing ${letter} syllables">
+              ${letter}
+            </button>
+            <div class="flex flex-wrap gap-2 flex-1">
+              ${group.items.map(it => `
+                <button onclick="speakFrench('${it.word}')"
+                  class="btn-tactile btn-neutral px-3 py-1.5 rounded-xl flex items-center gap-2 hover:bg-indigo-50/60">
+                  <span class="text-base font-extrabold text-slate-800">${it.word}</span>
+                  <span class="text-left leading-tight">
+                    <span class="block text-xs font-extrabold text-indigo-600">${it.ipa}</span>
+                    <span class="block text-[10px] font-semibold text-slate-400">${it.meaning}</span>
+                  </span>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      document.getElementById('cafe-phrases-grid').innerHTML = CAFE_PHRASES.map(p => `
+        <button onclick="speakFrench('${p.french}')" class="btn-tactile btn-neutral rounded-2xl p-3.5 text-left hover:bg-emerald-50/60">
+          <div class="text-lg font-extrabold text-slate-800">${p.french}</div>
+          <div class="text-xs font-bold text-emerald-700 mt-0.5">${p.ipa}</div>
+          <div class="text-xs font-semibold text-slate-600 mt-0.5">${p.english}</div>
+        </button>
+      `).join('');
+
+      document.getElementById('euros-grid').innerHTML = EURO_PRICES.map(p => `
+        <button onclick="speakFrench('${p.speak}')" class="btn-tactile btn-neutral rounded-xl p-2.5 text-center hover:bg-emerald-50/60">
+          <div class="text-base font-extrabold text-slate-800">${p.symbol}</div>
+          <div class="text-[10px] font-semibold text-emerald-700 truncate">${p.french}</div>
+        </button>
+      `).join('');
+    }
+
+    function renderAccentGuide() {
+      const pillsEl = document.getElementById('guide-filter-pills');
+      const filters = ['all', 'Accents', 'Vowels', 'Sight Words'];
+      pillsEl.innerHTML = filters.map(f => {
+        const isActive = activeGuideFilter === f;
+        const label = f === 'all' ? 'All Cards' : f;
+        return `
+          <button onclick="setGuideFilter('${f}')"
+            class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold transition-colors ${isActive ? 'bg-skyduo text-white shadow-[0_3px_0_#1899D6]' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}">
+            ${label}
+          </button>
+        `;
+      }).join('');
+
+      const cards = [
+        ...ACCENT_DATA.map(a => ({
+          tag: 'Accents',
+          title: `${a.symbol} · ${a.name}`,
+          subtitle: `${a.example} (${a.ipa}) — ${a.meaning}`,
+          desc: a.desc,
+          speak: a.example
+        })),
+        ...ORAL_VOWELS.map(v => ({
+          tag: 'Vowels',
+          title: `${v.display} · ${v.ipa}`,
+          subtitle: v.hint,
+          desc: v.tutorial,
+          speak: v.speak
+        })),
+        ...TRACE_ITEMS.filter(t => t.category === 'Sight Words').map(t => ({
+          tag: 'Sight Words',
+          title: t.label,
+          subtitle: t.meaning,
+          desc: `Tap to hear native French pronunciation for "${t.label}".`,
+          speak: t.label
+        }))
+      ].filter(c => activeGuideFilter === 'all' || c.tag === activeGuideFilter);
+
+      document.getElementById('guide-cards-grid').innerHTML = cards.map(c => `
+        <button onclick="speakFrench('${c.speak}')" class="btn-tactile btn-neutral rounded-2xl p-4 text-left hover:bg-sky-50/40 relative flex flex-col gap-1.5">
+          <span class="self-end text-[10px] font-extrabold px-2 py-0.5 rounded-full bg-slate-100 text-slate-500">${c.tag}</span>
+          <div class="text-xl font-extrabold text-slate-800">${c.title}</div>
+          <div class="text-xs font-bold text-skyduo-dark">${c.subtitle}</div>
+          <p class="text-xs text-slate-500 leading-relaxed">${c.desc}</p>
+        </button>
+      `).join('');
+    }
+
+    function setGuideFilter(f) {
+      activeGuideFilter = f;
+      renderAccentGuide();
+    }
+
+    /* =========================================================================
+       7. LESSON GENERATOR
+    ========================================================================= */
+    let currentLesson = null;
+    let questions = [];
+    let qIndex = 0;
+    let correctCount = 0;
+    let gradableCount = 0;
+    let lessonState = 'answering';
+    let selectedAnswer = null;
+    let matchState = null;
+    let traceDrawn = false;
+    let cognateIpaVisible = false;
+
+    function buildQuestionsForLesson(lesson) {
+      const qs = [];
+
+      if (lesson.type === 'french-vowels') {
+        ORAL_VOWELS.forEach((v, idx) => {
+          qs.push({
+            type: 'tutorial',
+            badge: `NEW SOUND · VOWEL ${idx + 1}/${ORAL_VOWELS.length}`,
+            bigDisplay: v.display,
+            subDisplay: `${v.ipa} · ${v.hint}`,
+            explanation: v.tutorial,
+            speakText: v.speak
+          });
+        });
+
+        shuffle(ORAL_VOWELS).slice(0, 3).forEach(item => {
+          const distractors = shuffle(ORAL_VOWELS.filter(x => x.id !== item.id)).slice(0, 3);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen and select the French vowel you hear',
+            speakText: item.speak,
+            options: shuffle([item, ...distractors]).map(x => ({ id: x.id, label: x.display, sub: x.ipa })),
+            correctId: item.id,
+            correctLabel: `${item.display} (${item.ipa}) — ${item.hint}`
+          });
+        });
+
+        const pairItems = shuffle(ORAL_VOWELS).slice(0, 4);
+        qs.push({
+          type: 'match-pairs',
+          prompt: 'Match each French vowel with its sound',
+          pairs: pairItems.map(x => ({ id: x.id, left: x.display, right: x.hint, speakText: x.speak }))
+        });
+        return qs;
+      }
+
+      if (lesson.type === 'consonant-group') {
+        const letters = lesson.letters;
+        const prev = lesson.prevLetters || [];
+        const activeNew = [];
+
+        const makeMixQ = (targetItem, currentNewPool, prevPool) => {
+          const fullKeys = [...prevPool, ...currentNewPool];
+          const poolObjs = fullKeys.map(k => CONSONANT_MAP[k]);
+          const distractors = shuffle(poolObjs.filter(x => x.letter !== targetItem.letter)).slice(0, Math.min(3, poolObjs.length - 1));
+          return {
+            type: 'listen-mcq',
+            prompt: 'Listen and pick the consonant sound you hear',
+            mixPoolLabel: `Mixing: ${fullKeys.join(', ')}`,
+            speakText: targetItem.speak,
+            options: shuffle([targetItem, ...distractors]).map(x => ({ id: x.letter, label: x.letter, sub: '' })),
+            correctId: targetItem.letter,
+            correctLabel: `${targetItem.letter} — ${targetItem.hint}`
+          };
+        };
+
+        for (let i = 0; i < Math.min(2, letters.length); i++) {
+          const c = CONSONANT_MAP[letters[i]];
+          activeNew.push(c.letter);
+          qs.push({
+            type: 'tutorial',
+            badge: 'NEW SOUND · CONSONANT',
+            bigDisplay: c.letter,
+            subDisplay: c.hint,
+            explanation: c.tutorial,
+            speakText: c.speak
+          });
+        }
+
+        [CONSONANT_MAP[letters[0]], CONSONANT_MAP[letters[1]]].forEach(t => qs.push(makeMixQ(t, [...activeNew], prev)));
+
+        for (let i = 2; i < letters.length; i++) {
+          const c = CONSONANT_MAP[letters[i]];
+          activeNew.push(c.letter);
+          qs.push({
+            type: 'tutorial',
+            badge: 'NEW SOUND · +1 CONSONANT',
+            bigDisplay: c.letter,
+            subDisplay: c.hint,
+            explanation: c.tutorial,
+            speakText: c.speak
+          });
+          qs.push(makeMixQ(c, [...activeNew], prev));
+        }
+
+        const finalPoolKeys = lesson.isGrandMix
+          ? [...activeNew, ...shuffle(prev).slice(0, 2)]
+          : (activeNew.length >= 4 ? activeNew.slice(0, 4) : [...activeNew, ...shuffle(prev).slice(0, 4 - activeNew.length)]);
+
+        qs.push({
+          type: 'match-pairs',
+          prompt: lesson.isGrandMix ? 'Grand Mix: Match these consonants!' : 'Mix Review: Match consonant pairs',
+          mixPoolLabel: `Mixing: ${[...prev, ...activeNew].join(', ')}`,
+          pairs: finalPoolKeys.map(k => {
+            const c = CONSONANT_MAP[k];
+            return { id: c.letter, left: c.letter, right: c.hint, speakText: c.speak };
+          })
+        });
+        return qs;
+      }
+
+      if (lesson.type === 'french-accents') {
+        const coreAccents = ACCENT_DATA.slice(0, 4);
+        coreAccents.forEach(a => {
+          qs.push({
+            type: 'tutorial',
+            badge: `ACCENT GUIDE · ${a.name.toUpperCase()}`,
+            bigDisplay: a.symbol,
+            subDisplay: `${a.example} (${a.ipa}) = "${a.meaning}"`,
+            explanation: a.desc,
+            speakText: a.example
+          });
+        });
+
+        shuffle(coreAccents).forEach(item => {
+          const distractors = shuffle(ACCENT_DATA.filter(x => x.symbol !== item.symbol)).slice(0, 3);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen to the word and pick the matching accent mark',
+            speakText: item.example,
+            options: shuffle([item, ...distractors]).map(x => ({ id: x.symbol, label: x.symbol, sub: x.example })),
+            correctId: item.symbol,
+            correctLabel: `${item.symbol} (${item.name}) — ${item.example}`
+          });
+        });
+        return qs;
+      }
+
+      if (lesson.type === 'combo-letter' || lesson.type === 'combo-group') {
+        const lettersToRun = lesson.type === 'combo-letter' ? [lesson.letter] : lesson.letters;
+        lettersToRun.forEach(letter => {
+          const group = FRENCH_SYLLABLES[letter];
+          group.items.forEach((item, idx) => {
+            qs.push({
+              type: 'combo-input',
+              badge: `SYLLABLE · ${letter.toUpperCase()} (${idx + 1}/${group.items.length})`,
+              prompt: `Type the syllable for "${item.word}" (${item.meaning})`,
+              letter,
+              groupNote: group.note,
+              word: item.word,
+              meaning: item.meaning,
+              ipa: item.ipa,
+              plain: item.plain,
+              display: item.display,
+              answer: item.answer,
+              speakText: item.word,
+              correctLabel: `${item.word} (${item.ipa}) — ${item.meaning}`
+            });
+          });
+        });
+        return qs;
+      }
+
+      if (lesson.type === 'spell-word') {
+        const groupKey = lesson.group || 'basic';
+        const pool = SPELL_WORDS[groupKey];
+        SPELL_TUTORIALS[groupKey].forEach(tut => {
+          qs.push({
+            type: 'tutorial',
+            badge: tut.badge,
+            bigDisplay: tut.bigDisplay,
+            subDisplay: tut.subDisplay,
+            explanation: tut.explanation,
+            speakText: tut.speakText
+          });
+        });
+
+        shuffle(pool).slice(0, 4).forEach(item => {
+          qs.push({
+            type: 'spell-input',
+            prompt: 'Listen and spell this French word (use accent keys if needed)',
+            word: item.word,
+            ipa: item.ipa,
+            meaning: item.meaning,
+            hint: item.hint,
+            alts: item.alts || [],
+            speakText: item.word,
+            correctLabel: `${item.word} (${item.ipa}) = ${item.meaning}`
+          });
+        });
+
+        const pairItems = shuffle(pool).slice(0, 4);
+        qs.push({
+          type: 'match-pairs',
+          prompt: 'Match each French word to its English meaning',
+          pairs: pairItems.map(x => ({ id: x.word, left: x.word, right: x.meaning, speakText: x.word }))
+        });
+        return qs;
+      }
+
+      if (lesson.type === 'cognate-quiz') {
+        const groupWords = shuffle(COGNATES.filter(w => w.group === lesson.categoryGroup));
+        groupWords.forEach(item => {
+          const distractors = shuffle(COGNATES.filter(w => w.english !== item.english)).slice(0, 3);
+          qs.push({
+            type: 'cognate-mcq',
+            prompt: 'Which English meaning matches this French cognate?',
+            french: item.french,
+            ipa: item.ipa,
+            category: item.category,
+            speakText: item.french,
+            options: shuffle([item, ...distractors]).map(w => ({ id: w.english, label: w.english, sub: '' })),
+            correctId: item.english,
+            correctLabel: `${item.french} (${item.ipa}) = ${item.english}`
+          });
+        });
+        return qs;
+      }
+
+      if (lesson.type === 'cafe-phrases') {
+        CAFE_PHRASES.forEach((p, idx) => {
+          qs.push({
+            type: 'tutorial',
+            badge: `CAFÉ PHRASE · ${idx + 1}/${CAFE_PHRASES.length}`,
+            bigDisplay: p.french,
+            subDisplay: `${p.ipa} · "${p.english}"`,
+            explanation: p.note,
+            speakText: p.french
+          });
+        });
+        shuffle(CAFE_PHRASES).forEach(item => {
+          const distractors = shuffle(CAFE_PHRASES.filter(x => x.french !== item.french)).slice(0, 3);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen and pick the café phrase you hear',
+            speakText: item.french,
+            options: shuffle([item, ...distractors]).map(x => ({ id: x.french, label: x.french, sub: x.english })),
+            correctId: item.french,
+            correctLabel: `${item.french} = ${item.english}`
+          });
+        });
+        return qs;
+      }
+
+      if (lesson.type === 'cafe-prices') {
+        const slice = EURO_PRICES.filter(p => p.amount >= lesson.start && p.amount <= lesson.end);
+        slice.forEach(p => {
+          qs.push({
+            type: 'tutorial',
+            badge: `PRICE · ${p.symbol}`,
+            bigDisplay: p.symbol,
+            subDisplay: `${p.french}`,
+            explanation: `Say "${p.french}" for ${p.symbol} at a French café or market.`,
+            speakText: p.speak
+          });
+        });
+        shuffle(slice).slice(0, 5).forEach(item => {
+          const distractors = shuffle(slice.filter(x => x.amount !== item.amount)).slice(0, 3);
+          qs.push({
+            type: 'listen-mcq',
+            prompt: 'Listen to the price and pick the right euro amount',
+            speakText: item.speak,
+            options: shuffle([item, ...distractors]).map(x => ({ id: String(x.amount), label: x.symbol, sub: x.french })),
+            correctId: String(item.amount),
+            correctLabel: `${item.symbol} (${item.french})`
+          });
+        });
+        return qs;
+      }
+
+      // Tracing lesson
+      const items = TRACE_ITEMS.filter(t => t.category === lesson.category);
+      items.forEach(item => {
+        qs.push({
+          type: 'trace',
+          prompt: `Trace "${item.label}"`,
+          item
+        });
+      });
+      return qs;
+    }
+
+    /* =========================================================================
+       8. LESSON PLAYER ENGINE
+    ========================================================================= */
+    function startLetterCombo(letter) {
+      if (appState.hearts <= 0) {
+        openHeartRefillModal();
+        return;
+      }
+      const group = FRENCH_SYLLABLES[letter];
+      if (!group) return;
+      currentLesson = {
+        id: `combo-${letter}`,
+        title: `Syllables "${letter}"`,
+        type: 'combo-letter',
+        letter
+      };
+      questions = buildQuestionsForLesson(currentLesson);
+      qIndex = 0;
+      correctCount = 0;
+      gradableCount = questions.filter(q => q.type !== 'tutorial').length;
+      lessonState = 'answering';
+      cognateIpaVisible = false;
+
+      document.getElementById('lesson-overlay').classList.remove('hidden');
+      document.getElementById('lesson-overlay').classList.add('flex');
+      document.getElementById('lesson-footer').classList.remove('hidden');
+      renderCurrentQuestion();
+    }
+
+    function startLesson(lessonId) {
+      if (appState.hearts <= 0) {
+        openHeartRefillModal();
+        return;
+      }
+      currentLesson = ALL_LESSONS.find(l => l.id === lessonId);
+      questions = buildQuestionsForLesson(currentLesson);
+      qIndex = 0;
+      correctCount = 0;
+      gradableCount = questions.filter(q => q.type !== 'tutorial').length;
+      lessonState = 'answering';
+      cognateIpaVisible = false;
+
+      document.getElementById('lesson-overlay').classList.remove('hidden');
+      document.getElementById('lesson-overlay').classList.add('flex');
+      document.getElementById('lesson-footer').classList.remove('hidden');
+      renderCurrentQuestion();
+    }
+
+    function exitLesson() {
+      window.speechSynthesis && window.speechSynthesis.cancel();
+      document.getElementById('lesson-overlay').classList.add('hidden');
+      document.getElementById('lesson-overlay').classList.remove('flex');
+      renderLearnPath();
+    }
+
+    function resetFooter() {
+      const footer = document.getElementById('lesson-footer');
+      footer.className = 'border-t-2 border-slate-200 bg-white transition-colors duration-200';
+      document.getElementById('feedback-icon').classList.add('hidden');
+      document.getElementById('feedback-title').textContent = '';
+      document.getElementById('feedback-subtitle').textContent = '';
+
+      const btn = document.getElementById('btn-lesson-action');
+      btn.textContent = 'Check';
+      btn.disabled = true;
+      btn.className = 'btn-tactile w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-sm uppercase tracking-wider text-white bg-slate-300 cursor-not-allowed transition-all';
+    }
+
+    function enableActionBtn(label = 'Check', colorClass = 'btn-green') {
+      const btn = document.getElementById('btn-lesson-action');
+      btn.textContent = label;
+      btn.disabled = false;
+      btn.className = `btn-tactile ${colorClass} w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-sm uppercase tracking-wider text-white cursor-pointer transition-all`;
+    }
+
+    function disableActionBtn(label = 'Check') {
+      const btn = document.getElementById('btn-lesson-action');
+      btn.textContent = label;
+      btn.disabled = true;
+      btn.className = 'btn-tactile w-full sm:w-44 py-3.5 px-6 rounded-2xl font-extrabold text-sm uppercase tracking-wider text-white bg-slate-300 cursor-not-allowed transition-all';
+    }
+
+    function insertAccentChar(inputId, char) {
+      if (lessonState !== 'answering') return;
+      const inp = document.getElementById(inputId);
+      if (!inp) return;
+      inp.value = inp.value + char;
+      inp.focus();
+      if (inp.value.trim().length > 0) enableActionBtn('Check', 'btn-green');
+    }
+
+    function toggleCognateIpa() {
+      cognateIpaVisible = !cognateIpaVisible;
+      const el = document.getElementById('cognate-ipa-text');
+      const btn = document.getElementById('cognate-ipa-btn');
+      if (el) el.classList.toggle('invisible', !cognateIpaVisible);
+      if (btn) btn.textContent = cognateIpaVisible ? 'Hide IPA' : 'Show IPA';
+    }
+
+    function renderCurrentQuestion() {
+      lessonState = 'answering';
+      selectedAnswer = null;
+      matchState = null;
+      traceDrawn = false;
+      resetFooter();
+
+      const progressPct = Math.round((qIndex / questions.length) * 100);
+      document.getElementById('lesson-progress-bar').style.width = `${progressPct}%`;
+      document.getElementById('lesson-hearts').textContent = appState.hearts;
+
+      const q = questions[qIndex];
+      const body = document.getElementById('lesson-body');
+      body.innerHTML = '';
+
+      const wrap = document.createElement('div');
+      wrap.className = 'w-full max-w-xl space-y-5 animate-pop';
+
+      const mixBadgeHTML = q.mixPoolLabel
+        ? `<div class="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-2xl bg-plum-light text-plum-dark text-xs font-extrabold tracking-wide leading-relaxed">${ICONS.shuffle('w-3.5 h-3.5 flex-shrink-0')}<span>${q.mixPoolLabel}</span></div>`
+        : '';
+
+      if (q.type === 'tutorial') {
+        wrap.innerHTML = `
+          <div class="bg-white rounded-3xl border-2 border-slate-200/80 p-6 sm:p-8 text-center shadow-xs space-y-5">
+            <div class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full bg-skyduo-light text-skyduo-dark text-xs font-extrabold uppercase tracking-wider">
+              ${ICONS.sparkle('w-3.5 h-3.5')} ${q.badge}
+            </div>
+            <div class="flex flex-col items-center justify-center py-2">
+              <div class="text-6xl sm:text-7xl font-extrabold text-slate-800 leading-none">${q.bigDisplay}</div>
+              <div class="text-sm font-extrabold text-skyduo-dark mt-3">${q.subDisplay}</div>
+            </div>
+            <p class="text-base sm:text-lg font-medium text-slate-600 leading-relaxed max-w-md mx-auto">${q.explanation}</p>
+            <div class="flex items-center justify-center gap-3 pt-2">
+              <button id="tut-wave-btn" onclick="speakFrench('${q.speakText}', false, 'tut-wave-btn')"
+                class="btn-tactile btn-blue px-6 py-3.5 rounded-2xl text-white font-extrabold text-sm flex items-center gap-3">
+                <span class="inline-flex items-center gap-2">${ICONS.volumeOn('w-4 h-4')} Click to Hear Sound</span>
+                <span class="flex items-center gap-0.5 h-4">
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                  <span class="soundwave-bar w-1 h-4 bg-white rounded-full"></span>
+                </span>
+              </button>
+              <button onclick="speakFrench('${q.speakText}', true, 'tut-wave-btn')"
+                class="btn-tactile btn-neutral px-4 py-3.5 rounded-2xl text-skyduo-dark font-extrabold text-sm flex items-center gap-1.5">
+                ${ICONS.slow('w-4 h-4')} <span class="hidden sm:inline">Slow</span>
+              </button>
+            </div>
+          </div>
+        `;
+        body.appendChild(wrap);
+        lessonState = 'checked';
+        enableActionBtn('Continue', 'btn-green');
+        setTimeout(() => speakFrench(q.speakText, false, 'tut-wave-btn'), 250);
+      }
+      else if (q.type === 'listen-mcq') {
+        wrap.innerHTML = `
+          ${mixBadgeHTML}
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="flex items-center justify-center gap-4 py-4">
+            <button onclick="speakFrench('${q.speakText}', false)" class="btn-tactile btn-blue w-24 h-24 rounded-3xl text-white flex flex-col items-center justify-center gap-1.5">
+              ${ICONS.volumeOn('w-8 h-8')}
+              <span class="text-xs font-extrabold uppercase">Normal</span>
+            </button>
+            <button onclick="speakFrench('${q.speakText}', true)" class="btn-tactile btn-neutral w-20 h-20 rounded-3xl text-skyduo-dark flex flex-col items-center justify-center gap-1.5">
+              ${ICONS.slow('w-6 h-6')}
+              <span class="text-[11px] font-extrabold uppercase">Slow</span>
+            </button>
+          </div>
+          <div class="grid grid-cols-2 gap-3" id="mcq-options"></div>
+        `;
+        body.appendChild(wrap);
+        renderMCQOptions(q.options);
+        setTimeout(() => speakFrench(q.speakText, false), 250);
+      }
+      else if (q.type === 'match-pairs') {
+        matchState = {
+          leftSelected: null,
+          rightSelected: null,
+          matchedIds: new Set(),
+          total: q.pairs.length,
+          leftItems: shuffle(q.pairs.map(p => ({ id: p.id, text: p.left, speakText: p.speakText }))),
+          rightItems: shuffle(q.pairs.map(p => ({ id: p.id, text: p.right })))
+        };
+        wrap.innerHTML = `
+          ${mixBadgeHTML}
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="grid grid-cols-2 gap-3 sm:gap-4" id="match-board">
+            <div class="space-y-3" id="match-left"></div>
+            <div class="space-y-3" id="match-right"></div>
+          </div>
+        `;
+        body.appendChild(wrap);
+        renderMatchBoard();
+      }
+      else if (q.type === 'combo-input') {
+        wrap.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-indigo-50 text-indigo-700 text-xs font-extrabold uppercase tracking-wider">${q.badge}</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="bg-white rounded-3xl border-2 border-slate-200/80 p-6 text-center shadow-xs space-y-4">
+            <div class="text-5xl font-extrabold text-slate-800">${q.word}</div>
+            <div class="text-sm font-bold text-indigo-600">${q.ipa} · ${q.meaning}</div>
+            <button type="button" onclick="speakFrench('${q.speakText}', false)" class="btn-tactile btn-blue px-5 py-2.5 rounded-2xl text-white font-extrabold text-sm inline-flex items-center gap-2">
+              ${ICONS.volumeOn('w-4 h-4')} Listen
+            </button>
+            <div class="max-w-xs mx-auto">
+              <input id="combo-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+                placeholder="Type syllable (e.g. ${q.plain})"
+                class="w-full text-center text-xl font-extrabold px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-indigo-500 outline-none" />
+            </div>
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              ${['é', 'è', 'ê', 'ç', 'à'].map(ch => `
+                <button type="button" onclick="insertAccentChar('combo-input', '${ch}')" class="accent-key-btn btn-tactile btn-neutral px-3 py-1.5 rounded-xl text-sm font-extrabold text-indigo-700">${ch}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        body.appendChild(wrap);
+        const inp = document.getElementById('combo-input');
+        inp.addEventListener('input', () => {
+          if (lessonState === 'answering') {
+            inp.value.trim().length > 0 ? enableActionBtn('Check', 'btn-green') : disableActionBtn('Check');
+          }
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && lessonState === 'answering' && inp.value.trim().length > 0) {
+            e.preventDefault();
+            handleLessonAction();
+          }
+        });
+        setTimeout(() => { speakFrench(q.speakText, false); inp.focus(); }, 250);
+      }
+      else if (q.type === 'spell-input') {
+        wrap.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-teal-50 text-teal-700 text-xs font-extrabold uppercase tracking-wider">French Spelling</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="bg-white rounded-3xl border-2 border-slate-200/80 p-6 text-center shadow-xs space-y-4">
+            <div class="text-lg font-extrabold text-slate-700">Meaning: "${q.meaning}"</div>
+            <div class="text-xs font-bold text-teal-700 bg-teal-50 inline-block px-3 py-1 rounded-xl">Hint: ${q.hint}</div>
+            <div class="flex items-center justify-center gap-2.5">
+              <button type="button" onclick="speakFrench('${q.speakText}', false)" class="btn-tactile btn-blue px-5 py-2.5 rounded-2xl text-white font-extrabold text-sm inline-flex items-center gap-2">
+                ${ICONS.volumeOn('w-4 h-4')} Listen
+              </button>
+              <button type="button" onclick="speakFrench('${q.speakText}', true)" class="btn-tactile btn-neutral px-4 py-2.5 rounded-2xl text-skyduo-dark font-extrabold text-sm inline-flex items-center gap-1.5">
+                ${ICONS.slow('w-4 h-4')} Slow
+              </button>
+            </div>
+            <div class="max-w-xs mx-auto">
+              <input id="spell-input" type="text" autocomplete="off" autocapitalize="none" spellcheck="false"
+                placeholder="Type French word"
+                class="w-full text-center text-xl font-extrabold px-4 py-3 rounded-2xl border-2 border-slate-200 bg-slate-50 focus:bg-white focus:border-teal-500 outline-none" />
+            </div>
+            <div class="flex items-center justify-center gap-2 flex-wrap">
+              ${['é', 'è', 'ê', 'ë', 'ç', 'à', 'ù'].map(ch => `
+                <button type="button" onclick="insertAccentChar('spell-input', '${ch}')" class="accent-key-btn btn-tactile btn-neutral px-3 py-1.5 rounded-xl text-sm font-extrabold text-teal-700">${ch}</button>
+              `).join('')}
+            </div>
+          </div>
+        `;
+        body.appendChild(wrap);
+        const inp = document.getElementById('spell-input');
+        inp.addEventListener('input', () => {
+          if (lessonState === 'answering') {
+            inp.value.trim().length > 0 ? enableActionBtn('Check', 'btn-green') : disableActionBtn('Check');
+          }
+        });
+        inp.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' && lessonState === 'answering' && inp.value.trim().length > 0) {
+            e.preventDefault();
+            handleLessonAction();
+          }
+        });
+        setTimeout(() => { speakFrench(q.speakText, false); inp.focus(); }, 250);
+      }
+      else if (q.type === 'cognate-mcq') {
+        wrap.innerHTML = `
+          <div class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-orange-50 text-orange-600 text-xs font-extrabold uppercase tracking-wider">Cognate · ${q.category}</div>
+          <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+          <div class="bg-white rounded-3xl border-2 border-slate-200/80 p-6 text-center shadow-xs space-y-3">
+            <div class="text-5xl font-extrabold text-slate-800">${q.french}</div>
+            <div id="cognate-ipa-text" class="text-base font-extrabold text-orange-600 ${cognateIpaVisible ? '' : 'invisible'}">${q.ipa}</div>
+            <div class="flex items-center justify-center gap-2.5 flex-wrap pt-1">
+              <button onclick="speakFrench('${q.speakText}', false)" class="btn-tactile btn-blue px-5 py-2.5 rounded-2xl text-white font-extrabold text-sm inline-flex items-center gap-2">
+                ${ICONS.volumeOn('w-4 h-4')} Listen
+              </button>
+              <button id="cognate-ipa-btn" onclick="toggleCognateIpa()" class="btn-tactile btn-neutral px-4 py-2.5 rounded-2xl text-slate-600 font-extrabold text-sm">
+                ${cognateIpaVisible ? 'Hide IPA' : 'Show IPA'}
+              </button>
+            </div>
+          </div>
+          <div class="grid grid-cols-2 gap-3" id="mcq-options"></div>
+        `;
+        body.appendChild(wrap);
+        renderMCQOptions(q.options);
+        setTimeout(() => speakFrench(q.speakText, false), 250);
+      }
+      else if (q.type === 'trace') {
+        wrap.innerHTML = `
+          <div class="flex items-center justify-between">
+            <div>
+              <h2 class="text-xl sm:text-2xl font-extrabold text-slate-800">${q.prompt}</h2>
+              <p class="text-sm font-semibold text-slate-500">
+                <span class="text-skyduo-dark font-extrabold">${q.item.label}</span> · ${q.item.meaning}
+              </p>
+            </div>
+            <button onclick="speakFrench('${q.item.label}', false)" class="btn-tactile btn-neutral w-12 h-12 rounded-2xl flex items-center justify-center text-skyduo-dark">${ICONS.volumeOn('w-5 h-5')}</button>
+          </div>
+          <div class="flex flex-col items-center gap-3">
+            <div id="canvas-container" class="w-64 h-64 sm:w-72 sm:h-72 bg-white rounded-3xl border-2 border-slate-200 shadow-inner relative overflow-hidden">
+              <canvas id="trace-canvas" class="tracing-pad w-full h-full block"></canvas>
+            </div>
+            <button onclick="clearTracingPad()" class="btn-tactile btn-neutral px-5 py-2 rounded-xl text-xs font-extrabold uppercase tracking-wide text-slate-600">
+              Clear Pad
+            </button>
+          </div>
+        `;
+        body.appendChild(wrap);
+        initTracingPad(q.item.char);
+        setTimeout(() => speakFrench(q.item.label, false), 250);
+      }
+    }
+
+    function renderMCQOptions(options) {
+      const grid = document.getElementById('mcq-options');
+      grid.innerHTML = options.map(opt => `
+        <button data-opt-id="${opt.id}" onclick="selectMCQOption('${opt.id}')"
+          class="mcq-btn btn-tactile btn-neutral rounded-2xl p-4 flex flex-col items-center justify-center text-center min-h-[84px]">
+          <span class="text-lg font-extrabold text-slate-800">${opt.label}</span>
+          ${opt.sub ? `<span class="text-xs font-bold text-slate-400 mt-0.5">${opt.sub}</span>` : ''}
+        </button>
+      `).join('');
+    }
+
+    function selectMCQOption(id) {
+      if (lessonState !== 'answering') return;
+      selectedAnswer = id;
+      document.querySelectorAll('.mcq-btn').forEach(btn => {
+        btn.classList.toggle('btn-selected', btn.dataset.optId === id);
+        btn.classList.toggle('btn-neutral', btn.dataset.optId !== id);
+      });
+      enableActionBtn('Check', 'btn-green');
+    }
+
+    function renderMatchBoard() {
+      const leftCol = document.getElementById('match-left');
+      const rightCol = document.getElementById('match-right');
+
+      leftCol.innerHTML = matchState.leftItems.map(item => {
+        const matched = matchState.matchedIds.has(item.id);
+        const selected = matchState.leftSelected === item.id;
+        const cls = matched ? 'btn-matched cursor-default' : (selected ? 'btn-selected' : 'btn-neutral');
+        return `<button ${matched ? 'disabled' : ''} onclick="selectMatch('left', '${item.id}', '${item.speakText || ''}')" class="btn-tactile ${cls} w-full p-3.5 rounded-2xl font-extrabold text-sm sm:text-base">${item.text}</button>`;
+      }).join('');
+
+      rightCol.innerHTML = matchState.rightItems.map(item => {
+        const matched = matchState.matchedIds.has(item.id);
+        const selected = matchState.rightSelected === item.id;
+        const cls = matched ? 'btn-matched cursor-default' : (selected ? 'btn-selected' : 'btn-neutral');
+        return `<button ${matched ? 'disabled' : ''} onclick="selectMatch('right', '${item.id}', '')" class="btn-tactile ${cls} w-full p-3.5 rounded-2xl font-bold text-sm sm:text-base">${item.text}</button>`;
+      }).join('');
+    }
+
+    function selectMatch(side, id, speakText) {
+      if (lessonState !== 'answering') return;
+      if (speakText) speakFrench(speakText, false);
+      if (side === 'left') matchState.leftSelected = id;
+      else matchState.rightSelected = id;
+      renderMatchBoard();
+
+      if (matchState.leftSelected && matchState.rightSelected) {
+        if (matchState.leftSelected === matchState.rightSelected) {
+          playSFX('correct');
+          matchState.matchedIds.add(matchState.leftSelected);
+          matchState.leftSelected = null;
+          matchState.rightSelected = null;
+          renderMatchBoard();
+          if (matchState.matchedIds.size === matchState.total) {
+            correctCount++;
+            showFeedback(true, 'Awesome!', 'All pairs matched!');
+            lessonState = 'checked';
+          }
+        } else {
+          playSFX('wrong');
+          matchState.leftSelected = null;
+          matchState.rightSelected = null;
+          setTimeout(() => renderMatchBoard(), 280);
+        }
+      }
+    }
+
+    /* =========================================================================
+       9. INTERACTIVE TRACING CANVAS
+    ========================================================================= */
+    let traceCtx = null;
+    let traceCanvas = null;
+    let traceChar = '';
+    let isDrawing = false;
+
+    function initTracingPad(char) {
+      traceChar = char;
+      traceCanvas = document.getElementById('trace-canvas');
+      const container = document.getElementById('canvas-container');
+      const dpr = window.devicePixelRatio || 1;
+      const rect = container.getBoundingClientRect();
+
+      traceCanvas.width = rect.width * dpr;
+      traceCanvas.height = rect.height * dpr;
+      traceCtx = traceCanvas.getContext('2d');
+      traceCtx.scale(dpr, dpr);
+
+      drawGuideBackground(rect.width, rect.height, char);
+
+      const getPos = (e) => {
+        const r = traceCanvas.getBoundingClientRect();
+        const clientX = e.touches ? e.touches[0].clientX : e.clientX;
+        const clientY = e.touches ? e.touches[0].clientY : e.clientY;
+        return { x: clientX - r.left, y: clientY - r.top };
+      };
+
+      const startDraw = (e) => {
+        if (lessonState !== 'answering') return;
+        e.preventDefault();
+        isDrawing = true;
+        const pos = getPos(e);
+        traceCtx.beginPath();
+        traceCtx.moveTo(pos.x, pos.y);
+        traceCtx.lineCap = 'round';
+        traceCtx.lineJoin = 'round';
+        traceCtx.strokeStyle = '#1E293B';
+        traceCtx.lineWidth = 10;
+        if (!traceDrawn) {
+          traceDrawn = true;
+          enableActionBtn('Done', 'btn-green');
+        }
+      };
+
+      const moveDraw = (e) => {
+        if (!isDrawing) return;
+        e.preventDefault();
+        const pos = getPos(e);
+        traceCtx.lineTo(pos.x, pos.y);
+        traceCtx.stroke();
+      };
+
+      const endDraw = () => { isDrawing = false; };
+
+      traceCanvas.addEventListener('mousedown', startDraw);
+      traceCanvas.addEventListener('mousemove', moveDraw);
+      window.addEventListener('mouseup', endDraw);
+      traceCanvas.addEventListener('touchstart', startDraw, { passive: false });
+      traceCanvas.addEventListener('touchmove', moveDraw, { passive: false });
+      traceCanvas.addEventListener('touchend', endDraw);
+    }
+
+    function drawGuideBackground(w, h, char) {
+      traceCtx.clearRect(0, 0, w, h);
+      traceCtx.save();
+      traceCtx.strokeStyle = '#E2E8F0';
+      traceCtx.lineWidth = 1.5;
+      traceCtx.setLineDash([6, 6]);
+      traceCtx.beginPath();
+      traceCtx.moveTo(0, h / 2); traceCtx.lineTo(w, h / 2);
+      traceCtx.moveTo(w / 2, 0); traceCtx.lineTo(w / 2, h);
+      traceCtx.moveTo(0, 0); traceCtx.lineTo(w, h);
+      traceCtx.moveTo(w, 0); traceCtx.lineTo(0, h);
+      traceCtx.stroke();
+      traceCtx.restore();
+
+      traceCtx.save();
+      traceCtx.fillStyle = 'rgba(148, 163, 184, 0.25)';
+      const fontSize = char.length > 2 ? Math.round(w * 0.22) : Math.round(w * 0.56);
+      traceCtx.font = `800 ${fontSize}px Inter, sans-serif`;
+      traceCtx.textAlign = 'center';
+      traceCtx.textBaseline = 'middle';
+      traceCtx.fillText(char, w / 2, h / 2 + 4);
+      traceCtx.restore();
+    }
+
+    function clearTracingPad() {
+      if (!traceCanvas || !traceCtx) return;
+      const rect = traceCanvas.getBoundingClientRect();
+      drawGuideBackground(rect.width, rect.height, traceChar);
+      traceDrawn = false;
+      if (lessonState === 'answering') resetFooter();
+    }
+
+    /* =========================================================================
+       10. CHECKING ANSWERS & COMPLETION
+    ========================================================================= */
+    function showFeedback(isCorrect, title, subtitle) {
+      const footer = document.getElementById('lesson-footer');
+      const icon = document.getElementById('feedback-icon');
+      const titleEl = document.getElementById('feedback-title');
+      const subEl = document.getElementById('feedback-subtitle');
+
+      icon.classList.remove('hidden');
+      if (isCorrect) {
+        footer.className = 'border-t-2 border-leaf bg-leaf-light/60 transition-colors duration-200';
+        icon.className = 'w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-bold bg-leaf text-white';
+        icon.textContent = '✓';
+        titleEl.className = 'font-extrabold text-base leading-tight text-leaf-dark';
+        subEl.className = 'text-sm font-semibold text-leaf-dark/80';
+        enableActionBtn('Continue', 'btn-green');
+      } else {
+        footer.className = 'border-t-2 border-coral bg-coral-light transition-colors duration-200';
+        icon.className = 'w-10 h-10 rounded-full flex-shrink-0 flex items-center justify-center text-xl font-bold bg-coral text-white';
+        icon.textContent = '✕';
+        titleEl.className = 'font-extrabold text-base leading-tight text-coral-dark';
+        subEl.className = 'text-sm font-semibold text-coral-dark/90';
+        enableActionBtn('Continue', 'btn-coral');
+      }
+      titleEl.textContent = title;
+      subEl.textContent = subtitle;
+    }
+
+    function handleLessonAction() {
+      const q = questions[qIndex];
+
+      if (lessonState === 'answering') {
+        if (q.type === 'trace') {
+          playSFX('correct');
+          correctCount++;
+          showFeedback(true, 'Très bien!', `${q.item.label} — ${q.item.meaning}`);
+          lessonState = 'checked';
+          return;
+        }
+
+        if (q.type === 'combo-input') {
+          const inp = document.getElementById('combo-input');
+          const val = inp ? inp.value.trim().toLowerCase() : '';
+          if (!val) return;
+          inp.disabled = true;
+          document.querySelectorAll('.accent-key-btn').forEach(b => { b.disabled = true; });
+          const accepted = [q.plain, q.answer, q.display].map(s => s.toLowerCase());
+          const isCorrect = accepted.includes(val);
+          if (isCorrect) {
+            playSFX('correct');
+            correctCount++;
+            inp.classList.add('border-leaf', 'bg-leaf-soft', 'text-leaf-dark');
+            showFeedback(true, 'Magnifique!', q.correctLabel);
+          } else {
+            playSFX('wrong');
+            appState.hearts = Math.max(0, appState.hearts - 1);
+            saveState();
+            document.getElementById('lesson-hearts').textContent = appState.hearts;
+            inp.classList.add('border-coral', 'bg-coral-light', 'text-coral-dark');
+            showFeedback(false, `Expected: ${q.display}`, q.correctLabel);
+          }
+          lessonState = 'checked';
+          return;
+        }
+
+        if (q.type === 'spell-input') {
+          const inp = document.getElementById('spell-input');
+          const val = inp ? inp.value.trim().toLowerCase() : '';
+          if (!val) return;
+          inp.disabled = true;
+          document.querySelectorAll('.accent-key-btn').forEach(b => { b.disabled = true; });
+          const accepted = [q.word.toLowerCase(), ...(q.alts || []).map(a => a.toLowerCase())];
+          const isCorrect = accepted.includes(val);
+          if (isCorrect) {
+            playSFX('correct');
+            correctCount++;
+            inp.classList.add('border-leaf', 'bg-leaf-soft', 'text-leaf-dark');
+            showFeedback(true, 'Parfait!', q.correctLabel);
+          } else {
+            playSFX('wrong');
+            appState.hearts = Math.max(0, appState.hearts - 1);
+            saveState();
+            document.getElementById('lesson-hearts').textContent = appState.hearts;
+            inp.classList.add('border-coral', 'bg-coral-light', 'text-coral-dark');
+            showFeedback(false, `Expected: ${q.word}`, q.correctLabel);
+          }
+          lessonState = 'checked';
+          return;
+        }
+
+        const isCorrect = selectedAnswer === q.correctId;
+        if (q.type === 'cognate-mcq') {
+          const el = document.getElementById('cognate-ipa-text');
+          const btn = document.getElementById('cognate-ipa-btn');
+          if (el) el.classList.remove('invisible');
+          if (btn) btn.textContent = 'Hide IPA';
+        }
+        document.querySelectorAll('.mcq-btn').forEach(btn => {
+          btn.disabled = true;
+          if (btn.dataset.optId === q.correctId) btn.classList.add('btn-correct-choice');
+          else if (btn.dataset.optId === selectedAnswer && !isCorrect) btn.classList.add('btn-wrong-shake');
+        });
+        if (isCorrect) {
+          playSFX('correct');
+          correctCount++;
+          showFeedback(true, 'Nicely done!', q.correctLabel);
+        } else {
+          playSFX('wrong');
+          appState.hearts = Math.max(0, appState.hearts - 1);
+          saveState();
+          document.getElementById('lesson-hearts').textContent = appState.hearts;
+          showFeedback(false, 'Correct answer:', q.correctLabel);
+        }
+        lessonState = 'checked';
+      } else if (lessonState === 'checked') {
+        if (appState.hearts <= 0) {
+          exitLesson();
+          openHeartRefillModal();
+          return;
+        }
+        qIndex++;
+        if (qIndex < questions.length) renderCurrentQuestion();
+        else showLessonComplete();
+      }
+    }
+
+    function showLessonComplete() {
+      lessonState = 'complete';
+      playSFX('complete');
+
+      const accuracy = gradableCount > 0 ? Math.round((correctCount / gradableCount) * 100) : 100;
+      const earnedXP = 15 + Math.round(accuracy / 10);
+
+      appState.xp += earnedXP;
+      appState.completedLessons[currentLesson.id] = {
+        stars: 1,
+        bestAccuracy: Math.max(accuracy, appState.completedLessons[currentLesson.id]?.bestAccuracy || 0)
+      };
+      saveState();
+
+      document.getElementById('lesson-progress-bar').style.width = '100%';
+      document.getElementById('lesson-footer').classList.add('hidden');
+
+      const body = document.getElementById('lesson-body');
+      body.innerHTML = `
+        <div class="w-full max-w-md text-center space-y-6 animate-pop py-6">
+          <div class="flex justify-center">
+            <div class="w-24 h-24 rounded-3xl bg-amber-50 border-2 border-amberduo text-amberduo-dark flex items-center justify-center">
+              ${ICONS.trophy('w-12 h-12')}
+            </div>
+          </div>
+          <div>
+            <h2 class="text-3xl font-extrabold text-amberduo-dark">Lesson Complete!</h2>
+            <p class="text-slate-500 font-semibold mt-1">${currentLesson.title} mastered</p>
+          </div>
+          <div class="grid grid-cols-2 gap-4">
+            <div class="bg-amber-50 border-2 border-amberduo rounded-3xl p-4">
+              <div class="text-xs font-extrabold uppercase text-amber-600">Total XP</div>
+              <div class="text-3xl font-extrabold text-amber-600 mt-1 inline-flex items-center justify-center gap-1.5">+${earnedXP} ${ICONS.bolt('w-6 h-6')}</div>
+            </div>
+            <div class="bg-leaf-soft border-2 border-leaf rounded-3xl p-4">
+              <div class="text-xs font-extrabold uppercase text-leaf-dark">Accuracy</div>
+              <div class="text-3xl font-extrabold text-leaf-dark mt-1 inline-flex items-center justify-center gap-1.5">${accuracy}% ${ICONS.target('w-6 h-6')}</div>
+            </div>
+          </div>
+          <button onclick="exitLesson()" class="btn-tactile btn-green w-full py-4 rounded-2xl text-white font-extrabold text-base uppercase tracking-wider">
+            Continue to Path
+          </button>
+        </div>
+      `;
+    }
+
+    /* =========================================================================
+       11. HEART REFILL MODAL
+    ========================================================================= */
+    function openHeartRefillModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      document.getElementById('modal-title').textContent = appState.hearts === 5 ? 'Your Hearts are Full!' : 'Refill Your Hearts';
+      document.getElementById('modal-desc').textContent = appState.hearts === 5
+        ? 'You already have 5/5 hearts. Jump into any lesson to keep building your French streak!'
+        : `You currently have ${appState.hearts}/5 hearts. Refill them for free to continue practicing.`;
+      document.getElementById('modal-primary-btn').classList.toggle('hidden', appState.hearts === 5);
+      backdrop.classList.remove('hidden');
+      backdrop.classList.add('flex');
+    }
+
+    function refillHearts() {
+      appState.hearts = 5;
+      saveState();
+      playSFX('correct');
+      closeModal();
+    }
+
+    function closeModal() {
+      const backdrop = document.getElementById('modal-backdrop');
+      backdrop.classList.add('hidden');
+      backdrop.classList.remove('flex');
+    }
+
+    /* =========================================================================
+       12. INITIALIZATION
+    ========================================================================= */
+    window.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter') return;
+      const overlay = document.getElementById('lesson-overlay');
+      if (!overlay || overlay.classList.contains('hidden')) return;
+      if (lessonState === 'checked') {
+        const tag = (document.activeElement && document.activeElement.tagName || '').toLowerCase();
+        if (tag === 'button' || tag === 'a') return;
+        e.preventDefault();
+        handleLessonAction();
+      }
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      updateHUD();
+      switchTab('learn');
+      renderLearnPath();
+      renderSoundsBoard();
+      renderAccentGuide();
+      if (window.cloudStorage && typeof window.cloudStorage.init === 'function') {
+        window.cloudStorage.init();
+      }
+    });
+  </script>
+
+  <!-- ==================== CLOUD PROGRESS PERSISTENCE ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    let db = null;
+    let auth = null;
+    let currentUser = null;
+    let unsubscribeSnapshot = null;
+    let pendingStateToSave = null;
+    let initialized = false;
+
+    const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+
+    function getProgressDocRef(userId) {
+      return doc(db, 'artifacts', appId, 'users', userId, 'progress', 'main');
+    }
+
+    async function persistState(state) {
+      if (!currentUser || !db) {
+        pendingStateToSave = state;
+        return;
+      }
+      try {
+        window.updateSaveStatus('saving');
+        const payload = {
+          xp: state.xp,
+          streak: state.streak,
+          hearts: state.hearts,
+          soundOn: state.soundOn,
+          unlockAll: state.unlockAll,
+          completedLessons: state.completedLessons || {},
+          updatedAt: Date.now()
+        };
+        await setDoc(getProgressDocRef(currentUser.uid), payload, { merge: true });
+        window.updateSaveStatus('saved');
+      } catch (err) {
+        console.error('Failed to save progress:', err);
+        window.updateSaveStatus('offline');
+      }
+    }
+
+    async function initCloudStorage() {
+      if (initialized) return;
+      initialized = true;
+
+      try {
+        if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+          window.updateSaveStatus('offline');
+          return;
+        }
+
+        window.updateSaveStatus('syncing');
+        const firebaseConfig = JSON.parse(__firebase_config);
+        const app = initializeApp(firebaseConfig);
+        auth = getAuth(app);
+        db = getFirestore(app);
+
+        if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+          await signInWithCustomToken(auth, __initial_auth_token);
+        } else {
+          await signInAnonymously(auth);
+        }
+
+        currentUser = auth.currentUser;
+        if (!currentUser) {
+          window.updateSaveStatus('offline');
+          return;
+        }
+
+        const progressRef = getProgressDocRef(currentUser.uid);
+        unsubscribeSnapshot = onSnapshot(
+          progressRef,
+          (snapshot) => {
+            if (snapshot.exists()) {
+              window.applyLoadedState(snapshot.data());
+            } else if (pendingStateToSave) {
+              persistState(pendingStateToSave);
+              pendingStateToSave = null;
+            }
+            window.updateSaveStatus('saved');
+          },
+          (error) => {
+            console.error('Progress sync listener error:', error);
+            window.updateSaveStatus('offline');
+          }
+        );
+
+        if (pendingStateToSave) {
+          const toSave = pendingStateToSave;
+          pendingStateToSave = null;
+          await persistState(toSave);
+        }
+      } catch (err) {
+        console.error('Cloud storage initialization failed:', err);
+        window.updateSaveStatus('offline');
+      }
+    }
+
+    window.cloudStorage = {
+      init: initCloudStorage,
+      save: persistState
+    };
+
+    if (document.readyState !== 'loading') {
+      initCloudStorage();
+    }
+  </script>
+</body>
+</html>

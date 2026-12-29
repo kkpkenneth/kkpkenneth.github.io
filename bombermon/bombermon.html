@@ -8,78 +8,162 @@
   <link rel="stylesheet" href="style.css" />
 </head>
 <body>
-  <div class="app">
+  <!-- Portrait Orientation Lock -->
+  <div class="rotate-overlay" aria-live="polite">
+    <div class="rotate-card">
+      <svg class="rotate-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <rect x="5" y="2" width="14" height="20" rx="2" ry="2"></rect>
+        <line x1="12" y1="18" x2="12.01" y2="18"></line>
+      </svg>
+      <h2>ROTATE TO LANDSCAPE</h2>
+      <p>Bombermon is designed for landscape mode. Please turn your device sideways to play.</p>
+    </div>
+  </div>
+
+  <div class="app" id="app-root">
     <header class="hud">
       <div class="hud-brand">
         <span class="badge-stage" id="hud-stage">STAGE 1</span>
         <span class="stage-name" id="hud-stage-name">Kanto Meadow</span>
       </div>
+
       <div class="hud-stats">
-        <div class="stat"><span class="stat-label">SCORE</span><span id="hud-score">0</span></div>
-        <div class="stat"><span class="stat-label">HP</span><span id="hud-lives">3</span></div>
-        <div class="stat"><span class="stat-label">BOMBS</span><span id="hud-bombs">1</span></div>
-        <div class="stat"><span class="stat-label">RANGE</span><span id="hud-range">2</span></div>
-        <div class="stat"><span class="stat-label">FOES</span><span id="hud-foes">0</span></div>
+        <div class="stat" data-tooltip="Score" title="Score" aria-label="Score">
+          <svg class="stat-icon icon-score" viewBox="0 0 24 24" fill="currentColor">
+            <polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"></polygon>
+          </svg>
+          <span id="hud-score">0</span>
+        </div>
+
+        <div class="stat" data-tooltip="Lives" title="Lives" aria-label="Lives">
+          <svg class="stat-icon icon-hp" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"></path>
+          </svg>
+          <span id="hud-lives">3</span>
+        </div>
+
+        <div class="stat" data-tooltip="Max Bombs" title="Max Bombs" aria-label="Max Bombs">
+          <canvas class="stat-sprite" data-sprite="pu_bomb" width="16" height="16"></canvas>
+          <span id="hud-bombs">1</span>
+        </div>
+
+        <div class="stat" data-tooltip="Blast Range" title="Blast Range" aria-label="Blast Range">
+          <canvas class="stat-sprite" data-sprite="pu_fire" width="16" height="16"></canvas>
+          <span id="hud-range">2</span>
+        </div>
+
+        <div class="stat" data-tooltip="Speed Level" title="Speed Level" aria-label="Speed Level">
+          <canvas class="stat-sprite" data-sprite="pu_blades" width="16" height="16"></canvas>
+          <span id="hud-speed">1</span>
+        </div>
+
+        <div class="stat" data-tooltip="Remaining Foes" title="Remaining Foes" aria-label="Remaining Foes">
+          <svg class="stat-icon icon-foes" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="10" r="7"></circle>
+            <circle cx="9.5" cy="9.5" r="1" fill="currentColor"></circle>
+            <circle cx="14.5" cy="9.5" r="1" fill="currentColor"></circle>
+            <path d="M9 17v3h6v-3"></path>
+          </svg>
+          <span id="hud-foes">0</span>
+        </div>
       </div>
+
       <div class="hud-actions">
-        <button id="btn-bgm" class="icon-btn" title="Toggle Music">BGM ON</button>
-        <button id="btn-mute" class="icon-btn" title="Toggle Sound">SFX ON</button>
-        <button id="btn-menu" class="icon-btn" title="Character Select">MENU</button>
+        <button id="btn-bgm" class="icon-btn" title="Toggle Music" aria-label="Toggle Music">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 18V5l12-2v13"></path>
+            <circle cx="6" cy="18" r="3"></circle>
+            <circle cx="18" cy="16" r="3"></circle>
+            <line class="slash" x1="3" y1="3" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button id="btn-mute" class="icon-btn" title="Toggle Sound" aria-label="Toggle Sound">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+            <path class="waves" d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+            <path class="waves" d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+            <line class="slash" x1="3" y1="3" x2="21" y2="21"></line>
+          </svg>
+        </button>
+        <button id="btn-full" class="icon-btn" title="Toggle Fullscreen" aria-label="Toggle Fullscreen">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="15 3 21 3 21 9"></polyline>
+            <polyline points="9 21 3 21 3 15"></polyline>
+            <line x1="21" y1="3" x2="14" y2="10"></line>
+            <line x1="3" y1="21" x2="10" y2="14"></line>
+          </svg>
+        </button>
+        <button id="btn-menu" class="icon-btn" title="Character Select" aria-label="Character Select">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="3" y1="6" x2="21" y2="6"></line>
+            <line x1="3" y1="12" x2="21" y2="12"></line>
+            <line x1="3" y1="18" x2="21" y2="18"></line>
+          </svg>
+        </button>
       </div>
     </header>
 
     <div class="gear-bar" id="hud-gear"></div>
 
-    <main class="stage-wrap">
-      <canvas id="game-canvas" width="624" height="528"></canvas>
-
-      <!-- Character Select Overlay -->
-      <div id="overlay-menu" class="overlay">
-        <div class="modal">
-          <h1>BOMBERMON</h1>
-          <p class="subtitle">Pick your partner. Drop Voltorbs, max out your fire power for Electrodes, and clear the arena.</p>
-          <div id="starter-grid" class="starter-grid"></div>
-          <div class="controls-hint">
-            <span>Move: <strong>WASD / Arrows</strong></span>
-            <span>Bomb: <strong>Space / Enter</strong></span>
-            <span>Punch / Throw: <strong>E / Shift</strong></span>
-            <span>Detonate: <strong>Q / X</strong></span>
-          </div>
-          <button id="btn-continue" class="secondary-btn hidden">CONTINUE SAVED GAME</button>
-          <button id="btn-start" class="primary-btn">START NEW ADVENTURE</button>
+    <div class="play-area">
+      <!-- Left Mobile Control (D-Pad) -->
+      <div class="side-controls left-controls" aria-label="Movement controls">
+        <div class="dpad">
+          <button class="dpad-btn up" data-dir="up">UP</button>
+          <button class="dpad-btn left" data-dir="left">LT</button>
+          <button class="dpad-btn down" data-dir="down">DN</button>
+          <button class="dpad-btn right" data-dir="right">RT</button>
         </div>
       </div>
 
-      <!-- Stage Clear / Game Over Overlay -->
-      <div id="overlay-status" class="overlay hidden">
-        <div class="modal compact">
-          <h2 id="status-title">STAGE CLEAR!</h2>
-          <p id="status-desc" class="subtitle"></p>
-          <div class="status-actions">
-            <button id="btn-next" class="primary-btn">CONTINUE</button>
-            <button id="btn-restart" class="secondary-btn">CHANGE PARTNER</button>
+      <main class="stage-wrap">
+        <canvas id="game-canvas" width="624" height="528"></canvas>
+
+        <!-- Character Select Overlay -->
+        <div id="overlay-menu" class="overlay">
+          <div class="modal">
+            <h1>BOMBERMON</h1>
+            <p class="subtitle">Pick your partner. Drop Voltorbs, max out your fire power for Electrodes, and clear the arena.</p>
+            <div id="starter-grid" class="starter-grid"></div>
+            <div class="controls-hint">
+              <span>Move: <strong>WASD / Arrows</strong></span>
+              <span>Bomb: <strong>Space / Enter</strong></span>
+              <span>Punch / Throw: <strong>E / Shift</strong></span>
+              <span>Detonate: <strong>Q / X</strong></span>
+            </div>
+            <button id="btn-continue" class="secondary-btn hidden">CONTINUE SAVED GAME</button>
+            <button id="btn-start" class="primary-btn">START NEW ADVENTURE</button>
           </div>
         </div>
-      </div>
-    </main>
 
-    <!-- Mobile Touch Controls -->
-    <section class="touch-controls" aria-label="Touch controls">
-      <div class="dpad">
-        <button class="dpad-btn up" data-dir="up">UP</button>
-        <button class="dpad-btn left" data-dir="left">LT</button>
-        <button class="dpad-btn down" data-dir="down">DN</button>
-        <button class="dpad-btn right" data-dir="right">RT</button>
+        <!-- Stage Clear / Game Over Overlay -->
+        <div id="overlay-status" class="overlay hidden">
+          <div class="modal compact">
+            <h2 id="status-title">STAGE CLEAR!</h2>
+            <p id="status-desc" class="subtitle"></p>
+            <div class="status-actions">
+              <button id="btn-next" class="primary-btn">CONTINUE</button>
+              <button id="btn-restart" class="secondary-btn">CHANGE PARTNER</button>
+            </div>
+          </div>
+        </div>
+      </main>
+
+      <!-- Right Mobile Controls (Action / Detonate / Bomb) -->
+      <div class="side-controls right-controls" aria-label="Action controls">
+        <div class="touch-actions">
+          <div class="sub-actions">
+            <button id="btn-act" class="act-btn">ACT</button>
+            <button id="btn-det" class="det-btn">DET</button>
+          </div>
+          <button id="btn-bomb" class="bomb-btn">BOMB</button>
+        </div>
       </div>
-      <div class="touch-actions">
-        <button id="btn-act" class="act-btn">ACT</button>
-        <button id="btn-det" class="det-btn">DET</button>
-        <button id="btn-bomb" class="bomb-btn">BOMB</button>
-      </div>
-    </section>
+    </div>
   </div>
 
   <script src="sprites.js"></script>
+  <script src="obstacles.js"></script>
   <script src="audio.js"></script>
   <script src="game.js"></script>
 </body>

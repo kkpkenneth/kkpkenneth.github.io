@@ -104,6 +104,10 @@ const SoundFX = (() => {
       tone(659, 0.08, 'square', 0.07, null, 0.07);
       tone(784, 0.14, 'square', 0.08, null, 0.14);
     },
+    powerdown: () => {
+      tone(340, 0.09, 'sawtooth', 0.08, 220, 0);
+      tone(220, 0.14, 'sawtooth', 0.08, 110, 0.08);
+    },
     oneUp: () => {
       [523, 659, 784, 1046, 1318].forEach((n, i) => tone(n, 0.09, 'square', 0.07, null, i * 0.06));
     },
@@ -117,6 +121,19 @@ const SoundFX = (() => {
     },
     stageClear: () => {
       [523, 659, 784, 1046].forEach((n, i) => tone(n, 0.14, 'square', 0.07, null, i * 0.1));
+    },
+    trapBeep: () => {
+      tone(740, 0.06, 'square', 0.07, 980, 0);
+      tone(980, 0.06, 'square', 0.07, 1240, 0.08);
+    },
+    dittoReveal: () => {
+      tone(300, 0.08, 'triangle', 0.09, 600, 0);
+      tone(600, 0.12, 'triangle', 0.09, 420, 0.08);
+    },
+    teleport: () => {
+      tone(300, 0.08, 'sine', 0.09, 620, 0);
+      tone(620, 0.12, 'sine', 0.08, 220, 0.07);
+      tone(440, 0.14, 'triangle', 0.08, 880, 0.16);
     },
     click: () => tone(520, 0.04, 'triangle', 0.05, 620)
   };

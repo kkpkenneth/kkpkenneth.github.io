@@ -1,6 +1,6 @@
 /********************************************************************
  * sprites.js
- * Curated hand-drawn 16x16 Pokémon sprites + 8-bit power-up sprites
+ * Hand-drawn 16x16 Pokémon sprites + 8-bit power-up & power-down sprites
  ********************************************************************/
 
 const POKEMON_SPRITES = {
@@ -33,19 +33,19 @@ const POKEMON_SPRITES = {
     grid: ["................","................","....bbbb........","....bllbb.......","....bbbbb.......","....bbbbbbb.....","....bbbbbbbbb...","...bllllllllbb..","...bbbbbbbbbbb..","...ddddddddddd..","....yy.yy.yy....","....yy.yy.yy....","................","................","................","................"]
   },
   pu_kick: {
-    name: 'KICK BOOTS',
-    palette: { p: '#92400e', l: '#d97706', s: '#facc15', d: '#451a03' },
-    grid: ["................","................","....pppp........","....plpp........","....pppp........","....pppppp......","....plpppppp....","...pppppppppp...","...dddddddddd...","...ssssssssss...","................","................","................","................","................","................"]
+    name: 'HITMONLEE (KICK)',
+    palette: { p: '#a16207', d: '#78350f', l: '#fef08a', b: '#0f172a', s: '#72b476', t: '#ac88aa' },
+    grid: ["................","................","................",".....pppppp.....","....pppppppp....","....plbppblp....","....pppppppp....","...pppppppppp...","....llllllll....","....pp....pp....","....ll....ll....","...pp......pp...","................","................","................","................"]
   },
   pu_punch: {
-    name: 'BOXING GLOVE',
-    palette: { r: '#ef4444', l: '#fca5a5', d: '#b91c1c', w: '#ffffff' },
-    grid: ["................","................",".....rrrrrr.....","...rrllllrrrr...","..rrllrrrrrrrd..","..rrrrrrrrrrrd..","..rrrrddrrrrrd..","...rrrddrrrrd...","....rrrrrrrd....","....wwwwwwww....","....wwwwwwww....",".....dddddd.....","................","................","................","................"]
+    name: 'HITMONCHAN (PUNCH)',
+    palette: { p: '#a16207', d: '#ef4444', l: '#d8b4fe', b: '#0f172a', s: '#72b476', t: '#ac88aa' },
+    grid: ["................","................","................","....pppppppp....","....pppppppp....","....pbppppbp....","..ddppppppppdd..","..ddlllllllldd..","....llllllll....","....llllllll....",".....pp..pp.....",".....dd..dd.....","................","................","................","................"]
   },
   pu_throw: {
-    name: 'POWER GLOVE',
-    palette: { b: '#2563eb', l: '#60a5fa', g: '#facc15', d: '#1e3a8a' },
-    grid: ["................","....b..b..b.....","....b..b..b.....","...blb.bl.blb...","...bbbbbbbbbb...","..bbbbbbbbbbb...","..bllllllllbb...","...bbbbbbbbbb...","....gggggggg....","....gddggddg....","....bbbbbbbb....",".....dddddd.....","................","................","................","................"]
+    name: 'MACHAMP (THROW)',
+    palette: { p: '#94a3b8', d: '#334155', l: '#fde047', b: '#0f172a', s: '#0f172a', t: '#e3ded4' },
+    grid: ["................","................","..pp..llll..pp..",".pp..pppppp..pp.",".pp..ppbppbp.pp.","..pppppppppppp..",".pppppppppppppp.","pp..pppppppp..pp","....llllllll....","....ssssssss....","....ppp..ppp....","....pp....pp....","...ddd....ddd...","................","................","................"]
   },
   pu_remote: {
     name: 'REMOTE BOMB',
@@ -54,13 +54,50 @@ const POKEMON_SPRITES = {
   },
   pu_spike: {
     name: 'SPIKE BOMB',
-    palette: { d: '#334155', l: '#cbd5e1', r: '#ef4444', y: '#facc15' },
-    grid: [".......l........","..l...lll...l...","...l.ddddd.l....","....ddddddd.....","..lldddrrdddll..",".lllddrrrrddlll.","..llddrrrrddll..","....dddyyddd....","...l.ddddd.l....","..l...lll...l...",".......l........","................","................","................","................","................"]
+    palette: { r: '#1d4ed8', o: '#3b82f6', y: '#38bdf8', w: '#e0f2fe' },
+    grid: ["................",".......r........","......rrr.......",".....rroor......","....rrooorr.....","...rrooyoorr....","...rooyyyoor....","..rrooywyoorr...","..rooywwwyoor...","..rooywwwyoor...","...ooyyyyyoo....","...oooyyyooo....","....ooooooo.....",".....rrrrr......","................","................"]
+  },
+  pu_line: {
+    name: 'DUGTRIO (CHAIN BOMB)',
+    palette: { p: '#a16207', d: '#713f12', l: '#f472b6', b: '#0f172a', s: '#72b476', t: '#ac88aa' },
+    grid: ["................","................","................","................","................","...pp..pp..pp...","...bp..bp..bp...","...pl..pl..pl...","...pp..pp..pp...","..dddddddddddd..","..dddddddddddd..","................","................","................","................","................"]
+  },
+  pu_bombpass: {
+    name: 'ABRA (BOMB PHASE)',
+    palette: { p: '#facc15', d: '#ca8a04', l: '#fef08a', b: '#0f172a', s: '#7ae1b6', t: '#a86f87' },
+    grid: ["................","................","................","......p..p......","......pppp......",".....pbppbp.....",".....dppppd.....","....pddllddp....","....ppddddpp....","...p..pppp......","...dpppppp......","......p..p......","................","................","................","................"]
+  },
+  pu_wallpass: {
+    name: 'HAUNTER (WALL PHASE)',
+    palette: { p: '#9333ea', d: '#581c87', l: '#ffffff', b: '#0f172a', s: '#ef4444', t: '#67c5c5' },
+    grid: ["................","................","................","..pp..pppp..pp..","...pppppppppp...","..ppplpppppplpp.",".ppppllpbbplpppp","..pppppppppppp..","...pppsssssppp..","....ppppppppp...",".pp...pp.pp..pp.","ppp....p..p..ppp",".p............p.","................","................","................"]
+  },
+  pu_vest: {
+    name: 'SAFETY VEST',
+    palette: { y: '#facc15', o: '#f97316', s: '#e2e8f0', d: '#334155' },
+    grid: ["................","................","...yyy....yyy...","..yyyyy..yyyyy..","..yyyooyyooyyy..","..yyyoooooooyy..","..ssssssssssss..","..yyyoooooooyy..","..yyyoooooooyy..","..ssssssssssss..","..yyyoooooooyy..","..yyyyyyyyyyyy..","...dddddddddd...","................","................","................"]
   },
   pu_oneup: {
     name: '1-UP HEART',
     palette: { g: '#22c55e', l: '#86efac', d: '#15803d', w: '#ffffff' },
     grid: ["................","................","...ggg....ggg...","..gllgg..ggggg..",".gllggggggggggg.",".glggggwggggggg.",".gggggwwggggggg.","..gggggwgggggg..","...ggggwggggg...","....ggwwwggg....",".....gggggg.....","......gggg......",".......gg.......","................","................","................"]
+  },
+
+  // --- GRAYSCALE POWER-DOWN ITEMS ---
+  pu_slow: {
+    name: 'SLOW DOWN',
+    palette: { b: '#475569', l: '#94a3b8', w: '#e2e8f0', d: '#1e293b', y: '#cbd5e1' },
+    grid: ["................","................","....bbbb........","....bllbb.......","....bbbbb.......","....bbbbbbb.....","....bbbbbbbbb...","...bllllllllbb..","...bbbbbbbbbbb..","...ddddddddddd..","....yy.yy.yy....","....yy.yy.yy....","................","................","................","................"]
+  },
+  pu_firedown: {
+    name: 'FIRE DOWN',
+    palette: { r: '#334155', o: '#64748b', y: '#94a3b8', w: '#e2e8f0' },
+    grid: ["................",".......r........","......rrr.......",".....rroor......","....rrooorr.....","...rrooyoorr....","...rooyyyoor....","..rrooywyoorr...","..rooywwwyoor...","..rooywwwyoor...","...ooyyyyyoo....","...oooyyyooo....","....ooooooo.....",".....rrrrr......","................","................"]
+  },
+  pu_bombdown: {
+    name: 'BOMB DOWN',
+    palette: { r: '#475569', w: '#e2e8f0', d: '#1e293b', y: '#94a3b8' },
+    grid: ["................","..........yy....",".........y..y...","........d.......",".....rrrrrr.....","....rrrrrrrr....","...rrdrdrdrrr...","...rrrrrrrrrr...","...dddddddddd...","...wwwwwwwwww...","....wwwwwwww....",".....wwwwww.....","................","................","................","................"]
   },
 
   // --- PLAYABLE PARTNERS ---

@@ -1,7 +1,8 @@
 /********************************************************************
  * game.js
  * Bombermon Core Engine
- * 13 Stages, Obstacle Soft Blocks, Ditto Decoys, Death Animations
+ * 14 Stages (incl. 1-Min Ditto Survival), Per-Level Save System,
+ * Obstacle Soft Blocks, Ditto Decoys, Death Animations, Edge Wrap
  ********************************************************************/
 
 (() => {
@@ -249,6 +250,20 @@
         { id: 'rayquaza', hp: 4, speed: 2.3, smart: true, boss: true, breathesFire: true, fireRange: 3 },
         { id: 'mewtwo', hp: 4, speed: 2.4, smart: true, phase: true, boss: true }
       ]
+    },
+    {
+      name: 'Ditto Lab (Survival)',
+      survival: true,
+      duration: 60,
+      softObstacle: 'R',
+      floorA: '#f3e8ff',
+      floorB: '#e9d5ff',
+      solidFill: '#581c87',
+      solidTop: '#7e22ce',
+      softFill: '#c084fc',
+      softDetail: '#9333ea',
+      softDensity: 0.42,
+      enemies: []
     }
   ];
 
@@ -271,6 +286,31 @@
     { type: 'slow', spriteId: 'pu_slow', weight: 5, debuff: true },
     { type: 'firedown', spriteId: 'pu_firedown', weight: 5, debuff: true },
     { type: 'bombdown', spriteId: 'pu_bombdown', weight: 5, debuff: true }
+  ];
+
+  const SURVIVAL_DISGUISES = [
+    { id: 'caterpie', hp: 1, speed: 1.7 },
+    { id: 'sandshrew', hp: 1, speed: 1.9 },
+    { id: 'ivysaur', hp: 2, speed: 1.9 },
+    { id: 'arbok', hp: 2, speed: 2.1 },
+    { id: 'gyarados', hp: 2, speed: 2.1 },
+    { id: 'snorlax', hp: 2, speed: 1.5 },
+    { id: 'zoroark', hp: 2, speed: 2.3 },
+    { id: 'charizard', hp: 3, speed: 2.0 },
+    { id: 'blastoise', hp: 3, speed: 1.9 },
+    { id: 'gengar', hp: 3, speed: 2.1 },
+    { id: 'haxorus', hp: 3, speed: 2.2 },
+    { id: 'groudon', hp: 4, speed: 1.8 },
+    { id: 'kyogre', hp: 4, speed: 1.9 },
+    { id: 'rayquaza', hp: 4, speed: 2.1 },
+    { id: 'mewtwo', hp: 4, speed: 2.2 }
+  ];
+
+  const CORNER_SPAWNS = [
+    { c: 1, r: 1 },
+    { c: COLS - 2, r: 1 },
+    { c: 1, r: ROWS - 2 },
+    { c: COLS - 2, r: ROWS - 2 }
   ];
 
   const HEART_PIXELS = [
@@ -311,6 +351,8 @@
   const btnMute = document.getElementById('btn-mute');
   const btnFull = document.getElementById('btn-full');
   const btnContinue = document.getElementById('btn-continue');
+  const stageSelectWrap = document.getElementById('stage-select-wrap');
+  const stageSelect = document.getElementById('stage-select');
 
   // State
   let selectedPartner = 'pikachu';
@@ -327,6 +369,8 @@
   let traps = [];
   let specialTiles = [];
   let portal = null;
+  let survivalTimer = 0;
+  let survivalSpawnTimer = 0;
   let player = null;
   let keys = { up: false, down: false, left: false, right: false };
   let lastTime = 0;
@@ -468,18 +512,17 @@
     });
   }
 
-  // --- SAVE & CONTINUE ---
-  function saveGame() {
-    if (!player || player.lives <= 0) return;
-    const data = {
-      stageIndex,
+  // --- SAVE & CONTINUE (PER-LEVEL SNAPSHOTS) ---
+  function buildPlayerSnapshot(overrideStage = stageIndex, overrideLives = null) {
+    return {
+      stageIndex: overrideStage,
       score,
       partner: player.id,
       speed: player.speed,
       blades: player.blades,
       maxBombs: player.maxBombs,
       range: player.range,
-      lives: player.lives,
+      lives: overrideLives !== null ? overrideLives : player.lives,
       canKick: player.canKick,
       canPunch: player.canPunch,
       canThrow: player.canThrow,
@@ -489,22 +532,54 @@
       canPassBombs: player.canPassBombs,
       canPassSoft: player.canPassSoft
     };
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(data));
-    } catch (_) {}
   }
 
-  function getSavedGame() {
+  function getSaveStore() {
     try {
       const raw = localStorage.getItem(SAVE_KEY);
-      return raw ? JSON.parse(raw) : null;
+      if (!raw) return { latest: null, levels: {}, maxStage: 0 };
+      const parsed = JSON.parse(raw);
+      if (parsed && !parsed.levels && parsed.partner) {
+        return {
+          latest: parsed,
+          levels: { [parsed.stageIndex || 0]: parsed },
+          maxStage: parsed.stageIndex || 0
+        };
+      }
+      return {
+        latest: parsed.latest || null,
+        levels: parsed.levels || {},
+        maxStage: parsed.maxStage || 0
+      };
     } catch (_) {
-      return null;
+      return { latest: null, levels: {}, maxStage: 0 };
     }
   }
 
+  function saveGame(overrideStage = stageIndex, overrideLives = null) {
+    if (!player) return;
+    const livesToSave = overrideLives !== null ? overrideLives : player.lives;
+    if (livesToSave <= 0) return;
+
+    const store = getSaveStore();
+    const snap = buildPlayerSnapshot(overrideStage, livesToSave);
+    store.latest = snap;
+    store.levels[overrideStage] = snap;
+    store.maxStage = Math.max(store.maxStage || 0, overrideStage);
+
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(store));
+    } catch (_) {}
+  }
+
   function refreshContinueButton() {
-    const save = getSavedGame();
+    const store = getSaveStore();
+    const save = store.latest;
+    const unlockedIndices = Object.keys(store.levels)
+      .map(Number)
+      .filter((n) => !Number.isNaN(n))
+      .sort((a, b) => a - b);
+
     if (save && POKEMON_SPRITES[save.partner]) {
       const stageCfg = STAGES[save.stageIndex % STAGES.length];
       btnContinue.textContent = `CONTINUE: STAGE ${save.stageIndex + 1} (${POKEMON_SPRITES[save.partner].name} - ${stageCfg.name})`;
@@ -512,31 +587,52 @@
     } else {
       btnContinue.classList.add('hidden');
     }
+
+    if (stageSelect && stageSelectWrap) {
+      if (unlockedIndices.length > 0) {
+        stageSelect.innerHTML = '';
+        unlockedIndices.forEach((idx) => {
+          const opt = document.createElement('option');
+          const cfg = STAGES[idx % STAGES.length];
+          opt.value = String(idx);
+          opt.textContent = `Stage ${idx + 1}: ${cfg.name}`;
+          stageSelect.appendChild(opt);
+        });
+        stageSelect.value = String(save ? save.stageIndex : unlockedIndices[unlockedIndices.length - 1]);
+        stageSelectWrap.classList.remove('hidden');
+      } else {
+        stageSelectWrap.classList.add('hidden');
+      }
+    }
   }
 
-  function continueSavedGame() {
-    const save = getSavedGame();
-    if (!save || !POKEMON_SPRITES[save.partner]) return;
-    stageIndex = save.stageIndex || 0;
-    score = save.score || 0;
-    selectedPartner = save.partner;
+  function restoreFromSnapshot(snap, useSelectedPartner = false) {
+    if (!snap) return;
+    const partnerId = useSelectedPartner ? selectedPartner : snap.partner;
+    const partnerData = POKEMON_SPRITES[partnerId] || POKEMON_SPRITES.pikachu;
+    const base = partnerData.stats;
+
+    stageIndex = snap.stageIndex || 0;
+    score = snap.score || 0;
+    selectedPartner = partnerId;
+
     player = {
-      id: save.partner,
+      id: partnerId,
       x: TILE * 1.5,
       y: TILE * 1.5,
-      speed: save.speed,
-      blades: save.blades || 0,
-      maxBombs: save.maxBombs,
-      range: save.range,
-      lives: save.lives,
-      canKick: Boolean(save.canKick),
-      canPunch: Boolean(save.canPunch),
-      canThrow: Boolean(save.canThrow),
-      hasRemote: Boolean(save.hasRemote),
-      hasSpike: Boolean(save.hasSpike),
-      hasLineBomb: Boolean(save.hasLineBomb),
-      canPassBombs: Boolean(save.canPassBombs),
-      canPassSoft: Boolean(save.canPassSoft),
+      speed: useSelectedPartner ? Math.max(base.speed, snap.speed) : snap.speed,
+      blades: snap.blades || 0,
+      maxBombs: useSelectedPartner ? Math.max(base.bombs, snap.maxBombs) : snap.maxBombs,
+      range: useSelectedPartner ? Math.max(base.range, snap.range) : snap.range,
+      lives: Math.max(1, snap.lives || base.lives),
+      canKick: Boolean(snap.canKick || base.canKick),
+      canPunch: Boolean(snap.canPunch),
+      canThrow: Boolean(snap.canThrow),
+      hasRemote: Boolean(snap.hasRemote),
+      hasSpike: Boolean(snap.hasSpike),
+      hasLineBomb: Boolean(snap.hasLineBomb),
+      canPassBombs: Boolean(snap.canPassBombs),
+      canPassSoft: Boolean(snap.canPassSoft),
       carryingBomb: null,
       slideDir: null,
       teleporting: null,
@@ -547,10 +643,24 @@
       invuln: 5.0,
       showShield: false
     };
+
     overlayMenu.classList.add('hidden');
     overlayStatus.classList.add('hidden');
     SoundFX.startBgm();
     loadStage(stageIndex);
+  }
+
+  function continueSavedGame() {
+    const store = getSaveStore();
+    const pickedIdx = stageSelect && !stageSelectWrap.classList.contains('hidden')
+      ? Number(stageSelect.value)
+      : (store.latest ? store.latest.stageIndex : 0);
+
+    const snap = store.levels[pickedIdx] || store.latest;
+    if (!snap) return;
+
+    const switchedPartner = selectedPartner !== snap.partner;
+    restoreFromSnapshot(snap, switchedPartner);
   }
 
   // --- STAGE GENERATION ---
@@ -615,7 +725,13 @@
     for (let r = 1; r < ROWS - 1; r++) {
       for (let c = 1; c < COLS - 1; c++) {
         if (grid[r][c] !== EMPTY) continue;
-        if (r <= 2 && c <= 2) continue;
+        if (cfg.survival) {
+          const nearCorner = (r <= 2 || r >= ROWS - 3) && (c <= 2 || c >= COLS - 3);
+          const nearCenter = Math.abs(r - 5) <= 1 && Math.abs(c - 6) <= 1;
+          if (nearCorner || nearCenter) continue;
+        } else if (r <= 2 && c <= 2) {
+          continue;
+        }
         if (Math.random() < cfg.softDensity) {
           grid[r][c] = SOFT;
           softTiles.push({ r, c });
@@ -623,14 +739,22 @@
       }
     }
 
-    if (softTiles.length > 0) {
-      const pick = softTiles[Math.floor(Math.random() * softTiles.length)];
-      portal = { r: pick.r, c: pick.c, revealed: false };
+    if (cfg.survival) {
+      portal = null;
+      survivalTimer = cfg.duration || 60;
+      survivalSpawnTimer = 1.2;
+    } else {
+      survivalTimer = 0;
+      survivalSpawnTimer = 0;
+      if (softTiles.length > 0) {
+        const pick = softTiles[Math.floor(Math.random() * softTiles.length)];
+        portal = { r: pick.r, c: pick.c, revealed: false };
+      }
     }
 
     if (player) {
-      player.x = TILE * 1.5;
-      player.y = TILE * 1.5;
+      player.x = cfg.survival ? 6.5 * TILE : TILE * 1.5;
+      player.y = cfg.survival ? 5.5 * TILE : TILE * 1.5;
       player.invuln = 5.0; // 5s invincibility at stage start (no shield ring)
       player.showShield = false;
       player.carryingBomb = null;
@@ -683,17 +807,19 @@
       });
     });
 
-    // Spawn visible pressure-mine traps
-    const trapCount = Math.min(5, 2 + Math.floor(idx / 3));
-    for (let t = 0; t < trapCount && openSpots.length > 0; t++) {
-      const spot = openSpots.splice(Math.floor(Math.random() * openSpots.length), 1)[0];
-      traps.push({
-        c: spot.c,
-        r: spot.r,
-        triggered: false,
-        timer: 0.85,
-        cooldown: 0
-      });
+    // Spawn visible pressure-mine traps (skip on survival)
+    if (!cfg.survival) {
+      const trapCount = Math.min(5, 2 + Math.floor(idx / 3));
+      for (let t = 0; t < trapCount && openSpots.length > 0; t++) {
+        const spot = openSpots.splice(Math.floor(Math.random() * openSpots.length), 1)[0];
+        traps.push({
+          c: spot.c,
+          r: spot.r,
+          triggered: false,
+          timer: 0.85,
+          cooldown: 0
+        });
+      }
     }
 
     // Spawn stage gimmick tiles (quicksand, ice, or conveyor)
@@ -728,6 +854,33 @@
     running = true;
     updateHud();
     if (player) saveGame();
+  }
+
+  function spawnSurvivalDitto() {
+    if (enemies.length >= 8) return;
+    const corner = CORNER_SPAWNS[Math.floor(Math.random() * CORNER_SPAWNS.length)];
+    const pick = SURVIVAL_DISGUISES[Math.floor(Math.random() * SURVIVAL_DISGUISES.length)];
+    enemies.push({
+      id: pick.id,
+      x: (corner.c + 0.5) * TILE,
+      y: (corner.r + 0.5) * TILE,
+      hp: pick.hp,
+      maxHp: pick.hp,
+      speed: pick.speed,
+      smart: Math.random() < 0.65,
+      boss: pick.hp >= 4,
+      decoy: true,
+      dittoDying: 0,
+      phase: false,
+      breathesFire: false,
+      fireRange: 2,
+      fireCooldown: 99,
+      dir: ['up', 'down', 'left', 'right'][Math.floor(Math.random() * 4)],
+      flipX: false,
+      invuln: 0.4,
+      animPhase: Math.random() * Math.PI * 2
+    });
+    updateHud();
   }
 
   function updateHud() {
@@ -1149,6 +1302,7 @@
       SoundFX.stageClear();
       score += 500;
       updateHud();
+      saveGame(stageIndex + 1);
       showStatus(
         'STAGE CLEAR!',
         `You cleared ${STAGES[stageIndex % STAGES.length].name}! Ready for Stage ${stageIndex + 2}?`,
@@ -1242,9 +1396,7 @@
 
     if (player.lives <= 0) {
       running = false;
-      player.lives = POKEMON_SPRITES[player.id].stats.lives;
-      saveGame();
-      player.lives = 0;
+      saveGame(stageIndex, POKEMON_SPRITES[player.id].stats.lives);
 
       showStatus(
         'FAINTED!',
@@ -1526,6 +1678,38 @@
       if (s.life <= 0) sparks.splice(i, 1);
     }
 
+    // 1-Minute Survival Mode: 4-corner Ditto spawner & countdown
+    const curStageCfg = STAGES[stageIndex % STAGES.length];
+    if (curStageCfg.survival) {
+      survivalTimer -= dt;
+      survivalSpawnTimer -= dt;
+      if (survivalSpawnTimer <= 0) {
+        spawnSurvivalDitto();
+        survivalSpawnTimer = Math.max(1.8, 3.2 - (60 - survivalTimer) * 0.02);
+      }
+      if (survivalTimer <= 0) {
+        survivalTimer = 0;
+        enemies.forEach((e) => spawnDeathEffect(e));
+        enemies = [];
+        running = false;
+        SoundFX.stageClear();
+        score += 1000;
+        updateHud();
+        saveGame(stageIndex + 1);
+        showStatus(
+          'SURVIVAL COMPLETE!',
+          `You survived 1 minute in Ditto Lab! Bonus +1000 pts.`,
+          'NEXT STAGE',
+          () => {
+            stageIndex++;
+            overlayStatus.classList.add('hidden');
+            loadStage(stageIndex);
+          }
+        );
+        return;
+      }
+    }
+
     updateEnemies(dt);
 
     // Tick down Ditto 1-second death countdown
@@ -1647,6 +1831,24 @@
       }
     });
 
+    // 4-Corner Ditto Spawn Pads (Survival Stage)
+    if (cfg.survival) {
+      CORNER_SPAWNS.forEach((sp) => {
+        const sx = (sp.c + 0.5) * TILE;
+        const sy = (sp.r + 0.5) * TILE;
+        const pulse = 14 + Math.sin(elapsed * 6) * 3;
+        ctx.fillStyle = 'rgba(147, 51, 234, 0.25)';
+        ctx.beginPath();
+        ctx.arc(sx, sy, TILE * 0.42, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = '#c084fc';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(sx, sy, pulse, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+    }
+
     // Exit Portal Base
     if (portal && portal.revealed) {
       const px = (portal.c + 0.5) * TILE;
@@ -1697,13 +1899,6 @@
       const size = TILE * 0.78;
       const px = p.c * TILE + (TILE - size) / 2;
       const py = p.r * TILE + (TILE - size) / 2 + bob;
-
-      if (p.debuff) {
-        ctx.fillStyle = 'rgba(88, 28, 135, 0.22)';
-        ctx.beginPath();
-        ctx.arc(p.c * TILE + TILE / 2, p.r * TILE + TILE / 2, 18, 0, Math.PI * 2);
-        ctx.fill();
-      }
       SpriteCache.draw(ctx, p.spriteId, px, py, size, false);
     });
 
@@ -1886,6 +2081,23 @@
         ctx.fillRect(sparkX - 2, py - offset, 4, 4);
       }
     }
+
+    // Survival Countdown Timer Banner
+    if (cfg.survival && running) {
+      const secs = Math.max(0, Math.ceil(survivalTimer));
+      const m = Math.floor(secs / 60);
+      const s = String(secs % 60).padStart(2, '0');
+      const label = `SURVIVE ${m}:${s}`;
+      ctx.save();
+      ctx.fillStyle = secs <= 10 ? 'rgba(220, 38, 38, 0.9)' : 'rgba(15, 23, 42, 0.82)';
+      ctx.fillRect(canvas.width / 2 - 74, 8, 148, 28);
+      ctx.fillStyle = '#ffffff';
+      ctx.font = '800 15px system-ui, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, canvas.width / 2, 22);
+      ctx.restore();
+    }
   }
 
   function loop(ts) {
@@ -1949,6 +2161,15 @@
     SoundFX.click();
     continueSavedGame();
   });
+
+  if (stageSelect) {
+    stageSelect.addEventListener('change', () => {
+      const idx = Number(stageSelect.value);
+      const cfg = STAGES[idx % STAGES.length];
+      const partnerName = POKEMON_SPRITES[selectedPartner].name;
+      btnContinue.textContent = `CONTINUE: STAGE ${idx + 1} (${partnerName} - ${cfg.name})`;
+    });
+  }
 
   document.getElementById('btn-restart').addEventListener('click', () => {
     SoundFX.click();

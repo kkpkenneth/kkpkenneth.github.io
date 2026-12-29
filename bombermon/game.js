@@ -1,8 +1,8 @@
 /********************************************************************
  * game.js
  * Bombermon Core Engine
- * 14 Stages (incl. 1-Min Ditto Survival), Per-Level Save System,
- * Obstacle Soft Blocks, Ditto Decoys, Death Animations, Edge Wrap
+ * 14 Stages (incl. 5-Spawn Ditto Survival), Thumbnail Level Select,
+ * Mobile Auto-Fullscreen, Per-Level Save System, Obstacle Soft Blocks
  ********************************************************************/
 
 (() => {
@@ -306,11 +306,12 @@
     { id: 'mewtwo', hp: 4, speed: 2.2 }
   ];
 
-  const CORNER_SPAWNS = [
+  const SURVIVAL_SPAWNS = [
     { c: 1, r: 1 },
     { c: COLS - 2, r: 1 },
     { c: 1, r: ROWS - 2 },
-    { c: COLS - 2, r: ROWS - 2 }
+    { c: COLS - 2, r: ROWS - 2 },
+    { c: 6, r: 5 }
   ];
 
   const HEART_PIXELS = [
@@ -343,16 +344,19 @@
   const hudFoes = document.getElementById('hud-foes');
   const hudGear = document.getElementById('hud-gear');
   const overlayMenu = document.getElementById('overlay-menu');
+  const overlayLevels = document.getElementById('overlay-levels');
   const overlayStatus = document.getElementById('overlay-status');
   const statusTitle = document.getElementById('status-title');
   const statusDesc = document.getElementById('status-desc');
   const starterGrid = document.getElementById('starter-grid');
+  const levelGrid = document.getElementById('level-grid');
   const btnBgm = document.getElementById('btn-bgm');
   const btnMute = document.getElementById('btn-mute');
   const btnFull = document.getElementById('btn-full');
   const btnContinue = document.getElementById('btn-continue');
-  const stageSelectWrap = document.getElementById('stage-select-wrap');
-  const stageSelect = document.getElementById('stage-select');
+  const btnLevels = document.getElementById('btn-levels');
+  const btnCloseMenu = document.getElementById('btn-close-menu');
+  const btnCloseLevels = document.getElementById('btn-close-levels');
 
   // State
   let selectedPartner = 'pikachu';
@@ -388,6 +392,24 @@
 
   function getSpecialTile(c, r) {
     return specialTiles.find((t) => t.c === c && t.r === r) || null;
+  }
+
+  function enterMobileFullscreen() {
+    const isPhone = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900;
+    if (!isPhone) return;
+    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
+    if (!fsEl) {
+      const req = appRoot.requestFullscreen || appRoot.webkitRequestFullscreen;
+      if (req) {
+        Promise.resolve(req.call(appRoot))
+          .then(() => {
+            if (screen.orientation && screen.orientation.lock) {
+              return screen.orientation.lock('landscape').catch(() => {});
+            }
+          })
+          .catch(() => {});
+      }
+    }
   }
 
   const ObstacleCache = (() => {
@@ -512,7 +534,7 @@
     });
   }
 
-  // --- SAVE & CONTINUE (PER-LEVEL SNAPSHOTS) ---
+  // --- SAVE, CONTINUE & LEVEL THUMBNAILS ---
   function buildPlayerSnapshot(overrideStage = stageIndex, overrideLives = null) {
     return {
       stageIndex: overrideStage,
@@ -572,38 +594,87 @@
     } catch (_) {}
   }
 
+  function renderStageThumbnail(cfg) {
+    const c = document.createElement('canvas');
+    c.width = 64;
+    c.height = 48;
+    const tctx = c.getContext('2d');
+    tctx.imageSmoothingEnabled = false;
+
+    const tile = 16;
+    for (let r = 0; r < 3; r++) {
+      for (let col = 0; col < 4; col++) {
+        tctx.fillStyle = (r + col) % 2 === 0 ? cfg.floorA : cfg.floorB;
+        tctx.fillRect(col * tile, r * tile, tile, tile);
+      }
+    }
+
+    tctx.fillStyle = cfg.solidFill;
+    tctx.fillRect(1, 1, 14, 14);
+    tctx.fillStyle = cfg.solidTop;
+    tctx.fillRect(3, 3, 10, 8);
+
+    const obs = ObstacleCache.get(cfg.softObstacle);
+    if (obs) {
+      tctx.drawImage(obs, 16, 16, 16, 16);
+      tctx.drawImage(obs, 48, 0, 16, 16);
+    }
+
+    const foeId = cfg.survival ? 'ditto' : (cfg.enemies[cfg.enemies.length - 1]?.id || 'caterpie');
+    SpriteCache.draw(tctx, foeId, 34, 16, 20, false);
+    return c;
+  }
+
+  function buildLevelGrid() {
+    if (!levelGrid) return;
+    const store = getSaveStore();
+    const unlockedSet = new Set(Object.keys(store.levels).map(Number));
+    levelGrid.innerHTML = '';
+
+    STAGES.forEach((cfg, idx) => {
+      const unlocked = unlockedSet.has(idx);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'level-card';
+      card.disabled = !unlocked;
+
+      const thumb = renderStageThumbnail(cfg);
+      const numEl = document.createElement('span');
+      numEl.className = 'level-num';
+      numEl.textContent = unlocked ? `STAGE ${idx + 1}` : 'LOCKED';
+
+      const nameEl = document.createElement('span');
+      nameEl.className = 'level-name';
+      nameEl.textContent = cfg.name;
+
+      card.append(thumb, numEl, nameEl);
+      if (unlocked) {
+        card.addEventListener('click', () => {
+          SoundFX.click();
+          enterMobileFullscreen();
+          overlayLevels.classList.add('hidden');
+          const snap = store.levels[idx] || store.latest;
+          restoreFromSnapshot(snap, selectedPartner !== snap.partner);
+        });
+      }
+      levelGrid.appendChild(card);
+    });
+  }
+
   function refreshContinueButton() {
     const store = getSaveStore();
     const save = store.latest;
-    const unlockedIndices = Object.keys(store.levels)
-      .map(Number)
-      .filter((n) => !Number.isNaN(n))
-      .sort((a, b) => a - b);
+    const hasLevels = Object.keys(store.levels).length > 0;
 
     if (save && POKEMON_SPRITES[save.partner]) {
-      const stageCfg = STAGES[save.stageIndex % STAGES.length];
-      btnContinue.textContent = `CONTINUE: STAGE ${save.stageIndex + 1} (${POKEMON_SPRITES[save.partner].name} - ${stageCfg.name})`;
+      btnContinue.textContent = `CONTINUE (STAGE ${save.stageIndex + 1})`;
       btnContinue.classList.remove('hidden');
     } else {
       btnContinue.classList.add('hidden');
     }
 
-    if (stageSelect && stageSelectWrap) {
-      if (unlockedIndices.length > 0) {
-        stageSelect.innerHTML = '';
-        unlockedIndices.forEach((idx) => {
-          const opt = document.createElement('option');
-          const cfg = STAGES[idx % STAGES.length];
-          opt.value = String(idx);
-          opt.textContent = `Stage ${idx + 1}: ${cfg.name}`;
-          stageSelect.appendChild(opt);
-        });
-        stageSelect.value = String(save ? save.stageIndex : unlockedIndices[unlockedIndices.length - 1]);
-        stageSelectWrap.classList.remove('hidden');
-      } else {
-        stageSelectWrap.classList.add('hidden');
-      }
-    }
+    if (btnLevels) btnLevels.classList.toggle('hidden', !hasLevels);
+    if (btnCloseMenu) btnCloseMenu.classList.toggle('hidden', !player || player.lives <= 0);
   }
 
   function restoreFromSnapshot(snap, useSelectedPartner = false) {
@@ -645,6 +716,7 @@
     };
 
     overlayMenu.classList.add('hidden');
+    overlayLevels.classList.add('hidden');
     overlayStatus.classList.add('hidden');
     SoundFX.startBgm();
     loadStage(stageIndex);
@@ -652,15 +724,8 @@
 
   function continueSavedGame() {
     const store = getSaveStore();
-    const pickedIdx = stageSelect && !stageSelectWrap.classList.contains('hidden')
-      ? Number(stageSelect.value)
-      : (store.latest ? store.latest.stageIndex : 0);
-
-    const snap = store.levels[pickedIdx] || store.latest;
-    if (!snap) return;
-
-    const switchedPartner = selectedPartner !== snap.partner;
-    restoreFromSnapshot(snap, switchedPartner);
+    if (!store.latest) return;
+    restoreFromSnapshot(store.latest, selectedPartner !== store.latest.partner);
   }
 
   // --- STAGE GENERATION ---
@@ -696,6 +761,7 @@
       showShield: false
     };
     overlayMenu.classList.add('hidden');
+    overlayLevels.classList.add('hidden');
     overlayStatus.classList.add('hidden');
     loadStage(stageIndex);
   }
@@ -858,12 +924,12 @@
 
   function spawnSurvivalDitto() {
     if (enemies.length >= 8) return;
-    const corner = CORNER_SPAWNS[Math.floor(Math.random() * CORNER_SPAWNS.length)];
+    const spawn = SURVIVAL_SPAWNS[Math.floor(Math.random() * SURVIVAL_SPAWNS.length)];
     const pick = SURVIVAL_DISGUISES[Math.floor(Math.random() * SURVIVAL_DISGUISES.length)];
     enemies.push({
       id: pick.id,
-      x: (corner.c + 0.5) * TILE,
-      y: (corner.r + 0.5) * TILE,
+      x: (spawn.c + 0.5) * TILE,
+      y: (spawn.r + 0.5) * TILE,
       hp: pick.hp,
       maxHp: pick.hp,
       speed: pick.speed,
@@ -1268,7 +1334,6 @@
             player.lives = Math.min(9, player.lives + 1);
             SoundFX.oneUp();
           } else if (p.type === 'vest') {
-            // Safety Vest: 10 seconds of invincibility with shield ring
             player.invuln = Math.max(player.invuln, 10.0);
             player.showShield = true;
             SoundFX.oneUp();
@@ -1621,7 +1686,6 @@
       const f = flames[i];
       f.timer -= dt;
 
-      // Chain-detonate any bomb touched by an active explosion
       bombs.forEach((b) => {
         if (!b.airborne && Math.floor(b.x / TILE) === f.c && Math.floor(b.y / TILE) === f.r) {
           b.remote = false;
@@ -1639,7 +1703,6 @@
           if (e.dittoDying > 0) continue;
           if (e.invuln <= 0 && Math.floor(e.x / TILE) === f.c && Math.floor(e.y / TILE) === f.r) {
             if (e.decoy) {
-              // Revert to Ditto immediately regardless of hearts, then die after 1 second
               e.decoy = false;
               e.id = 'ditto';
               e.hp = 1;
@@ -1678,7 +1741,7 @@
       if (s.life <= 0) sparks.splice(i, 1);
     }
 
-    // 1-Minute Survival Mode: 4-corner Ditto spawner & countdown
+    // 1-Minute Survival Mode: 5-point Ditto spawner & countdown
     const curStageCfg = STAGES[stageIndex % STAGES.length];
     if (curStageCfg.survival) {
       survivalTimer -= dt;
@@ -1831,9 +1894,9 @@
       }
     });
 
-    // 4-Corner Ditto Spawn Pads (Survival Stage)
+    // 5-Point Ditto Spawn Pads (4 Corners + Center on Survival Stage)
     if (cfg.survival) {
-      CORNER_SPAWNS.forEach((sp) => {
+      SURVIVAL_SPAWNS.forEach((sp) => {
         const sx = (sp.c + 0.5) * TILE;
         const sy = (sp.r + 0.5) * TILE;
         const pulse = 14 + Math.sin(elapsed * 6) * 3;
@@ -2153,21 +2216,39 @@
   // Buttons
   document.getElementById('btn-start').addEventListener('click', () => {
     SoundFX.click();
+    enterMobileFullscreen();
     SoundFX.startBgm();
     startNewGame();
   });
 
   btnContinue.addEventListener('click', () => {
     SoundFX.click();
+    enterMobileFullscreen();
     continueSavedGame();
   });
 
-  if (stageSelect) {
-    stageSelect.addEventListener('change', () => {
-      const idx = Number(stageSelect.value);
-      const cfg = STAGES[idx % STAGES.length];
-      const partnerName = POKEMON_SPRITES[selectedPartner].name;
-      btnContinue.textContent = `CONTINUE: STAGE ${idx + 1} (${partnerName} - ${cfg.name})`;
+  if (btnLevels) {
+    btnLevels.addEventListener('click', () => {
+      SoundFX.click();
+      buildLevelGrid();
+      overlayMenu.classList.add('hidden');
+      overlayLevels.classList.remove('hidden');
+    });
+  }
+
+  if (btnCloseLevels) {
+    btnCloseLevels.addEventListener('click', () => {
+      SoundFX.click();
+      overlayLevels.classList.add('hidden');
+      overlayMenu.classList.remove('hidden');
+    });
+  }
+
+  if (btnCloseMenu) {
+    btnCloseMenu.addEventListener('click', () => {
+      SoundFX.click();
+      overlayMenu.classList.add('hidden');
+      if (player && player.lives > 0) running = true;
     });
   }
 
@@ -2176,6 +2257,7 @@
     running = false;
     refreshContinueButton();
     overlayStatus.classList.add('hidden');
+    overlayLevels.classList.add('hidden');
     overlayMenu.classList.remove('hidden');
   });
 
@@ -2185,6 +2267,7 @@
     running = false;
     refreshContinueButton();
     overlayStatus.classList.add('hidden');
+    overlayLevels.classList.add('hidden');
     overlayMenu.classList.remove('hidden');
   });
 

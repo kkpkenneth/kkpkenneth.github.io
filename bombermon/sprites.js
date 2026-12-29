@@ -82,6 +82,28 @@ const POKEMON_SPRITES = {
     palette: { g: '#22c55e', l: '#86efac', d: '#15803d', w: '#ffffff' },
     grid: ["................","................","...ggg....ggg...","..gllgg..ggggg..",".gllggggggggggg.",".glggggwggggggg.",".gggggwwggggggg.","..gggggwgggggg..","...ggggwggggg...","....ggwwwggg....",".....gggggg.....","......gggg......",".......gg.......","................","................","................"]
   },
+  hud_foe: {
+    name: 'FOE ICON',
+    palette: { p: '#ef4444', d: '#b91c1c', l: '#ffffff', b: '#0f172a' },
+    grid: [
+      "................",
+      ".....bb..bb.....",
+      "....bppb.bpb....",
+      "....bppppppb....",
+      "...bplbppbplb...",
+      "...bppppppppb...",
+      "..bppppbbbbppb..",
+      "..bppppllllppb..",
+      "...bppppppppb...",
+      "..bppppppppppb..",
+      "..bpdppddppdpb..",
+      "...bppppppppb...",
+      "....bppb.bppb...",
+      "....bppb.bppb...",
+      "....bbbb.bbbb...",
+      "................"
+    ]
+  },
 
   // --- GRAYSCALE POWER-DOWN ITEMS ---
   pu_slow: {

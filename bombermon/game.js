@@ -1,8 +1,8 @@
 /********************************************************************
  * game.js
  * Bombermon Core Engine
- * 14 Stages (incl. 5-Spawn Ditto Survival), Thumbnail Level Select,
- * Mobile Auto-Fullscreen, Per-Level Save System, Obstacle Soft Blocks
+ * 14 Stages (incl. 5-Spawn Ditto Survival), Circular Touch Joystick,
+ * Thumbnail Level Select, Mobile Auto-Fullscreen, Per-Level Saves
  ********************************************************************/
 
 (() => {
@@ -2199,15 +2199,77 @@
     if (keyMap[e.code]) keys[keyMap[e.code]] = false;
   });
 
-  // Touch Controls
-  document.querySelectorAll('.dpad-btn').forEach((btn) => {
-    const dir = btn.dataset.dir;
-    const set = (val) => (e) => { e.preventDefault(); keys[dir] = val; };
-    btn.addEventListener('pointerdown', set(true));
-    btn.addEventListener('pointerup', set(false));
-    btn.addEventListener('pointerleave', set(false));
-    btn.addEventListener('pointercancel', set(false));
-  });
+  // Circular Joystick Touch Controls
+  const joystick = document.getElementById('touch-joystick');
+  const joystickKnob = document.getElementById('joystick-knob');
+
+  if (joystick && joystickKnob) {
+    let joyPointerId = null;
+    const maxRadius = 34;
+    const deadzone = 10;
+
+    const resetJoystick = () => {
+      joyPointerId = null;
+      joystickKnob.style.transform = 'translate(0px, 0px)';
+      keys.up = false;
+      keys.down = false;
+      keys.left = false;
+      keys.right = false;
+    };
+
+    const updateJoystick = (clientX, clientY) => {
+      const rect = joystick.getBoundingClientRect();
+      const cx = rect.left + rect.width / 2;
+      const cy = rect.top + rect.height / 2;
+      let dx = clientX - cx;
+      let dy = clientY - cy;
+      const dist = Math.hypot(dx, dy);
+
+      if (dist > maxRadius) {
+        dx = (dx / dist) * maxRadius;
+        dy = (dy / dist) * maxRadius;
+      }
+
+      joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
+
+      keys.up = false;
+      keys.down = false;
+      keys.left = false;
+      keys.right = false;
+
+      if (dist < deadzone) return;
+
+      // Crisp 4-way dominant-axis steering for tile-grid movement
+      if (Math.abs(dx) > Math.abs(dy)) {
+        if (dx < 0) keys.left = true;
+        else keys.right = true;
+      } else {
+        if (dy < 0) keys.up = true;
+        else keys.down = true;
+      }
+    };
+
+    joystick.addEventListener('pointerdown', (e) => {
+      e.preventDefault();
+      joyPointerId = e.pointerId;
+      joystick.setPointerCapture(e.pointerId);
+      updateJoystick(e.clientX, e.clientY);
+    });
+
+    joystick.addEventListener('pointermove', (e) => {
+      if (e.pointerId !== joyPointerId) return;
+      e.preventDefault();
+      updateJoystick(e.clientX, e.clientY);
+    });
+
+    joystick.addEventListener('pointerup', (e) => {
+      if (e.pointerId === joyPointerId) resetJoystick();
+    });
+
+    joystick.addEventListener('pointercancel', (e) => {
+      if (e.pointerId === joyPointerId) resetJoystick();
+    });
+  }
 
   document.getElementById('btn-bomb').addEventListener('pointerdown', (e) => { e.preventDefault(); placeBomb(); });
   document.getElementById('btn-act').addEventListener('pointerdown', (e) => { e.preventDefault(); handleAction(); });

@@ -1,334 +1,11 @@
 /********************************************************************
  * game.js
- * Bombermon Core Engine
- * 14 Stages (incl. 5-Spawn Ditto Survival), Circular Touch Joystick,
- * Thumbnail Level Select, Mobile Auto-Fullscreen, Per-Level Saves
+ * Bombermon Core Engine, Enemy AI, Physics & Renderer
  ********************************************************************/
 
 (() => {
-  const COLS = 13;
-  const ROWS = 11;
-  const TILE = 48;
-  const MAX_RANGE = 7;
-  const MAX_BOMBS = 10;
-  const MAX_SPEED = 6.6;
-  const SAVE_KEY = 'bombermon_save_v1';
-
-  const EMPTY = 0;
-  const SOLID = 1;
-  const SOFT = 2;
-
-  const STAGES = [
-    {
-      name: 'Kanto Meadow',
-      softObstacle: 'T',
-      floorA: '#c8e6c9',
-      floorB: '#bfe0c0',
-      solidFill: '#64748b',
-      solidTop: '#94a3b8',
-      softFill: '#4ade80',
-      softDetail: '#16a34a',
-      softDensity: 0.56,
-      enemies: [
-        { id: 'caterpie', hp: 1, speed: 1.5, smart: false },
-        { id: 'sandshrew', hp: 1, speed: 1.8, smart: false },
-        { id: 'gastly', hp: 1, speed: 1.5, smart: true, phase: true },
-        { id: 'charizard', hp: 3, speed: 1.5, smart: false, decoy: true }
-      ]
-    },
-    {
-      name: 'Hoenn Ruins',
-      gimmick: 'quicksand',
-      softObstacle: 'R',
-      floorA: '#efe3c8',
-      floorB: '#e6d8b9',
-      solidFill: '#78716c',
-      solidTop: '#a8a29e',
-      softFill: '#d97706',
-      softDetail: '#92400e',
-      softDensity: 0.62,
-      enemies: [
-        { id: 'torkoal', hp: 1, speed: 1.5, smart: false, breathesFire: true, fireRange: 2 },
-        { id: 'beldum', hp: 1, speed: 1.8, smart: true, phase: true },
-        { id: 'chatot', hp: 1, speed: 2.1, smart: true },
-        { id: 'butterfree', hp: 3, speed: 2.0, smart: true },
-        { id: 'charizard', hp: 3, speed: 2.0, smart: true, boss: true, breathesFire: true, fireRange: 3 }
-      ]
-    },
-    {
-      name: 'Sky Pillar',
-      gimmick: 'ice',
-      softObstacle: '@',
-      floorA: '#dbeafe',
-      floorB: '#cfe3fc',
-      solidFill: '#475569',
-      solidTop: '#94a3b8',
-      softFill: '#38bdf8',
-      softDetail: '#0284c7',
-      softDensity: 0.62,
-      enemies: [
-        { id: 'gastly', hp: 1, speed: 1.8, smart: true, phase: true },
-        { id: 'beldum', hp: 1, speed: 2.0, smart: true, phase: true },
-        { id: 'kyogre', hp: 4, speed: 2.0, smart: true, boss: true },
-        { id: 'rayquaza', hp: 4, speed: 2.2, smart: true, boss: true, breathesFire: true, fireRange: 3 }
-      ]
-    },
-    {
-      name: 'Viridian Forest',
-      softObstacle: '0',
-      floorA: '#bbf7d0',
-      floorB: '#a7f3d0',
-      solidFill: '#166534',
-      solidTop: '#22c55e',
-      softFill: '#84cc16',
-      softDetail: '#4d7c0f',
-      softDensity: 0.65,
-      enemies: [
-        { id: 'caterpie', hp: 1, speed: 1.7, smart: false },
-        { id: 'ivysaur', hp: 2, speed: 1.8, smart: true },
-        { id: 'arbok', hp: 2, speed: 2.1, smart: true },
-        { id: 'butterfree', hp: 3, speed: 2.1, smart: true }
-      ]
-    },
-    {
-      name: 'Lavender Tower',
-      softObstacle: 'U',
-      floorA: '#e9d5ff',
-      floorB: '#ddd6fe',
-      solidFill: '#4c1d95',
-      solidTop: '#7e22ce',
-      softFill: '#a855f7',
-      softDetail: '#6b21a8',
-      softDensity: 0.60,
-      enemies: [
-        { id: 'gastly', hp: 1, speed: 1.8, smart: true, phase: true },
-        { id: 'mewtwo', hp: 4, speed: 1.6, smart: false, decoy: true },
-        { id: 'gengar', hp: 3, speed: 2.1, smart: true, phase: true },
-        { id: 'chandelure', hp: 3, speed: 1.8, smart: true, phase: true, breathesFire: true, fireRange: 2, boss: true }
-      ]
-    },
-    {
-      name: 'Cerulean Cave',
-      gimmick: 'ice',
-      softObstacle: 'I',
-      floorA: '#bae6fd',
-      floorB: '#a5f3fc',
-      solidFill: '#1e3a8a',
-      solidTop: '#3b82f6',
-      softFill: '#0ea5e9',
-      softDetail: '#0369a1',
-      softDensity: 0.58,
-      enemies: [
-        { id: 'magnemite', hp: 1, speed: 2.0, smart: true },
-        { id: 'ditto', hp: 1, speed: 1.8, smart: false },
-        { id: 'gyarados', hp: 2, speed: 2.2, smart: true },
-        { id: 'blastoise', hp: 3, speed: 1.9, smart: true, boss: true }
-      ]
-    },
-    {
-      name: 'Johto Steelworks',
-      gimmick: 'conveyor',
-      softObstacle: '^',
-      floorA: '#e2e8f0',
-      floorB: '#cbd5e1',
-      solidFill: '#334155',
-      solidTop: '#64748b',
-      softFill: '#94a3b8',
-      softDetail: '#475569',
-      softDensity: 0.60,
-      enemies: [
-        { id: 'sandshrew', hp: 1, speed: 2.0, smart: false },
-        { id: 'beldum', hp: 1, speed: 2.0, smart: true, phase: true },
-        { id: 'torkoal', hp: 1, speed: 1.7, smart: true, breathesFire: true, fireRange: 2 },
-        { id: 'skarmory', hp: 1, speed: 2.4, smart: true, boss: true }
-      ]
-    },
-    {
-      name: 'Desert Resort',
-      gimmick: 'quicksand',
-      softObstacle: 'C',
-      floorA: '#fef3c7',
-      floorB: '#fde68a',
-      solidFill: '#92400e',
-      solidTop: '#b45309',
-      softFill: '#f59e0b',
-      softDetail: '#b45309',
-      softDensity: 0.60,
-      enemies: [
-        { id: 'sandile', hp: 1, speed: 2.1, smart: true },
-        { id: 'sandshrew', hp: 1, speed: 2.0, smart: false },
-        { id: 'volcarona', hp: 2, speed: 2.1, smart: true, boss: true, breathesFire: true, fireRange: 3 },
-        { id: 'haxorus', hp: 3, speed: 2.2, smart: true }
-      ]
-    },
-    {
-      name: 'Mt. Chimney',
-      gimmick: 'quicksand',
-      softObstacle: 'Q',
-      floorA: '#fed7aa',
-      floorB: '#fdba74',
-      solidFill: '#7f1d1d',
-      solidTop: '#b91c1c',
-      softFill: '#ea580c',
-      softDetail: '#9a3412',
-      softDensity: 0.58,
-      enemies: [
-        { id: 'torkoal', hp: 1, speed: 1.7, smart: true, breathesFire: true, fireRange: 2 },
-        { id: 'groudon', hp: 4, speed: 1.6, smart: false, decoy: true },
-        { id: 'chandelure', hp: 3, speed: 1.9, smart: true, phase: true, breathesFire: true, fireRange: 2 },
-        { id: 'groudon', hp: 4, speed: 1.9, smart: true, boss: true, breathesFire: true, fireRange: 3 }
-      ]
-    },
-    {
-      name: 'Dreamyard',
-      gimmick: 'conveyor',
-      softObstacle: 'A',
-      floorA: '#fce7f3',
-      floorB: '#fbcfe8',
-      solidFill: '#831843',
-      solidTop: '#db2777',
-      softFill: '#f472b6',
-      softDetail: '#be185d',
-      softDensity: 0.60,
-      enemies: [
-        { id: 'drowzee', hp: 1, speed: 1.8, smart: true },
-        { id: 'beheeyem', hp: 2, speed: 2.0, smart: true, phase: true },
-        { id: 'zoroark', hp: 2, speed: 2.4, smart: true, boss: true },
-        { id: 'gengar', hp: 3, speed: 2.2, smart: true, phase: true }
-      ]
-    },
-    {
-      name: 'Dragonspiral Tower',
-      gimmick: 'ice',
-      softObstacle: '&',
-      floorA: '#e0e7ff',
-      floorB: '#c7d2fe',
-      solidFill: '#1e1b4b',
-      solidTop: '#4338ca',
-      softFill: '#6366f1',
-      softDetail: '#3730a3',
-      softDensity: 0.60,
-      enemies: [
-        { id: 'haxorus', hp: 3, speed: 2.3, smart: true },
-        { id: 'reshiram', hp: 4, speed: 2.1, smart: true, boss: true, breathesFire: true, fireRange: 3 },
-        { id: 'zekrom', hp: 4, speed: 2.2, smart: true, boss: true },
-        { id: 'kyurem', hp: 4, speed: 2.1, smart: true, boss: true }
-      ]
-    },
-    {
-      name: 'Cerulean Summit',
-      gimmick: 'ice',
-      softObstacle: 'λ',
-      floorA: '#f1f5f9',
-      floorB: '#e2e8f0',
-      solidFill: '#0f172a',
-      solidTop: '#334155',
-      softFill: '#64748b',
-      softDetail: '#334155',
-      softDensity: 0.58,
-      enemies: [
-        { id: 'snorlax', hp: 2, speed: 1.4, smart: false },
-        { id: 'blastoise', hp: 3, speed: 2.0, smart: true },
-        { id: 'charizard', hp: 3, speed: 2.2, smart: true, breathesFire: true, fireRange: 3 },
-        { id: 'mewtwo', hp: 4, speed: 2.4, smart: true, phase: true, boss: true }
-      ]
-    },
-    {
-      name: 'Hall of Origin',
-      gimmick: 'conveyor',
-      softObstacle: '$',
-      floorA: '#fef9c3',
-      floorB: '#fef08a',
-      solidFill: '#713f12',
-      solidTop: '#ca8a04',
-      softFill: '#eab308',
-      softDetail: '#a16207',
-      softDensity: 0.60,
-      enemies: [
-        { id: 'groudon', hp: 4, speed: 2.0, smart: true, boss: true, breathesFire: true, fireRange: 3 },
-        { id: 'kyogre', hp: 4, speed: 2.1, smart: true, boss: true },
-        { id: 'rayquaza', hp: 4, speed: 2.3, smart: true, boss: true, breathesFire: true, fireRange: 3 },
-        { id: 'mewtwo', hp: 4, speed: 2.4, smart: true, phase: true, boss: true }
-      ]
-    },
-    {
-      name: 'Ditto Lab (Survival)',
-      survival: true,
-      duration: 60,
-      softObstacle: 'R',
-      floorA: '#f3e8ff',
-      floorB: '#e9d5ff',
-      solidFill: '#581c87',
-      solidTop: '#7e22ce',
-      softFill: '#c084fc',
-      softDetail: '#9333ea',
-      softDensity: 0.42,
-      enemies: []
-    }
-  ];
-
-  // Weighted 8-bit power-up & power-down pool
-  const POWERUP_POOL = [
-    { type: 'range', spriteId: 'pu_fire', weight: 20 },
-    { type: 'bomb', spriteId: 'pu_bomb', weight: 18 },
-    { type: 'blades', spriteId: 'pu_blades', weight: 15 },
-    { type: 'kick', spriteId: 'pu_kick', weight: 9 },
-    { type: 'punch', spriteId: 'pu_punch', weight: 8 },
-    { type: 'throw', spriteId: 'pu_throw', weight: 8 },
-    { type: 'remote', spriteId: 'pu_remote', weight: 6 },
-    { type: 'spike', spriteId: 'pu_spike', weight: 6 },
-    { type: 'line', spriteId: 'pu_line', weight: 6 },
-    { type: 'bombpass', spriteId: 'pu_bombpass', weight: 5 },
-    { type: 'wallpass', spriteId: 'pu_wallpass', weight: 5 },
-    { type: 'vest', spriteId: 'pu_vest', weight: 5 },
-    { type: 'oneup', spriteId: 'pu_oneup', weight: 4 },
-    // Power-downs
-    { type: 'slow', spriteId: 'pu_slow', weight: 5, debuff: true },
-    { type: 'firedown', spriteId: 'pu_firedown', weight: 5, debuff: true },
-    { type: 'bombdown', spriteId: 'pu_bombdown', weight: 5, debuff: true }
-  ];
-
-  const SURVIVAL_DISGUISES = [
-    { id: 'caterpie', hp: 1, speed: 1.7 },
-    { id: 'sandshrew', hp: 1, speed: 1.9 },
-    { id: 'ivysaur', hp: 2, speed: 1.9 },
-    { id: 'arbok', hp: 2, speed: 2.1 },
-    { id: 'gyarados', hp: 2, speed: 2.1 },
-    { id: 'snorlax', hp: 2, speed: 1.5 },
-    { id: 'zoroark', hp: 2, speed: 2.3 },
-    { id: 'charizard', hp: 3, speed: 2.0 },
-    { id: 'blastoise', hp: 3, speed: 1.9 },
-    { id: 'gengar', hp: 3, speed: 2.1 },
-    { id: 'haxorus', hp: 3, speed: 2.2 },
-    { id: 'groudon', hp: 4, speed: 1.8 },
-    { id: 'kyogre', hp: 4, speed: 1.9 },
-    { id: 'rayquaza', hp: 4, speed: 2.1 },
-    { id: 'mewtwo', hp: 4, speed: 2.2 }
-  ];
-
-  const SURVIVAL_SPAWNS = [
-    { c: 1, r: 1 },
-    { c: COLS - 2, r: 1 },
-    { c: 1, r: ROWS - 2 },
-    { c: COLS - 2, r: ROWS - 2 },
-    { c: 6, r: 5 }
-  ];
-
-  const HEART_PIXELS = [
-    '.xx.xx.',
-    'xxxxxxx',
-    'xxxxxxx',
-    '.xxxxx.',
-    '..xxx..',
-    '...x...'
-  ];
-
-  const DIR_VEC = {
-    up: [0, -1],
-    down: [0, 1],
-    left: [-1, 0],
-    right: [1, 0]
-  };
+  const { COLS, ROWS, TILE, MAX_RANGE, MAX_BOMBS, MAX_SPEED, EMPTY, SOLID, SOFT } = GAME_CONST;
+  const keys = InputManager.keys;
 
   // DOM Elements
   const appRoot = document.getElementById('app-root');
@@ -376,70 +53,12 @@
   let survivalTimer = 0;
   let survivalSpawnTimer = 0;
   let player = null;
-  let keys = { up: false, down: false, left: false, right: false };
   let lastTime = 0;
   let elapsed = 0;
-
-  function pickPowerup() {
-    const total = POWERUP_POOL.reduce((s, p) => s + p.weight, 0);
-    let r = Math.random() * total;
-    for (const p of POWERUP_POOL) {
-      r -= p.weight;
-      if (r <= 0) return { type: p.type, spriteId: p.spriteId, debuff: Boolean(p.debuff) };
-    }
-    return { type: 'range', spriteId: 'pu_fire', debuff: false };
-  }
 
   function getSpecialTile(c, r) {
     return specialTiles.find((t) => t.c === c && t.r === r) || null;
   }
-
-  function enterMobileFullscreen() {
-    const isPhone = window.matchMedia('(pointer: coarse)').matches || window.innerWidth <= 900;
-    if (!isPhone) return;
-    const fsEl = document.fullscreenElement || document.webkitFullscreenElement;
-    if (!fsEl) {
-      const req = appRoot.requestFullscreen || appRoot.webkitRequestFullscreen;
-      if (req) {
-        Promise.resolve(req.call(appRoot))
-          .then(() => {
-            if (screen.orientation && screen.orientation.lock) {
-              return screen.orientation.lock('landscape').catch(() => {});
-            }
-          })
-          .catch(() => {});
-      }
-    }
-  }
-
-  const ObstacleCache = (() => {
-    const cache = new Map();
-    function get(key) {
-      if (!key || typeof OBSTACLE_DEFS === 'undefined' || !OBSTACLE_DEFS[key]) return null;
-      if (!cache.has(key)) {
-        const def = OBSTACLE_DEFS[key];
-        const c = document.createElement('canvas');
-        c.width = 16;
-        c.height = 16;
-        const octx = c.getContext('2d');
-        for (let y = 0; y < 16; y++) {
-          const row = def.grid[y];
-          if (!row) continue;
-          for (let x = 0; x < 16; x++) {
-            const ch = row[x];
-            if (ch === '.') continue;
-            const color = def.palette[ch];
-            if (!color) continue;
-            octx.fillStyle = color;
-            octx.fillRect(x, y, 1, 1);
-          }
-        }
-        cache.set(key, c);
-      }
-      return cache.get(key);
-    }
-    return { get };
-  })();
 
   function spawnDeathEffect(e) {
     const size = e.boss ? TILE * 1.05 : TILE * 0.92;
@@ -534,66 +153,6 @@
     });
   }
 
-  // --- SAVE, CONTINUE & LEVEL THUMBNAILS ---
-  function buildPlayerSnapshot(overrideStage = stageIndex, overrideLives = null) {
-    return {
-      stageIndex: overrideStage,
-      score,
-      partner: player.id,
-      speed: player.speed,
-      blades: player.blades,
-      maxBombs: player.maxBombs,
-      range: player.range,
-      lives: overrideLives !== null ? overrideLives : player.lives,
-      canKick: player.canKick,
-      canPunch: player.canPunch,
-      canThrow: player.canThrow,
-      hasRemote: player.hasRemote,
-      hasSpike: player.hasSpike,
-      hasLineBomb: player.hasLineBomb,
-      canPassBombs: player.canPassBombs,
-      canPassSoft: player.canPassSoft
-    };
-  }
-
-  function getSaveStore() {
-    try {
-      const raw = localStorage.getItem(SAVE_KEY);
-      if (!raw) return { latest: null, levels: {}, maxStage: 0 };
-      const parsed = JSON.parse(raw);
-      if (parsed && !parsed.levels && parsed.partner) {
-        return {
-          latest: parsed,
-          levels: { [parsed.stageIndex || 0]: parsed },
-          maxStage: parsed.stageIndex || 0
-        };
-      }
-      return {
-        latest: parsed.latest || null,
-        levels: parsed.levels || {},
-        maxStage: parsed.maxStage || 0
-      };
-    } catch (_) {
-      return { latest: null, levels: {}, maxStage: 0 };
-    }
-  }
-
-  function saveGame(overrideStage = stageIndex, overrideLives = null) {
-    if (!player) return;
-    const livesToSave = overrideLives !== null ? overrideLives : player.lives;
-    if (livesToSave <= 0) return;
-
-    const store = getSaveStore();
-    const snap = buildPlayerSnapshot(overrideStage, livesToSave);
-    store.latest = snap;
-    store.levels[overrideStage] = snap;
-    store.maxStage = Math.max(store.maxStage || 0, overrideStage);
-
-    try {
-      localStorage.setItem(SAVE_KEY, JSON.stringify(store));
-    } catch (_) {}
-  }
-
   function renderStageThumbnail(cfg) {
     const c = document.createElement('canvas');
     c.width = 64;
@@ -627,7 +186,7 @@
 
   function buildLevelGrid() {
     if (!levelGrid) return;
-    const store = getSaveStore();
+    const store = SaveManager.getStore();
     const unlockedSet = new Set(Object.keys(store.levels).map(Number));
     levelGrid.innerHTML = '';
 
@@ -651,7 +210,7 @@
       if (unlocked) {
         card.addEventListener('click', () => {
           SoundFX.click();
-          enterMobileFullscreen();
+          InputManager.enterMobileFullscreen(appRoot);
           overlayLevels.classList.add('hidden');
           const snap = store.levels[idx] || store.latest;
           restoreFromSnapshot(snap, selectedPartner !== snap.partner);
@@ -662,7 +221,7 @@
   }
 
   function refreshContinueButton() {
-    const store = getSaveStore();
+    const store = SaveManager.getStore();
     const save = store.latest;
     const hasLevels = Object.keys(store.levels).length > 0;
 
@@ -723,7 +282,7 @@
   }
 
   function continueSavedGame() {
-    const store = getSaveStore();
+    const store = SaveManager.getStore();
     if (!store.latest) return;
     restoreFromSnapshot(store.latest, selectedPartner !== store.latest.partner);
   }
@@ -808,7 +367,7 @@
     if (cfg.survival) {
       portal = null;
       survivalTimer = cfg.duration || 60;
-      survivalSpawnTimer = 1.2;
+      survivalSpawnTimer = 0.6;
     } else {
       survivalTimer = 0;
       survivalSpawnTimer = 0;
@@ -821,7 +380,7 @@
     if (player) {
       player.x = cfg.survival ? 6.5 * TILE : TILE * 1.5;
       player.y = cfg.survival ? 5.5 * TILE : TILE * 1.5;
-      player.invuln = 5.0; // 5s invincibility at stage start (no shield ring)
+      player.invuln = 5.0;
       player.showShield = false;
       player.carryingBomb = null;
       player.slideDir = null;
@@ -847,7 +406,6 @@
       }
     }
 
-    // Spawn enemies
     const speedScale = 1 + Math.floor(idx / STAGES.length) * 0.15;
     cfg.enemies.forEach((eCfg) => {
       const spot = openSpots.splice(Math.floor(Math.random() * openSpots.length), 1)[0] || { r: ROWS - 2, c: COLS - 2 };
@@ -864,6 +422,11 @@
         dittoDying: 0,
         phase: eCfg.decoy ? false : Boolean(eCfg.phase),
         breathesFire: eCfg.decoy ? false : Boolean(eCfg.breathesFire),
+        breaksWalls: eCfg.decoy ? false : Boolean(eCfg.breaksWalls),
+        teleports: eCfg.decoy ? false : Boolean(eCfg.teleports),
+        breaking: null,
+        teleporting: null,
+        teleportCooldown: 3.5 + Math.random() * 2.5,
         fireRange: eCfg.fireRange || 2,
         fireCooldown: 2.5 + Math.random() * 2.5,
         dir: ['up', 'down', 'left', 'right'][Math.floor(Math.random() * 4)],
@@ -873,22 +436,14 @@
       });
     });
 
-    // Spawn visible pressure-mine traps (skip on survival)
-    if (!cfg.survival) {
+    if (!cfg.survival && idx >= 1) {
       const trapCount = Math.min(5, 2 + Math.floor(idx / 3));
       for (let t = 0; t < trapCount && openSpots.length > 0; t++) {
         const spot = openSpots.splice(Math.floor(Math.random() * openSpots.length), 1)[0];
-        traps.push({
-          c: spot.c,
-          r: spot.r,
-          triggered: false,
-          timer: 0.85,
-          cooldown: 0
-        });
+        traps.push({ c: spot.c, r: spot.r, triggered: false, timer: 0.85, cooldown: 0 });
       }
     }
 
-    // Spawn stage gimmick tiles (quicksand, ice, or conveyor)
     if (cfg.gimmick === 'quicksand' && openSpots.length >= 2) {
       const pairs = openSpots.length >= 4 ? 2 : 1;
       for (let p = 0; p < pairs; p++) {
@@ -919,11 +474,11 @@
 
     running = true;
     updateHud();
-    if (player) saveGame();
+    if (player) SaveManager.save(player, stageIndex, score);
   }
 
   function spawnSurvivalDitto() {
-    if (enemies.length >= 8) return;
+    if (enemies.length >= 16) return;
     const spawn = SURVIVAL_SPAWNS[Math.floor(Math.random() * SURVIVAL_SPAWNS.length)];
     const pick = SURVIVAL_DISGUISES[Math.floor(Math.random() * SURVIVAL_DISGUISES.length)];
     enemies.push({
@@ -937,10 +492,15 @@
       boss: pick.hp >= 4,
       decoy: true,
       dittoDying: 0,
-      phase: false,
-      breathesFire: false,
-      fireRange: 2,
-      fireCooldown: 99,
+      phase: Boolean(pick.phase),
+      breathesFire: Boolean(pick.breathesFire),
+      breaksWalls: Boolean(pick.breaksWalls),
+      teleports: Boolean(pick.teleports),
+      breaking: null,
+      teleporting: null,
+      teleportCooldown: 3.0 + Math.random() * 2.5,
+      fireRange: pick.fireRange || 2,
+      fireCooldown: pick.breathesFire ? (2.2 + Math.random() * 2.0) : 99,
       dir: ['up', 'down', 'left', 'right'][Math.floor(Math.random() * 4)],
       flipX: false,
       invuln: 0.4,
@@ -1033,7 +593,6 @@
     let nc = Math.floor(bomb.x / TILE) + dc;
     let nr = Math.floor(bomb.y / TILE) + dr;
 
-    // Edge-of-map wrap-around to the opposite side
     if (nc <= 0) {
       nc = COLS - 2;
       bomb.x = (COLS - 1.2) * TILE;
@@ -1313,7 +872,6 @@
       }
     });
 
-    // Pick up 8-bit power-ups & power-downs
     const pc = Math.floor(player.x / TILE);
     const pr = Math.floor(player.y / TILE);
     for (let i = powerups.length - 1; i >= 0; i--) {
@@ -1357,17 +915,16 @@
         }
         powerups.splice(i, 1);
         updateHud();
-        saveGame();
+        SaveManager.save(player, stageIndex, score);
       }
     }
 
-    // Enter activated exit portal
     if (portal && portal.revealed && enemies.length === 0 && pc === portal.c && pr === portal.r) {
       running = false;
       SoundFX.stageClear();
       score += 500;
       updateHud();
-      saveGame(stageIndex + 1);
+      SaveManager.save(player, stageIndex + 1, score);
       showStatus(
         'STAGE CLEAR!',
         `You cleared ${STAGES[stageIndex % STAGES.length].name}! Ready for Stage ${stageIndex + 2}?`,
@@ -1387,6 +944,77 @@
       if (e.dittoDying > 0) return;
       if (e.invuln > 0) e.invuln -= dt;
 
+      // Active psychic teleportation (Mewtwo, Beheeyem, Drowzee)
+      if (e.teleporting) {
+        e.teleporting.timer -= dt;
+        if (e.teleporting.phase === 'in' && e.teleporting.timer <= 0) {
+          e.x = (e.teleporting.destC + 0.5) * TILE;
+          e.y = (e.teleporting.destR + 0.5) * TILE;
+          e.teleporting.phase = 'out';
+          e.teleporting.timer = 0.35;
+        } else if (e.teleporting.phase === 'out' && e.teleporting.timer <= 0) {
+          e.teleporting = null;
+          e.teleportCooldown = 4.0 + Math.random() * 2.5;
+        }
+        return;
+      }
+
+      if (e.teleports && !e.breaking) {
+        e.teleportCooldown -= dt;
+        if (e.teleportCooldown <= 0) {
+          const validSpots = [];
+          for (let tr = 1; tr < ROWS - 1; tr++) {
+            for (let tc = 1; tc < COLS - 1; tc++) {
+              if (grid[tr][tc] !== EMPTY) continue;
+              if (bombs.some((b) => !b.airborne && b.c === tc && b.r === tr)) continue;
+              if (Math.hypot((tc + 0.5) * TILE - player.x, (tr + 0.5) * TILE - player.y) < TILE * 2.5) continue;
+              validSpots.push({ c: tc, r: tr });
+            }
+          }
+          if (validSpots.length > 0) {
+            const dest = validSpots[Math.floor(Math.random() * validSpots.length)];
+            e.teleporting = { phase: 'in', timer: 0.35, destC: dest.c, destR: dest.r };
+            SoundFX.teleport();
+            return;
+          }
+          e.teleportCooldown = 2.0;
+        }
+      }
+
+      // Active 1-second soft-wall break
+      if (e.breaking) {
+        if (grid[e.breaking.r]?.[e.breaking.c] !== SOFT) {
+          e.breaking = null;
+        } else {
+          e.breaking.timer -= dt;
+          if (e.breaking.timer <= 0) {
+            const { c: bc, r: br } = e.breaking;
+            grid[br][bc] = EMPTY;
+            if (portal && portal.r === br && portal.c === bc) {
+              portal.revealed = true;
+            }
+            SoundFX.punch();
+            for (let i = 0; i < 8; i++) {
+              const ang = (Math.PI * 2 * i) / 8;
+              sparks.push({
+                x: (bc + 0.5) * TILE,
+                y: (br + 0.5) * TILE,
+                vx: Math.cos(ang) * (55 + Math.random() * 45),
+                vy: Math.sin(ang) * (55 + Math.random() * 45) - 20,
+                life: 0.35 + Math.random() * 0.15,
+                color: '#cbd5e1'
+              });
+            }
+            e.breaking = null;
+          }
+        }
+
+        if (!player.teleporting && player.invuln <= 0 && Math.hypot(e.x - player.x, e.y - player.y) < TILE * 0.65) {
+          damagePlayer();
+        }
+        return;
+      }
+
       const c = Math.floor(e.x / TILE);
       const r = Math.floor(e.y / TILE);
       const cx = (c + 0.5) * TILE;
@@ -1399,10 +1027,21 @@
           return !isTileBlocked(c + dc, r + dr, false, e.phase);
         });
 
-        if (options.length > 0) {
-          const [curDc, curDr] = DIR_VEC[e.dir];
-          const blockedAhead = isTileBlocked(c + curDc, r + curDr, false, e.phase);
+        const [curDc, curDr] = DIR_VEC[e.dir];
+        const aheadC = c + curDc;
+        const aheadR = r + curDr;
+        const canBreakAhead = e.breaksWalls && grid[aheadR]?.[aheadC] === SOFT;
 
+        if (canBreakAhead && Math.random() < 0.45) {
+          e.x = cx;
+          e.y = cy;
+          e.breaking = { c: aheadC, r: aheadR, timer: 1.0, maxTimer: 1.0 };
+          SoundFX.kick();
+          return;
+        }
+
+        if (options.length > 0) {
+          const blockedAhead = isTileBlocked(aheadC, aheadR, false, e.phase);
           if (blockedAhead || Math.random() < 0.25) {
             if (e.smart && Math.random() < 0.65) {
               options.sort((a, b) => {
@@ -1434,6 +1073,9 @@
         e.y = nextY;
         if (dc < 0) e.flipX = false;
         if (dc > 0) e.flipX = true;
+      } else if (e.breaksWalls && grid[targetR]?.[targetC] === SOFT) {
+        e.breaking = { c: targetC, r: targetR, timer: 1.0, maxTimer: 1.0 };
+        SoundFX.kick();
       } else {
         e.dir = ['up', 'down', 'left', 'right'][Math.floor(Math.random() * 4)];
       }
@@ -1461,7 +1103,7 @@
 
     if (player.lives <= 0) {
       running = false;
-      saveGame(stageIndex, POKEMON_SPRITES[player.id].stats.lives);
+      SaveManager.save(player, stageIndex, score, POKEMON_SPRITES[player.id].stats.lives);
 
       showStatus(
         'FAINTED!',
@@ -1497,7 +1139,7 @@
 
     movePlayer(dt);
 
-    // Animated Quicksand Teleportation
+    // Quicksand Teleportation
     if (player.teleporting) {
       player.teleporting.timer -= dt;
       if (player.teleporting.phase === 'in' && player.teleporting.timer <= 0) {
@@ -1558,7 +1200,7 @@
     });
 
     enemies.forEach((e) => {
-      if (e.phase || e.dittoDying > 0) return;
+      if (e.phase || e.dittoDying > 0 || e.breaking || e.teleporting) return;
       const et = getSpecialTile(Math.floor(e.x / TILE), Math.floor(e.y / TILE));
       if (et && et.type === 'conveyor') {
         const [dc, dr] = DIR_VEC[et.dir];
@@ -1573,7 +1215,7 @@
       }
     });
 
-    // Update bombs (airborne edge-wrapping hops, sliding, timers)
+    // Update bombs
     for (let i = bombs.length - 1; i >= 0; i--) {
       const b = bombs[i];
 
@@ -1608,7 +1250,7 @@
         const ny = b.y + b.vy * dt;
         const nc = Math.floor((nx + Math.sign(b.vx) * TILE * 0.45) / TILE);
         const nr = Math.floor((ny + Math.sign(b.vy) * TILE * 0.45) / TILE);
-        const hitEnemy = enemies.some((e) => Math.hypot(e.x - nx, e.y - ny) < TILE * 0.6);
+        const hitEnemy = enemies.some((e) => !e.teleporting && Math.hypot(e.x - nx, e.y - ny) < TILE * 0.6);
         if (grid[nr]?.[nc] === EMPTY && !hitEnemy && !bombs.some((o) => o !== b && !o.airborne && Math.floor(o.x / TILE) === nc && Math.floor(o.y / TILE) === nr)) {
           b.x = nx;
           b.y = ny;
@@ -1625,7 +1267,7 @@
       if (!b.remote && b.timer <= 0) detonateBomb(b);
     }
 
-    // Update pressure-mine traps (triggers nearby bombs & reveals exit portal if blown open)
+    // Update pressure-mine traps
     traps.forEach((tr) => {
       if (tr.cooldown > 0) {
         tr.cooldown -= dt;
@@ -1634,7 +1276,7 @@
 
       if (!tr.triggered) {
         const playerOn = !player.teleporting && Math.floor(player.x / TILE) === tr.c && Math.floor(player.y / TILE) === tr.r;
-        const enemyOn = enemies.some((e) => !e.phase && Math.floor(e.x / TILE) === tr.c && Math.floor(e.y / TILE) === tr.r);
+        const enemyOn = enemies.some((e) => !e.phase && !e.teleporting && Math.floor(e.x / TILE) === tr.c && Math.floor(e.y / TILE) === tr.r);
         if (playerOn || enemyOn) {
           tr.triggered = true;
           tr.timer = 0.85;
@@ -1676,12 +1318,11 @@
       }
     });
 
-    // Safety net: ensure exit portal is always revealed if its tile is empty
     if (portal && !portal.revealed && grid[portal.r]?.[portal.c] === EMPTY) {
       portal.revealed = true;
     }
 
-    // Update flames, chain-detonate bombs, & check hits
+    // Update flames & check hits
     for (let i = flames.length - 1; i >= 0; i--) {
       const f = flames[i];
       f.timer -= dt;
@@ -1700,7 +1341,7 @@
       if (!f.fromEnemy) {
         for (let j = enemies.length - 1; j >= 0; j--) {
           const e = enemies[j];
-          if (e.dittoDying > 0) continue;
+          if (e.dittoDying > 0 || e.teleporting) continue;
           if (e.invuln <= 0 && Math.floor(e.x / TILE) === f.c && Math.floor(e.y / TILE) === f.r) {
             if (e.decoy) {
               e.decoy = false;
@@ -1708,6 +1349,7 @@
               e.hp = 1;
               e.maxHp = 1;
               e.boss = false;
+              e.breaking = null;
               e.dittoDying = 1.0;
               e.invuln = 2.0;
               SoundFX.dittoReveal();
@@ -1732,7 +1374,6 @@
       if (f.timer <= 0) flames.splice(i, 1);
     }
 
-    // Update fire sparks
     for (let i = sparks.length - 1; i >= 0; i--) {
       const s = sparks[i];
       s.x += s.vx * dt;
@@ -1741,14 +1382,14 @@
       if (s.life <= 0) sparks.splice(i, 1);
     }
 
-    // 1-Minute Survival Mode: 5-point Ditto spawner & countdown
+    // 1-Minute Survival Mode
     const curStageCfg = STAGES[stageIndex % STAGES.length];
     if (curStageCfg.survival) {
       survivalTimer -= dt;
       survivalSpawnTimer -= dt;
       if (survivalSpawnTimer <= 0) {
         spawnSurvivalDitto();
-        survivalSpawnTimer = Math.max(1.8, 3.2 - (60 - survivalTimer) * 0.02);
+        survivalSpawnTimer = Math.max(0.9, 1.6 - (60 - survivalTimer) * 0.01);
       }
       if (survivalTimer <= 0) {
         survivalTimer = 0;
@@ -1758,7 +1399,7 @@
         SoundFX.stageClear();
         score += 1000;
         updateHud();
-        saveGame(stageIndex + 1);
+        SaveManager.save(player, stageIndex + 1, score);
         showStatus(
           'SURVIVAL COMPLETE!',
           `You survived 1 minute in Ditto Lab! Bonus +1000 pts.`,
@@ -1775,7 +1416,6 @@
 
     updateEnemies(dt);
 
-    // Tick down Ditto 1-second death countdown
     for (let i = enemies.length - 1; i >= 0; i--) {
       const e = enemies[i];
       if (e.dittoDying > 0) {
@@ -1790,14 +1430,13 @@
       }
     }
 
-    // Update death animations
     for (let i = dyingEntities.length - 1; i >= 0; i--) {
       dyingEntities[i].timer -= dt;
       if (dyingEntities[i].timer <= 0) dyingEntities.splice(i, 1);
     }
   }
 
-  // --- PIXEL HEART RENDERER ---
+  // --- RENDER ---
   function drawPixelHeart(x, y, filled) {
     const px = 1.5;
     ctx.fillStyle = filled ? '#ef4444' : '#cbd5e1';
@@ -1810,11 +1449,9 @@
     }
   }
 
-  // --- RENDER ---
   function render() {
     const cfg = STAGES[stageIndex % STAGES.length];
 
-    // Floor & walls
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
         ctx.fillStyle = (r + c) % 2 === 0 ? cfg.floorA : cfg.floorB;
@@ -1826,21 +1463,45 @@
           ctx.fillStyle = cfg.solidTop;
           ctx.fillRect(c * TILE + 6, r * TILE + 6, TILE - 12, TILE - 16);
         } else if (grid[r][c] === SOFT) {
+          const breaker = enemies.find((e) => e.breaking && e.breaking.c === c && e.breaking.r === r);
+          const breakP = breaker ? 1 - breaker.breaking.timer / breaker.breaking.maxTimer : 0;
+          const shakeX = breaker ? Math.sin(elapsed * 55) * (2 + breakP * 3) : 0;
+          const shakeY = breaker ? Math.cos(elapsed * 48) * (1.5 + breakP * 2) : 0;
+
           const obsCanvas = ObstacleCache.get(cfg.softObstacle);
           if (obsCanvas) {
             ctx.imageSmoothingEnabled = false;
-            ctx.drawImage(obsCanvas, c * TILE + 2, r * TILE + 2, TILE - 4, TILE - 4);
+            ctx.drawImage(obsCanvas, c * TILE + 2 + shakeX, r * TILE + 2 + shakeY, TILE - 4, TILE - 4);
           } else {
             ctx.fillStyle = cfg.softFill;
-            ctx.fillRect(c * TILE + 3, r * TILE + 3, TILE - 6, TILE - 6);
+            ctx.fillRect(c * TILE + 3 + shakeX, r * TILE + 3 + shakeY, TILE - 6, TILE - 6);
             ctx.fillStyle = cfg.softDetail;
-            ctx.fillRect(c * TILE + 9, r * TILE + 11, 8, 12);
+            ctx.fillRect(c * TILE + 9 + shakeX, r * TILE + 11 + shakeY, 8, 12);
+          }
+
+          if (breaker) {
+            const bx = c * TILE + shakeX;
+            const by = r * TILE + shakeY;
+            ctx.strokeStyle = '#0f172a';
+            ctx.lineWidth = 2.5;
+            ctx.beginPath();
+            ctx.moveTo(bx + 12, by + 10);
+            ctx.lineTo(bx + 24, by + 22);
+            if (breakP > 0.33) {
+              ctx.lineTo(bx + 16, by + 36);
+              ctx.moveTo(bx + 24, by + 22);
+              ctx.lineTo(bx + 36, by + 16);
+            }
+            if (breakP > 0.66) {
+              ctx.moveTo(bx + 24, by + 22);
+              ctx.lineTo(bx + 35, by + 38);
+            }
+            ctx.stroke();
           }
         }
       }
     }
 
-    // Special Floor Tiles (Quicksand, Ice, Conveyor)
     specialTiles.forEach((t) => {
       const x = t.c * TILE;
       const y = t.r * TILE;
@@ -1894,7 +1555,6 @@
       }
     });
 
-    // 5-Point Ditto Spawn Pads (4 Corners + Center on Survival Stage)
     if (cfg.survival) {
       SURVIVAL_SPAWNS.forEach((sp) => {
         const sx = (sp.c + 0.5) * TILE;
@@ -1912,7 +1572,6 @@
       });
     }
 
-    // Exit Portal Base
     if (portal && portal.revealed) {
       const px = (portal.c + 0.5) * TILE;
       const py = (portal.r + 0.5) * TILE;
@@ -1937,7 +1596,6 @@
       }
     }
 
-    // Pressure-Mine Traps
     traps.forEach((tr) => {
       const tx = tr.c * TILE;
       const ty = tr.r * TILE;
@@ -1956,7 +1614,6 @@
       ctx.fillRect(tx + 19, ty + 19, TILE - 38, TILE - 38);
     });
 
-    // 8-Bit Powerups & Power-downs
     powerups.forEach((p) => {
       const bob = Math.sin(elapsed * 6 + p.c) * 2.5;
       const size = TILE * 0.78;
@@ -1965,7 +1622,6 @@
       SpriteCache.draw(ctx, p.spriteId, px, py, size, false);
     });
 
-    // Voltorb & Electrode Bombs
     bombs.forEach((b) => {
       const arcY = b.airborne ? -Math.sin((b.airTime / b.airDur) * Math.PI) * 28 : 0;
       const pulse = b.remote ? 1 + Math.sin(elapsed * 8) * 0.06 : 1 + Math.sin(b.timer * 16) * 0.09;
@@ -1988,7 +1644,6 @@
       }
     });
 
-    // Animated Fire Flames
     flames.forEach((f) => {
       const progress = 1 - f.timer / f.maxTimer;
       const scale = progress < 0.2 ? 0.6 + progress * 2 : 1 - (progress - 0.2) * 0.4;
@@ -2013,13 +1668,11 @@
       ctx.fillRect(cx - w * 0.2, cy - h * 0.2, w * 0.4, h * 0.4);
     });
 
-    // Fire Sparks
     sparks.forEach((s) => {
       ctx.fillStyle = s.color;
       ctx.fillRect(s.x - 2, s.y - 2, 4, 4);
     });
 
-    // Animated Enemies
     enemies.forEach((e) => {
       if (e.invuln > 0 && e.dittoDying <= 0 && Math.floor(e.invuln * 16) % 2 === 0) return;
       const size = e.boss ? TILE * 1.05 : TILE * 0.92;
@@ -2031,15 +1684,40 @@
       const squashY = 1 - Math.sin(t * 2) * 0.05;
       const tilt = e.dittoDying > 0 ? Math.sin(elapsed * 28) * 0.16 : Math.sin(t) * 0.07;
 
+      let ramX = 0;
+      let ramY = 0;
+      if (e.breaking) {
+        const [rdc, rdr] = DIR_VEC[e.dir];
+        const thrust = Math.max(0, Math.sin(elapsed * 26)) * 6;
+        ramX = rdc * thrust;
+        ramY = rdr * thrust;
+      }
+
       ctx.save();
-      if (e.phase) ctx.globalAlpha = 0.82;
-      ctx.translate(e.x, e.y + bobY);
-      ctx.rotate(tilt);
-      ctx.scale(squashX, squashY);
-      SpriteCache.draw(ctx, e.id, -size / 2, -size / 2, size, e.flipX);
+      if (e.teleporting) {
+        const tp = e.teleporting.phase === 'in'
+          ? e.teleporting.timer / 0.35
+          : 1 - e.teleporting.timer / 0.35;
+        const s = Math.max(0.12, tp);
+        ctx.strokeStyle = '#a855f7';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(e.x, e.y, TILE * 0.42 * (1.2 - s * 0.4), 0, Math.PI * 2);
+        ctx.stroke();
+        ctx.translate(e.x, e.y);
+        ctx.rotate((1 - s) * Math.PI * 3);
+        ctx.scale(s, s);
+        SpriteCache.draw(ctx, e.id, -size / 2, -size / 2, size, e.flipX);
+      } else {
+        if (e.phase) ctx.globalAlpha = 0.82;
+        ctx.translate(e.x + ramX, e.y + bobY + ramY);
+        ctx.rotate(tilt);
+        ctx.scale(squashX, squashY);
+        SpriteCache.draw(ctx, e.id, -size / 2, -size / 2, size, e.flipX);
+      }
       ctx.restore();
 
-      if (e.maxHp > 1) {
+      if (e.maxHp > 1 && !e.teleporting) {
         const heartW = 10.5;
         const gap = 3;
         const totalW = e.maxHp * heartW + (e.maxHp - 1) * gap;
@@ -2051,7 +1729,6 @@
       }
     });
 
-    // Enemy Death Animations
     dyingEntities.forEach((d) => {
       const p = 1 - d.timer / d.maxTimer;
       const scale = Math.max(0.1, 1 - p * 0.85);
@@ -2065,7 +1742,6 @@
       ctx.restore();
     });
 
-    // Animated Player, Safety Vest Shield, Phasing & Carried Bomb
     if (player) {
       const size = TILE * 0.96;
       const walkT = elapsed * 14;
@@ -2074,7 +1750,6 @@
       const squashY = player.moving ? 1 - Math.sin(walkT * 2) * 0.06 : 1 - Math.sin(elapsed * 4) * 0.03;
       const tilt = player.moving ? Math.sin(walkT) * 0.08 : 0;
 
-      // Shield ring only for Safety Vest invincibility
       if (player.invuln > 0 && player.showShield && !player.teleporting) {
         ctx.save();
         ctx.strokeStyle = Math.floor(elapsed * 10) % 2 === 0 ? '#facc15' : '#38bdf8';
@@ -2120,7 +1795,6 @@
       }
     }
 
-    // Activated Exit Portal Beam of Light
     if (portal && portal.revealed && enemies.length === 0) {
       const px = (portal.c + 0.5) * TILE;
       const py = (portal.r + 0.5) * TILE;
@@ -2145,7 +1819,6 @@
       }
     }
 
-    // Survival Countdown Timer Banner
     if (cfg.survival && running) {
       const secs = Math.max(0, Math.ceil(survivalTimer));
       const m = Math.floor(secs / 60);
@@ -2171,121 +1844,23 @@
     requestAnimationFrame(loop);
   }
 
-  // --- INPUTS ---
-  const keyMap = {
-    ArrowUp: 'up', KeyW: 'up',
-    ArrowDown: 'down', KeyS: 'down',
-    ArrowLeft: 'left', KeyA: 'left',
-    ArrowRight: 'right', KeyD: 'right'
-  };
-
-  window.addEventListener('keydown', (e) => {
-    if (keyMap[e.code]) {
-      e.preventDefault();
-      keys[keyMap[e.code]] = true;
-    } else if (e.code === 'Space' || e.code === 'Enter') {
-      e.preventDefault();
-      placeBomb();
-    } else if (e.code === 'KeyE' || e.code === 'ShiftLeft' || e.code === 'ShiftRight') {
-      e.preventDefault();
-      handleAction();
-    } else if (e.code === 'KeyQ' || e.code === 'KeyX') {
-      e.preventDefault();
-      triggerRemoteDetonate();
-    }
+  // --- WIRE UP INPUT & MENU BUTTONS ---
+  InputManager.init({
+    onBomb: placeBomb,
+    onAction: handleAction,
+    onDetonate: triggerRemoteDetonate
   });
 
-  window.addEventListener('keyup', (e) => {
-    if (keyMap[e.code]) keys[keyMap[e.code]] = false;
-  });
-
-  // Circular Joystick Touch Controls
-  const joystick = document.getElementById('touch-joystick');
-  const joystickKnob = document.getElementById('joystick-knob');
-
-  if (joystick && joystickKnob) {
-    let joyPointerId = null;
-    const maxRadius = 34;
-    const deadzone = 10;
-
-    const resetJoystick = () => {
-      joyPointerId = null;
-      joystickKnob.style.transform = 'translate(0px, 0px)';
-      keys.up = false;
-      keys.down = false;
-      keys.left = false;
-      keys.right = false;
-    };
-
-    const updateJoystick = (clientX, clientY) => {
-      const rect = joystick.getBoundingClientRect();
-      const cx = rect.left + rect.width / 2;
-      const cy = rect.top + rect.height / 2;
-      let dx = clientX - cx;
-      let dy = clientY - cy;
-      const dist = Math.hypot(dx, dy);
-
-      if (dist > maxRadius) {
-        dx = (dx / dist) * maxRadius;
-        dy = (dy / dist) * maxRadius;
-      }
-
-      joystickKnob.style.transform = `translate(${dx}px, ${dy}px)`;
-
-      keys.up = false;
-      keys.down = false;
-      keys.left = false;
-      keys.right = false;
-
-      if (dist < deadzone) return;
-
-      // Crisp 4-way dominant-axis steering for tile-grid movement
-      if (Math.abs(dx) > Math.abs(dy)) {
-        if (dx < 0) keys.left = true;
-        else keys.right = true;
-      } else {
-        if (dy < 0) keys.up = true;
-        else keys.down = true;
-      }
-    };
-
-    joystick.addEventListener('pointerdown', (e) => {
-      e.preventDefault();
-      joyPointerId = e.pointerId;
-      joystick.setPointerCapture(e.pointerId);
-      updateJoystick(e.clientX, e.clientY);
-    });
-
-    joystick.addEventListener('pointermove', (e) => {
-      if (e.pointerId !== joyPointerId) return;
-      e.preventDefault();
-      updateJoystick(e.clientX, e.clientY);
-    });
-
-    joystick.addEventListener('pointerup', (e) => {
-      if (e.pointerId === joyPointerId) resetJoystick();
-    });
-
-    joystick.addEventListener('pointercancel', (e) => {
-      if (e.pointerId === joyPointerId) resetJoystick();
-    });
-  }
-
-  document.getElementById('btn-bomb').addEventListener('pointerdown', (e) => { e.preventDefault(); placeBomb(); });
-  document.getElementById('btn-act').addEventListener('pointerdown', (e) => { e.preventDefault(); handleAction(); });
-  document.getElementById('btn-det').addEventListener('pointerdown', (e) => { e.preventDefault(); triggerRemoteDetonate(); });
-
-  // Buttons
   document.getElementById('btn-start').addEventListener('click', () => {
     SoundFX.click();
-    enterMobileFullscreen();
+    InputManager.enterMobileFullscreen(appRoot);
     SoundFX.startBgm();
     startNewGame();
   });
 
   btnContinue.addEventListener('click', () => {
     SoundFX.click();
-    enterMobileFullscreen();
+    InputManager.enterMobileFullscreen(appRoot);
     continueSavedGame();
   });
 
@@ -2325,7 +1900,7 @@
 
   document.getElementById('btn-menu').addEventListener('click', () => {
     SoundFX.click();
-    if (running && player) saveGame();
+    if (running && player) SaveManager.save(player, stageIndex, score);
     running = false;
     refreshContinueButton();
     overlayStatus.classList.add('hidden');

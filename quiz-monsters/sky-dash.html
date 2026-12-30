@@ -1,0 +1,2636 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <title>SKY DASH: WORLD TOUR</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;700;900&family=JetBrains+Mono:wght@700;800&display=swap" rel="stylesheet">
+  <style>
+    /* ============================================================
+       RESET & FULL-BLEED RESPONSIVE SHELL
+       ============================================================ */
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      background-color: #07090f;
+      color: #f8fafc;
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      touch-action: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    /* Full-bleed responsive viewport: widescreen on desktop/tablet, vertical on phone */
+    #app-shell {
+      position: relative;
+      width: 100%;
+      height: 100dvh;
+      max-width: 100vw;
+      max-height: 100dvh;
+      overflow: hidden;
+      background: #0b1020;
+    }
+
+    canvas#game-canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      touch-action: none;
+    }
+
+    /* ============================================================
+       UI OVERLAY LAYERS
+       ============================================================ */
+    .screen {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      pointer-events: none;
+      opacity: 0;
+      transition: opacity 0.22s ease;
+      z-index: 10;
+    }
+
+    .screen.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .mono {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Top Bar */
+    .top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: max(14px, env(safe-area-inset-top)) 16px 8px;
+      gap: 8px;
+    }
+
+    .top-bar-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .pill-stat {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.03em;
+    }
+
+    .icon-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.72);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f8fafc;
+      cursor: pointer;
+      transition: transform 0.1s ease, background 0.15s ease;
+    }
+
+    .icon-btn:active {
+      transform: scale(0.92);
+      background: rgba(30, 41, 59, 0.9);
+    }
+
+    /* Title & City Select */
+    .brand-header {
+      text-align: center;
+      padding: 4px 16px 6px;
+    }
+
+    .brand-title {
+      font-size: 26px;
+      font-weight: 900;
+      letter-spacing: 0.08em;
+      line-height: 1.05;
+      background: linear-gradient(180deg, #ffffff 0%, #cbd5e1 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      text-shadow: 0 4px 20px rgba(0, 0, 0, 0.35);
+    }
+
+    .brand-sub {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.24em;
+      color: #38bdf8;
+      margin-top: 3px;
+    }
+
+    /* City Carousel Card */
+    .city-stage {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 0 16px;
+      gap: 12px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .city-nav-row {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .city-card {
+      flex: 1;
+      background: rgba(10, 15, 28, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-radius: 20px;
+      padding: 16px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.45);
+    }
+
+    .city-meta-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .city-index {
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.14em;
+      color: #94a3b8;
+    }
+
+    .diff-badge {
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      padding: 4px 9px;
+      border-radius: 999px;
+      color: #0f172a;
+    }
+
+    .city-name {
+      font-size: 24px;
+      font-weight: 900;
+      letter-spacing: 0.04em;
+      line-height: 1.1;
+    }
+
+    .city-country {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      color: #94a3b8;
+      margin-top: 2px;
+    }
+
+    .progress-wrap {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .progress-label-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      color: #cbd5e1;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 8px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      overflow: hidden;
+    }
+
+    .progress-fill {
+      height: 100%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      transition: width 0.25s ease;
+    }
+
+    .city-footer-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-top: 2px;
+    }
+
+    .coin-slots {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .coin-slot {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .coin-slot.collected {
+      background: rgba(250, 204, 21, 0.2);
+      border-color: #facc15;
+    }
+
+    .mode-tags {
+      display: flex;
+      gap: 4px;
+    }
+
+    .mode-tag {
+      font-size: 9px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      padding: 3px 6px;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+    }
+
+    /* Dots */
+    .city-dots {
+      display: flex;
+      gap: 6px;
+      justify-content: center;
+    }
+
+    .city-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.22);
+      transition: all 0.2s ease;
+      cursor: pointer;
+    }
+
+    .city-dot.active {
+      width: 20px;
+      background: #38bdf8;
+    }
+
+    /* Selected Flyer Preview Strip */
+    .flyer-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      width: 100%;
+      background: rgba(15, 23, 42, 0.72);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 16px;
+      padding: 8px 12px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .flyer-strip:active {
+      transform: scale(0.98);
+    }
+
+    .flyer-info {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .flyer-canvas-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .flyer-name {
+      font-size: 13px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+    }
+
+    .flyer-sub {
+      font-size: 10px;
+      font-weight: 700;
+      color: #94a3b8;
+      letter-spacing: 0.08em;
+    }
+
+    /* Action Buttons */
+    .bottom-actions {
+      padding: 10px 16px max(18px, env(safe-area-inset-bottom));
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .btn-primary {
+      width: 100%;
+      height: 54px;
+      border: none;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #38bdf8 0%, #2563eb 100%);
+      color: #ffffff;
+      font-size: 16px;
+      font-weight: 900;
+      letter-spacing: 0.12em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      cursor: pointer;
+      box-shadow: 0 10px 26px rgba(37, 99, 235, 0.45), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      transition: transform 0.1s ease;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.97);
+    }
+
+    .btn-row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-secondary {
+      height: 46px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      color: #f8fafc;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.08em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      cursor: pointer;
+      transition: transform 0.1s ease;
+    }
+
+    .btn-secondary:active {
+      transform: scale(0.96);
+    }
+
+    /* ============================================================
+       IN-GAME HUD
+       ============================================================ */
+    #hud-screen {
+      pointer-events: none;
+    }
+
+    .hud-top {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: max(12px, env(safe-area-inset-top)) 12px 6px;
+      pointer-events: auto;
+    }
+
+    .hud-progress-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .hud-meta-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 11px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+    }
+
+    .hud-mode-badge {
+      padding: 2px 7px;
+      border-radius: 6px;
+      font-size: 10px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      background: #38bdf8;
+      color: #0f172a;
+    }
+
+    .hud-track {
+      width: 100%;
+      height: 7px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      overflow: hidden;
+    }
+
+    .hud-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #38bdf8, #4ade80);
+      border-radius: 999px;
+    }
+
+    .hud-prompt {
+      position: absolute;
+      bottom: 18%;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 900;
+      letter-spacing: 0.14em;
+      color: #f8fafc;
+      white-space: nowrap;
+      opacity: 0;
+      transition: opacity 0.2s ease;
+      pointer-events: none;
+    }
+
+    .hud-prompt.show {
+      opacity: 1;
+    }
+
+    /* ============================================================
+       MODALS (PAUSE, CLEAR, CRASH, ROSTER)
+       ============================================================ */
+    .modal-backdrop {
+      position: absolute;
+      inset: 0;
+      background: rgba(5, 8, 16, 0.78);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 30;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease;
+    }
+
+    .modal-backdrop.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 340px;
+      background: #0f172a;
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 22px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+    }
+
+    .modal-title {
+      font-size: 20px;
+      font-weight: 900;
+      letter-spacing: 0.1em;
+      text-align: center;
+    }
+
+    .modal-sub {
+      font-size: 12px;
+      font-weight: 700;
+      color: #94a3b8;
+      text-align: center;
+      letter-spacing: 0.06em;
+    }
+
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .stat-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      border-radius: 12px;
+      padding: 10px;
+      text-align: center;
+    }
+
+    .stat-box-label {
+      font-size: 10px;
+      font-weight: 800;
+      color: #94a3b8;
+      letter-spacing: 0.1em;
+    }
+
+    .stat-box-val {
+      font-size: 18px;
+      font-weight: 900;
+      margin-top: 2px;
+      color: #f8fafc;
+    }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: rgba(255, 255, 255, 0.05);
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+    }
+
+    .toggle-switch {
+      width: 44px;
+      height: 24px;
+      border-radius: 999px;
+      background: #334155;
+      position: relative;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .toggle-switch.on {
+      background: #22c55e;
+    }
+
+    .toggle-switch::after {
+      content: '';
+      position: absolute;
+      top: 3px;
+      left: 3px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: #ffffff;
+      transition: transform 0.2s ease;
+    }
+
+    .toggle-switch.on::after {
+      transform: translateX(20px);
+    }
+
+    /* Roster Modal */
+    #roster-modal .modal-card {
+      max-width: 760px;
+      height: 86%;
+      padding: 16px;
+      gap: 12px;
+    }
+
+    .roster-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .roster-grid {
+      flex: 1;
+      overflow-y: auto;
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      padding-right: 4px;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-y;
+    }
+
+    @media (min-width: 480px) {
+      .roster-grid {
+        grid-template-columns: repeat(3, 1fr);
+      }
+    }
+
+    @media (min-width: 768px) {
+      .roster-grid {
+        grid-template-columns: repeat(4, 1fr);
+      }
+    }
+
+    .roster-grid::-webkit-scrollbar {
+      width: 4px;
+    }
+
+    .roster-grid::-webkit-scrollbar-thumb {
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 999px;
+    }
+
+    .poke-card {
+      position: relative;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1.5px solid rgba(255, 255, 255, 0.1);
+      border-radius: 14px;
+      padding: 10px 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: transform 0.1s ease, border-color 0.15s ease, background 0.15s ease;
+    }
+
+    .poke-card:active {
+      transform: scale(0.96);
+    }
+
+    .poke-card.selected {
+      border-color: #38bdf8;
+      background: rgba(56, 189, 248, 0.14);
+    }
+
+    .poke-card.locked {
+      opacity: 0.62;
+    }
+
+    .poke-num {
+      position: absolute;
+      top: 6px;
+      left: 8px;
+      font-size: 9px;
+      font-weight: 800;
+      color: #64748b;
+    }
+
+    .poke-lock-badge {
+      position: absolute;
+      top: 6px;
+      right: 7px;
+      color: #94a3b8;
+    }
+
+    .poke-card-name {
+      font-size: 11px;
+      font-weight: 900;
+      letter-spacing: 0.06em;
+      text-align: center;
+    }
+
+    .poke-unlock-req {
+      font-size: 9px;
+      font-weight: 800;
+      color: #facc15;
+      letter-spacing: 0.04em;
+    }
+  </style>
+</head>
+<body>
+  <div id="app-shell">
+    <!-- Main Responsive Game Canvas -->
+    <canvas id="game-canvas"></canvas>
+
+    <!-- ============================================================
+         TITLE / CITY SELECT SCREEN
+         ============================================================ -->
+    <div id="menu-screen" class="screen active">
+      <div class="top-bar">
+        <div class="top-bar-group">
+          <div class="pill-stat mono">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="#facc15"><circle cx="12" cy="12" r="10"/><path d="M12 6l1.8 3.6L18 10.2l-3 2.9.7 4.1-3.7-2-3.7 2 .7-4.1-3-2.9 4.2-.6z" fill="#713f12"/></svg>
+            <span id="stat-coins">0</span>
+          </div>
+          <div class="pill-stat mono">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#4ade80" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+            <span id="stat-clears">0/8</span>
+          </div>
+        </div>
+        <div class="top-bar-group">
+          <button id="btn-mute-menu" class="icon-btn" aria-label="Toggle Audio"></button>
+          <button id="btn-fs-menu" class="icon-btn" aria-label="Toggle Fullscreen"></button>
+        </div>
+      </div>
+
+      <div class="brand-header">
+        <div class="brand-title">SKY DASH</div>
+        <div class="brand-sub">WORLD TOUR</div>
+      </div>
+
+      <div class="city-stage">
+        <div class="city-nav-row">
+          <button id="btn-prev-city" class="icon-btn" aria-label="Previous City">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+          </button>
+
+          <div class="city-card" id="city-card">
+            <div class="city-meta-top">
+              <span class="city-index mono" id="city-index">STAGE 01 / 08</span>
+              <span class="diff-badge mono" id="city-diff">EASY</span>
+            </div>
+            <div>
+              <div class="city-name" id="city-name">TOKYO</div>
+              <div class="city-country" id="city-country">JAPAN</div>
+            </div>
+            <div class="progress-wrap">
+              <div class="progress-label-row mono">
+                <span>BEST PROGRESS</span>
+                <span id="city-best-pct">0%</span>
+              </div>
+              <div class="progress-track">
+                <div class="progress-fill" id="city-best-bar" style="width: 0%"></div>
+              </div>
+            </div>
+            <div class="city-footer-row">
+              <div class="coin-slots" id="city-coin-slots"></div>
+              <div class="mode-tags mono" id="city-mode-tags"></div>
+            </div>
+          </div>
+
+          <button id="btn-next-city" class="icon-btn" aria-label="Next City">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+          </button>
+        </div>
+
+        <div class="city-dots" id="city-dots"></div>
+
+        <div class="flyer-strip" id="btn-open-roster-strip">
+          <div class="flyer-info">
+            <div class="flyer-canvas-box">
+              <canvas id="menu-flyer-preview" width="36" height="36"></canvas>
+            </div>
+            <div>
+              <div class="flyer-name" id="menu-flyer-name">PIDGEY</div>
+              <div class="flyer-sub mono" id="menu-flyer-num">#016 FLYING</div>
+            </div>
+          </div>
+          <div class="pill-stat mono" style="background: rgba(56,189,248,0.16); border-color: rgba(56,189,248,0.4); color: #38bdf8;">
+            ROSTER
+          </div>
+        </div>
+      </div>
+
+      <div class="bottom-actions">
+        <button id="btn-play-city" class="btn-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          FLY STAGE
+        </button>
+        <div class="btn-row-2">
+          <button id="btn-endless" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18.178 8c5.096 0 5.096 8 0 8-5.095 0-7.133-8-12.739-8-4.585 0-4.585 8 0 8 5.606 0 7.644-8 12.74-8z"/></svg>
+            <span>ENDLESS <span id="endless-best-label" class="mono" style="color:#38bdf8;">0</span></span>
+          </button>
+          <button id="btn-roster" class="btn-secondary">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#facc15" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>ROSTER</span>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         IN-GAME HUD
+         ============================================================ -->
+    <div id="hud-screen" class="screen">
+      <div class="hud-top">
+        <button id="btn-pause" class="icon-btn" aria-label="Pause">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="4" width="4" height="16" rx="1"/><rect x="14" y="4" width="4" height="16" rx="1"/></svg>
+        </button>
+
+        <div class="hud-progress-box">
+          <div class="hud-meta-row mono">
+            <span id="hud-city-label">TOKYO</span>
+            <span id="hud-mode-badge" class="hud-mode-badge">FLAP</span>
+            <span id="hud-pct-label">0%</span>
+          </div>
+          <div class="hud-track" id="hud-track">
+            <div class="hud-fill" id="hud-fill"></div>
+          </div>
+        </div>
+
+        <button id="btn-mute-hud" class="icon-btn" aria-label="Toggle Audio"></button>
+        <button id="btn-fs-hud" class="icon-btn" aria-label="Toggle Fullscreen"></button>
+      </div>
+
+      <div id="hud-prompt" class="hud-prompt mono">TAP TO FLAP / HOLD FOR JET &amp; WAVE</div>
+    </div>
+
+    <!-- ============================================================
+         PAUSE MODAL
+         ============================================================ -->
+    <div id="pause-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-title">PAUSED</div>
+        <div class="modal-sub mono" id="pause-sub">TOKYO - ATTEMPT 1</div>
+        <div class="toggle-row">
+          <span>AUTO-RETRY ON CRASH</span>
+          <div id="toggle-autoretry" class="toggle-switch on"></div>
+        </div>
+        <button id="btn-resume" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+          RESUME
+        </button>
+        <div class="btn-row-2">
+          <button id="btn-restart-pause" class="btn-secondary">RESTART</button>
+          <button id="btn-quit-pause" class="btn-secondary">WORLD MAP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         CRASH MODAL (WHEN AUTO-RETRY IS OFF OR ENDLESS)
+         ============================================================ -->
+    <div id="crash-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-title" style="color:#f43f5e;">CRASHED</div>
+        <div class="modal-sub mono" id="crash-sub">TOKYO</div>
+        <div class="stat-grid mono">
+          <div class="stat-box">
+            <div class="stat-box-label" id="crash-stat1-label">PROGRESS</div>
+            <div class="stat-box-val" id="crash-stat1-val">42%</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label" id="crash-stat2-label">BEST</div>
+            <div class="stat-box-val" id="crash-stat2-val" style="color:#38bdf8;">68%</div>
+          </div>
+        </div>
+        <button id="btn-retry-crash" class="btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+          RETRY
+        </button>
+        <button id="btn-quit-crash" class="btn-secondary">WORLD MAP</button>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         STAGE CLEAR MODAL
+         ============================================================ -->
+    <div id="clear-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="modal-title" style="color:#4ade80;">STAGE CLEAR</div>
+        <div class="modal-sub mono" id="clear-sub">TOKYO COMPLETED</div>
+        <div class="coin-slots" id="clear-coins" style="justify-content:center; gap:12px;"></div>
+        <div class="stat-grid mono">
+          <div class="stat-box">
+            <div class="stat-box-label">ATTEMPTS</div>
+            <div class="stat-box-val" id="clear-attempts">1</div>
+          </div>
+          <div class="stat-box">
+            <div class="stat-box-label">TOTAL COINS</div>
+            <div class="stat-box-val" id="clear-total-coins" style="color:#facc15;">3</div>
+          </div>
+        </div>
+        <button id="btn-next-stage" class="btn-primary">NEXT CITY</button>
+        <div class="btn-row-2">
+          <button id="btn-replay-clear" class="btn-secondary">REPLAY</button>
+          <button id="btn-quit-clear" class="btn-secondary">WORLD MAP</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ============================================================
+         ROSTER MODAL
+         ============================================================ -->
+    <div id="roster-modal" class="modal-backdrop">
+      <div class="modal-card">
+        <div class="roster-header">
+          <div>
+            <div style="font-size:17px; font-weight:900; letter-spacing:0.08em;">FLYING ROSTER</div>
+            <div class="mono" style="font-size:10px; color:#94a3b8;" id="roster-count">6 / 20 UNLOCKED</div>
+          </div>
+          <div style="display:flex; gap:8px; align-items:center;">
+            <button id="btn-unlock-all" class="btn-secondary mono" style="height:34px; padding:0 10px; font-size:10px; border-color:rgba(250,204,21,0.45); color:#facc15;">UNLOCK ALL</button>
+            <button id="btn-close-roster" class="icon-btn" style="width:34px; height:34px;" aria-label="Close Roster">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
+            </button>
+          </div>
+        </div>
+        <div class="roster-grid" id="roster-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (() => {
+      'use strict';
+
+      /* ============================================================
+         1. EXACT 20 FLYING-TYPE POKEMON SPRITES (16x16 PIXEL ART)
+         ============================================================ */
+      const FLYERS = [
+        { id: 'pidgey', num: '016', name: 'PIDGEY', unlocked: true, cost: 0, palette: { p: '#a16207', d: '#713f12', l: '#fef08a', b: '#0f172a', s: '#f97316', t: '#62acdf' }, grid: ["................","................","................",".......pp.......",".....lppppl.....",".....lppppl.....",".dppppbppbppppd.","..dppplpplpppd..","...dpplsllppd...","....ddllllpd....",".....dddddd.....","......d..d......","......s..s......","................","................","................"] },
+        { id: 'pidgeotto', num: '017', name: 'PIDGEOTTO', unlocked: true, cost: 0, palette: { p: '#a16207', d: '#ef4444', l: '#fef08a', b: '#0f172a', s: '#f97316', t: '#62acdf' }, grid: ["................","................",".....dddddd.....","....dddddddd....","....lppppppl....","....lpbppbp.....",".pppppppspppppp.",".ppppplllllpppp.","..pppplllllppp..","...ppplllllpp...","....dddddddddd..",".....d..d..dd...",".....s..s.......","................","................","................"] },
+        { id: 'pidgeot', num: '018', name: 'PIDGEOT', unlocked: false, cost: 2, palette: { p: '#f97316', d: '#a16207', l: '#fef08a', b: '#0f172a', s: '#ef4444', t: '#67c5c5' }, grid: ["................","................","...dddddddd.....","..dddddddddd....","...lpppppppl....","...lpbppbbpnl...",".ppppppppppppp..",".pppplllllppppp.","..ppplllllpppp..","...pppllllppp...","....dddddddddd..",".....d..d..dd...",".....s..s.......","................","................","................"] },
+        { id: 'spearow', num: '021', name: 'SPEAROW', unlocked: true, cost: 0, palette: { p: '#b45309', d: '#78350f', l: '#fde68a', b: '#0f172a', s: '#dc2626', t: '#72d6d6' }, grid: ["................","................","................",".......p........",".....p.p.p......",".....ppppp......",".....dbpbd......",".....dpppd......",".sssssdldsssss..","..ssssdldssss...","...sssdddss.....","......d.d.......","......l.l.......","................","................","................"] },
+        { id: 'fearow', num: '022', name: 'FEAROW', unlocked: false, cost: 3, palette: { p: '#b45309', d: '#78350f', l: '#fef08a', b: '#0f172a', s: '#f97316', t: '#62acdf' }, grid: ["................","................","................",".....llll.......","....llllll......",".....lppppl.....",".....lpbppl.....","..ssssdldsssss..",".sssssdldsssss..",".....dppppd.....","....dppppd......",".....dddd.......",".....l..l.......","................","................","................"] },
+        { id: 'farfetchd', num: '083', name: "FARFETCH'D", unlocked: true, cost: 0, palette: { p: '#a16207', d: '#451a03', l: '#facc15', b: '#0f172a', s: '#22c55e', t: '#d87eb7' }, grid: ["................","................","...........ss...","....pppp..ss....","...pddddp.ss....","...ppbpbpss.....","....plllpss.....","..pppppppssp....","..ppppppssppp...","...ppppppppp....","....ppppppp.....",".....l...l......","....ll...ll.....","................","................","................"] },
+        { id: 'aerodactyl', num: '142', name: 'AERODACTYL', unlocked: false, cost: 4, palette: { p: '#94a3b8', d: '#64748b', l: '#a855f7', b: '#0f172a', s: '#dcae9d', t: '#728b94' }, grid: ["................","................","................","................","..p....pp....p..",".pp...pppp...pp.",".ppp..pbbp..ppp.",".ppllppppppllpp.","..pllppppppllp..","...ll.pppp.ll...","......pppp......",".....pp..pp.....","................","................","................","................"] },
+        { id: 'articuno', num: '144', name: 'ARTICUNO', unlocked: false, cost: 8, palette: { p: '#38bdf8', d: '#0284c7', l: '#e0f2fe', b: '#0f172a', s: '#ff80ad', t: '#5fa48c' }, grid: ["................","................","................",".......dd.......","..pp..pppp..pp..",".pppp.pbpp.pppp.",".pppppppppppppp.","..ddddlllllldd..","...dddppppddd...","......pppp......",".....dd..dd.....",".....dd..dd.....","....dd....dd....","................","................","................"] },
+        { id: 'zapdos', num: '145', name: 'ZAPDOS', unlocked: false, cost: 10, palette: { p: '#facc15', d: '#ca8a04', l: '#0f172a', b: '#f97316', s: '#7ae1b6', t: '#a86f87' }, grid: ["................","................","................","................",".p...p.pp.p...p.","..pp.pppppp.pp..",".ppppplppblpppp.","..ddddppppdddd..","..pppppppppppp..","...llddppddll...",".....b....b.....","................","................","................","................","................"] },
+        { id: 'moltres', num: '146', name: 'MOLTRES', unlocked: false, cost: 12, palette: { p: '#f97316', d: '#dc2626', l: '#fde047', b: '#0f172a', s: '#7be081', t: '#a770a4' }, grid: ["................","................","................","......llll......","..ll..lddd..ll..",".llll.pppp.llll.",".lpppppbppppppl.",".pppppppppppppp.","..ddddppppdddd..","....pppppppp....",".....pp..pp.....",".....dd..dd.....","....lll..lll....","................","................","................"] },
+        { id: 'hoothoot', num: '163', name: 'HOOTHOOT', unlocked: true, cost: 0, palette: { p: '#a16207', d: '#451a03', l: '#fef08a', b: '#0f172a', s: '#ef4444', t: '#67c5c5' }, grid: ["................","................","..dd........dd..","...dddd..dddd...","...pppppppppp...","..ppdsbllbsdp...","..ppdsbllbsdp...","..pppppppppppp..","...ppllllllpp...","...ppllllllpp...","....pppppppp....","......l..l......","......llll......","................","................","................"] },
+        { id: 'noctowl', num: '164', name: 'NOCTOWL', unlocked: false, cost: 4, palette: { p: '#92400e', d: '#451a03', l: '#fde68a', b: '#0f172a', s: '#ef4444', t: '#67c5c5' }, grid: ["................","................","..dddd....dddd..","...dddddddddd...","....ppbppbpp....","....ppsllspp....","..ddppppppppdd..",".dddpllllllpddd.",".dd.plddddlp.dd.","....pllllllp....","....pppppppp....",".....dddddd.....","......l..l......",".....ll..ll.....","................","................"] },
+        { id: 'skarmory', num: '227', name: 'SKARMORY', unlocked: false, cost: 6, palette: { p: '#94a3b8', d: '#334155', l: '#aa3131', b: '#0f172a', s: '#facc15', t: '#617bdf' }, grid: ["................","................","....p......pppp.","...pp....ppppll.",".ppppp..pplll...","pppbp...pllllll.",".pppp..ppll.....","....pddpllllll..","...dddppld......",".....ppppddddd..",".....pppppd.....",".....ppp........","..dddd..dd......","...d.....d......","................","................"] },
+        { id: 'lugia', num: '249', name: 'LUGIA', unlocked: false, cost: 15, palette: { p: '#f8fafc', d: '#1d4ed8', l: '#93c5fd', b: '#0f172a', s: '#ffe0d2', t: '#5f7077' }, grid: ["................","................","................","...dd......dd...","..dpp......ppd..",".dppp.dddd.pppd.","dpppp.pbpp.ppppd","dppppppppp.ppppd",".dpppddddddpppd.","..dppddddddppd..","....pppppppp....",".....pp..pp.....","....dd....dd....","................","................","................"] },
+        { id: 'ho_oh', num: '250', name: 'HO-OH', unlocked: false, cost: 18, palette: { p: '#ef4444', d: '#16a34a', l: '#facc15', b: '#0f172a', s: '#ffffff', t: '#5f5f5f' }, grid: ["................","................","................","......llll......",".dd...lppp...dd.","ddpp..pbpp..ppdd","dpppp.plll.ppppd",".dppppllllppppd.","..ddppssssppdd..","....pppppppp....","....llllllll....",".....ll..ll.....","....ll....ll....","................","................","................"] },
+        { id: 'taillow', num: '276', name: 'TAILLOW', unlocked: true, cost: 0, palette: { p: '#1e3a8a', d: '#ef4444', l: '#ffffff', b: '#0f172a', s: '#facc15', t: '#617bdf' }, grid: ["................","................","................","................",".....pppppp.....","....ppbppbpp....","....ppddddpp....","..ppppllllpppp..",".pppppllllppppp.","..pp..llll..pp..",".....pp..pp.....",".....ss..ss.....","................","................","................","................"] },
+        { id: 'swellow', num: '277', name: 'SWELLOW', unlocked: false, cost: 5, palette: { p: '#1e3a8a', d: '#dc2626', l: '#ffffff', b: '#0f172a', s: '#facc15', t: '#617bdf' }, grid: ["................","................","................","................",".pp..........pp.","ppp..pppppp..ppp","ppppppbppbpppppp",".ppppdddddddppp.","..pppllllllppp..","....pllllllp....","...pp..pp..pp...","..pp...ss...pp..","................","................","................","................"] },
+        { id: 'swablu', num: '333', name: 'SWABLU', unlocked: false, cost: 5, palette: { p: '#38bdf8', d: '#0284c7', l: '#ffffff', b: '#0f172a', s: '#ff80ad', t: '#5fa48c' }, grid: ["................","................","................","................",".....p....p.....","....pppppppp....","....ppbppbpp....",".lllpppppppplll.","llllllppppllllll",".lllllpppplllll.","......d..d......","................","................","................","................","................"] },
+        { id: 'staraptor', num: '398', name: 'STARAPTOR', unlocked: false, cost: 7, palette: { p: '#57534e', d: '#1c1917', l: '#f8fafc', b: '#0f172a', s: '#ef4444', t: '#67c5c5' }, grid: ["................","................","................",".....ssdd.......","....sssddd......","...ssdlllld.....","....dlbppbld....",".pp.ddddddss.pp.","pppppllllllppppp","pppppllllllppppp",".ppp.dddddd.ppp.","....pppppppp....",".....d....d.....","................","................","................"] },
+        { id: 'talonflame', num: '663', name: 'TALONFLAME', unlocked: false, cost: 9, palette: { p: '#dc2626', d: '#334155', l: '#facc15', b: '#0f172a', s: '#f97316', t: '#62acdf' }, grid: ["................","................","................","................",".pp...pppp...pp.","pppp.ppbppb.pppp","pppppppppppppppp",".pppddddddddppp.","..dddllllllddd..","....dddddddd....","....dl.dd.ld....",".....l....l.....","................","................","................","................"] }
+      ];
+
+      /* Pre-render each 16x16 sprite onto an offscreen canvas for crisp integer scaling */
+      const SPRITE_CACHE = {};
+      function buildSpriteCache() {
+        for (const f of FLYERS) {
+          const c = document.createElement('canvas');
+          c.width = 16;
+          c.height = 16;
+          const cx = c.getContext('2d');
+          for (let y = 0; y < 16; y++) {
+            const row = f.grid[y];
+            for (let x = 0; x < 16; x++) {
+              const ch = row[x];
+              if (ch !== '.' && f.palette[ch]) {
+                cx.fillStyle = f.palette[ch];
+                cx.fillRect(x, y, 1, 1);
+              }
+            }
+          }
+          SPRITE_CACHE[f.id] = c;
+        }
+      }
+      buildSpriteCache();
+
+      /* ============================================================
+         2. 8 HANDCRAFTED WORLD CITY LEVELS
+         ============================================================ */
+      const CITIES = [
+        {
+          id: 'tokyo', name: 'TOKYO', country: 'JAPAN', difficulty: 'EASY', diffColor: '#4ade80',
+          skyTop: '#1e1b4b', skyMid: '#be185d', skyBot: '#fb7185',
+          accent: '#f43f5e', accent2: '#fde047', groundCol: '#111827', pillarCol: '#1e293b', pillarEdge: '#fb7185',
+          bpm: 124, scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25], baseSpeed: 165, length: 4600,
+          modes: ['FLAP', 'JET'], skyline: 'tokyo'
+        },
+        {
+          id: 'paris', name: 'PARIS', country: 'FRANCE', difficulty: 'NORMAL', diffColor: '#38bdf8',
+          skyTop: '#0f172a', skyMid: '#1e3a8a', skyBot: '#d97706',
+          accent: '#facc15', accent2: '#38bdf8', groundCol: '#0f172a', pillarCol: '#1e293b', pillarEdge: '#facc15',
+          bpm: 128, scale: [293.66, 329.63, 349.23, 440.00, 493.88, 587.33], baseSpeed: 175, length: 5100,
+          modes: ['FLAP', 'WAVE'], skyline: 'paris'
+        },
+        {
+          id: 'newyork', name: 'NEW YORK', country: 'USA', difficulty: 'NORMAL', diffColor: '#38bdf8',
+          skyTop: '#042f2e', skyMid: '#0f766e', skyBot: '#f59e0b',
+          accent: '#fbbf24', accent2: '#2dd4bf', groundCol: '#0c141c', pillarCol: '#134e4a', pillarEdge: '#fbbf24',
+          bpm: 132, scale: [261.63, 311.13, 349.23, 392.00, 466.16, 523.25], baseSpeed: 185, length: 5500,
+          modes: ['FLAP', 'JET', 'WAVE'], skyline: 'newyork'
+        },
+        {
+          id: 'cairo', name: 'CAIRO', country: 'EGYPT', difficulty: 'HARD', diffColor: '#facc15',
+          skyTop: '#450a0a', skyMid: '#b91c1c', skyBot: '#f59e0b',
+          accent: '#fde047', accent2: '#fb923c', groundCol: '#29150c', pillarCol: '#78350f', pillarEdge: '#fde047',
+          bpm: 136, scale: [293.66, 311.13, 369.99, 392.00, 440.00, 466.16], baseSpeed: 195, length: 5900,
+          modes: ['FLAP', 'JET', '1.3X'], skyline: 'cairo'
+        },
+        {
+          id: 'barcelona', name: 'BARCELONA', country: 'SPAIN', difficulty: 'HARD', diffColor: '#facc15',
+          skyTop: '#164e63', skyMid: '#0e7490', skyBot: '#ea580c',
+          accent: '#38bdf8', accent2: '#fb923c', groundCol: '#1c1917', pillarCol: '#431407', pillarEdge: '#38bdf8',
+          bpm: 140, scale: [329.63, 349.23, 415.30, 440.00, 493.88, 523.25], baseSpeed: 200, length: 6200,
+          modes: ['FLAP', 'WAVE', 'MOVING'], skyline: 'barcelona'
+        },
+        {
+          id: 'rio', name: 'RIO DE JANEIRO', country: 'BRAZIL', difficulty: 'INSANE', diffColor: '#f97316',
+          skyTop: '#2e1065', skyMid: '#9d174d', skyBot: '#f43f5e',
+          accent: '#4ade80', accent2: '#facc15', groundCol: '#170f26', pillarCol: '#3b0764', pillarEdge: '#4ade80',
+          bpm: 146, scale: [261.63, 293.66, 329.63, 392.00, 440.00, 523.25], baseSpeed: 210, length: 6600,
+          modes: ['FLAP', 'JET', 'WAVE'], skyline: 'rio'
+        },
+        {
+          id: 'hongkong', name: 'HONG KONG', country: 'CHINA', difficulty: 'INSANE', diffColor: '#f97316',
+          skyTop: '#022c22', skyMid: '#064e3b', skyBot: '#be185d',
+          accent: '#2dd4bf', accent2: '#f472b6', groundCol: '#090d16', pillarCol: '#1e1b4b', pillarEdge: '#2dd4bf',
+          bpm: 152, scale: [277.18, 329.63, 369.99, 415.30, 493.88, 554.37], baseSpeed: 218, length: 7000,
+          modes: ['JET', 'WAVE', 'GRAV'], skyline: 'hongkong'
+        },
+        {
+          id: 'reykjavik', name: 'REYKJAVIK', country: 'ICELAND', difficulty: 'DEMON', diffColor: '#f43f5e',
+          skyTop: '#020617', skyMid: '#0f172a', skyBot: '#1e1b4b',
+          accent: '#34d399', accent2: '#a855f7', groundCol: '#090e1a', pillarCol: '#1e293b', pillarEdge: '#34d399',
+          bpm: 160, scale: [246.94, 293.66, 329.63, 369.99, 440.00, 493.88], baseSpeed: 228, length: 7600,
+          modes: ['ALL', '1.6X', 'GRAV'], skyline: 'reykjavik'
+        }
+      ];
+
+      /* ============================================================
+         3. PERSISTENCE (localStorage)
+         ============================================================ */
+      const SAVE_KEY = 'skydash_worldtour_v1';
+      let save = {
+        selectedCity: 0,
+        selectedFlyer: 'pidgey',
+        unlockAll: false,
+        muted: false,
+        autoRetry: true,
+        totalAttempts: 0,
+        endlessBest: 0,
+        cities: {}
+      };
+
+      function loadSave() {
+        try {
+          const raw = localStorage.getItem(SAVE_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            save = { ...save, ...parsed };
+          }
+        } catch (e) {}
+        for (const c of CITIES) {
+          if (!save.cities[c.id]) {
+            save.cities[c.id] = { bestPct: 0, cleared: false, coins: [false, false, false] };
+          }
+        }
+      }
+
+      function writeSave() {
+        try { localStorage.setItem(SAVE_KEY, JSON.stringify(save)); } catch (e) {}
+      }
+
+      function getTotalCoins() {
+        let sum = 0;
+        for (const c of CITIES) {
+          const cs = save.cities[c.id];
+          if (cs && cs.coins) sum += cs.coins.filter(Boolean).length;
+        }
+        return sum;
+      }
+
+      function getTotalClears() {
+        let sum = 0;
+        for (const c of CITIES) {
+          if (save.cities[c.id] && save.cities[c.id].cleared) sum++;
+        }
+        return sum;
+      }
+
+      function isFlyerUnlocked(f) {
+        if (save.unlockAll || f.unlocked) return true;
+        return getTotalCoins() >= f.cost;
+      }
+
+      loadSave();
+
+      /* ============================================================
+         4. WEB AUDIO API CHIPTUNE SYNTHESIZER & SFX
+         ============================================================ */
+      class SoundEngine {
+        constructor() {
+          this.ctx = null;
+          this.playingMusic = false;
+          this.step = 0;
+          this.nextNoteTime = 0;
+          this.bpm = 128;
+          this.scale = [261.63, 293.66, 329.63, 392.00, 440.00, 523.25];
+          this.beatPulse = 0;
+        }
+
+        ensure() {
+          if (!this.ctx) {
+            const AC = window.AudioContext || window.webkitAudioContext;
+            if (AC) this.ctx = new AC();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume().catch(() => {});
+          }
+        }
+
+        startMusic(bpm, scale) {
+          this.ensure();
+          this.bpm = bpm;
+          this.scale = scale;
+          this.step = 0;
+          this.playingMusic = true;
+          if (this.ctx) this.nextNoteTime = this.ctx.currentTime + 0.05;
+        }
+
+        stopMusic() {
+          this.playingMusic = false;
+        }
+
+        updateMusic() {
+          if (!this.playingMusic || !this.ctx || save.muted) return;
+          const stepDur = 60 / this.bpm / 4;
+          while (this.nextNoteTime < this.ctx.currentTime + 0.12) {
+            this.scheduleStep(this.step, this.nextNoteTime, stepDur);
+            this.nextNoteTime += stepDur;
+            this.step = (this.step + 1) % 32;
+          }
+        }
+
+        scheduleStep(s, t, dur) {
+          if (s % 4 === 0) {
+            this.beatPulse = 1.0;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(140, t);
+            osc.frequency.exponentialRampToValueAtTime(36, t + 0.09);
+            g.gain.setValueAtTime(0.22, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.1);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.11);
+          }
+          if (s % 2 === 1) {
+            const g = this.ctx.createGain();
+            const osc = this.ctx.createOscillator();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(5200 + (s % 4) * 400, t);
+            g.gain.setValueAtTime(0.025, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + 0.03);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + 0.035);
+          }
+          if (s % 2 === 0) {
+            const bassIdx = [0, 0, 3, 2, 0, 0, 4, 3][Math.floor(s / 4) % 8] % this.scale.length;
+            const freq = this.scale[bassIdx] * 0.5;
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'triangle';
+            osc.frequency.setValueAtTime(freq, t);
+            g.gain.setValueAtTime(0.14, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.8);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + dur * 1.9);
+          }
+          const arpPattern = [0, 2, 4, 5, 4, 2, 3, 1, 0, 4, 5, 2, 3, 5, 4, 2];
+          if (s % 2 === 0 || s % 8 === 7) {
+            const note = this.scale[arpPattern[s % arpPattern.length] % this.scale.length] * (s >= 16 ? 2 : 1);
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(note, t);
+            g.gain.setValueAtTime(0.045, t);
+            g.gain.exponentialRampToValueAtTime(0.001, t + dur * 1.4);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t); osc.stop(t + dur * 1.5);
+          }
+        }
+
+        playFlap() {
+          if (save.muted) return;
+          this.ensure(); if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(280, t);
+          osc.frequency.exponentialRampToValueAtTime(560, t + 0.08);
+          g.gain.setValueAtTime(0.14, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.09);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.1);
+        }
+
+        playPortal() {
+          if (save.muted) return;
+          this.ensure(); if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const osc = this.ctx.createOscillator();
+          const g = this.ctx.createGain();
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(320, t);
+          osc.frequency.exponentialRampToValueAtTime(980, t + 0.18);
+          g.gain.setValueAtTime(0.1, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.2);
+          osc.connect(g); g.connect(this.ctx.destination);
+          osc.start(t); osc.stop(t + 0.21);
+        }
+
+        playCoin() {
+          if (save.muted) return;
+          this.ensure(); if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [880, 1318.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(f, t + i * 0.06);
+            g.gain.setValueAtTime(0.09, t + i * 0.06);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.06 + 0.16);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t + i * 0.06); osc.stop(t + i * 0.06 + 0.17);
+          });
+        }
+
+        playCrash() {
+          if (save.muted) return;
+          this.ensure(); if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          const bufferSize = this.ctx.sampleRate * 0.22;
+          const buf = this.ctx.createBuffer(1, bufferSize, this.ctx.sampleRate);
+          const data = buf.getChannelData(0);
+          for (let i = 0; i < bufferSize; i++) data[i] = (Math.random() * 2 - 1) * (1 - i / bufferSize);
+          const src = this.ctx.createBufferSource();
+          src.buffer = buf;
+          const g = this.ctx.createGain();
+          g.gain.setValueAtTime(0.24, t);
+          g.gain.exponentialRampToValueAtTime(0.001, t + 0.22);
+          src.connect(g); g.connect(this.ctx.destination);
+          src.start(t);
+        }
+
+        playClear() {
+          if (save.muted) return;
+          this.ensure(); if (!this.ctx) return;
+          const t = this.ctx.currentTime;
+          [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+            const osc = this.ctx.createOscillator();
+            const g = this.ctx.createGain();
+            osc.type = 'square';
+            osc.frequency.setValueAtTime(f, t + i * 0.08);
+            g.gain.setValueAtTime(0.1, t + i * 0.08);
+            g.gain.exponentialRampToValueAtTime(0.001, t + i * 0.08 + 0.28);
+            osc.connect(g); g.connect(this.ctx.destination);
+            osc.start(t + i * 0.08); osc.stop(t + i * 0.08 + 0.3);
+          });
+        }
+      }
+      const sfx = new SoundEngine();
+
+      /* ============================================================
+         5. DYNAMIC RESPONSIVE CANVAS & LOGICAL COORDINATES
+         ============================================================ */
+      const LOGICAL_H = 640;
+      const H = LOGICAL_H;
+      let LOGICAL_W = 360;
+      let W = LOGICAL_W;
+      const FLOOR_H = 56;
+      const CEIL_H = 52;
+      const PLAY_TOP = CEIL_H;
+      const PLAY_BOT = H - FLOOR_H;
+
+      const canvas = document.getElementById('game-canvas');
+      const ctx = canvas.getContext('2d');
+
+      function resizeCanvas() {
+        const rect = canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        canvas.width = Math.round(rect.width * dpr);
+        canvas.height = Math.round(rect.height * dpr);
+        const aspect = rect.width / Math.max(1, rect.height);
+        LOGICAL_W = Math.max(360, Math.min(1180, Math.round(LOGICAL_H * aspect)));
+        W = LOGICAL_W;
+        player.x = Math.round(Math.max(88, Math.min(260, W * 0.24)));
+      }
+
+      /* ============================================================
+         6. LEVEL GENERATOR (HANDCRAFTED PATTERNS PER CITY + ENDLESS)
+         ============================================================ */
+      function seededRand(seed) {
+        let s = seed % 2147483647;
+        if (s <= 0) s += 2147483646;
+        return () => {
+          s = (s * 16807) % 2147483647;
+          return (s - 1) / 2147483646;
+        };
+      }
+
+      function buildCityLevel(cityIdx) {
+        const city = CITIES[cityIdx];
+        const rand = seededRand((cityIdx + 1) * 9137);
+        const obstacles = [];
+        const portals = [];
+        const coins = [];
+
+        const L = city.length;
+        const startX = 480;
+        const endX = L - 220;
+
+        const portalPlan = [
+          [ { pct: 0.45, kind: 'mode', val: 'JET' }, { pct: 0.78, kind: 'mode', val: 'FLAP' } ],
+          [ { pct: 0.38, kind: 'mode', val: 'WAVE' }, { pct: 0.72, kind: 'mode', val: 'FLAP' } ],
+          [ { pct: 0.28, kind: 'mode', val: 'JET' }, { pct: 0.58, kind: 'mode', val: 'WAVE' }, { pct: 0.82, kind: 'mode', val: 'FLAP' } ],
+          [ { pct: 0.25, kind: 'speed', val: 1.3 }, { pct: 0.46, kind: 'mode', val: 'JET' }, { pct: 0.76, kind: 'mode', val: 'FLAP' } ],
+          [ { pct: 0.32, kind: 'mode', val: 'WAVE' }, { pct: 0.55, kind: 'speed', val: 1.3 }, { pct: 0.76, kind: 'mode', val: 'JET' } ],
+          [ { pct: 0.24, kind: 'mode', val: 'JET' }, { pct: 0.48, kind: 'speed', val: 1.3 }, { pct: 0.62, kind: 'mode', val: 'WAVE' }, { pct: 0.84, kind: 'mode', val: 'FLAP' } ],
+          [ { pct: 0.15, kind: 'mode', val: 'JET' }, { pct: 0.40, kind: 'grav', val: -1 }, { pct: 0.62, kind: 'mode', val: 'WAVE' }, { pct: 0.80, kind: 'grav', val: 1 } ],
+          [ { pct: 0.18, kind: 'speed', val: 1.3 }, { pct: 0.34, kind: 'mode', val: 'JET' }, { pct: 0.50, kind: 'grav', val: -1 }, { pct: 0.66, kind: 'mode', val: 'WAVE' }, { pct: 0.78, kind: 'speed', val: 1.6 }, { pct: 0.86, kind: 'grav', val: 1 } ]
+        ][cityIdx];
+
+        for (const p of portalPlan) {
+          portals.push({
+            x: Math.round(startX + (endX - startX) * p.pct),
+            kind: p.kind,
+            val: p.val,
+            triggered: false
+          });
+        }
+
+        const coinPcts = [0.27, 0.57, 0.86];
+        let coinIdx = 0;
+
+        let x = startX;
+        let lastGapY = H * 0.5;
+        const baseGap = Math.max(122, 168 - cityIdx * 6);
+        const spacingBase = Math.max(178, 224 - cityIdx * 5);
+
+        while (x < endX) {
+          const nearPortal = portals.some(p => Math.abs(p.x - x) < 95);
+          if (nearPortal) {
+            x += 110;
+            continue;
+          }
+
+          let activeMode = 'FLAP';
+          for (const p of portals) {
+            if (p.kind === 'mode' && p.x < x) activeMode = p.val;
+          }
+
+          const delta = (rand() - 0.5) * (activeMode === 'WAVE' ? 140 : 170);
+          let gapY = Math.max(PLAY_TOP + baseGap * 0.65, Math.min(PLAY_BOT - baseGap * 0.65, lastGapY + delta));
+          lastGapY = gapY;
+
+          const gapH = activeMode === 'WAVE' ? baseGap + 24 : activeMode === 'JET' ? baseGap + 14 : baseGap;
+          const moving = (cityIdx >= 4 && rand() < 0.32) || (cityIdx === 4 && rand() < 0.5);
+          const hasSaw = (cityIdx >= 2 && rand() < 0.25 + cityIdx * 0.04);
+
+          obstacles.push({
+            type: 'gate',
+            x,
+            w: 44,
+            gapY,
+            baseGapY: gapY,
+            gapH,
+            moving,
+            moveAmp: moving ? 32 + rand() * 24 : 0,
+            moveSpeed: moving ? 1.8 + rand() * 1.2 : 0,
+            phase: rand() * Math.PI * 2,
+            passed: false
+          });
+
+          if (hasSaw) {
+            const sawOffsetY = (rand() < 0.5 ? -1 : 1) * (gapH * 0.42);
+            obstacles.push({
+              type: 'saw',
+              x: x + spacingBase * 0.5,
+              y: Math.max(PLAY_TOP + 34, Math.min(PLAY_BOT - 34, gapY + sawOffsetY)),
+              r: 17 + (cityIdx >= 6 ? 3 : 0),
+              angle: 0
+            });
+          }
+
+          if (coinIdx < 3) {
+            const targetCoinX = startX + (endX - startX) * coinPcts[coinIdx];
+            if (x >= targetCoinX) {
+              const riskShift = (rand() < 0.5 ? -1 : 1) * (gapH * 0.26);
+              coins.push({
+                id: coinIdx,
+                x: x + 22,
+                y: gapY + riskShift,
+                r: 13,
+                collected: false,
+                phase: coinIdx * 1.5
+              });
+              coinIdx++;
+            }
+          }
+
+          x += spacingBase + (rand() - 0.5) * 24;
+        }
+
+        return { obstacles, portals, coins, length: L };
+      }
+
+      /* ============================================================
+         7. GAME STATE & PHYSICS
+         ============================================================ */
+      let gameState = 'MENU'; // MENU, PLAYING, PAUSED, CRASHING, CRASHED, CLEARED
+      let isEndless = false;
+      let activeCityIdx = save.selectedCity;
+      let levelData = null;
+
+      let scrollX = 0;
+      let worldTime = 0;
+      let runAttempts = 1;
+      let endlessScore = 0;
+      let endlessNextSpawnX = 480;
+      let endlessLastGapY = H * 0.5;
+      let endlessCityTimer = 0;
+
+      let flightMode = 'FLAP'; // FLAP, JET, WAVE
+      let speedMult = 1.0;
+      let gravDir = 1; // 1 = normal, -1 = inverted
+      let inputHeld = false;
+      let hasFirstInput = false;
+      let shakeTimer = 0;
+      let flashAlpha = 0;
+      let crashTimer = 0;
+
+      const player = {
+        x: Math.round(Math.max(88, Math.min(260, W * 0.24))),
+        y: H * 0.5,
+        vy: 0,
+        rot: 0,
+        trail: []
+      };
+
+      window.addEventListener('resize', resizeCanvas);
+      window.addEventListener('orientationchange', () => setTimeout(resizeCanvas, 120));
+      resizeCanvas();
+
+      let particles = [];
+      let bgOffset = 0;
+
+      function getSelectedFlyerObj() {
+        return FLYERS.find(f => f.id === save.selectedFlyer) || FLYERS[0];
+      }
+
+      function spawnParticles(x, y, color, count, speed = 150) {
+        for (let i = 0; i < count; i++) {
+          const ang = Math.random() * Math.PI * 2;
+          const spd = (0.3 + Math.random() * 0.85) * speed;
+          particles.push({
+            x, y,
+            vx: Math.cos(ang) * spd,
+            vy: Math.sin(ang) * spd,
+            size: 2.5 + Math.random() * 4.5,
+            life: 0.35 + Math.random() * 0.45,
+            maxLife: 0.8,
+            color
+          });
+        }
+      }
+
+      function resetRun(incrementAttempt = true) {
+        if (incrementAttempt) {
+          runAttempts++;
+          save.totalAttempts++;
+          writeSave();
+        }
+        scrollX = 0;
+        flightMode = 'FLAP';
+        speedMult = 1.0;
+        gravDir = 1;
+        inputHeld = false;
+        hasFirstInput = false;
+        shakeTimer = 0;
+        flashAlpha = 0;
+        particles = [];
+        player.y = H * 0.5;
+        player.vy = 0;
+        player.rot = 0;
+        player.trail = [];
+
+        if (isEndless) {
+          activeCityIdx = save.selectedCity;
+          endlessScore = 0;
+          endlessNextSpawnX = 460;
+          endlessLastGapY = H * 0.5;
+          endlessCityTimer = 0;
+          levelData = { obstacles: [], portals: [], coins: [], length: Infinity };
+        } else {
+          activeCityIdx = save.selectedCity;
+          levelData = buildCityLevel(activeCityIdx);
+        }
+
+        const city = CITIES[activeCityIdx];
+        sfx.startMusic(city.bpm, city.scale);
+        updateHUD();
+        document.getElementById('hud-prompt').classList.add('show');
+        gameState = 'PLAYING';
+      }
+
+      function startStage(endless = false) {
+        isEndless = endless;
+        runAttempts = 1;
+        save.totalAttempts++;
+        writeSave();
+        closeAllModals();
+        setScreen('hud-screen');
+        resetRun(false);
+      }
+
+      function triggerFlap() {
+        if (gameState !== 'PLAYING') return;
+        hasFirstInput = true;
+        document.getElementById('hud-prompt').classList.remove('show');
+        if (flightMode === 'FLAP') {
+          player.vy = -345 * gravDir;
+          sfx.playFlap();
+          const f = getSelectedFlyerObj();
+          spawnParticles(player.x - 10, player.y + 8 * gravDir, f.palette.l || '#ffffff', 5, 90);
+        }
+      }
+
+      function handleCrash() {
+        if (gameState !== 'PLAYING') return;
+        gameState = 'CRASHING';
+        crashTimer = save.autoRetry && !isEndless ? 0.42 : 0.55;
+        shakeTimer = 0.28;
+        flashAlpha = 0.65;
+        sfx.playCrash();
+        sfx.stopMusic();
+
+        const f = getSelectedFlyerObj();
+        spawnParticles(player.x, player.y, f.palette.p, 18, 220);
+        spawnParticles(player.x, player.y, '#ffffff', 10, 180);
+
+        if (isEndless) {
+          if (endlessScore > save.endlessBest) {
+            save.endlessBest = endlessScore;
+            writeSave();
+          }
+        } else {
+          const city = CITIES[activeCityIdx];
+          const pct = Math.min(99, Math.floor((scrollX / levelData.length) * 100));
+          if (pct > save.cities[city.id].bestPct) {
+            save.cities[city.id].bestPct = pct;
+            writeSave();
+          }
+        }
+      }
+
+      function handleStageClear() {
+        if (gameState !== 'PLAYING') return;
+        gameState = 'CLEARED';
+        sfx.stopMusic();
+        sfx.playClear();
+        spawnParticles(player.x, player.y, '#4ade80', 26, 240);
+        spawnParticles(player.x, player.y, '#facc15', 18, 200);
+
+        const city = CITIES[activeCityIdx];
+        const cs = save.cities[city.id];
+        cs.bestPct = 100;
+        cs.cleared = true;
+        for (const c of levelData.coins) {
+          if (c.collected) cs.coins[c.id] = true;
+        }
+        writeSave();
+
+        document.getElementById('clear-sub').textContent = `${city.name} COMPLETED`;
+        document.getElementById('clear-attempts').textContent = runAttempts;
+        document.getElementById('clear-total-coins').textContent = getTotalCoins();
+        const cc = document.getElementById('clear-coins');
+        cc.innerHTML = '';
+        for (let i = 0; i < 3; i++) {
+          const got = levelData.coins[i] && levelData.coins[i].collected;
+          cc.appendChild(makeCoinSlotEl(got || cs.coins[i]));
+        }
+        document.getElementById('btn-next-stage').textContent = activeCityIdx < CITIES.length - 1 ? 'NEXT CITY' : 'REPLAY TOUR';
+        openModal('clear-modal');
+      }
+
+      function spawnEndlessChunk() {
+        const diffFactor = Math.min(1, endlessScore / 45);
+        const gapH = Math.max(122, 166 - diffFactor * 42);
+        const spacing = Math.max(180, 224 - diffFactor * 36);
+
+        if (endlessScore > 0 && endlessScore % 8 === 0 && !levelData.portals.some(p => Math.abs(p.x - endlessNextSpawnX) < 120)) {
+          const modes = ['FLAP', 'JET', 'WAVE'];
+          const nextM = modes[Math.floor(Math.random() * modes.length)];
+          levelData.portals.push({
+            x: endlessNextSpawnX,
+            kind: 'mode',
+            val: nextM,
+            triggered: false
+          });
+          endlessNextSpawnX += 140;
+        }
+
+        const delta = (Math.random() - 0.5) * 165;
+        const gapY = Math.max(PLAY_TOP + gapH * 0.65, Math.min(PLAY_BOT - gapH * 0.65, endlessLastGapY + delta));
+        endlessLastGapY = gapY;
+
+        const moving = endlessScore >= 6 && Math.random() < 0.3;
+        levelData.obstacles.push({
+          type: 'gate',
+          x: endlessNextSpawnX,
+          w: 44,
+          gapY,
+          baseGapY: gapY,
+          gapH,
+          moving,
+          moveAmp: moving ? 28 + Math.random() * 24 : 0,
+          moveSpeed: moving ? 1.8 + Math.random() * 1.1 : 0,
+          phase: Math.random() * Math.PI * 2,
+          passed: false
+        });
+
+        if (endlessScore >= 4 && Math.random() < 0.25 + diffFactor * 0.2) {
+          levelData.obstacles.push({
+            type: 'saw',
+            x: endlessNextSpawnX + spacing * 0.5,
+            y: Math.max(PLAY_TOP + 34, Math.min(PLAY_BOT - 34, gapY + (Math.random() < 0.5 ? -1 : 1) * gapH * 0.42)),
+            r: 17,
+            angle: 0
+          });
+        }
+
+        endlessNextSpawnX += spacing;
+      }
+
+      /* ============================================================
+         8. UPDATE LOOP
+         ============================================================ */
+      function update(dt) {
+        worldTime += dt;
+        sfx.updateMusic();
+        sfx.beatPulse = Math.max(0, sfx.beatPulse - dt * 4.5);
+
+        if (shakeTimer > 0) shakeTimer = Math.max(0, shakeTimer - dt);
+        if (flashAlpha > 0) flashAlpha = Math.max(0, flashAlpha - dt * 2.2);
+
+        for (let i = particles.length - 1; i >= 0; i--) {
+          const p = particles[i];
+          p.x += p.vx * dt;
+          p.y += p.vy * dt;
+          p.life -= dt;
+          if (p.life <= 0) particles.splice(i, 1);
+        }
+
+        if (gameState === 'MENU') {
+          bgOffset += 38 * dt;
+          return;
+        }
+
+        if (gameState === 'CRASHING') {
+          crashTimer -= dt;
+          if (crashTimer <= 0) {
+            if (save.autoRetry && !isEndless) {
+              resetRun(true);
+            } else {
+              gameState = 'CRASHED';
+              const city = CITIES[activeCityIdx];
+              document.getElementById('crash-sub').textContent = isEndless ? 'ENDLESS WORLD TOUR' : city.name;
+              if (isEndless) {
+                document.getElementById('crash-stat1-label').textContent = 'GATES';
+                document.getElementById('crash-stat1-val').textContent = endlessScore;
+                document.getElementById('crash-stat2-label').textContent = 'BEST';
+                document.getElementById('crash-stat2-val').textContent = save.endlessBest;
+              } else {
+                const pct = Math.min(99, Math.floor((scrollX / levelData.length) * 100));
+                document.getElementById('crash-stat1-label').textContent = 'PROGRESS';
+                document.getElementById('crash-stat1-val').textContent = pct + '%';
+                document.getElementById('crash-stat2-label').textContent = 'BEST';
+                document.getElementById('crash-stat2-val').textContent = save.cities[city.id].bestPct + '%';
+              }
+              openModal('crash-modal');
+            }
+          }
+          return;
+        }
+
+        if (gameState !== 'PLAYING') return;
+
+        const city = CITIES[activeCityIdx];
+        const moveSpeed = city.baseSpeed * speedMult * (isEndless ? Math.min(1.45, 1 + endlessScore * 0.008) : 1);
+
+        if (!hasFirstInput) {
+          bgOffset += moveSpeed * 0.35 * dt;
+          player.y = H * 0.5 + Math.sin(worldTime * 5) * 10;
+          player.rot = Math.sin(worldTime * 5) * 0.08;
+          return;
+        }
+
+        scrollX += moveSpeed * dt;
+        bgOffset += moveSpeed * dt;
+
+        // Endless cycling & procedural generation
+        if (isEndless) {
+          endlessCityTimer += dt;
+          if (endlessCityTimer > 18) {
+            endlessCityTimer = 0;
+            activeCityIdx = (activeCityIdx + 1) % CITIES.length;
+            const nc = CITIES[activeCityIdx];
+            sfx.bpm = nc.bpm;
+            sfx.scale = nc.scale;
+          }
+          while (endlessNextSpawnX < scrollX + W + 400) {
+            spawnEndlessChunk();
+          }
+          levelData.obstacles = levelData.obstacles.filter(o => o.x > scrollX - 200);
+          levelData.portals = levelData.portals.filter(p => p.x > scrollX - 200);
+        }
+
+        // Player Physics by Mode
+        if (flightMode === 'FLAP') {
+          const gravity = 1040 * gravDir;
+          player.vy += gravity * dt;
+          player.vy = Math.max(-420, Math.min(460, player.vy));
+          player.y += player.vy * dt;
+          player.rot = Math.max(-0.52, Math.min(0.85, player.vy / 460));
+        } else if (flightMode === 'JET') {
+          const thrust = inputHeld ? -1120 * gravDir : 920 * gravDir;
+          player.vy += thrust * dt;
+          player.vy = Math.max(-340, Math.min(340, player.vy));
+          player.y += player.vy * dt;
+          player.rot = Math.max(-0.45, Math.min(0.45, player.vy / 420));
+          if (inputHeld && Math.random() < 0.65) {
+            spawnParticles(player.x - 14, player.y + 6 * gravDir, city.accent2, 1, 70);
+          }
+        } else if (flightMode === 'WAVE') {
+          const waveSpeed = 290;
+          player.vy = (inputHeld ? -waveSpeed : waveSpeed) * gravDir;
+          player.y += player.vy * dt;
+          player.rot = inputHeld ? -0.58 * gravDir : 0.58 * gravDir;
+        }
+
+        // Trail
+        player.trail.push({ x: scrollX + player.x, y: player.y });
+        const maxTrail = flightMode === 'WAVE' ? 32 : 16;
+        if (player.trail.length > maxTrail) player.trail.shift();
+
+        // Bounds check (forgiving ceiling/floor)
+        const hitR = 11;
+        if (player.y - hitR < PLAY_TOP || player.y + hitR > PLAY_BOT) {
+          handleCrash();
+          return;
+        }
+
+        // Portals collision
+        const worldPlayerX = scrollX + player.x;
+        for (const p of levelData.portals) {
+          if (!p.triggered && Math.abs(worldPlayerX - p.x) < 26) {
+            p.triggered = true;
+            sfx.playPortal();
+            flashAlpha = 0.25;
+            if (p.kind === 'mode') {
+              flightMode = p.val;
+              player.vy *= 0.25;
+              spawnParticles(player.x, player.y, '#38bdf8', 14, 170);
+            } else if (p.kind === 'speed') {
+              speedMult = p.val;
+              spawnParticles(player.x, player.y, '#facc15', 14, 170);
+            } else if (p.kind === 'grav') {
+              gravDir = p.val;
+              player.vy = 0;
+              spawnParticles(player.x, player.y, '#a855f7', 14, 170);
+            }
+          }
+        }
+
+        // Coins collision
+        for (const c of levelData.coins) {
+          if (!c.collected) {
+            const dx = worldPlayerX - c.x;
+            const dy = player.y - c.y;
+            if (dx * dx + dy * dy < (hitR + c.r + 4) * (hitR + c.r + 4)) {
+              c.collected = true;
+              sfx.playCoin();
+              spawnParticles(player.x, player.y, '#facc15', 12, 140);
+            }
+          }
+        }
+
+        // Obstacles update & collision
+        for (const o of levelData.obstacles) {
+          if (o.type === 'gate') {
+            if (o.moving) {
+              o.gapY = o.baseGapY + Math.sin(worldTime * o.moveSpeed + o.phase) * o.moveAmp;
+            }
+            if (!o.passed && o.x + o.w < worldPlayerX) {
+              o.passed = true;
+              if (isEndless) endlessScore++;
+            }
+            if (worldPlayerX + hitR > o.x && worldPlayerX - hitR < o.x + o.w) {
+              const gapTop = o.gapY - o.gapH * 0.5;
+              const gapBot = o.gapY + o.gapH * 0.5;
+              if (player.y - hitR < gapTop || player.y + hitR > gapBot) {
+                handleCrash();
+                return;
+              }
+            }
+          } else if (o.type === 'saw') {
+            o.angle += dt * 5.2;
+            const dx = worldPlayerX - o.x;
+            const dy = player.y - o.y;
+            const minD = hitR + o.r - 3;
+            if (dx * dx + dy * dy < minD * minD) {
+              handleCrash();
+              return;
+            }
+          }
+        }
+
+        // Finish line check
+        if (!isEndless && scrollX >= levelData.length) {
+          handleStageClear();
+          return;
+        }
+
+        updateHUD();
+      }
+
+      /* ============================================================
+         9. VECTOR PARALLAX CITY SKYLINES & RENDERING
+         ============================================================ */
+      function drawSkyline(city, offset) {
+        // Sky gradient
+        const grad = ctx.createLinearGradient(0, 0, 0, H);
+        grad.addColorStop(0, city.skyTop);
+        grad.addColorStop(0.58, city.skyMid);
+        grad.addColorStop(1, city.skyBot);
+        ctx.fillStyle = grad;
+        ctx.fillRect(0, 0, W, H);
+
+        // Beat-reactive Sun / Moon disc
+        const pulse = 1 + sfx.beatPulse * 0.06;
+        ctx.save();
+        ctx.translate(W * 0.74, H * 0.28);
+        ctx.scale(pulse, pulse);
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.14)';
+        ctx.beginPath(); ctx.arc(0, 0, 56, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = 'rgba(255, 255, 255, 0.26)';
+        ctx.beginPath(); ctx.arc(0, 0, 36, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+
+        // Special Reykjavik Aurora
+        if (city.skyline === 'reykjavik') {
+          ctx.save();
+          ctx.globalAlpha = 0.26 + sfx.beatPulse * 0.1;
+          for (let b = 0; b < 3; b++) {
+            ctx.fillStyle = b % 2 === 0 ? '#34d399' : '#a855f7';
+            ctx.beginPath();
+            ctx.moveTo(0, 120 + b * 40);
+            for (let x = 0; x <= W; x += 30) {
+              const y = 120 + b * 40 + Math.sin((x + offset * 0.2) * 0.015 + b + worldTime) * 28;
+              ctx.lineTo(x, y);
+            }
+            ctx.lineTo(W, 240 + b * 40);
+            ctx.lineTo(0, 240 + b * 40);
+            ctx.closePath();
+            ctx.fill();
+          }
+          ctx.restore();
+        }
+
+        const baseY = PLAY_BOT;
+
+        // Far Silhouette Layer (Parallax 0.12)
+        const farShift = (offset * 0.12) % 360;
+        ctx.fillStyle = 'rgba(10, 14, 28, 0.34)';
+        for (let rep = -1; rep <= Math.ceil(W / 360) + 1; rep++) {
+          const ox = rep * 360 - farShift;
+          if (city.skyline === 'tokyo') {
+            ctx.beginPath();
+            ctx.moveTo(ox + 20, baseY);
+            ctx.lineTo(ox + 150, baseY - 190);
+            ctx.lineTo(ox + 210, baseY - 190);
+            ctx.lineTo(ox + 340, baseY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = 'rgba(255,255,255,0.22)';
+            ctx.beginPath();
+            ctx.moveTo(ox + 150, baseY - 190);
+            ctx.lineTo(ox + 210, baseY - 190);
+            ctx.lineTo(ox + 235, baseY - 145);
+            ctx.lineTo(ox + 195, baseY - 156);
+            ctx.lineTo(ox + 165, baseY - 145);
+            ctx.lineTo(ox + 125, baseY - 145);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = 'rgba(10, 14, 28, 0.34)';
+          } else if (city.skyline === 'cairo') {
+            ctx.beginPath();
+            ctx.moveTo(ox + 10, baseY); ctx.lineTo(ox + 115, baseY - 165); ctx.lineTo(ox + 220, baseY); ctx.fill();
+            ctx.beginPath();
+            ctx.moveTo(ox + 160, baseY); ctx.lineTo(ox + 260, baseY - 125); ctx.lineTo(ox + 355, baseY); ctx.fill();
+          } else if (city.skyline === 'rio') {
+            ctx.beginPath();
+            ctx.moveTo(ox, baseY);
+            ctx.quadraticCurveTo(ox + 95, baseY - 220, ox + 190, baseY);
+            ctx.quadraticCurveTo(ox + 280, baseY - 170, ox + 360, baseY);
+            ctx.fill();
+          } else {
+            ctx.fillRect(ox + 10, baseY - 130, 50, 130);
+            ctx.fillRect(ox + 70, baseY - 180, 42, 180);
+            ctx.fillRect(ox + 130, baseY - 115, 68, 115);
+            ctx.fillRect(ox + 215, baseY - 165, 55, 165);
+            ctx.fillRect(ox + 285, baseY - 140, 60, 140);
+          }
+        }
+
+        // Mid Landmark Layer (Parallax 0.28)
+        const midShift = (offset * 0.28) % 360;
+        ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+        for (let rep = -1; rep <= Math.ceil(W / 360) + 1; rep++) {
+          const ox = rep * 360 - midShift;
+          if (city.skyline === 'tokyo') {
+            ctx.fillRect(ox + 20, baseY - 120, 42, 120);
+            ctx.fillRect(ox + 270, baseY - 145, 52, 145);
+            ctx.beginPath();
+            ctx.moveTo(ox + 145, baseY);
+            ctx.lineTo(ox + 174, baseY - 230);
+            ctx.lineTo(ox + 186, baseY - 230);
+            ctx.lineTo(ox + 215, baseY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(ox + 178, baseY - 260, 4, 34);
+            ctx.fillRect(ox + 162, baseY - 110, 36, 10);
+          } else if (city.skyline === 'paris') {
+            ctx.beginPath();
+            ctx.moveTo(ox + 110, baseY);
+            ctx.quadraticCurveTo(ox + 150, baseY - 110, ox + 156, baseY - 250);
+            ctx.lineTo(ox + 164, baseY - 250);
+            ctx.quadraticCurveTo(ox + 170, baseY - 110, ox + 210, baseY);
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillRect(ox + 135, baseY - 90, 50, 8);
+            ctx.fillRect(ox + 146, baseY - 150, 28, 7);
+            ctx.fillRect(ox + 250, baseY - 95, 72, 95);
+            ctx.fillStyle = city.skyBot;
+            ctx.beginPath(); ctx.arc(ox + 286, baseY, 18, Math.PI, 0); ctx.fill();
+            ctx.fillStyle = 'rgba(15, 23, 42, 0.58)';
+          } else if (city.skyline === 'newyork') {
+            ctx.fillRect(ox + 30, baseY - 150, 44, 150);
+            ctx.fillRect(ox + 95, baseY - 210, 48, 210);
+            ctx.fillRect(ox + 107, baseY - 235, 24, 25);
+            ctx.fillRect(ox + 117, baseY - 265, 4, 30);
+            ctx.fillRect(ox + 165, baseY - 170, 54, 170);
+            ctx.fillRect(ox + 245, baseY - 225, 38, 225);
+            ctx.fillRect(ox + 262, baseY - 255, 4, 30);
+          } else if (city.skyline === 'cairo') {
+            ctx.fillRect(ox + 40, baseY - 90, 58, 90);
+            ctx.beginPath(); ctx.arc(ox + 69, baseY - 90, 22, Math.PI, 0); ctx.fill();
+            ctx.fillRect(ox + 115, baseY - 155, 10, 155);
+            ctx.fillRect(ox + 240, baseY - 75, 80, 75);
+          } else if (city.skyline === 'barcelona') {
+            for (let s = 0; s < 4; s++) {
+              ctx.beginPath();
+              ctx.moveTo(ox + 115 + s * 22, baseY);
+              ctx.lineTo(ox + 126 + s * 22, baseY - (s === 1 || s === 2 ? 235 : 190));
+              ctx.lineTo(ox + 137 + s * 22, baseY);
+              ctx.fill();
+            }
+            ctx.fillRect(ox + 25, baseY - 105, 64, 105);
+            ctx.fillRect(ox + 260, baseY - 120, 68, 120);
+          } else if (city.skyline === 'rio') {
+            ctx.fillRect(ox + 170, baseY - 230, 10, 65);
+            ctx.fillRect(ox + 148, baseY - 216, 54, 8);
+            ctx.beginPath();
+            ctx.moveTo(ox + 115, baseY);
+            ctx.lineTo(ox + 175, baseY - 175);
+            ctx.lineTo(ox + 235, baseY);
+            ctx.fill();
+            ctx.fillRect(ox + 20, baseY - 90, 60, 90);
+            ctx.fillRect(ox + 275, baseY - 110, 55, 110);
+          } else if (city.skyline === 'hongkong') {
+            ctx.fillRect(ox + 20, baseY - 180, 48, 180);
+            ctx.beginPath();
+            ctx.moveTo(ox + 95, baseY);
+            ctx.lineTo(ox + 95, baseY - 245);
+            ctx.lineTo(ox + 145, baseY - 195);
+            ctx.lineTo(ox + 145, baseY);
+            ctx.fill();
+            ctx.fillRect(ox + 170, baseY - 215, 52, 215);
+            ctx.fillRect(ox + 250, baseY - 190, 60, 190);
+          } else if (city.skyline === 'reykjavik') {
+            for (let k = -4; k <= 4; k++) {
+              const hCol = 210 - Math.abs(k) * 28;
+              ctx.fillRect(ox + 175 + k * 12, baseY - hCol, 10, hCol);
+            }
+            ctx.fillRect(ox + 20, baseY - 60, 50, 60);
+            ctx.fillRect(ox + 280, baseY - 72, 55, 72);
+          }
+        }
+      }
+
+      function drawPlayfield(city) {
+        // Ceiling & Floor flat geometric bars
+        ctx.fillStyle = city.groundCol;
+        ctx.fillRect(0, 0, W, PLAY_TOP);
+        ctx.fillRect(0, PLAY_BOT, W, FLOOR_H);
+
+        // Glowing accent trim lines
+        ctx.fillStyle = city.accent;
+        ctx.fillRect(0, PLAY_TOP - 3, W, 3);
+        ctx.fillRect(0, PLAY_BOT, W, 3);
+
+        // Scrolling geometric grid ticks on floor
+        const tickShift = bgOffset % 36;
+        ctx.fillStyle = 'rgba(255,255,255,0.12)';
+        for (let x = -tickShift; x < W + 36; x += 36) {
+          ctx.fillRect(x, PLAY_BOT + 10, 14, 4);
+          ctx.fillRect(x + 18, PLAY_BOT + 24, 14, 4);
+        }
+
+        if (!levelData) return;
+
+        // Finish Gate Line
+        if (!isEndless) {
+          const finScreenX = levelData.length - scrollX + player.x;
+          if (finScreenX > -60 && finScreenX < W + 100) {
+            ctx.fillStyle = 'rgba(74, 222, 128, 0.25)';
+            ctx.fillRect(finScreenX - 10, PLAY_TOP, 20, PLAY_BOT - PLAY_TOP);
+            ctx.fillStyle = '#4ade80';
+            for (let y = PLAY_TOP; y < PLAY_BOT; y += 20) {
+              ctx.fillRect(finScreenX - 4, y, 8, 10);
+            }
+          }
+        }
+
+        // Portals
+        for (const p of levelData.portals) {
+          const sx = p.x - scrollX;
+          if (sx < -40 || sx > W + 40) continue;
+          const col = p.kind === 'mode'
+            ? (p.val === 'JET' ? '#ec4899' : p.val === 'WAVE' ? '#38bdf8' : '#4ade80')
+            : (p.kind === 'speed' ? '#facc15' : '#a855f7');
+
+          ctx.save();
+          ctx.translate(sx, H * 0.5);
+          ctx.strokeStyle = col;
+          ctx.lineWidth = 5;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 16, 54, 0, 0, Math.PI * 2);
+          ctx.stroke();
+
+          ctx.fillStyle = col;
+          ctx.globalAlpha = 0.22;
+          ctx.beginPath();
+          ctx.ellipse(0, 0, 12, 48, 0, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.globalAlpha = 1;
+          ctx.font = '800 10px "JetBrains Mono", monospace';
+          ctx.textAlign = 'center';
+          ctx.fillStyle = '#ffffff';
+          const lbl = p.kind === 'mode' ? p.val : p.kind === 'speed' ? p.val + 'X' : (p.val < 0 ? 'FLIP' : 'NORM');
+          ctx.fillText(lbl, 0, -62);
+          ctx.restore();
+        }
+
+        // Obstacles
+        for (const o of levelData.obstacles) {
+          const sx = o.x - scrollX;
+          if (sx < -80 || sx > W + 80) continue;
+
+          if (o.type === 'gate') {
+            const gapTop = o.gapY - o.gapH * 0.5;
+            const gapBot = o.gapY + o.gapH * 0.5;
+
+            ctx.fillStyle = city.pillarCol;
+            ctx.fillRect(sx, PLAY_TOP, o.w, Math.max(0, gapTop - PLAY_TOP));
+            ctx.fillRect(sx, gapBot, o.w, Math.max(0, PLAY_BOT - gapBot));
+
+            ctx.fillStyle = city.pillarEdge;
+            ctx.fillRect(sx, gapTop - 5, o.w, 5);
+            ctx.fillRect(sx, gapBot, o.w, 5);
+
+            ctx.fillStyle = 'rgba(255,255,255,0.12)';
+            ctx.fillRect(sx + 5, PLAY_TOP, 4, Math.max(0, gapTop - PLAY_TOP - 5));
+            ctx.fillRect(sx + 5, gapBot + 5, 4, Math.max(0, PLAY_BOT - gapBot - 5));
+
+            ctx.fillStyle = city.accent;
+            for (let k = 0; k < 3; k++) {
+              const tx = sx + 5 + k * 12;
+              ctx.beginPath();
+              ctx.moveTo(tx, gapTop);
+              ctx.lineTo(tx + 5, gapTop + 8);
+              ctx.lineTo(tx + 10, gapTop);
+              ctx.fill();
+
+              ctx.beginPath();
+              ctx.moveTo(tx, gapBot);
+              ctx.lineTo(tx + 5, gapBot - 8);
+              ctx.lineTo(tx + 10, gapBot);
+              ctx.fill();
+            }
+          } else if (o.type === 'saw') {
+            ctx.save();
+            ctx.translate(sx, o.y);
+            ctx.rotate(o.angle);
+            ctx.fillStyle = city.accent;
+            const teeth = 8;
+            ctx.beginPath();
+            for (let i = 0; i < teeth * 2; i++) {
+              const rad = i % 2 === 0 ? o.r + 3 : o.r - 5;
+              const a = (i * Math.PI) / teeth;
+              if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+              else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            }
+            ctx.closePath();
+            ctx.fill();
+            ctx.fillStyle = '#0f172a';
+            ctx.beginPath(); ctx.arc(0, 0, o.r * 0.45, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = '#ffffff';
+            ctx.beginPath(); ctx.arc(0, 0, 3.5, 0, Math.PI * 2); ctx.fill();
+            ctx.restore();
+          }
+        }
+
+        // Collectible Gold Star Coins
+        for (const c of levelData.coins) {
+          if (c.collected) continue;
+          const sx = c.x - scrollX;
+          if (sx < -30 || sx > W + 30) continue;
+          const bob = Math.sin(worldTime * 4.5 + c.phase) * 4;
+          ctx.save();
+          ctx.translate(sx, c.y + bob);
+          ctx.fillStyle = '#facc15';
+          ctx.beginPath(); ctx.arc(0, 0, c.r, 0, Math.PI * 2); ctx.fill();
+          ctx.strokeStyle = '#fef08a';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+          ctx.fillStyle = '#854d0e';
+          ctx.beginPath();
+          for (let i = 0; i < 10; i++) {
+            const rad = i % 2 === 0 ? 7 : 3;
+            const a = (i * Math.PI) / 5 - Math.PI / 2;
+            if (i === 0) ctx.moveTo(Math.cos(a) * rad, Math.sin(a) * rad);
+            else ctx.lineTo(Math.cos(a) * rad, Math.sin(a) * rad);
+          }
+          ctx.closePath();
+          ctx.fill();
+          ctx.restore();
+        }
+
+        // Player Trail
+        if (player.trail.length > 1) {
+          ctx.save();
+          ctx.beginPath();
+          for (let i = 0; i < player.trail.length; i++) {
+            const pt = player.trail[i];
+            const tx = pt.x - scrollX;
+            if (i === 0) ctx.moveTo(tx, pt.y);
+            else ctx.lineTo(tx, pt.y);
+          }
+          ctx.strokeStyle = flightMode === 'WAVE' ? '#38bdf8' : city.accent2;
+          ctx.lineWidth = flightMode === 'WAVE' ? 5 : 3;
+          ctx.lineCap = 'round';
+          ctx.lineJoin = 'round';
+          ctx.globalAlpha = flightMode === 'WAVE' ? 0.85 : 0.45;
+          ctx.stroke();
+          ctx.restore();
+        }
+
+        // Player 16x16 Pixel-Art Pokemon Sprite
+        if (gameState !== 'CRASHING' && gameState !== 'CRASHED') {
+          const sprite = SPRITE_CACHE[save.selectedFlyer] || SPRITE_CACHE.pidgey;
+          ctx.save();
+          ctx.translate(player.x, player.y);
+          ctx.rotate(player.rot);
+          ctx.scale(1, gravDir);
+          ctx.imageSmoothingEnabled = false;
+          const drawSize = 48; // 16 * 3 exact integer pixel scaling
+          ctx.drawImage(sprite, -drawSize / 2, -drawSize / 2, drawSize, drawSize);
+          ctx.restore();
+        }
+
+        // Particles
+        for (const p of particles) {
+          ctx.save();
+          ctx.globalAlpha = Math.max(0, p.life / p.maxLife);
+          ctx.fillStyle = p.color;
+          ctx.fillRect(p.x - p.size / 2, p.y - p.size / 2, p.size, p.size);
+          ctx.restore();
+        }
+      }
+
+      function render() {
+        const scaleX = canvas.width / W;
+        const scaleY = canvas.height / H;
+
+        ctx.save();
+        ctx.scale(scaleX, scaleY);
+
+        if (shakeTimer > 0) {
+          const mag = shakeTimer * 24;
+          ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
+        }
+
+        const city = CITIES[gameState === 'MENU' ? save.selectedCity : activeCityIdx];
+        drawSkyline(city, bgOffset);
+        drawPlayfield(city);
+
+        if (flashAlpha > 0) {
+          ctx.fillStyle = `rgba(255,255,255,${flashAlpha})`;
+          ctx.fillRect(0, 0, W, H);
+        }
+
+        ctx.restore();
+      }
+
+      /* ============================================================
+         10. UI HELPERS & EVENT WIRING
+         ============================================================ */
+      const AUDIO_ON_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>';
+      const AUDIO_OFF_SVG = '<svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#f43f5e" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><line x1="23" y1="9" x2="17" y2="15"/><line x1="17" y1="9" x2="23" y2="15"/></svg>';
+      const FS_ENTER_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 3 21 3 21 9"/><polyline points="9 21 3 21 3 15"/><line x1="21" y1="3" x2="14" y2="10"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+      const FS_EXIT_SVG = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#38bdf8" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><polyline points="4 14 10 14 10 20"/><polyline points="20 10 14 10 14 4"/><line x1="14" y1="10" x2="21" y2="3"/><line x1="3" y1="21" x2="10" y2="14"/></svg>';
+
+      function isPhoneDevice() {
+        return Math.min(window.innerWidth, window.innerHeight) < 600 ||
+               /Android|iPhone|iPod|Mobile/i.test(navigator.userAgent);
+      }
+
+      function isFullscreenActive() {
+        return !!(document.fullscreenElement || document.webkitFullscreenElement);
+      }
+
+      function updateFullscreenButtons() {
+        const icon = isFullscreenActive() ? FS_EXIT_SVG : FS_ENTER_SVG;
+        document.getElementById('btn-fs-menu').innerHTML = icon;
+        document.getElementById('btn-fs-hud').innerHTML = icon;
+      }
+
+      function enterFullscreenSafe() {
+        try {
+          const el = document.documentElement;
+          const fn = el.requestFullscreen || el.webkitRequestFullscreen || el.msRequestFullscreen;
+          if (fn) {
+            const p = fn.call(el);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function exitFullscreenSafe() {
+        try {
+          const fn = document.exitFullscreen || document.webkitExitFullscreen || document.msExitFullscreen;
+          if (fn) {
+            const p = fn.call(document);
+            if (p && typeof p.catch === 'function') p.catch(() => {});
+          }
+        } catch (e) {}
+      }
+
+      function toggleFullscreen() {
+        if (isFullscreenActive()) exitFullscreenSafe();
+        else enterFullscreenSafe();
+      }
+
+      document.addEventListener('fullscreenchange', () => {
+        updateFullscreenButtons();
+        setTimeout(resizeCanvas, 60);
+      });
+      document.addEventListener('webkitfullscreenchange', () => {
+        updateFullscreenButtons();
+        setTimeout(resizeCanvas, 60);
+      });
+
+      function updateMuteButtons() {
+        const icon = save.muted ? AUDIO_OFF_SVG : AUDIO_ON_SVG;
+        document.getElementById('btn-mute-menu').innerHTML = icon;
+        document.getElementById('btn-mute-hud').innerHTML = icon;
+      }
+
+      function makeCoinSlotEl(collected) {
+        const div = document.createElement('div');
+        div.className = 'coin-slot' + (collected ? ' collected' : '');
+        div.innerHTML = `<svg width="13" height="13" viewBox="0 0 24 24" fill="${collected ? '#facc15' : 'rgba(255,255,255,0.2)'}"><path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21 7 14.2 2 9.3l6.9-1z"/></svg>`;
+        return div;
+      }
+
+      function setScreen(id) {
+        document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+      }
+
+      function openModal(id) {
+        closeAllModals();
+        document.getElementById(id).classList.add('active');
+      }
+
+      function closeAllModals() {
+        document.querySelectorAll('.modal-backdrop').forEach(m => m.classList.remove('active'));
+      }
+
+      function renderMenuUI() {
+        const city = CITIES[save.selectedCity];
+        const cs = save.cities[city.id];
+
+        document.getElementById('stat-coins').textContent = getTotalCoins();
+        document.getElementById('stat-clears').textContent = `${getTotalClears()}/${CITIES.length}`;
+        document.getElementById('endless-best-label').textContent = save.endlessBest;
+
+        document.getElementById('city-index').textContent = `STAGE 0${save.selectedCity + 1} / 0${CITIES.length}`;
+        const diffEl = document.getElementById('city-diff');
+        diffEl.textContent = city.difficulty;
+        diffEl.style.background = city.diffColor;
+
+        document.getElementById('city-name').textContent = city.name;
+        document.getElementById('city-country').textContent = city.country;
+        document.getElementById('city-best-pct').textContent = cs.bestPct + '%';
+        document.getElementById('city-best-bar').style.width = cs.bestPct + '%';
+
+        const coinSlots = document.getElementById('city-coin-slots');
+        coinSlots.innerHTML = '';
+        for (let i = 0; i < 3; i++) coinSlots.appendChild(makeCoinSlotEl(cs.coins[i]));
+
+        const modeTags = document.getElementById('city-mode-tags');
+        modeTags.innerHTML = '';
+        for (const m of city.modes) {
+          const span = document.createElement('span');
+          span.className = 'mode-tag';
+          span.textContent = m;
+          modeTags.appendChild(span);
+        }
+
+        const dots = document.getElementById('city-dots');
+        dots.innerHTML = '';
+        CITIES.forEach((_, idx) => {
+          const d = document.createElement('div');
+          d.className = 'city-dot' + (idx === save.selectedCity ? ' active' : '');
+          d.onclick = () => { save.selectedCity = idx; writeSave(); renderMenuUI(); };
+          dots.appendChild(d);
+        });
+
+        const flyer = getSelectedFlyerObj();
+        document.getElementById('menu-flyer-name').textContent = flyer.name;
+        document.getElementById('menu-flyer-num').textContent = `#${flyer.num} FLYING`;
+        const prevCanvas = document.getElementById('menu-flyer-preview');
+        const pctx = prevCanvas.getContext('2d');
+        pctx.clearRect(0, 0, 36, 36);
+        pctx.imageSmoothingEnabled = false;
+        pctx.drawImage(SPRITE_CACHE[flyer.id], 2, 2, 32, 32);
+
+        updateMuteButtons();
+        updateFullscreenButtons();
+      }
+
+      function renderRosterModal() {
+        const grid = document.getElementById('roster-grid');
+        grid.innerHTML = '';
+        let unlockedCount = 0;
+        for (const f of FLYERS) {
+          const unlocked = isFlyerUnlocked(f);
+          if (unlocked) unlockedCount++;
+          const card = document.createElement('div');
+          card.className = 'poke-card' + (save.selectedFlyer === f.id ? ' selected' : '') + (!unlocked ? ' locked' : '');
+
+          const num = document.createElement('div');
+          num.className = 'poke-num mono';
+          num.textContent = '#' + f.num;
+          card.appendChild(num);
+
+          if (!unlocked) {
+            const lock = document.createElement('div');
+            lock.className = 'poke-lock-badge';
+            lock.innerHTML = '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
+            card.appendChild(lock);
+          }
+
+          const cv = document.createElement('canvas');
+          cv.width = 48; cv.height = 48;
+          const cx = cv.getContext('2d');
+          cx.imageSmoothingEnabled = false;
+          cx.drawImage(SPRITE_CACHE[f.id], 0, 0, 48, 48);
+          card.appendChild(cv);
+
+          const nm = document.createElement('div');
+          nm.className = 'poke-card-name';
+          nm.textContent = f.name;
+          card.appendChild(nm);
+
+          if (!unlocked) {
+            const req = document.createElement('div');
+            req.className = 'poke-unlock-req mono';
+            req.textContent = `${f.cost} COINS`;
+            card.appendChild(req);
+          }
+
+          card.onclick = () => {
+            if (!unlocked) return;
+            save.selectedFlyer = f.id;
+            writeSave();
+            renderRosterModal();
+            renderMenuUI();
+          };
+
+          grid.appendChild(card);
+        }
+        document.getElementById('roster-count').textContent = `${unlockedCount} / ${FLYERS.length} UNLOCKED`;
+        document.getElementById('btn-unlock-all').textContent = save.unlockAll ? 'ALL UNLOCKED' : 'UNLOCK ALL';
+      }
+
+      function updateHUD() {
+        const city = CITIES[activeCityIdx];
+        document.getElementById('hud-city-label').textContent = city.name;
+        const badge = document.getElementById('hud-mode-badge');
+        badge.textContent = flightMode + (gravDir < 0 ? ' INV' : '');
+        badge.style.background = flightMode === 'JET' ? '#ec4899' : flightMode === 'WAVE' ? '#38bdf8' : '#4ade80';
+
+        if (isEndless) {
+          document.getElementById('hud-pct-label').textContent = `GATES: ${endlessScore}`;
+          document.getElementById('hud-track').style.opacity = '0.35';
+          document.getElementById('hud-fill').style.width = '100%';
+        } else {
+          const pct = Math.min(100, Math.floor((scrollX / levelData.length) * 100));
+          document.getElementById('hud-pct-label').textContent = pct + '%';
+          document.getElementById('hud-track').style.opacity = '1';
+          document.getElementById('hud-fill').style.width = pct + '%';
+        }
+      }
+
+      function returnToMenu() {
+        sfx.stopMusic();
+        closeAllModals();
+        gameState = 'MENU';
+        setScreen('menu-screen');
+        renderMenuUI();
+      }
+
+      // Menu Navigation
+      document.getElementById('btn-prev-city').onclick = () => {
+        save.selectedCity = (save.selectedCity - 1 + CITIES.length) % CITIES.length;
+        writeSave();
+        renderMenuUI();
+      };
+      document.getElementById('btn-next-city').onclick = () => {
+        save.selectedCity = (save.selectedCity + 1) % CITIES.length;
+        writeSave();
+        renderMenuUI();
+      };
+
+      // Swipe on City Card
+      let swipeStartX = 0;
+      const cityCardEl = document.getElementById('city-card');
+      cityCardEl.addEventListener('touchstart', e => { swipeStartX = e.touches[0].clientX; }, { passive: true });
+      cityCardEl.addEventListener('touchend', e => {
+        const dx = e.changedTouches[0].clientX - swipeStartX;
+        if (Math.abs(dx) > 40) {
+          save.selectedCity = (save.selectedCity + (dx < 0 ? 1 : -1) + CITIES.length) % CITIES.length;
+          writeSave();
+          renderMenuUI();
+        }
+      }, { passive: true });
+
+      document.getElementById('btn-play-city').onclick = () => {
+        if (isPhoneDevice() && !isFullscreenActive()) enterFullscreenSafe();
+        startStage(false);
+      };
+      document.getElementById('btn-endless').onclick = () => {
+        if (isPhoneDevice() && !isFullscreenActive()) enterFullscreenSafe();
+        startStage(true);
+      };
+
+      const openRosterFn = () => { renderRosterModal(); openModal('roster-modal'); };
+      document.getElementById('btn-roster').onclick = openRosterFn;
+      document.getElementById('btn-open-roster-strip').onclick = openRosterFn;
+      document.getElementById('btn-close-roster').onclick = () => closeAllModals();
+      document.getElementById('btn-unlock-all').onclick = () => {
+        save.unlockAll = !save.unlockAll;
+        writeSave();
+        renderRosterModal();
+      };
+
+      const toggleMuteFn = () => {
+        save.muted = !save.muted;
+        writeSave();
+        updateMuteButtons();
+      };
+      document.getElementById('btn-mute-menu').onclick = toggleMuteFn;
+      document.getElementById('btn-mute-hud').onclick = toggleMuteFn;
+      document.getElementById('btn-fs-menu').onclick = toggleFullscreen;
+      document.getElementById('btn-fs-hud').onclick = toggleFullscreen;
+
+      // Pause / Crash / Clear Buttons
+      document.getElementById('btn-pause').onclick = () => {
+        if (gameState !== 'PLAYING') return;
+        gameState = 'PAUSED';
+        sfx.stopMusic();
+        document.getElementById('pause-sub').textContent = `${CITIES[activeCityIdx].name} - ATTEMPT ${runAttempts}`;
+        document.getElementById('toggle-autoretry').classList.toggle('on', save.autoRetry);
+        openModal('pause-modal');
+      };
+      document.getElementById('toggle-autoretry').onclick = () => {
+        save.autoRetry = !save.autoRetry;
+        writeSave();
+        document.getElementById('toggle-autoretry').classList.toggle('on', save.autoRetry);
+      };
+      document.getElementById('btn-resume').onclick = () => {
+        closeAllModals();
+        gameState = 'PLAYING';
+        const c = CITIES[activeCityIdx];
+        sfx.startMusic(c.bpm, c.scale);
+      };
+      document.getElementById('btn-restart-pause').onclick = () => {
+        closeAllModals();
+        resetRun(true);
+      };
+      document.getElementById('btn-quit-pause').onclick = returnToMenu;
+      document.getElementById('btn-retry-crash').onclick = () => {
+        closeAllModals();
+        resetRun(true);
+      };
+      document.getElementById('btn-quit-crash').onclick = returnToMenu;
+      document.getElementById('btn-next-stage').onclick = () => {
+        save.selectedCity = (activeCityIdx + 1) % CITIES.length;
+        writeSave();
+        startStage(false);
+      };
+      document.getElementById('btn-replay-clear').onclick = () => startStage(false);
+      document.getElementById('btn-quit-clear').onclick = returnToMenu;
+
+      // Zero-Latency Touch & Pointer Input on Canvas
+      canvas.addEventListener('pointerdown', e => {
+        e.preventDefault();
+        if (gameState !== 'PLAYING') return;
+        inputHeld = true;
+        triggerFlap();
+      });
+      window.addEventListener('pointerup', () => { inputHeld = false; });
+      window.addEventListener('pointercancel', () => { inputHeld = false; });
+
+      // Keyboard Support (Space / Up Arrow / Escape)
+      window.addEventListener('keydown', e => {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          if (gameState === 'PLAYING') {
+            e.preventDefault();
+            if (!e.repeat) {
+              inputHeld = true;
+              triggerFlap();
+            }
+          } else if (gameState === 'CRASHED') {
+            e.preventDefault();
+            closeAllModals();
+            resetRun(true);
+          }
+        } else if (e.code === 'Escape' && gameState === 'PLAYING') {
+          document.getElementById('btn-pause').click();
+        }
+      });
+      window.addEventListener('keyup', e => {
+        if (e.code === 'Space' || e.code === 'ArrowUp' || e.code === 'KeyW') {
+          inputHeld = false;
+        }
+      });
+
+      /* ============================================================
+         11. MAIN RAF LOOP (STARTED ON WINDOW ONLOAD)
+         ============================================================ */
+      let lastTime = 0;
+      function mainLoop(ts) {
+        const dt = Math.min(0.05, (ts - lastTime) / 1000 || 0.016);
+        lastTime = ts;
+        update(dt);
+        render();
+        requestAnimationFrame(mainLoop);
+      }
+
+      window.onload = () => {
+        resizeCanvas();
+        renderMenuUI();
+        updateFullscreenButtons();
+        lastTime = performance.now();
+        requestAnimationFrame(mainLoop);
+      };
+    })();
+  </script>
+</body>
+</html>

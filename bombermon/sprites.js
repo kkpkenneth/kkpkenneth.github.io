@@ -34,13 +34,13 @@ const POKEMON_SPRITES = {
   },
   pu_kick: {
     name: 'HITMONLEE (KICK)',
-    palette: { p: '#a16207', d: '#78350f', l: '#fef08a', b: '#0f172a', s: '#72b476', t: '#ac88aa' },
-    grid: ["................","................","................",".....pppppp.....","....pppppppp....","....plbppblp....","....pppppppp....","...pppppppppp...","....llllllll....","....pp....pp....","....ll....ll....","...pp......pp...","................","................","................","................"]
+    palette: { p: '#a47b73', d: '#7c5f5a', l: '#fef08a', b: '#0f172a', s: '#72b476', t: '#d2d1d2' },
+    grid: ["................","................",".....ppppp......","....ppppppp.....","...ppppppppp....","...ppbpppbpp....",".p.pplbpblpp....",".llppppppppppl..","....dpppppd..l..","....dpppppd..p..","....ddpppdd.....","....l.....l.....",".t.l......l.....",".pp.......pp....",".pd.......dpt...","................"]
   },
   pu_punch: {
     name: 'HITMONCHAN (PUNCH)',
-    palette: { p: '#a16207', d: '#ef4444', l: '#d8b4fe', b: '#0f172a', s: '#72b476', t: '#ac88aa' },
-    grid: ["................","................","................","....pppppppp....","....pppppppp....","....pbppppbp....","..ddppppppppdd..","..ddlllllllldd..","....llllllll....","....llllllll....",".....pp..pp.....",".....dd..dd.....","................","................","................","................"]
+    palette: { p: '#a48b73', d: '#ef4444', l: '#d8b4fe', b: '#0f172a', s: '#72b476', t: '#5e5145' },
+    grid: ["................",".......pp.......",".....p.pp.p.....","....pppppppp....",".....pppppp.....",".....bppbpp.....","...t.pppppp.t...",".dd.tllllllt....",".ddppllllddp....","......bbbddpp...","......llll......",".....llllll.....","......p..p......","......p...p.....",".....ll..ll.....","................"]
   },
   pu_throw: {
     name: 'MACHAMP (THROW)',
@@ -69,8 +69,8 @@ const POKEMON_SPRITES = {
   },
   pu_wallpass: {
     name: 'HAUNTER (WALL PHASE)',
-    palette: { p: '#9333ea', d: '#581c87', l: '#ffffff', b: '#0f172a', s: '#ef4444', t: '#67c5c5' },
-    grid: ["................","................","................","..pp..pppp..pp..","...pppppppppp...","..ppplpppppplpp.",".ppppllpbbplpppp","..pppppppppppp..","...pppsssssppp..","....ppppppppp...",".pp...pp.pp..pp.","ppp....p..p..ppp",".p............p.","................","................","................"]
+    palette: { p: '#716987', d: '#581c87', l: '#ffffff', b: '#0f172a', s: '#ef4444', t: '#67c5c5' },
+    grid: ["................",".pp...........pp","..ppp.......ppp.","..pppppppppppp..","..pppppppppppp..","...plppppplpppp.","..ppllpppllppp..","...plblplblpp...","..pppppppppppp..","....ppssspppp...","..p...ppppp..p..",".ppp...pppp.ppp.",".p.p.....pp.p.p.","..........p.....","................","................"]
   },
   pu_vest: {
     name: 'SAFETY VEST',
@@ -84,24 +84,7 @@ const POKEMON_SPRITES = {
   },
   hud_foe: {
     name: 'FOE ICON',
-    palette: { p: '#ef4444', d: '#b91c1c', l: '#ffffff', b: '#0f172a' },
-    grid: [
-      "................",
-      ".....bb..bb.....",
-      "....bppb.bpb....",
-      "....bppppppb....",
-      "...bplbppbplb...",
-      "...bppppppppb...",
-      "..bppppbbbbppb..",
-      "..bppppllllppb..",
-      "...bppppppppb...",
-      "..bppppppppppb..",
-      "..bpdppddppdpb..",
-      "...bppppppppb...",
-      "....bppb.bppb...",
-      "....bppb.bppb...",
-      "....bbbb.bbbb...",
-      "................"
+    palette: { p: '#334155', d: '#1e293b', l: '#facc15', b: '#020617', s: '#ef4444', t: '#64748b' }, grid: ["................","...b.......b....","..bb..bb...bb...",".bbb.bbbb..bb...",".bbbbbbbbbbbb...",".bbbssbbbbsb....","..bbbssbbssb....","..bbbbbbbbbb....","..bbbbbbbbbbb...",".bbbbbbbbbbbbb..","bbbbbbbbbbb.bbb.","bb.bbbbbbbb..b..","...bbbbbbbb.....","...bb....bb.....","...bb....bb.....","................"
     ]
   },
 
@@ -193,8 +176,8 @@ const POKEMON_SPRITES = {
   },
   gastly: {
     name: 'GASTLY',
-    palette: { p: '#a855f7', d: '#581c87', l: '#ffffff', b: '#0f172a', s: '#ffb86f', t: '#5f86ae' },
-    grid: ["................","................","................","....pp..pp.p....","..pp.dddddd.pp..","..p.dddddddd.p..",".pp.dlbbbbld.pp.",".p.ddllbblldd.p.",".pp.dddddddd.pp.","..p.dddllldd.p..","..pp.dddddd.pp..","...p..pppp..p...",".....p....p.....","................","................","................"]
+    palette: { p: '#9a78ba', d: '#2f2636', l: '#ffffff', b: '#0f172a', s: '#947994', t: '#5f86ae' },
+    grid: [".....p....p.....","....p...pp....p.",".....pp.pp.pppp.",".p.ppppppppppp..","..pppddddppppp.p","..plddddddlppp.p","..pllddddllpppp.","..plblddlblpp.p.","..pplldllldpppp.","...pddddddpppp..","..ppldddlppppp..","...p.ppppp......","................","................","................","................"]
   },
   magnemite: {
     name: 'MAGNEMITE',
@@ -253,8 +236,8 @@ const POKEMON_SPRITES = {
   },
   gengar: {
     name: 'GENGAR',
-    palette: { p: '#6b21a8', d: '#3b0764', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#5f5f5f' },
-    grid: ["................","................","................","...p..p..p..p...","...pppppppppp...","..pppppppppppp..","..ppplbppblppp..","..pppppppppppp..","..pppssssssppp..","..dddddddddddd..","...dddddddddd...","....dd....dd....","................","................","................","................"]
+    palette: { p: '#7c769d', d: '#6a6581', l: '#ef4444', b: '#0f172a', s: '#ffffff', t: '#5f5f5f' },
+    grid: ["................","...p........p...","...pp.p.p..pp...","...pppppppppp...","...pppppppppp...","...plppppplpp...","...plblplblpp...",".pppppppppppppp.","..ppsssssssppp..","...pdsssssddp...","...dddddddddd...","...dddddddddd...","....dddddddd....","....dd....dd....","................","................"]
   },
   drowzee: {
     name: 'DROWZEE',
@@ -263,8 +246,8 @@ const POKEMON_SPRITES = {
   },
   gyarados: {
     name: 'GYARADOS',
-    palette: { p: '#0284c7', d: '#1e3a8a', l: '#fef08a', b: '#0f172a', s: '#ef4444', t: '#67c5c5' },
-    grid: ["................","................","................","....s..ll..s....","...pppppppppp...","..ppppbppbpppp..","...ppspppppp....",".....pppppp.....","....ppplllpp....","...ppplllppp....","....ppplllpp....",".....ppplllp....","....ppplllpp....","................","................","................"]
+    palette: { p: '#0284c7', d: '#1e3a8a', l: '#f2eaab', b: '#0f172a', s: '#ea8181', t: '#d1d2d6' },
+    grid: ["................","...p............","..p..p.t........","p.p.p..t........","p.pp..ttt..t....","pppsppppltt.....",".llpppppppt..t..",".slppttlpl...t..",".slpttllpp..ttt.",".slptpllpplplpl.",".lppp..llppppppt","p..p...lllllpplp","p...p...ll....lp","p....pp......pp.","............ptp.","............p.p."]
   },
   ditto: {
     name: 'DITTO',
@@ -308,8 +291,8 @@ const POKEMON_SPRITES = {
   },
   chandelure: {
     name: 'CHANDELURE',
-    palette: { p: '#1e293b', d: '#0f172a', l: '#a855f7', s: '#e0f2fe', t: '#facc15', b: '#0f172a' },
-    grid: ["................",".......ll.......","......llll......",".ll...llll...ll.","llll..pppp..llll",".ll..pssssp..ll.",".pp.psstsssp.pp.",".ppp.pssssp.ppp.","..pp.pppppp.pp..","ll....pppp....ll","ll..pppppppp..ll","pp.pp..pp..pp.pp",".ppp...dd...ppp.",".......dd.......","................","................"]
+    palette: { p: '#323c4e', d: '#779fcd', l: '#7674b2', s: '#e0f2fe', t: '#facc15', b: '#0f172a' },
+    grid: [".......l........","........l.......",".......ll.......","......lll.......",".l....ll......l.",".d.....ld.....d.",".p.....pd.....p.","lpp..psspsp..ppl","d.ppstpptspspp.d","p.p.spsspsps.p.p","ppp..psspsp..ppp","..pp..ppp...pp..","...pppppppppp...",".......p........","................","................"]
   },
   haxorus: {
     name: 'HAXORUS',

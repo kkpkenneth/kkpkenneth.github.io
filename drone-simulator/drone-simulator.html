@@ -66,6 +66,9 @@
         /* PiP Monitor Sizing */
         #pip-container { width: 168px; transition: width 0.22s ease; }
         @media (min-width: 640px) {
+            #pip-container { width: 210px; }
+        }
+        @media (min-width: 1024px) {
             #pip-container { width: 288px; }
         }
         #pip-container.expanded { width: 460px; max-width: 92vw; }
@@ -115,8 +118,31 @@
         Restore HUD (H)
     </button>
 
-    <!-- Toast Notifications (Replaces alert/confirm) -->
-    <div id="toast-container" class="fixed top-20 left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-1.5 pointer-events-none"></div>
+    <!-- UNIFIED TOP-CENTER ALERT & TOAST STACK (Prevents Overlapping Warnings) -->
+    <div class="fixed top-[68px] left-1/2 -translate-x-1/2 z-50 flex flex-col items-center gap-2 pointer-events-none w-max max-w-[92vw]">
+        <!-- NFZ Warning Banner -->
+        <div id="warning-banner-nfz" class="hud-element hidden items-center gap-2 px-4 py-2 rounded-xl bg-red-950/90 border-2 border-red-500 text-red-100 text-xs font-bold shadow-2xl">
+            <svg class="w-4 h-4 text-red-400 shrink-0 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <span id="warning-banner-nfz-text" class="tracking-wide uppercase">RESTRICTED NO-FLY ZONE — EXIT IMMEDIATELY</span>
+        </div>
+        <!-- Altitude Ceiling Warning Banner -->
+        <div id="warning-banner-alt" class="hud-element hidden items-center gap-2 px-4 py-2 rounded-xl bg-amber-950/90 border-2 border-amber-500 text-amber-100 text-xs font-bold shadow-2xl">
+            <svg class="w-4 h-4 text-amber-400 shrink-0 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <span id="warning-banner-alt-text" class="tracking-wide uppercase">ALTITUDE WARNING: EXCEEDED 122M LEGAL CEILING</span>
+        </div>
+        <!-- Ground / Terrain Contact Warning Banner -->
+        <div id="warning-banner-ground" class="hud-element hidden items-center gap-2 px-4 py-2 rounded-xl bg-orange-950/90 border-2 border-orange-500 text-orange-100 text-xs font-bold shadow-2xl">
+            <svg class="w-4 h-4 text-orange-400 shrink-0 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <span id="warning-banner-ground-text" class="tracking-wide uppercase">GROUND CONTACT WARNING — ASCEND OR DISARM NOW</span>
+        </div>
+        <!-- Water Contact / Immersion Warning Banner -->
+        <div id="warning-banner-water" class="hud-element hidden items-center gap-2 px-4 py-2 rounded-xl bg-cyan-950/95 border-2 border-cyan-400 text-cyan-100 text-xs font-bold shadow-2xl">
+            <svg class="w-4 h-4 text-cyan-300 shrink-0 animate-pulse" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            <span id="warning-banner-water-text" class="tracking-wide uppercase">WATER CONTACT WARNING — ASCEND IMMEDIATELY</span>
+        </div>
+        <!-- Toast Notifications (Replaces alert/confirm) -->
+        <div id="toast-container" class="flex flex-col items-center gap-1.5"></div>
+    </div>
 
     <!-- TOP-LEFT: LIVE 16:9 FOV RECORDING SCREEN & TACTICAL MAP (PiP) -->
     <section id="pip-container" class="hud-element fixed top-3 left-3 z-30 glass-panel rounded-2xl overflow-hidden transition-opacity duration-200">
@@ -169,9 +195,9 @@
 
         <!-- PiP Controls Bar -->
         <div class="px-1.5 sm:px-2 py-1 sm:py-1.5 bg-black/50 border-t border-white/10 flex items-center justify-between gap-1">
-            <button id="btn-record" onclick="toggleRecording()" class="flex-1 flex items-center justify-center gap-1 py-1 px-1.5 sm:px-2 rounded-lg bg-red-600/85 hover:bg-red-500 text-white text-[10px] sm:text-[11px] font-semibold transition">
+            <button id="btn-record" onclick="toggleRecording()" title="Record Video (V)" class="flex-1 flex items-center justify-center gap-1 py-1 px-1.5 sm:px-2 rounded-lg bg-red-600/85 hover:bg-red-500 text-white text-[10px] sm:text-[11px] font-semibold transition">
                 <svg class="w-3 h-3 shrink-0" fill="currentColor" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/></svg>
-                <span id="rec-btn-label">REC</span>
+                <span id="rec-btn-label">REC (V)</span>
             </button>
             <button onclick="takePhoto()" class="glass-btn py-1 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-medium text-slate-200 flex items-center gap-1" title="Snapshot (P)">
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
@@ -183,8 +209,8 @@
         </div>
     </section>
 
-    <!-- MOBILE COMPACT TELEMETRY PILL (< lg) -->
-    <div class="hud-element fixed top-[154px] left-3 z-20 flex lg:hidden items-center gap-2 glass-panel rounded-xl px-2.5 py-1 text-[10px] transition-opacity duration-200">
+    <!-- MOBILE COMPACT TELEMETRY PILL (< md) -->
+    <div class="hud-element fixed top-[156px] sm:top-[184px] left-3 z-30 flex md:hidden items-center gap-2 glass-panel rounded-xl px-2.5 py-1 text-[10px] transition-opacity duration-200">
         <span class="text-slate-400">AGL <b id="mob-alt" class="font-mono-tech text-white">0.0m</b></span>
         <span class="text-white/20">|</span>
         <span class="text-slate-400">SPD <b id="mob-speed" class="font-mono-tech text-white">0.0</b></span>
@@ -194,34 +220,34 @@
     </div>
 
     <!-- TOP-CENTER: COMPACT TELEMETRY BAR -->
-    <header class="hud-element fixed top-3 left-1/2 -translate-x-1/2 z-20 hidden lg:flex items-center gap-3 glass-panel rounded-2xl px-4 py-2 transition-opacity duration-200">
+    <header class="hud-element fixed top-3 left-1/2 -translate-x-1/2 z-40 hidden md:flex items-center gap-2 lg:gap-3 glass-panel rounded-2xl px-2.5 lg:px-4 py-1.5 lg:py-2 transition-opacity duration-200">
         <div class="flex flex-col">
             <span class="text-[9px] uppercase tracking-widest text-slate-400">Biome</span>
-            <span id="hud-biome" class="text-xs font-semibold text-sky-300 whitespace-nowrap">Coastal Bay &amp; Lighthouse</span>
+            <span id="hud-biome" class="text-[11px] lg:text-xs font-semibold text-sky-300 whitespace-nowrap max-w-[115px] lg:max-w-none truncate">Lakeview Basin &amp; Lighthouse</span>
         </div>
         <div class="h-6 w-[1px] bg-white/15"></div>
-        <div class="flex flex-col items-center min-w-[58px]">
+        <div class="flex flex-col items-center min-w-[48px] lg:min-w-[58px]">
             <span class="text-[9px] uppercase tracking-widest text-slate-400">AGL</span>
-            <span id="hud-alt" class="font-mono-tech text-xs font-bold text-white">0.0 m</span>
+            <span id="hud-alt" class="font-mono-tech text-[11px] lg:text-xs font-bold text-white">0.0 m</span>
         </div>
-        <div class="flex flex-col items-center min-w-[54px]">
+        <div class="hidden xl:flex flex-col items-center min-w-[54px]">
             <span class="text-[9px] uppercase tracking-widest text-slate-400">DIST</span>
             <span id="hud-dist" class="font-mono-tech text-xs font-bold text-white">0 m</span>
         </div>
-        <div class="flex flex-col items-center min-w-[58px]">
+        <div class="flex flex-col items-center min-w-[50px] lg:min-w-[58px]">
             <span class="text-[9px] uppercase tracking-widest text-slate-400">SPEED</span>
-            <span id="hud-speed" class="font-mono-tech text-xs font-bold text-white">0.0 m/s</span>
+            <span id="hud-speed" class="font-mono-tech text-[11px] lg:text-xs font-bold text-white">0.0 m/s</span>
         </div>
         <div class="h-6 w-[1px] bg-white/15"></div>
         <!-- Flight Mode Pills -->
         <div class="flex items-center bg-black/40 rounded-lg p-0.5 text-[10px] font-bold">
-            <button id="mode-CINE" onclick="setFlightMode('CINE')" class="px-2 py-0.5 rounded text-slate-400 hover:text-white">CINE</button>
-            <button id="mode-NORMAL" onclick="setFlightMode('NORMAL')" class="px-2 py-0.5 rounded bg-sky-500/30 text-sky-300">NORM</button>
-            <button id="mode-SPORT" onclick="setFlightMode('SPORT')" class="px-2 py-0.5 rounded text-slate-400 hover:text-white">SPORT</button>
+            <button id="mode-CINE" onclick="setFlightMode('CINE')" class="px-1.5 lg:px-2 py-0.5 rounded text-slate-400 hover:text-white">CINE</button>
+            <button id="mode-NORMAL" onclick="setFlightMode('NORMAL')" class="px-1.5 lg:px-2 py-0.5 rounded bg-sky-500/30 text-sky-300">NORM</button>
+            <button id="mode-SPORT" onclick="setFlightMode('SPORT')" class="px-1.5 lg:px-2 py-0.5 rounded text-slate-400 hover:text-white">SPORT</button>
         </div>
         <div class="h-6 w-[1px] bg-white/15"></div>
         <!-- Battery & Compliance -->
-        <div class="flex items-center gap-2">
+        <div class="flex items-center gap-1.5 lg:gap-2">
             <div class="flex items-center gap-1">
                 <div class="w-5 h-2.5 border border-slate-400 rounded-sm p-[1px] flex items-center">
                     <div id="hud-battery-bar" class="h-full bg-emerald-400" style="width:100%"></div>
@@ -264,16 +290,21 @@
         <!-- Environment Controls (Time of Day & Biome Warp) -->
         <div id="env-panel" class="hidden sm:block glass-panel rounded-xl p-2.5 w-48 sm:w-52 space-y-2 text-[11px]">
             <div>
-                <div class="flex justify-between mb-1">
-                    <span class="text-slate-400">Time of Day</span>
-                    <span id="lighting-label" class="text-amber-300 font-semibold">Golden Hour</span>
+                <div class="flex items-center justify-between mb-1 gap-1">
+                    <span class="text-slate-400">Time</span>
+                    <div class="flex items-center gap-1.5">
+                        <span id="lighting-label" class="text-amber-300 font-semibold font-mono-tech text-[10px]">13:55 • Golden</span>
+                        <button id="btn-time-pause" onclick="toggleTimePause()" class="glass-btn px-1.5 py-0.5 rounded text-[9px] font-bold text-sky-300" title="Pause / Resume Time of Day">
+                            PAUSE
+                        </button>
+                    </div>
                 </div>
-                <input id="time-slider" type="range" min="0" max="100" value="58" class="w-full" oninput="updateTimeOfDay(this.value)">
+                <input id="time-slider" type="range" min="0" max="100" step="0.01" value="58" class="w-full" oninput="onTimeSliderInput(this.value)">
             </div>
             <div>
                 <label class="block text-slate-400 mb-1">Biome Quick-Warp</label>
                 <select id="biome-select" onchange="teleportToBiome(this.value)" class="w-full bg-slate-900/90 border border-white/15 rounded-lg px-2 py-1 text-xs text-slate-100 focus:outline-none focus:border-sky-400">
-                    <option value="coastal" selected>Coastal Bay &amp; Lighthouse</option>
+                    <option value="lakeview" selected>Lakeview Basin &amp; Lighthouse</option>
                     <option value="alpine">Alpine Peaks</option>
                     <option value="forest">Emerald Pine Forest</option>
                     <option value="tundra">Frozen Tundra</option>
@@ -287,31 +318,18 @@
         </div>
     </aside>
 
-    <!-- BOTTOM-LEFT: OFFICIAL GUIDELINES INTERACTIVE TUTORIAL -->
-    <aside id="tutorial-panel" class="hud-element fixed bottom-3 left-3 z-20 w-44 sm:w-80 glass-panel rounded-2xl overflow-hidden transition-opacity duration-200">
-        <div class="px-3 py-2 bg-white/5 border-b border-white/10 flex items-center justify-between cursor-pointer" onclick="toggleTutorialCollapse()">
-            <div class="flex items-center gap-1.5">
-                <svg class="w-4 h-4 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-                <span class="text-[11px] sm:text-xs font-bold uppercase tracking-wider text-white truncate">Tutorial</span>
-            </div>
-            <div class="flex items-center gap-2">
-                <span id="tut-progress" class="font-mono-tech text-[11px] text-sky-400 font-bold">0/6</span>
-                <svg id="tut-chevron" class="w-3.5 h-3.5 text-slate-400 transition-transform" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M6 9l6 6 6-6"/></svg>
-            </div>
+    <!-- BOTTOM-LEFT: COMPACT ACTIVE TUTORIAL OBJECTIVE PILL (Shown while flying a step) -->
+    <aside id="tutorial-tracker" class="hud-element fixed bottom-3 left-3 z-20 w-52 sm:w-72 glass-panel rounded-2xl overflow-hidden hidden transition-opacity duration-200">
+        <div class="px-3 py-2 bg-white/5 border-b border-white/10 flex items-center justify-between gap-2">
+            <button onclick="openTutorialModal()" class="flex items-center gap-1.5 text-left min-w-0 hover:text-sky-300 transition" title="View Step Instructions">
+                <svg class="w-3.5 h-3.5 text-sky-400 shrink-0" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                <span id="tracker-step-title" class="text-[11px] font-bold text-white truncate">Step 1/6</span>
+            </button>
+            <button onclick="skipTutorial()" class="text-[10px] font-semibold text-slate-400 hover:text-red-300 transition shrink-0">Skip</button>
         </div>
-        <div id="tutorial-body" class="p-3 space-y-2.5 text-xs">
-            <div id="tut-bars" class="flex gap-1"></div>
-            <div id="tut-content" class="space-y-2"></div>
-            <div class="flex items-center justify-between pt-2 border-t border-white/10">
-                <button onclick="replayTutorialTTS()" class="glass-btn px-2 py-1 rounded-lg text-[11px] text-sky-300 flex items-center gap-1" title="Replay Voice Instruction">
-                    <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
-                    <span>Speak</span>
-                </button>
-                <div class="flex items-center gap-1.5">
-                    <button onclick="prevTutorialStep()" class="glass-btn px-2 py-1 rounded-lg text-[11px] text-slate-300">Prev</button>
-                    <button onclick="nextTutorialStep()" class="px-2.5 py-1 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-[11px]">Next</button>
-                </div>
-            </div>
+        <div class="px-3 py-2 space-y-1.5 cursor-pointer" onclick="openTutorialModal()">
+            <div id="tracker-live-status" class="font-mono-tech text-[10px] text-sky-300 truncate">Waiting: Press ARM or Space</div>
+            <div id="tracker-bars" class="flex gap-1"></div>
         </div>
     </aside>
 
@@ -426,7 +444,7 @@
                 </div>
 
                 <!-- SFX Section -->
-                <div class="space-y-2 p-3 rounded-xl bg-white/5 border border-white/10">
+                <div class="space-y-2.5 p-3 rounded-xl bg-white/5 border border-white/10">
                     <div class="flex items-center justify-between">
                         <span class="font-bold text-sky-300 uppercase tracking-wider text-[11px]">Drone &amp; Avionics SFX</span>
                         <label class="flex items-center gap-2 cursor-pointer">
@@ -435,8 +453,39 @@
                         </label>
                     </div>
                     <div>
-                        <div class="flex justify-between mb-1"><span class="text-slate-400">SFX Volume</span><span id="set-sfx-vol-val" class="font-mono-tech text-sky-300">80%</span></div>
+                        <div class="flex justify-between mb-1"><span class="text-slate-400">Master SFX Volume</span><span id="set-sfx-vol-val" class="font-mono-tech text-sky-300">80%</span></div>
                         <input id="set-sfx-vol" type="range" min="0" max="100" value="80" class="w-full" oninput="onSettingsControlChange()">
+                    </div>
+                    <!-- Motor Sound Customization -->
+                    <div class="pt-2 border-t border-white/10 space-y-2">
+                        <div class="flex items-center justify-between">
+                            <span class="text-[11px] font-semibold text-slate-200">Motor Sound Customization</span>
+                            <button onclick="testMotorSound()" class="glass-btn px-2 py-0.5 rounded-md text-[10px] text-sky-300 font-semibold">Test Motor</button>
+                        </div>
+                        <div>
+                            <label class="block text-slate-400 mb-1">Motor Profile</label>
+                            <select id="set-motor-profile" onchange="onSettingsControlChange()" class="w-full bg-slate-900/90 border border-white/15 rounded-lg px-2 py-1.5 text-xs text-slate-100 focus:outline-none focus:border-sky-400">
+                                <option value="classic">Classic Quad (Default)</option>
+                                <option value="smooth">Quiet Cine (Smooth)</option>
+                                <option value="racing">FPV Racing (High RPM)</option>
+                                <option value="heavy">Heavy-Lift Hexacopter</option>
+                                <option value="electric">Electric Turbine</option>
+                            </select>
+                        </div>
+                        <div class="grid grid-cols-3 gap-2">
+                            <div>
+                                <div class="flex justify-between mb-1"><span class="text-slate-400 text-[10px]">Pitch</span><span id="set-motor-pitch-val" class="font-mono-tech text-sky-300 text-[10px]">1.00x</span></div>
+                                <input id="set-motor-pitch" type="range" min="0.6" max="1.8" step="0.05" value="1.0" class="w-full" oninput="onSettingsControlChange()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1"><span class="text-slate-400 text-[10px]">Motor Vol</span><span id="set-motor-vol-val" class="font-mono-tech text-sky-300 text-[10px]">100%</span></div>
+                                <input id="set-motor-vol" type="range" min="0" max="100" value="100" class="w-full" oninput="onSettingsControlChange()">
+                            </div>
+                            <div>
+                                <div class="flex justify-between mb-1"><span class="text-slate-400 text-[10px]">Prop Wash</span><span id="set-motor-wind-val" class="font-mono-tech text-sky-300 text-[10px]">100%</span></div>
+                                <input id="set-motor-wind" type="range" min="0" max="100" value="100" class="w-full" oninput="onSettingsControlChange()">
+                            </div>
+                        </div>
                     </div>
                 </div>
 
@@ -463,6 +512,65 @@
         </div>
     </div>
 
+    <!-- CENTERED TUTORIAL POP-UP MODAL (SHADED BACKDROP) -->
+    <div id="tutorial-modal" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl w-full max-w-md p-6 space-y-4 border border-sky-400/40 shadow-2xl">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2">
+                    <div class="w-7 h-7 rounded-lg bg-sky-500/20 border border-sky-400/40 flex items-center justify-center text-sky-300">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+                    </div>
+                    <span class="text-xs font-bold uppercase tracking-wider text-sky-300">Official Drone Guidelines</span>
+                </div>
+                <span id="tut-progress" class="font-mono-tech text-xs text-sky-400 font-bold">Step 1/6</span>
+            </div>
+
+            <div id="tut-bars" class="flex gap-1.5"></div>
+
+            <!-- Previous Step Completed Banner -->
+            <div id="tut-completed-banner" class="hidden items-center gap-2 px-3 py-1.5 rounded-lg bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 text-xs font-semibold">
+                <svg class="w-4 h-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24"><path d="M20 6L9 17l-5-5"/></svg>
+                <span id="tut-completed-text">Step completed!</span>
+            </div>
+
+            <div id="tut-content" class="space-y-2.5 text-sm"></div>
+
+            <div class="flex items-center justify-between pt-3 border-t border-white/10 gap-2">
+                <div class="flex items-center gap-2">
+                    <button id="btn-tut-speak" onclick="replayTutorialTTS()" class="glass-btn px-2.5 py-1.5 rounded-lg text-xs text-sky-300 flex items-center gap-1" title="Replay Voice Instruction">
+                        <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                        <span>Speak</span>
+                    </button>
+                    <button id="btn-tut-skip" onclick="skipTutorial()" class="glass-btn px-3 py-1.5 rounded-lg text-xs text-slate-300 hover:text-red-300 hover:border-red-400/40 font-semibold">
+                        Skip Tutorial
+                    </button>
+                </div>
+                <button id="btn-tut-start" onclick="closeTutorialModal()" class="px-4 py-1.5 rounded-lg bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+                    Start Step
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- DRONE DESTROYED / CRASH MODAL -->
+    <div id="crash-modal" class="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm hidden items-center justify-center p-4">
+        <div class="glass-panel rounded-2xl w-full max-w-md p-6 text-center space-y-4 border border-red-500/50">
+            <div class="w-12 h-12 mx-auto rounded-full bg-red-500/20 border border-red-500/60 flex items-center justify-center text-red-400">
+                <svg class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/></svg>
+            </div>
+            <div>
+                <h3 class="text-base font-bold text-red-400 uppercase tracking-wider">Aircraft Destroyed</h3>
+                <p id="crash-reason" class="text-xs text-slate-200 mt-1.5 leading-relaxed">The drone crashed and exploded.</p>
+                <p id="crash-footage-note" class="text-xs text-amber-300 font-semibold mt-2.5 bg-amber-500/10 border border-amber-400/30 rounded-lg px-3 py-2">
+                    All recorded SD card footage &amp; images were lost in the explosion.
+                </p>
+            </div>
+            <button onclick="respawnDrone()" class="w-full py-2.5 px-4 rounded-xl bg-sky-500 hover:bg-sky-400 text-slate-950 font-bold text-xs transition">
+                Respawn New Drone at Helipad
+            </button>
+        </div>
+    </div>
+
     <script>
         // =========================================================================
         // 1. 9-BIOME PROCEDURAL WORLD & TERRAIN MATH
@@ -471,15 +579,24 @@
         const HALF_WORLD = WORLD_SIZE / 2;
 
         const BIOMES = [
-            { id: 'alpine',   name: 'Alpine Peaks',              cx: -750, cz: -750, color: new THREE.Color(0x64748b), peakColor: new THREE.Color(0xf8fafc) },
-            { id: 'forest',   name: 'Emerald Pine Forest',       cx:    0, cz: -750, color: new THREE.Color(0x1f5c3a), peakColor: new THREE.Color(0x2d7a4d) },
-            { id: 'tundra',   name: 'Frozen Tundra',             cx:  750, cz: -750, color: new THREE.Color(0xcbd5e1), peakColor: new THREE.Color(0xe2e8f0) },
-            { id: 'canyon',   name: 'Red Rock Canyon',           cx: -750, cz:    0, color: new THREE.Color(0xb45309), peakColor: new THREE.Color(0xd97706) },
-            { id: 'coastal',  name: 'Coastal Bay & Lighthouse',  cx:    0, cz:    0, color: new THREE.Color(0x3f8f5c), peakColor: new THREE.Color(0xd6c79c) },
-            { id: 'sakura',   name: 'Sakura Highlands',          cx:  750, cz:    0, color: new THREE.Color(0x4d7c4f), peakColor: new THREE.Color(0xf9a8d4) },
-            { id: 'desert',   name: 'Golden Desert Dunes',       cx: -750, cz:  750, color: new THREE.Color(0xd9a05b), peakColor: new THREE.Color(0xfde68a) },
-            { id: 'tropical', name: 'Tropical Archipelago',      cx:    0, cz:  750, color: new THREE.Color(0x2e8b57), peakColor: new THREE.Color(0xfef08a) },
-            { id: 'volcano',  name: 'Volcanic Caldera',          cx:  750, cz:  750, color: new THREE.Color(0x27272a), peakColor: new THREE.Color(0xef4444) }
+            { id: 'alpine',   name: 'Alpine Peaks',                cx: -750, cz: -750, color: new THREE.Color(0x2d4f3e), peakColor: new THREE.Color(0xf8fafc) },
+            { id: 'forest',   name: 'Emerald Pine Forest',         cx:    0, cz: -750, color: new THREE.Color(0x1f5c3a), peakColor: new THREE.Color(0x2d7a4d) },
+            { id: 'tundra',   name: 'Frozen Tundra',               cx:  750, cz: -750, color: new THREE.Color(0x7dd3fc), peakColor: new THREE.Color(0xe0f2fe) },
+            { id: 'canyon',   name: 'Red Rock Canyon',             cx: -750, cz:    0, color: new THREE.Color(0xb45309), peakColor: new THREE.Color(0xd97706) },
+            { id: 'lakeview', name: 'Lakeview Basin & Lighthouse', cx:    0, cz:    0, color: new THREE.Color(0x3f8f5c), peakColor: new THREE.Color(0xd6c79c) },
+            { id: 'sakura',   name: 'Sakura Highlands',            cx:  750, cz:    0, color: new THREE.Color(0x4d7c4f), peakColor: new THREE.Color(0xf9a8d4) },
+            { id: 'desert',   name: 'Golden Desert Dunes',         cx: -750, cz:  750, color: new THREE.Color(0xd9a05b), peakColor: new THREE.Color(0xfde68a) },
+            { id: 'tropical', name: 'Tropical Archipelago',        cx:    0, cz:  750, color: new THREE.Color(0x16a34a), peakColor: new THREE.Color(0xfef08a) },
+            { id: 'volcano',  name: 'Volcanic Caldera',            cx:  750, cz:  750, color: new THREE.Color(0x27272a), peakColor: new THREE.Color(0xef4444) }
+        ];
+
+        const TROPICAL_ISLANDS = [
+            { x:   0, z: 750, r: 85, h: 24 },
+            { x: -145, z: 685, r: 62, h: 17 },
+            { x:  135, z: 695, r: 58, h: 15 },
+            { x: -115, z: 855, r: 55, h: 14 },
+            { x:  155, z: 840, r: 68, h: 19 },
+            { x:   20, z: 915, r: 46, h: 12 }
         ];
 
         function hash2D(ix, iz) {
@@ -544,15 +661,27 @@
             const n2 = fbm(x * 0.014, z * 0.014, 3);
             const ridge = 1 - Math.abs(fbm(x * 0.006, z * 0.006, 3));
 
-            const hAlpine   = 18 + ridge * 78 + n2 * 12;
+            const hAlpine   = 12 + Math.pow(ridge, 1.45) * 96 + n2 * 10;
             const hForest   = 10 + n1 * 24 + n2 * 6;
-            const hTundra   = 8 + n1 * 18 + ridge * 16;
+            const hTundra   = 3.5 + Math.round((n1 * 0.5 + 0.5) * 3) * 3.5 + n2 * 2.5;
             const hCanyon   = 14 + Math.round((n1 * 0.5 + 0.5) * 4) * 11 + n2 * 3;
             const bayDist   = Math.hypot(x - 15, z + 35);
-            const hCoastal  = (bayDist < 120 ? -8 + (bayDist / 120) * 14 : 6 + n1 * 18) + n2 * 4;
+            const hLakeview = (bayDist < 120 ? -8 + (bayDist / 120) * 14 : 6 + n1 * 18) + n2 * 4;
             const hSakura   = 14 + n1 * 26 + n2 * 5;
             const hDesert   = 8 + Math.sin(x * 0.025 + z * 0.015 + n1 * 2.5) * 10 + n1 * 12;
-            const hTropical = -5 + Math.pow(Math.max(0, n1 + 0.45), 1.6) * 28 + n2 * 3;
+
+            // Tropical Archipelago: deep ocean floor with distinct sandy/lush islands
+            let hTropical = -8.5 + n2 * 1.5;
+            for (let i = 0; i < TROPICAL_ISLANDS.length; i++) {
+                const isl = TROPICAL_ISLANDS[i];
+                const d = Math.hypot(x - isl.x, z - isl.z);
+                if (d < isl.r * 1.35) {
+                    const t = Math.max(0, 1 - d / (isl.r * 1.25));
+                    const mound = t * t * (3 - 2 * t) * (isl.h + 8.5);
+                    hTropical = Math.max(hTropical, -8.5 + mound + n2 * 2.8);
+                }
+            }
+
             const vDist     = Math.hypot(x - 750, z - 750);
             const vCone     = Math.max(0, 95 - vDist * 0.42);
             const vCrater   = vDist < 62 ? (62 - vDist) * 0.85 : 0;
@@ -563,7 +692,7 @@
                 w[1] * hForest +
                 w[2] * hTundra +
                 w[3] * hCanyon +
-                w[4] * hCoastal +
+                w[4] * hLakeview +
                 w[5] * hSakura +
                 w[6] * hDesert +
                 w[7] * hTropical +
@@ -587,13 +716,15 @@
         // =========================================================================
         // 2. THREE.JS SCENE, TERRAIN, LANDMARKS & 3D QUADCOPTER MODEL
         // =========================================================================
+        const fovCanvas = document.getElementById('fov-canvas');
+        const fovCtx = fovCanvas.getContext('2d');
+
         let scene, renderer, chaseCamera, fovCamera;
         let sunLight, hemiLight, lighthouseBeam = null, nfzMesh = null;
         let droneGroup, gimbalGroup, strobeLight = null;
         const propellers = [], propDiscs = [];
-
-        const fovCanvas = document.getElementById('fov-canvas');
-        const fovCtx = fovCanvas.getContext('2d');
+        const explosionParticles = [];
+        let explosionFlash = null, explosionShockwave = null, interceptorMissile = null;
 
         function initThree() {
             const canvas = document.getElementById('webgl-canvas');
@@ -628,6 +759,8 @@
             buildTerrain();
             buildWater();
             buildInstancedProps();
+            buildCorals();
+            buildWildlife();
             buildLandmarks();
             buildDroneModel();
 
@@ -658,9 +791,15 @@
                 for (let b = 0; b < BIOMES.length; b++) {
                     if (w[b] < 0.005) continue;
                     const c = BIOMES[b].color.clone();
-                    if (b === 0 && y > 48) c.lerp(BIOMES[b].peakColor, Math.min(1, (y - 48) / 30));
+                    if (b === 0) {
+                        if (y > 32) c.lerp(new THREE.Color(0x475569), Math.min(1, (y - 32) / 22));
+                        if (y > 58) c.lerp(BIOMES[b].peakColor, Math.min(1, (y - 58) / 22));
+                    }
+                    if (b === 2) {
+                        c.lerp(BIOMES[b].peakColor, Math.min(1, Math.max(0, (y - 4) / 10)));
+                    }
                     if (b === 4 && y < 3.5) c.lerp(BIOMES[b].peakColor, 0.85);
-                    if (b === 7 && y < 2.8) c.lerp(BIOMES[b].peakColor, 0.9);
+                    if (b === 7 && y < 3.6) c.lerp(BIOMES[b].peakColor, 0.92);
                     if (b === 8 && y > 55 && Math.hypot(x - 750, z - 750) < 60) c.lerp(BIOMES[b].peakColor, 0.75);
                     tmpColor.r += c.r * w[b];
                     tmpColor.g += c.g * w[b];
@@ -703,8 +842,9 @@
         function buildInstancedProps() {
             const dummy = new THREE.Object3D();
             const pinePositions = [], sakuraPositions = [], rockPositions = [];
+            const cactusPositions = [], iceSpirePositions = [], palmPositions = [];
 
-            for (let i = 0; i < 1600; i++) {
+            for (let i = 0; i < 2000; i++) {
                 const x = (hash2D(i * 1.3, 7.1) - 0.5) * (WORLD_SIZE - 160);
                 const z = (hash2D(11.7, i * 1.9) - 0.5) * (WORLD_SIZE - 160);
                 if (Math.hypot(x - HOME_POS.x, z - HOME_POS.z) < 35) continue;
@@ -713,45 +853,144 @@
                 const biome = getDominantBiome(x, z).id;
                 const s = 0.75 + hash2D(i, i * 0.37) * 1.1;
 
-                if (biome === 'forest' || biome === 'coastal' || (biome === 'alpine' && y < 44)) {
+                if (biome === 'forest' || biome === 'lakeview' || (biome === 'alpine' && y < 38)) {
                     pinePositions.push({ x, y, z, s });
                 } else if (biome === 'sakura') {
                     sakuraPositions.push({ x, y, z, s });
-                } else if (biome === 'canyon' || biome === 'volcano' || biome === 'tundra') {
+                } else if (biome === 'desert') {
+                    cactusPositions.push({ x, y, z, s });
+                } else if (biome === 'tundra') {
+                    iceSpirePositions.push({ x, y, z, s });
+                } else if (biome === 'tropical' && y > 2.4) {
+                    palmPositions.push({ x, y, z, s });
+                } else if (biome === 'canyon' || biome === 'volcano') {
                     rockPositions.push({ x, y, z, s });
                 }
             }
 
+            // Pine Trees (Trunk + Cone Foliage)
             if (pinePositions.length) {
+                const trunkGeo = new THREE.CylinderGeometry(0.42, 0.65, 3.6, 6);
+                trunkGeo.translate(0, 1.8, 0);
+                const trunkMat = new THREE.MeshStandardMaterial({ color: 0x5c3a21, roughness: 0.95 });
+                const trunkInst = new THREE.InstancedMesh(trunkGeo, trunkMat, pinePositions.length);
+
                 const coneGeo = new THREE.ConeGeometry(3.2, 11, 6);
-                coneGeo.translate(0, 6.5, 0);
+                coneGeo.translate(0, 8.2, 0);
                 const coneMat = new THREE.MeshStandardMaterial({ color: 0x166534, roughness: 0.9, flatShading: true });
                 const inst = new THREE.InstancedMesh(coneGeo, coneMat, pinePositions.length);
+
                 pinePositions.forEach((p, idx) => {
                     dummy.position.set(p.x, p.y, p.z);
                     dummy.scale.set(p.s, p.s, p.s);
                     dummy.rotation.set(0, p.x, 0);
                     dummy.updateMatrix();
+                    trunkInst.setMatrixAt(idx, dummy.matrix);
                     inst.setMatrixAt(idx, dummy.matrix);
                 });
-                scene.add(inst);
+                scene.add(trunkInst, inst);
             }
 
+            // Sakura Trees (Dark Wood Trunk + Pink Blossom Crown)
             if (sakuraPositions.length) {
-                const crownGeo = new THREE.DodecahedronGeometry(3.6, 0);
-                crownGeo.translate(0, 6.2, 0);
-                const crownMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.85, flatShading: true });
+                const sTrunkGeo = new THREE.CylinderGeometry(0.42, 0.72, 5.4, 7);
+                sTrunkGeo.translate(0, 2.7, 0);
+                const sTrunkMat = new THREE.MeshStandardMaterial({ color: 0x4a2e1b, roughness: 0.92 });
+                const sTrunkInst = new THREE.InstancedMesh(sTrunkGeo, sTrunkMat, sakuraPositions.length);
+
+                const crownGeo = new THREE.DodecahedronGeometry(3.8, 0);
+                crownGeo.translate(0, 6.8, 0);
+                const crownMat = new THREE.MeshStandardMaterial({ color: 0xf472b6, roughness: 0.82, flatShading: true });
                 const inst = new THREE.InstancedMesh(crownGeo, crownMat, sakuraPositions.length);
+
                 sakuraPositions.forEach((p, idx) => {
                     dummy.position.set(p.x, p.y, p.z);
                     dummy.scale.set(p.s, p.s, p.s);
                     dummy.rotation.set(0, p.z, 0);
                     dummy.updateMatrix();
+                    sTrunkInst.setMatrixAt(idx, dummy.matrix);
                     inst.setMatrixAt(idx, dummy.matrix);
                 });
-                scene.add(inst);
+                scene.add(sTrunkInst, inst);
             }
 
+            // Desert Saguaro Cacti (Main Column + Left & Right Arms)
+            if (cactusPositions.length) {
+                const cMat = new THREE.MeshStandardMaterial({ color: 0x2e7d32, roughness: 0.88, flatShading: true });
+                const stemGeo = new THREE.CylinderGeometry(0.48, 0.56, 6.8, 7);
+                stemGeo.translate(0, 3.4, 0);
+                const armLGeo = new THREE.CylinderGeometry(0.32, 0.36, 2.6, 6);
+                armLGeo.translate(-1.05, 4.1, 0);
+                const armRGeo = new THREE.CylinderGeometry(0.32, 0.36, 2.2, 6);
+                armRGeo.translate(1.05, 3.5, 0);
+                const barGeo = new THREE.BoxGeometry(2.2, 0.55, 0.55);
+                barGeo.translate(0, 2.9, 0);
+
+                const stemInst = new THREE.InstancedMesh(stemGeo, cMat, cactusPositions.length);
+                const armLInst = new THREE.InstancedMesh(armLGeo, cMat, cactusPositions.length);
+                const armRInst = new THREE.InstancedMesh(armRGeo, cMat, cactusPositions.length);
+                const barInst  = new THREE.InstancedMesh(barGeo,  cMat, cactusPositions.length);
+
+                cactusPositions.forEach((p, idx) => {
+                    dummy.position.set(p.x, p.y, p.z);
+                    dummy.scale.set(p.s, p.s, p.s);
+                    dummy.rotation.set(0, p.x * 0.5, 0);
+                    dummy.updateMatrix();
+                    stemInst.setMatrixAt(idx, dummy.matrix);
+                    armLInst.setMatrixAt(idx, dummy.matrix);
+                    armRInst.setMatrixAt(idx, dummy.matrix);
+                    barInst.setMatrixAt(idx, dummy.matrix);
+                });
+                scene.add(stemInst, armLInst, armRInst, barInst);
+            }
+
+            // Frozen Tundra Glacial Ice Spires (Distinct from Alpine Peaks)
+            if (iceSpirePositions.length) {
+                const iceGeo = new THREE.ConeGeometry(2.4, 14, 5);
+                iceGeo.translate(0, 6.5, 0);
+                const iceMat = new THREE.MeshStandardMaterial({
+                    color: 0x38bdf8,
+                    roughness: 0.15,
+                    metalness: 0.35,
+                    transparent: true,
+                    opacity: 0.85,
+                    flatShading: true
+                });
+                const iceInst = new THREE.InstancedMesh(iceGeo, iceMat, iceSpirePositions.length);
+                iceSpirePositions.forEach((p, idx) => {
+                    dummy.position.set(p.x, p.y - 0.5, p.z);
+                    dummy.scale.set(p.s, p.s * 1.25, p.s);
+                    dummy.rotation.set((hash2D(idx, 2) - 0.5) * 0.25, p.x, (hash2D(idx, 5) - 0.5) * 0.25);
+                    dummy.updateMatrix();
+                    iceInst.setMatrixAt(idx, dummy.matrix);
+                });
+                scene.add(iceInst);
+            }
+
+            // Tropical Archipelago Palm Trees
+            if (palmPositions.length) {
+                const pTrunkGeo = new THREE.CylinderGeometry(0.3, 0.55, 8.5, 6);
+                pTrunkGeo.translate(0, 4.25, 0);
+                const pTrunkMat = new THREE.MeshStandardMaterial({ color: 0x8d6e63, roughness: 0.92 });
+                const pTrunkInst = new THREE.InstancedMesh(pTrunkGeo, pTrunkMat, palmPositions.length);
+
+                const frondGeo = new THREE.ConeGeometry(4.2, 2.4, 7);
+                frondGeo.translate(0, 8.8, 0);
+                const frondMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.82, flatShading: true });
+                const frondInst = new THREE.InstancedMesh(frondGeo, frondMat, palmPositions.length);
+
+                palmPositions.forEach((p, idx) => {
+                    dummy.position.set(p.x, p.y, p.z);
+                    dummy.scale.set(p.s, p.s, p.s);
+                    dummy.rotation.set(0.14, p.x, 0.08);
+                    dummy.updateMatrix();
+                    pTrunkInst.setMatrixAt(idx, dummy.matrix);
+                    frondInst.setMatrixAt(idx, dummy.matrix);
+                });
+                scene.add(pTrunkInst, frondInst);
+            }
+
+            // Canyon & Volcano Rocks
             if (rockPositions.length) {
                 const rockGeo = new THREE.DodecahedronGeometry(2.8, 0);
                 const rockMat = new THREE.MeshStandardMaterial({ color: 0x78716c, roughness: 0.95, flatShading: true });
@@ -767,486 +1006,1318 @@
             }
         }
 
+        // 7-Color Coral Reefs around Tropical Archipelago Islands
+        function buildCorals() {
+            const CORAL_COLORS = [
+                0xff6b8b, // 1. Coral Pink
+                0xff7f50, // 2. Sunset Orange
+                0x06b6d4, // 3. Electric Cyan
+                0xa855f7, // 4. Radiant Violet
+                0xfacc15, // 5. Sunny Yellow
+                0x4ade80, // 6. Reef Lime
+                0xef4444  // 7. Crimson Red
+            ];
+
+            const buckets = CORAL_COLORS.map(() => []);
+            for (let i = 0; i < 650; i++) {
+                const isl = TROPICAL_ISLANDS[i % TROPICAL_ISLANDS.length];
+                const angle = hash2D(i * 3.1, 17.3) * Math.PI * 2;
+                const dist = isl.r * (0.78 + hash2D(23.7, i * 2.3) * 0.72);
+                const x = isl.x + Math.cos(angle) * dist;
+                const z = isl.z + Math.sin(angle) * dist;
+                const y = getTerrainHeight(x, z);
+                // Place corals in shallow reef shelf just below the water surface
+                if (y < -7.5 || y > -0.35) continue;
+                const colorIdx = i % CORAL_COLORS.length;
+                const scale = 0.7 + hash2D(i * 0.9, i * 1.7) * 1.35;
+                buckets[colorIdx].push({ x, y, z, scale, rot: angle });
+            }
+
+            const dummy = new THREE.Object3D();
+            const moundGeo = new THREE.DodecahedronGeometry(1.45, 0);
+            moundGeo.translate(0, 0.85, 0);
+            const branchGeo = new THREE.ConeGeometry(0.65, 2.5, 5);
+            branchGeo.translate(0, 1.35, 0);
+
+            CORAL_COLORS.forEach((hex, idx) => {
+                const list = buckets[idx];
+                if (!list.length) return;
+                const mat = new THREE.MeshStandardMaterial({
+                    color: hex,
+                    emissive: hex,
+                    emissiveIntensity: 0.22,
+                    roughness: 0.65,
+                    flatShading: true
+                });
+                const geo = idx % 2 === 0 ? moundGeo : branchGeo;
+                const inst = new THREE.InstancedMesh(geo, mat, list.length);
+                list.forEach((c, j) => {
+                    dummy.position.set(c.x, c.y, c.z);
+                    dummy.scale.set(c.scale, c.scale * (0.85 + (j % 3) * 0.25), c.scale);
+                    dummy.rotation.set(0.12 * ((j % 3) - 1), c.rot, 0.12 * (((j + 1) % 3) - 1));
+                    dummy.updateMatrix();
+                    inst.setMatrixAt(j, dummy.matrix);
+                });
+                scene.add(inst);
+            });
+        }
+
+        // Animated Wildlife (Flying, Running & Swimming across Biomes)
+        const wildlife = [];
+
+        function createBirdMesh(bodyHex, wingHex, scale = 1) {
+            const g = new THREE.Group();
+            const body = new THREE.Mesh(
+                new THREE.ConeGeometry(0.32 * scale, 1.35 * scale, 5),
+                new THREE.MeshStandardMaterial({ color: bodyHex, flatShading: true })
+            );
+            body.rotation.x = Math.PI / 2;
+            g.add(body);
+
+            const wingGeo = new THREE.BoxGeometry(1.45 * scale, 0.08 * scale, 0.45 * scale);
+            const wingMat = new THREE.MeshStandardMaterial({ color: wingHex, flatShading: true });
+
+            const leftPivot = new THREE.Group();
+            leftPivot.position.set(-0.18 * scale, 0.05 * scale, 0);
+            const leftWing = new THREE.Mesh(wingGeo, wingMat);
+            leftWing.position.x = -0.68 * scale;
+            leftPivot.add(leftWing);
+
+            const rightPivot = new THREE.Group();
+            rightPivot.position.set(0.18 * scale, 0.05 * scale, 0);
+            const rightWing = new THREE.Mesh(wingGeo, wingMat);
+            rightWing.position.x = 0.68 * scale;
+            rightPivot.add(rightWing);
+
+            g.add(leftPivot, rightPivot);
+            g.userData.leftWing = leftPivot;
+            g.userData.rightWing = rightPivot;
+            return g;
+        }
+
+        function createRunnerMesh(bodyHex, accentHex, scale = 1) {
+            const g = new THREE.Group();
+            const bodyMat = new THREE.MeshStandardMaterial({ color: bodyHex, flatShading: true });
+            const legMat = new THREE.MeshStandardMaterial({ color: accentHex, flatShading: true });
+
+            const torso = new THREE.Mesh(new THREE.BoxGeometry(0.85 * scale, 0.72 * scale, 1.75 * scale), bodyMat);
+            torso.position.y = 1.05 * scale;
+            g.add(torso);
+
+            const head = new THREE.Mesh(new THREE.BoxGeometry(0.48 * scale, 0.48 * scale, 0.68 * scale), bodyMat);
+            head.position.set(0, 1.6 * scale, 0.95 * scale);
+            g.add(head);
+
+            const legs = [];
+            const legOffsets = [
+                [-0.28, 0.55], [0.28, 0.55],
+                [-0.28, -0.55], [0.28, -0.55]
+            ];
+            legOffsets.forEach(([lx, lz]) => {
+                const pivot = new THREE.Group();
+                pivot.position.set(lx * scale, 0.8 * scale, lz * scale);
+                const leg = new THREE.Mesh(new THREE.BoxGeometry(0.2 * scale, 0.85 * scale, 0.22 * scale), legMat);
+                leg.position.y = -0.4 * scale;
+                pivot.add(leg);
+                g.add(pivot);
+                legs.push(pivot);
+            });
+            g.userData.legs = legs;
+            return g;
+        }
+
+        function createSwimmerMesh(bodyHex, finHex, scale = 1) {
+            const g = new THREE.Group();
+            const bodyMat = new THREE.MeshStandardMaterial({ color: bodyHex, roughness: 0.3, flatShading: true });
+            const finMat = new THREE.MeshStandardMaterial({ color: finHex, roughness: 0.35, flatShading: true });
+
+            const body = new THREE.Mesh(new THREE.ConeGeometry(0.42 * scale, 2.2 * scale, 6), bodyMat);
+            body.rotation.x = Math.PI / 2;
+            g.add(body);
+
+            const dorsal = new THREE.Mesh(new THREE.ConeGeometry(0.24 * scale, 0.75 * scale, 4), finMat);
+            dorsal.position.set(0, 0.42 * scale, -0.1 * scale);
+            dorsal.rotation.x = -0.35;
+            g.add(dorsal);
+
+            const tailPivot = new THREE.Group();
+            tailPivot.position.set(0, 0, -1.05 * scale);
+            const tail = new THREE.Mesh(new THREE.BoxGeometry(0.95 * scale, 0.1 * scale, 0.55 * scale), finMat);
+            tail.position.z = -0.22 * scale;
+            tailPivot.add(tail);
+            g.add(tailPivot);
+            g.userData.tail = tailPivot;
+            return g;
+        }
+
+        function buildWildlife() {
+            // 1. Flying Animals: Eagles, Seagulls, Sakura Cranes
+            const birdSpecs = [
+                { cx: 15,   cz: -35,  r: 85,  alt: 36, count: 6, body: 0xf8fafc, wing: 0xcbd5e1, scale: 1.0, speed: 0.34 }, // Lakeview Seagulls
+                { cx: -750, cz: -750, r: 120, alt: 78, count: 5, body: 0x5c3a21, wing: 0x3f2614, scale: 1.5, speed: 0.24 }, // Alpine Eagles
+                { cx: -750, cz: 0,    r: 110, alt: 58, count: 5, body: 0x78350f, wing: 0x451a03, scale: 1.4, speed: 0.26 }, // Canyon Hawks
+                { cx: 750,  cz: 0,    r: 95,  alt: 44, count: 6, body: 0xfdf2f8, wing: 0xf472b6, scale: 1.1, speed: 0.30 }, // Sakura Cranes
+                { cx: 0,    cz: 750,  r: 130, alt: 34, count: 6, body: 0xffffff, wing: 0x38bdf8, scale: 1.0, speed: 0.36 }  // Tropical Seabirds
+            ];
+            birdSpecs.forEach((sp, sIdx) => {
+                for (let i = 0; i < sp.count; i++) {
+                    const mesh = createBirdMesh(sp.body, sp.wing, sp.scale);
+                    scene.add(mesh);
+                    wildlife.push({
+                        kind: 'fly',
+                        mesh,
+                        cx: sp.cx,
+                        cz: sp.cz,
+                        radius: sp.r * (0.65 + (i % 3) * 0.25),
+                        alt: sp.alt + (i % 4) * 5,
+                        angle: (i / sp.count) * Math.PI * 2 + sIdx,
+                        speed: sp.speed * (0.85 + (i % 3) * 0.14),
+                        phase: i * 1.4 + sIdx
+                    });
+                }
+            });
+
+            // 2. Running Animals: Forest Deer, Arctic Foxes, Desert Camels
+            const runnerSpecs = [
+                { cx: 0,    cz: -750, r: 95,  count: 7, body: 0x92400e, accent: 0x451a03, scale: 1.15, speed: 0.16 }, // Pine Forest Deer
+                { cx: 65,   cz: 55,   r: 45,  count: 4, body: 0xa16207, accent: 0x422006, scale: 1.1,  speed: 0.18 }, // Lakeview Meadow Deer
+                { cx: 750,  cz: -750, r: 105, count: 6, body: 0xf8fafc, accent: 0x94a3b8, scale: 1.0,  speed: 0.20 }, // Frozen Tundra Arctic Foxes
+                { cx: -750, cz: 750,  r: 115, count: 6, body: 0xd97706, accent: 0x78350f, scale: 1.35, speed: 0.13 }, // Golden Desert Camels
+                { cx: 750,  cz: 15,   r: 85,  count: 5, body: 0xb45309, accent: 0x78350f, scale: 1.05, speed: 0.17 }  // Sakura Highland Deer
+            ];
+            runnerSpecs.forEach((sp, sIdx) => {
+                for (let i = 0; i < sp.count; i++) {
+                    const mesh = createRunnerMesh(sp.body, sp.accent, sp.scale);
+                    scene.add(mesh);
+                    wildlife.push({
+                        kind: 'run',
+                        mesh,
+                        cx: sp.cx + (hash2D(i, sIdx + 3) - 0.5) * 40,
+                        cz: sp.cz + (hash2D(sIdx + 9, i) - 0.5) * 40,
+                        radius: sp.r * (0.45 + (i % 3) * 0.28),
+                        angle: (i / sp.count) * Math.PI * 2,
+                        speed: sp.speed * (0.85 + (i % 3) * 0.15) * (i % 2 === 0 ? 1 : -1),
+                        phase: i * 1.9
+                    });
+                }
+            });
+
+            // 3. Swimming Animals: Tropical Dolphins, Reef Fish, Lakeview Dolphins, Tundra Orcas
+            const swimmerSpecs = [
+                { cx: 0,    cz: 750,  r: 120, count: 8, body: 0x38bdf8, fin: 0x0284c7, scale: 1.25, speed: 0.22, leap: true },  // Tropical Dolphins
+                { cx: -50,  cz: 790,  r: 75,  count: 8, body: 0xfacc15, fin: 0xf97316, scale: 0.65, speed: 0.32, leap: false }, // Reef Fish
+                { cx: 15,   cz: -35,  r: 55,  count: 5, body: 0x64748b, fin: 0x334155, scale: 1.15, speed: 0.24, leap: true },  // Lakeview Dolphins
+                { cx: 680,  cz: -640, r: 65,  count: 4, body: 0x0f172a, fin: 0xf8fafc, scale: 1.85, speed: 0.16, leap: false }  // Tundra Orcas
+            ];
+            swimmerSpecs.forEach((sp, sIdx) => {
+                for (let i = 0; i < sp.count; i++) {
+                    const mesh = createSwimmerMesh(sp.body, sp.fin, sp.scale);
+                    scene.add(mesh);
+                    wildlife.push({
+                        kind: 'swim',
+                        mesh,
+                        cx: sp.cx,
+                        cz: sp.cz,
+                        radius: sp.r * (0.65 + (i % 3) * 0.22),
+                        angle: (i / sp.count) * Math.PI * 2 + sIdx,
+                        speed: sp.speed * (0.85 + (i % 3) * 0.14) * (i % 2 === 0 ? 1 : -1),
+                        phase: i * 2.1,
+                        leap: sp.leap
+                    });
+                }
+            });
+        }
+
+        function updateWildlife(dt) {
+            const t = performance.now() * 0.001;
+            for (let i = 0; i < wildlife.length; i++) {
+                const a = wildlife[i];
+                a.angle += a.speed * dt;
+                const nx = a.cx + Math.cos(a.angle) * a.radius;
+                const nz = a.cz + Math.sin(a.angle) * a.radius;
+                const dir = a.speed >= 0 ? 1 : -1;
+                const heading = Math.atan2(-Math.sin(a.angle) * dir, Math.cos(a.angle) * dir);
+
+                if (a.kind === 'fly') {
+                    const ground = Math.max(0, getTerrainHeight(nx, nz));
+                    const y = Math.max(ground + 14, a.alt) + Math.sin(t * 2.2 + a.phase) * 2.2;
+                    a.mesh.position.set(nx, y, nz);
+                    a.mesh.rotation.y = heading;
+                    a.mesh.rotation.z = -0.18 * dir;
+                    const flap = Math.sin(t * 9.5 + a.phase) * 0.65;
+                    a.mesh.userData.leftWing.rotation.z = flap;
+                    a.mesh.userData.rightWing.rotation.z = -flap;
+                } else if (a.kind === 'run') {
+                    const ground = getTerrainHeight(nx, nz);
+                    const y = Math.max(0.5, ground);
+                    a.mesh.position.set(nx, y + Math.abs(Math.sin(t * 8 + a.phase)) * 0.22, nz);
+                    a.mesh.rotation.y = heading;
+                    const stride = Math.sin(t * 9 + a.phase) * 0.55;
+                    const legs = a.mesh.userData.legs;
+                    legs[0].rotation.x = stride;
+                    legs[3].rotation.x = stride;
+                    legs[1].rotation.x = -stride;
+                    legs[2].rotation.x = -stride;
+                } else if (a.kind === 'swim') {
+                    const ground = getTerrainHeight(nx, nz);
+                    const wave = a.leap ? Math.sin(t * 1.9 + a.phase) : -0.45;
+                    const leapY = a.leap && wave > 0.65 ? (wave - 0.65) * 8.5 : -0.75 + Math.sin(t * 2.4 + a.phase) * 0.25;
+                    const y = Math.max(ground + 0.6, leapY);
+                    a.mesh.position.set(nx, y, nz);
+                    a.mesh.rotation.y = heading;
+                    a.mesh.rotation.x = a.leap && wave > 0.65 ? -Math.cos(t * 1.9 + a.phase) * 0.45 : 0;
+                    a.mesh.userData.tail.rotation.y = Math.sin(t * 10 + a.phase) * 0.45;
+                }
+            }
+        }
+
         function buildLandmarks() {
             // 1. Home Helipad
-            const padY = getTerrainHeight(HOME_POS.x, HOME_POS.z);
-            const padGroup = new THREE.Group();
-            padGroup.position.set(HOME_POS.x, padY + 0.08, HOME_POS.z);
-            const base = new THREE.Mesh(
-                new THREE.CylinderGeometry(8, 8.8, 0.35, 32),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 })
+            const padY = getTerrainHeight(HOME_POS.x, HOME_POS.z) + 0.08;
+            const padBase = new THREE.Mesh(
+                new THREE.CylinderGeometry(7.5, 8.2, 0.35, 32),
+                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 })
             );
-            base.receiveShadow = true;
-            padGroup.add(base);
+            padBase.position.set(HOME_POS.x, padY, HOME_POS.z);
+            padBase.receiveShadow = true;
+            scene.add(padBase);
 
-            const ring = new THREE.Mesh(
-                new THREE.RingGeometry(6.2, 7.1, 32),
+            const padRing = new THREE.Mesh(
+                new THREE.RingGeometry(5.6, 6.4, 32),
                 new THREE.MeshBasicMaterial({ color: 0xfacc15, side: THREE.DoubleSide })
             );
-            ring.rotation.x = -Math.PI / 2;
-            ring.position.y = 0.2;
-            padGroup.add(ring);
+            padRing.rotation.x = -Math.PI / 2;
+            padRing.position.set(HOME_POS.x, padY + 0.2, HOME_POS.z);
+            scene.add(padRing);
 
-            const hMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
-            const barL = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 5.2), hMat); barL.position.set(-1.6, 0.2, 0);
-            const barR = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.05, 5.2), hMat); barR.position.set(1.6, 0.2, 0);
-            const barM = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.05, 0.9), hMat); barM.position.set(0, 0.2, 0);
-            padGroup.add(barL, barR, barM);
-            scene.add(padGroup);
+            // H marking
+            const hMat = new THREE.MeshBasicMaterial({ color: 0xfacc15 });
+            const bar1 = new THREE.Mesh(new THREE.BoxGeometry(0.8, 0.06, 5.2), hMat);
+            bar1.position.set(HOME_POS.x - 1.6, padY + 0.21, HOME_POS.z);
+            const bar2 = bar1.clone();
+            bar2.position.x = HOME_POS.x + 1.6;
+            const bar3 = new THREE.Mesh(new THREE.BoxGeometry(3.2, 0.06, 0.8), hMat);
+            bar3.position.set(HOME_POS.x, padY + 0.21, HOME_POS.z);
+            scene.add(bar1, bar2, bar3);
 
-            // 2. Coastal Lighthouse
-            const lhX = -58, lhZ = -48;
-            const lhY = Math.max(0, getTerrainHeight(lhX, lhZ));
+            // 2. Lakeview Lighthouse
+            const lhX = 95, lhZ = -82;
+            const lhY = Math.max(1.5, getTerrainHeight(lhX, lhZ));
             const lhGroup = new THREE.Group();
             lhGroup.position.set(lhX, lhY, lhZ);
+
             const tower = new THREE.Mesh(
-                new THREE.CylinderGeometry(2.6, 4.2, 26, 16),
-                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.6 })
+                new THREE.CylinderGeometry(2.6, 4.4, 28, 12),
+                new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.65 })
             );
-            tower.position.y = 13;
-            const stripe = new THREE.Mesh(
-                new THREE.CylinderGeometry(3.1, 3.6, 6.5, 16),
-                new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.6 })
+            tower.position.y = 14;
+            lhGroup.add(tower);
+
+            const redBand = new THREE.Mesh(
+                new THREE.CylinderGeometry(3.15, 3.65, 6.5, 12),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.65 })
             );
-            stripe.position.y = 14;
+            redBand.position.y = 17;
+            lhGroup.add(redBand);
+
             const lantern = new THREE.Mesh(
-                new THREE.CylinderGeometry(2.2, 2.2, 3.6, 12),
+                new THREE.CylinderGeometry(2.3, 2.3, 4.2, 12),
                 new THREE.MeshBasicMaterial({ color: 0xfef08a })
             );
-            lantern.position.y = 27.5;
+            lantern.position.y = 30;
+            lhGroup.add(lantern);
+
             const cap = new THREE.Mesh(
-                new THREE.ConeGeometry(2.8, 3.2, 12),
-                new THREE.MeshStandardMaterial({ color: 0x991b1b })
+                new THREE.ConeGeometry(3.2, 3.5, 12),
+                new THREE.MeshStandardMaterial({ color: 0xdc2626 })
             );
-            cap.position.y = 30.8;
+            cap.position.y = 33.8;
+            lhGroup.add(cap);
 
             lighthouseBeam = new THREE.Group();
-            lighthouseBeam.position.y = 27.5;
-            const beamGeo = new THREE.ConeGeometry(10, 85, 16, 1, true);
-            beamGeo.rotateZ(Math.PI / 2);
-            beamGeo.translate(42.5, 0, 0);
+            lighthouseBeam.position.y = 30;
+            const beamGeo = new THREE.ConeGeometry(14, 90, 16, 1, true);
+            beamGeo.translate(0, -45, 0);
+            beamGeo.rotateX(Math.PI / 2);
             const beamMat = new THREE.MeshBasicMaterial({
-                color: 0xfef9c3,
+                color: 0xfef08a,
                 transparent: true,
                 opacity: 0.16,
                 side: THREE.DoubleSide,
                 depthWrite: false
             });
             lighthouseBeam.add(new THREE.Mesh(beamGeo, beamMat));
-            lhGroup.add(tower, stripe, lantern, cap, lighthouseBeam);
+            lhGroup.add(lighthouseBeam);
             scene.add(lhGroup);
 
-            // 3. Restricted Aerodrome No-Fly Zone (NFZ)
+            // 3. Restricted Aerodrome & Translucent NFZ Cylinder
             const nfzY = Math.max(0, getTerrainHeight(NFZ_POS.x, NFZ_POS.z));
-            const nfzGeo = new THREE.CylinderGeometry(NFZ_RADIUS, NFZ_RADIUS, 160, 40, 1, true);
-            const nfzMat = new THREE.MeshBasicMaterial({
-                color: 0xef4444,
-                transparent: true,
-                opacity: 0.16,
-                side: THREE.DoubleSide,
-                depthWrite: false
-            });
-            nfzMesh = new THREE.Mesh(nfzGeo, nfzMat);
-            nfzMesh.position.set(NFZ_POS.x, nfzY + 80, NFZ_POS.z);
-            scene.add(nfzMesh);
-
             const runway = new THREE.Mesh(
-                new THREE.BoxGeometry(18, 0.4, 90),
-                new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+                new THREE.BoxGeometry(22, 0.5, 130),
+                new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.9 })
             );
             runway.position.set(NFZ_POS.x, nfzY + 0.3, NFZ_POS.z);
             scene.add(runway);
+
+            const ctrlTower = new THREE.Mesh(
+                new THREE.BoxGeometry(10, 22, 10),
+                new THREE.MeshStandardMaterial({ color: 0x94a3b8, roughness: 0.6 })
+            );
+            ctrlTower.position.set(NFZ_POS.x + 28, nfzY + 11, NFZ_POS.z - 15);
+            scene.add(ctrlTower);
+
+            nfzMesh = new THREE.Mesh(
+                new THREE.CylinderGeometry(NFZ_RADIUS, NFZ_RADIUS, 180, 40, 1, true),
+                new THREE.MeshBasicMaterial({
+                    color: 0xef4444,
+                    transparent: true,
+                    opacity: 0.14,
+                    side: THREE.DoubleSide,
+                    depthWrite: false
+                })
+            );
+            nfzMesh.position.set(NFZ_POS.x, nfzY + 90, NFZ_POS.z);
+            scene.add(nfzMesh);
+
+            const nfzRing = new THREE.Mesh(
+                new THREE.RingGeometry(NFZ_RADIUS - 1.5, NFZ_RADIUS, 48),
+                new THREE.MeshBasicMaterial({ color: 0xef4444, side: THREE.DoubleSide })
+            );
+            nfzRing.rotation.x = -Math.PI / 2;
+            nfzRing.position.set(NFZ_POS.x, nfzY + 1.2, NFZ_POS.z);
+            scene.add(nfzRing);
         }
 
         function buildDroneModel() {
             droneGroup = new THREE.Group();
+            droneGroup.position.copy(HOME_POS);
 
-            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.35, metalness: 0.6 });
-            const accentMat = new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.3, metalness: 0.5 });
-            const darkMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.5, metalness: 0.4 });
+            const bodyMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.38, metalness: 0.5 });
+            const shellMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.3, metalness: 0.2 });
+            const armMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5, metalness: 0.55 });
 
-            const body = new THREE.Mesh(new THREE.BoxGeometry(0.9, 0.34, 1.35), bodyMat);
-            body.castShadow = true;
-            droneGroup.add(body);
+            // Fuselage
+            const core = new THREE.Mesh(new THREE.BoxGeometry(0.75, 0.26, 1.15), bodyMat);
+            core.castShadow = true;
+            droneGroup.add(core);
 
-            const canopy = new THREE.Mesh(new THREE.BoxGeometry(0.65, 0.16, 0.9), accentMat);
-            canopy.position.set(0, 0.22, -0.05);
-            droneGroup.add(canopy);
+            const topShell = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.12, 0.92), shellMat);
+            topShell.position.y = 0.16;
+            droneGroup.add(topShell);
 
-            [-0.42, 0.42].forEach(x => {
-                const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.035, 0.035, 1.2, 8), darkMat);
+            // Landing Skids
+            [-0.38, 0.38].forEach(sx => {
+                const skid = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.03, 1.05, 8), armMat);
                 skid.rotation.x = Math.PI / 2;
-                skid.position.set(x, -0.46, 0);
+                skid.position.set(sx, -0.42, 0);
                 droneGroup.add(skid);
-                [-0.35, 0.35].forEach(z => {
-                    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 6), darkMat);
-                    strut.position.set(x * 0.85, -0.28, z);
+
+                [-0.28, 0.28].forEach(sz => {
+                    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.36, 6), armMat);
+                    strut.position.set(sx * 0.85, -0.24, sz);
+                    strut.rotation.z = sx > 0 ? 0.25 : -0.25;
                     droneGroup.add(strut);
                 });
             });
 
+            // 4 Arms, Motors, Aviation LEDs & Spinning Propellers
             const armOffsets = [
-                { x: -0.95, z: -0.95, front: true },
-                { x:  0.95, z: -0.95, front: true },
-                { x: -0.95, z:  0.95, front: false },
-                { x:  0.95, z:  0.95, front: false }
+                { x: -0.78, z: -0.72, led: 0x22c55e }, // Front-Left (Green)
+                { x:  0.78, z: -0.72, led: 0x22c55e }, // Front-Right (Green)
+                { x: -0.78, z:  0.72, led: 0xef4444 }, // Rear-Left (Red)
+                { x:  0.78, z:  0.72, led: 0xef4444 }  // Rear-Right (Red)
             ];
-            armOffsets.forEach(a => {
-                const arm = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.09, 1.35), darkMat);
-                arm.position.set(a.x * 0.5, 0.04, a.z * 0.5);
-                arm.rotation.y = Math.atan2(a.x, a.z);
+
+            armOffsets.forEach(o => {
+                const armLen = Math.hypot(o.x, o.z);
+                const arm = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.08, armLen), armMat);
+                arm.position.set(o.x * 0.5, 0.02, o.z * 0.5);
+                arm.rotation.y = Math.atan2(o.x, o.z);
                 droneGroup.add(arm);
 
-                const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.14, 0.2, 12), bodyMat);
-                motor.position.set(a.x, 0.14, a.z);
+                const motor = new THREE.Mesh(new THREE.CylinderGeometry(0.14, 0.16, 0.18, 12), bodyMat);
+                motor.position.set(o.x, 0.08, o.z);
                 droneGroup.add(motor);
 
-                const prop = new THREE.Group();
-                prop.position.set(a.x, 0.26, a.z);
-                const blade = new THREE.Mesh(new THREE.BoxGeometry(1.15, 0.02, 0.1), darkMat);
-                prop.add(blade);
-                droneGroup.add(prop);
-                propellers.push(prop);
+                const led = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), new THREE.MeshBasicMaterial({ color: o.led }));
+                led.position.set(o.x, -0.02, o.z);
+                droneGroup.add(led);
 
-                const disc = new THREE.Mesh(
-                    new THREE.CylinderGeometry(0.58, 0.58, 0.015, 20),
-                    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.0, depthWrite: false })
+                // Propeller blades
+                const propGroup = new THREE.Group();
+                propGroup.position.set(o.x, 0.2, o.z);
+                const blade = new THREE.Mesh(
+                    new THREE.BoxGeometry(0.92, 0.018, 0.09),
+                    new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.4 })
                 );
-                disc.position.set(a.x, 0.26, a.z);
+                propGroup.add(blade);
+                droneGroup.add(propGroup);
+                propellers.push(propGroup);
+
+                // Motion-blur rotor disc
+                const disc = new THREE.Mesh(
+                    new THREE.CircleGeometry(0.48, 20),
+                    new THREE.MeshBasicMaterial({ color: 0x94a3b8, transparent: true, opacity: 0.0, side: THREE.DoubleSide, depthWrite: false })
+                );
+                disc.rotation.x = -Math.PI / 2;
+                disc.position.set(o.x, 0.205, o.z);
                 droneGroup.add(disc);
                 propDiscs.push(disc);
-
-                const led = new THREE.Mesh(
-                    new THREE.SphereGeometry(0.06, 8, 8),
-                    new THREE.MeshBasicMaterial({ color: a.front ? 0x22c55e : 0xef4444 })
-                );
-                led.position.set(a.x, 0.04, a.z);
-                droneGroup.add(led);
             });
 
+            // Pulsing Anti-Collision Strobe
             strobeLight = new THREE.Mesh(
                 new THREE.SphereGeometry(0.075, 8, 8),
                 new THREE.MeshBasicMaterial({ color: 0xffffff })
             );
-            strobeLight.position.set(0, 0.36, 0.3);
+            strobeLight.position.set(0, 0.26, 0.42);
             droneGroup.add(strobeLight);
 
+            // Articulated Horizon-Stabilized Gimbal
             gimbalGroup = new THREE.Group();
-            gimbalGroup.position.set(0, -0.2, -0.78);
-            const camHousing = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.22, 0.32), darkMat);
+            gimbalGroup.position.set(0, -0.18, -0.58);
+            const camBody = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.18, 0.22), bodyMat);
             const lens = new THREE.Mesh(
-                new THREE.CylinderGeometry(0.09, 0.09, 0.12, 12),
-                new THREE.MeshStandardMaterial({ color: 0x38bdf8, roughness: 0.1, metalness: 0.9 })
+                new THREE.CylinderGeometry(0.075, 0.075, 0.14, 14),
+                new THREE.MeshStandardMaterial({ color: 0x020617, metalness: 0.85, roughness: 0.15 })
             );
             lens.rotation.x = Math.PI / 2;
-            lens.position.z = -0.18;
-            gimbalGroup.add(camHousing, lens);
+            lens.position.z = -0.12;
+            gimbalGroup.add(camBody, lens);
             droneGroup.add(gimbalGroup);
 
-            droneGroup.position.copy(HOME_POS);
             scene.add(droneGroup);
         }
 
+        function spawnExplosion(pos) {
+            if (explosionFlash) scene.remove(explosionFlash);
+            explosionFlash = new THREE.Mesh(
+                new THREE.SphereGeometry(2.2, 16, 16),
+                new THREE.MeshBasicMaterial({ color: 0xffa500, transparent: true, opacity: 0.95 })
+            );
+            explosionFlash.position.copy(pos);
+            explosionFlash.userData = { age: 0 };
+            scene.add(explosionFlash);
+
+            if (explosionShockwave) scene.remove(explosionShockwave);
+            explosionShockwave = new THREE.Mesh(
+                new THREE.RingGeometry(1.0, 2.2, 32),
+                new THREE.MeshBasicMaterial({ color: 0xfef08a, transparent: true, opacity: 0.85, side: THREE.DoubleSide })
+            );
+            explosionShockwave.rotation.x = -Math.PI / 2;
+            explosionShockwave.position.set(pos.x, pos.y + 0.4, pos.z);
+            explosionShockwave.userData = { age: 0 };
+            scene.add(explosionShockwave);
+
+            const pColors = [0xff4500, 0xf97316, 0xfacc15, 0x334155];
+            for (let i = 0; i < 42; i++) {
+                const sz = 0.25 + Math.random() * 0.55;
+                const mesh = new THREE.Mesh(
+                    new THREE.DodecahedronGeometry(sz, 0),
+                    new THREE.MeshBasicMaterial({ color: pColors[i % pColors.length], transparent: true, opacity: 1 })
+                );
+                mesh.position.copy(pos);
+                const speed = 10 + Math.random() * 26;
+                const theta = Math.random() * Math.PI * 2;
+                const phi = (Math.random() - 0.15) * Math.PI * 0.7;
+                mesh.userData = {
+                    vel: new THREE.Vector3(
+                        Math.cos(theta) * Math.cos(phi) * speed,
+                        Math.abs(Math.sin(phi)) * speed + 6,
+                        Math.sin(theta) * Math.cos(phi) * speed
+                    ),
+                    age: 0,
+                    maxAge: 1.4 + Math.random() * 1.4
+                };
+                scene.add(mesh);
+                explosionParticles.push(mesh);
+            }
+        }
+
+        function launchInterceptorMissile() {
+            if (interceptorMissile) scene.remove(interceptorMissile);
+            const startY = Math.max(0, getTerrainHeight(NFZ_POS.x, NFZ_POS.z)) + 4;
+            interceptorMissile = new THREE.Mesh(
+                new THREE.CylinderGeometry(0.28, 0.45, 3.2, 8),
+                new THREE.MeshBasicMaterial({ color: 0xff2222 })
+            );
+            interceptorMissile.position.set(NFZ_POS.x, startY, NFZ_POS.z);
+            scene.add(interceptorMissile);
+            SFX.missile();
+            showToast('AERODROME AIR DEFENSE: INTERCEPTOR LAUNCHED!', 'danger');
+            speak('Warning! Air defense missile launched!', true);
+        }
+
+        function updateEffects(dt) {
+            if (explosionFlash) {
+                explosionFlash.userData.age += dt;
+                const t = explosionFlash.userData.age;
+                const s = 1 + t * 9.5;
+                explosionFlash.scale.set(s, s, s);
+                explosionFlash.material.opacity = Math.max(0, 0.95 - t * 1.4);
+                if (t > 0.75) { scene.remove(explosionFlash); explosionFlash = null; }
+            }
+            if (explosionShockwave) {
+                explosionShockwave.userData.age += dt;
+                const t = explosionShockwave.userData.age;
+                const s = 1 + t * 14;
+                explosionShockwave.scale.set(s, s, 1);
+                explosionShockwave.material.opacity = Math.max(0, 0.85 - t * 1.1);
+                if (t > 0.85) { scene.remove(explosionShockwave); explosionShockwave = null; }
+            }
+            for (let i = explosionParticles.length - 1; i >= 0; i--) {
+                const p = explosionParticles[i];
+                p.userData.age += dt;
+                p.userData.vel.y -= 22 * dt;
+                p.position.addScaledVector(p.userData.vel, dt);
+                p.rotation.x += dt * 4;
+                p.rotation.y += dt * 5;
+                const life = 1 - p.userData.age / p.userData.maxAge;
+                p.material.opacity = Math.max(0, life);
+                if (life <= 0) {
+                    scene.remove(p);
+                    explosionParticles.splice(i, 1);
+                }
+            }
+            if (interceptorMissile && !droneState.destroyed) {
+                const toDrone = new THREE.Vector3().subVectors(droneState.pos, interceptorMissile.position);
+                const dist = toDrone.length();
+                if (dist < 4.5) {
+                    scene.remove(interceptorMissile);
+                    interceptorMissile = null;
+                    triggerExplosion('Shot down by Aerodrome Air Defense after exceeding 60 seconds inside the Restricted No-Fly Zone.');
+                } else {
+                    toDrone.normalize();
+                    interceptorMissile.position.addScaledVector(toDrone, 155 * dt);
+                    interceptorMissile.lookAt(droneState.pos);
+                    interceptorMissile.rotateX(Math.PI / 2);
+                }
+            }
+        }
+
         // =========================================================================
-        // 3. SETTINGS, TTS (VOICE SELECTION), PROCEDURAL SFX & BGM
+        // 3. WEB AUDIO API SFX & CUSTOMIZABLE MULTI-ROTOR MOTOR AUDIO
+        // =========================================================================
+        let audioCtx = null, masterGain = null;
+        let motorOsc1 = null, motorOsc2 = null, motorGain = null, motorFilter = null;
+        let windNoiseGain = null, windFilter = null;
+        let motorPreviewUntil = 0;
+
+        const MOTOR_PROFILES = {
+            classic:  { type1: 'sawtooth', type2: 'triangle', baseFreq: 88,  ratio: 1.52, filterQ: 1.8, filterBase: 360, gainScale: 0.14 },
+            smooth:   { type1: 'sine',     type2: 'triangle', baseFreq: 74,  ratio: 1.25, filterQ: 0.9, filterBase: 260, gainScale: 0.11 },
+            racing:   { type1: 'sawtooth', type2: 'square',   baseFreq: 135, ratio: 1.85, filterQ: 3.2, filterBase: 620, gainScale: 0.13 },
+            heavy:    { type1: 'triangle', type2: 'sawtooth', baseFreq: 56,  ratio: 1.33, filterQ: 1.4, filterBase: 240, gainScale: 0.16 },
+            electric: { type1: 'sine',     type2: 'sawtooth', baseFreq: 165, ratio: 2.02, filterQ: 4.0, filterBase: 820, gainScale: 0.10 }
+        };
+
+        function initAudio() {
+            if (!audioCtx) {
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if (!AC) return;
+                audioCtx = new AC();
+                masterGain = audioCtx.createGain();
+                masterGain.gain.value = settings.sfxEnabled ? settings.sfxVol / 100 : 0;
+                masterGain.connect(audioCtx.destination);
+
+                // Dual-oscillator multi-rotor drone hum
+                motorOsc1 = audioCtx.createOscillator();
+                motorOsc2 = audioCtx.createOscillator();
+                motorFilter = audioCtx.createBiquadFilter();
+                motorFilter.type = 'lowpass';
+                motorGain = audioCtx.createGain();
+                motorGain.gain.value = 0;
+
+                motorOsc1.connect(motorFilter);
+                motorOsc2.connect(motorFilter);
+                motorFilter.connect(motorGain);
+                motorGain.connect(masterGain);
+                motorOsc1.start();
+                motorOsc2.start();
+
+                // Prop-wash filtered noise
+                const bufSize = audioCtx.sampleRate * 2;
+                const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
+                const data = noiseBuf.getChannelData(0);
+                for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
+                const noiseSrc = audioCtx.createBufferSource();
+                noiseSrc.buffer = noiseBuf;
+                noiseSrc.loop = true;
+
+                windFilter = audioCtx.createBiquadFilter();
+                windFilter.type = 'bandpass';
+                windFilter.frequency.value = 420;
+                windFilter.Q.value = 0.8;
+                windNoiseGain = audioCtx.createGain();
+                windNoiseGain.gain.value = 0;
+
+                noiseSrc.connect(windFilter);
+                windFilter.connect(windNoiseGain);
+                windNoiseGain.connect(masterGain);
+                noiseSrc.start();
+
+                applyMotorProfile();
+            }
+            if (audioCtx && audioCtx.state === 'suspended') {
+                audioCtx.resume().catch(() => {});
+            }
+            syncBGMPlayback();
+        }
+
+        function applyMotorProfile() {
+            if (!motorOsc1 || !motorOsc2) return;
+            const prof = MOTOR_PROFILES[settings.motorProfile] || MOTOR_PROFILES.classic;
+            motorOsc1.type = prof.type1;
+            motorOsc2.type = prof.type2;
+            if (motorFilter) motorFilter.Q.value = prof.filterQ;
+        }
+
+        function testMotorSound() {
+            initAudio();
+            applyMotorProfile();
+            motorPreviewUntil = performance.now() + 1800;
+        }
+
+        function updatePropAudio() {
+            if (!audioCtx || !motorGain || !windNoiseGain) return;
+            const now = audioCtx.currentTime;
+            const prof = MOTOR_PROFILES[settings.motorProfile] || MOTOR_PROFILES.classic;
+            const previewing = performance.now() < motorPreviewUntil;
+            const active = (droneState.armed && !droneState.destroyed) || previewing;
+
+            if (!active || !settings.sfxEnabled) {
+                motorGain.gain.setTargetAtTime(0, now, 0.08);
+                windNoiseGain.gain.setTargetAtTime(0, now, 0.08);
+                return;
+            }
+
+            const speedFactor = previewing ? 0.55 : Math.min(1.5, droneState.speed / 28);
+            const pitchMult = settings.motorPitch || 1.0;
+            const freq = (prof.baseFreq + speedFactor * 52) * pitchMult;
+            motorOsc1.frequency.setTargetAtTime(freq, now, 0.06);
+            motorOsc2.frequency.setTargetAtTime(freq * prof.ratio, now, 0.06);
+            motorFilter.frequency.setTargetAtTime(prof.filterBase + speedFactor * 420, now, 0.08);
+
+            const mVol = (settings.motorVol / 100) * prof.gainScale * (0.65 + speedFactor * 0.45);
+            const wVol = (settings.motorWind / 100) * 0.065 * (0.4 + speedFactor * 0.75);
+            motorGain.gain.setTargetAtTime(mVol, now, 0.07);
+            windNoiseGain.gain.setTargetAtTime(wVol, now, 0.07);
+        }
+
+        function playTone(freq, dur, type = 'sine', vol = 0.14, delay = 0) {
+            if (!settings.sfxEnabled) return;
+            initAudio();
+            if (!audioCtx || !masterGain) return;
+            const t0 = audioCtx.currentTime + delay;
+            const osc = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            osc.type = type;
+            osc.frequency.setValueAtTime(freq, t0);
+            g.gain.setValueAtTime(0.0001, t0);
+            g.gain.exponentialRampToValueAtTime(vol, t0 + 0.015);
+            g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+            osc.connect(g);
+            g.connect(masterGain);
+            osc.start(t0);
+            osc.stop(t0 + dur + 0.02);
+        }
+
+        const SFX = {
+            click: () => playTone(680, 0.06, 'sine', 0.10),
+            chime: () => { playTone(523.25, 0.16, 'triangle', 0.16, 0); playTone(659.25, 0.18, 'triangle', 0.16, 0.1); playTone(783.99, 0.28, 'triangle', 0.18, 0.2); },
+            warn: () => { playTone(880, 0.12, 'square', 0.12, 0); playTone(660, 0.14, 'square', 0.12, 0.14); },
+            shutter: () => { playTone(1200, 0.04, 'triangle', 0.18, 0); playTone(420, 0.05, 'sawtooth', 0.10, 0.04); },
+            recStart: () => { playTone(520, 0.09, 'sine', 0.15, 0); playTone(780, 0.14, 'sine', 0.15, 0.09); },
+            recStop: () => { playTone(780, 0.09, 'sine', 0.14, 0); playTone(480, 0.14, 'sine', 0.14, 0.09); },
+            rthPing: () => { playTone(740, 0.1, 'sine', 0.14, 0); playTone(988, 0.16, 'sine', 0.14, 0.11); },
+            missile: () => { playTone(320, 0.45, 'sawtooth', 0.18, 0); playTone(620, 0.35, 'sawtooth', 0.14, 0.15); },
+            explosion: () => {
+                if (!settings.sfxEnabled) return;
+                initAudio();
+                if (!audioCtx || !masterGain) return;
+                const dur = 1.3;
+                const buf = audioCtx.createBuffer(1, Math.floor(audioCtx.sampleRate * dur), audioCtx.sampleRate);
+                const d = buf.getChannelData(0);
+                for (let i = 0; i < d.length; i++) {
+                    const env = Math.pow(1 - i / d.length, 2.2);
+                    d[i] = (Math.random() * 2 - 1) * env;
+                }
+                const src = audioCtx.createBufferSource();
+                src.buffer = buf;
+                const flt = audioCtx.createBiquadFilter();
+                flt.type = 'lowpass';
+                flt.frequency.setValueAtTime(520, audioCtx.currentTime);
+                flt.frequency.exponentialRampToValueAtTime(65, audioCtx.currentTime + dur);
+                const g = audioCtx.createGain();
+                g.gain.setValueAtTime(0.65, audioCtx.currentTime);
+                g.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + dur);
+                src.connect(flt); flt.connect(g); g.connect(masterGain);
+                src.start();
+                playTone(95, 0.55, 'sawtooth', 0.35, 0);
+            }
+        };
+
+        // =========================================================================
+        // 4. TTS (GROUPED BY COUNTRY), BGM (ambience.mp3) & PERSISTENT SETTINGS
         // =========================================================================
         const SETTINGS_KEY = 'aerostudio_3d_settings_v1';
         const DEFAULT_SETTINGS = {
             ttsEnabled: true,
             ttsVoiceURI: '',
             ttsRate: 1.05,
-            ttsVolume: 0.9,
+            ttsVol: 90,
             sfxEnabled: true,
-            sfxVolume: 0.8,
+            sfxVol: 80,
+            motorProfile: 'classic',
+            motorPitch: 1.0,
+            motorVol: 100,
+            motorWind: 100,
             bgmEnabled: true,
-            bgmVolume: 0.45,
+            bgmVol: 45,
             chaseDistIdx: 1,
             flightMode: 'NORMAL',
             timeOfDay: 58,
+            timePaused: false,
             thirdsGrid: false
         };
-
         let settings = { ...DEFAULT_SETTINGS };
-        let ttsEnabled = true;
-        let sfxEnabled = true;
-        let bgmEnabled = true;
-        let availableVoices = [];
 
         const bgmAudio = new Audio('ambience.mp3');
         bgmAudio.loop = true;
-        bgmAudio.volume = DEFAULT_SETTINGS.bgmVolume;
-        let bgmLoadError = false;
+        bgmAudio.volume = DEFAULT_SETTINGS.bgmVol / 100;
+        let bgmLoadFailed = false;
         bgmAudio.addEventListener('error', () => {
-            bgmLoadError = true;
+            bgmLoadFailed = true;
             const st = document.getElementById('bgm-status');
-            if (st) st.innerHTML = '<span class="text-amber-300">Track not found:</span> <span class="font-mono-tech">ambience.mp3</span> (audio skipped)';
+            if (st) st.innerHTML = 'Track: <span class="font-mono-tech text-amber-300">ambience.mp3</span> (not found in folder)';
         });
 
-        let audioCtx = null, masterGain = null, propGain = null, propFilter = null;
-        let propOscs = [];
-
-        function escapeHtml(str) {
-            return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        function syncBGMPlayback() {
+            bgmAudio.volume = Math.max(0, Math.min(1, settings.bgmVol / 100));
+            if (settings.bgmEnabled && !bgmLoadFailed) {
+                if (bgmAudio.paused) bgmAudio.play().catch(() => {});
+            } else {
+                if (!bgmAudio.paused) bgmAudio.pause();
+            }
         }
 
-        function getVoiceCountryLabel(langTag) {
-            if (!langTag) return 'Other / Global';
-            const parts = langTag.replace(/_/g, '-').split('-');
-            const regionCode = parts.slice(1).find(p => /^[A-Za-z]{2}$/.test(p) || /^\d{3}$/.test(p));
-            try {
-                if (regionCode && typeof Intl !== 'undefined' && Intl.DisplayNames) {
-                    const regionNames = new Intl.DisplayNames(['en'], { type: 'region' });
-                    const country = regionNames.of(regionCode.toUpperCase());
-                    if (country) return country;
-                }
-                if (parts[0] && typeof Intl !== 'undefined' && Intl.DisplayNames) {
-                    const langNames = new Intl.DisplayNames(['en'], { type: 'language' });
-                    const lang = langNames.of(parts[0].toLowerCase());
-                    if (lang) return `${lang} (General)`;
-                }
-            } catch (e) {}
-            return regionCode ? regionCode.toUpperCase() : langTag;
+        const regionDisplayNames = typeof Intl !== 'undefined' && Intl.DisplayNames
+            ? new Intl.DisplayNames(['en'], { type: 'region' })
+            : null;
+
+        function getCountryNameForLang(lang) {
+            if (!lang) return 'Other';
+            const parts = lang.replace('_', '-').split('-');
+            const regionCode = parts.find((p, idx) => idx > 0 && /^[A-Za-z]{2}$/.test(p));
+            if (regionCode) {
+                const upper = regionCode.toUpperCase();
+                try {
+                    if (regionDisplayNames) return regionDisplayNames.of(upper) || upper;
+                } catch (e) {}
+                return upper;
+            }
+            return 'General / Multi-Region';
         }
 
+        let availableVoices = [];
         function populateVoices() {
             if (!('speechSynthesis' in window)) return;
-            availableVoices = window.speechSynthesis.getVoices();
+            availableVoices = window.speechSynthesis.getVoices() || [];
             const sel = document.getElementById('set-tts-voice');
             if (!sel) return;
-            const currentVal = settings.ttsVoiceURI || '';
+            const savedURI = settings.ttsVoiceURI || '';
+            sel.innerHTML = '<option value="">System Default Voice</option>';
 
-            const groups = {};
+            const groups = new Map();
             availableVoices.forEach(v => {
-                const country = getVoiceCountryLabel(v.lang);
-                if (!groups[country]) groups[country] = [];
-                groups[country].push(v);
+                const country = getCountryNameForLang(v.lang);
+                if (!groups.has(country)) groups.set(country, []);
+                groups.get(country).push(v);
             });
 
-            const sortedCountries = Object.keys(groups).sort((a, b) => a.localeCompare(b));
-            let html = '<option value="">System Default Voice</option>';
-            sortedCountries.forEach(country => {
-                const voices = groups[country].sort((a, b) => a.name.localeCompare(b.name));
-                html += `<optgroup label="${escapeHtml(country)}">`;
-                voices.forEach(v => {
-                    html += `<option value="${escapeHtml(v.voiceURI)}">${escapeHtml(v.name)} (${escapeHtml(v.lang)})</option>`;
-                });
-                html += '</optgroup>';
+            Array.from(groups.keys()).sort((a, b) => a.localeCompare(b)).forEach(country => {
+                const og = document.createElement('optgroup');
+                og.label = country;
+                groups.get(country)
+                    .sort((a, b) => a.name.localeCompare(b.name))
+                    .forEach(v => {
+                        const opt = document.createElement('option');
+                        opt.value = v.voiceURI;
+                        opt.textContent = `${v.name} (${v.lang})`;
+                        og.appendChild(opt);
+                    });
+                sel.appendChild(og);
             });
 
-            sel.innerHTML = html;
-            sel.value = currentVal;
+            if (savedURI && availableVoices.some(v => v.voiceURI === savedURI)) {
+                sel.value = savedURI;
+            }
         }
         if ('speechSynthesis' in window) {
-            populateVoices();
             window.speechSynthesis.onvoiceschanged = populateVoices;
+            populateVoices();
         }
 
-        function speak(text, priority = false) {
-            if (!ttsEnabled || !('speechSynthesis' in window)) return;
-            if (priority) window.speechSynthesis.cancel();
-            const utt = new SpeechSynthesisUtterance(text);
-            utt.rate = settings.ttsRate;
-            utt.pitch = 1.0;
-            utt.volume = settings.ttsVolume;
-            if (settings.ttsVoiceURI) {
-                const match = availableVoices.find(v => v.voiceURI === settings.ttsVoiceURI || v.name === settings.ttsVoiceURI);
-                if (match) utt.voice = match;
-            }
-            window.speechSynthesis.speak(utt);
+        function speak(text, interrupt = false) {
+            if (!settings.ttsEnabled || !('speechSynthesis' in window)) return;
+            try {
+                if (interrupt) window.speechSynthesis.cancel();
+                const u = new SpeechSynthesisUtterance(text);
+                u.rate = settings.ttsRate;
+                u.volume = Math.max(0, Math.min(1, settings.ttsVol / 100));
+                if (settings.ttsVoiceURI) {
+                    const v = availableVoices.find(voice => voice.voiceURI === settings.ttsVoiceURI);
+                    if (v) u.voice = v;
+                }
+                window.speechSynthesis.speak(u);
+            } catch (e) {}
         }
 
         function testTTSVoice() {
-            const wasEnabled = ttsEnabled;
-            ttsEnabled = true;
-            speak('AeroStudio 3D voice check. All flight systems nominal.', true);
-            ttsEnabled = wasEnabled;
+            onSettingsControlChange();
+            speak('AeroStudio 3D avionics online. All systems nominal and ready for flight.', true);
         }
 
-        function initAudio() {
-            if (bgmEnabled && !bgmLoadError && bgmAudio.paused) {
-                bgmAudio.play().catch(() => {});
-            }
-            if (audioCtx) { if (audioCtx.state === 'suspended') audioCtx.resume(); return; }
-            const AC = window.AudioContext || window.webkitAudioContext;
-            if (!AC) return;
-            audioCtx = new AC();
-            masterGain = audioCtx.createGain();
-            masterGain.gain.value = sfxEnabled ? settings.sfxVolume : 0;
-            masterGain.connect(audioCtx.destination);
-
-            propGain = audioCtx.createGain();
-            propGain.gain.value = 0;
-            propFilter = audioCtx.createBiquadFilter();
-            propFilter.type = 'lowpass';
-            propFilter.frequency.value = 350;
-            propFilter.connect(propGain);
-            propGain.connect(masterGain);
-
-            [92, 95, 184, 189].forEach((freq, idx) => {
-                const osc = audioCtx.createOscillator();
-                osc.type = idx < 2 ? 'sawtooth' : 'triangle';
-                osc.frequency.value = freq;
-                const g = audioCtx.createGain();
-                g.gain.value = idx < 2 ? 0.08 : 0.05;
-                osc.connect(g); g.connect(propFilter);
-                osc.start();
-                propOscs.push({ osc, mult: idx < 2 ? 1 + idx * 0.03 : 2 + (idx - 2) * 0.03 });
-            });
-
-            const bufSize = audioCtx.sampleRate * 2;
-            const noiseBuf = audioCtx.createBuffer(1, bufSize, audioCtx.sampleRate);
-            const data = noiseBuf.getChannelData(0);
-            for (let i = 0; i < bufSize; i++) data[i] = Math.random() * 2 - 1;
-            const noiseSrc = audioCtx.createBufferSource();
-            noiseSrc.buffer = noiseBuf; noiseSrc.loop = true;
-            const bp = audioCtx.createBiquadFilter();
-            bp.type = 'bandpass'; bp.frequency.value = 600; bp.Q.value = 1.2;
-            const nGain = audioCtx.createGain(); nGain.gain.value = 0.05;
-            noiseSrc.connect(bp); bp.connect(nGain); nGain.connect(propFilter);
-            noiseSrc.start();
-        }
-
-        function openSettings() {
-            populateVoices();
-            syncSettingsModalUI();
-            document.getElementById('settings-modal').classList.replace('hidden', 'flex');
-        }
-        function closeSettings() { document.getElementById('settings-modal').classList.replace('flex', 'hidden'); }
-
-        function syncSettingsModalUI() {
+        function applySettingsToUI() {
             document.getElementById('set-tts-enabled').checked = settings.ttsEnabled;
-            document.getElementById('set-tts-voice').value = settings.ttsVoiceURI || '';
             document.getElementById('set-tts-rate').value = settings.ttsRate;
             document.getElementById('set-tts-rate-val').textContent = `${Number(settings.ttsRate).toFixed(2)}x`;
-            document.getElementById('set-tts-vol').value = Math.round(settings.ttsVolume * 100);
-            document.getElementById('set-tts-vol-val').textContent = `${Math.round(settings.ttsVolume * 100)}%`;
+            document.getElementById('set-tts-vol').value = settings.ttsVol;
+            document.getElementById('set-tts-vol-val').textContent = `${settings.ttsVol}%`;
+            if (availableVoices.some(v => v.voiceURI === settings.ttsVoiceURI)) {
+                document.getElementById('set-tts-voice').value = settings.ttsVoiceURI;
+            }
+
             document.getElementById('set-sfx-enabled').checked = settings.sfxEnabled;
-            document.getElementById('set-sfx-vol').value = Math.round(settings.sfxVolume * 100);
-            document.getElementById('set-sfx-vol-val').textContent = `${Math.round(settings.sfxVolume * 100)}%`;
+            document.getElementById('set-sfx-vol').value = settings.sfxVol;
+            document.getElementById('set-sfx-vol-val').textContent = `${settings.sfxVol}%`;
+            document.getElementById('set-motor-profile').value = settings.motorProfile;
+            document.getElementById('set-motor-pitch').value = settings.motorPitch;
+            document.getElementById('set-motor-pitch-val').textContent = `${Number(settings.motorPitch).toFixed(2)}x`;
+            document.getElementById('set-motor-vol').value = settings.motorVol;
+            document.getElementById('set-motor-vol-val').textContent = `${settings.motorVol}%`;
+            document.getElementById('set-motor-wind').value = settings.motorWind;
+            document.getElementById('set-motor-wind-val').textContent = `${settings.motorWind}%`;
+
             document.getElementById('set-bgm-enabled').checked = settings.bgmEnabled;
-            document.getElementById('set-bgm-vol').value = Math.round(settings.bgmVolume * 100);
-            document.getElementById('set-bgm-vol-val').textContent = `${Math.round(settings.bgmVolume * 100)}%`;
+            document.getElementById('set-bgm-vol').value = settings.bgmVol;
+            document.getElementById('set-bgm-vol-val').textContent = `${settings.bgmVol}%`;
+
+            if (masterGain) {
+                masterGain.gain.value = settings.sfxEnabled ? settings.sfxVol / 100 : 0;
+            }
+            applyMotorProfile();
+            syncBGMPlayback();
         }
 
         function onSettingsControlChange() {
             settings.ttsEnabled = document.getElementById('set-tts-enabled').checked;
-            settings.ttsVoiceURI = document.getElementById('set-tts-voice').value;
+            const voiceSel = document.getElementById('set-tts-voice');
+            if (availableVoices.length > 0 || voiceSel.value) {
+                settings.ttsVoiceURI = voiceSel.value;
+            }
             settings.ttsRate = parseFloat(document.getElementById('set-tts-rate').value);
-            settings.ttsVolume = parseInt(document.getElementById('set-tts-vol').value, 10) / 100;
+            settings.ttsVol = parseInt(document.getElementById('set-tts-vol').value, 10);
+
             settings.sfxEnabled = document.getElementById('set-sfx-enabled').checked;
-            settings.sfxVolume = parseInt(document.getElementById('set-sfx-vol').value, 10) / 100;
+            settings.sfxVol = parseInt(document.getElementById('set-sfx-vol').value, 10);
+            settings.motorProfile = document.getElementById('set-motor-profile').value;
+            settings.motorPitch = parseFloat(document.getElementById('set-motor-pitch').value);
+            settings.motorVol = parseInt(document.getElementById('set-motor-vol').value, 10);
+            settings.motorWind = parseInt(document.getElementById('set-motor-wind').value, 10);
+
             settings.bgmEnabled = document.getElementById('set-bgm-enabled').checked;
-            settings.bgmVolume = parseInt(document.getElementById('set-bgm-vol').value, 10) / 100;
+            settings.bgmVol = parseInt(document.getElementById('set-bgm-vol').value, 10);
 
-            ttsEnabled = settings.ttsEnabled;
-            sfxEnabled = settings.sfxEnabled;
-            bgmEnabled = settings.bgmEnabled;
-
-            if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(sfxEnabled ? settings.sfxVolume : 0, audioCtx.currentTime, 0.05);
-            bgmAudio.volume = settings.bgmVolume;
-            if (bgmEnabled && !bgmLoadError) bgmAudio.play().catch(() => {});
-            else bgmAudio.pause();
-
-            syncSettingsModalUI();
-        }
-
-        function saveSettings(showNotification = false) {
-            settings.chaseDistIdx = droneState.chaseDistIdx;
-            settings.flightMode = droneState.mode;
-            settings.timeOfDay = Number(document.getElementById('time-slider').value);
-            settings.thirdsGrid = !document.getElementById('thirds-grid').classList.contains('hidden');
-            try { localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings)); } catch (e) {}
-            if (showNotification) showToast('Settings Saved', 'success');
+            applySettingsToUI();
         }
 
         function loadSettings() {
             try {
                 const raw = localStorage.getItem(SETTINGS_KEY);
                 if (raw) settings = { ...DEFAULT_SETTINGS, ...JSON.parse(raw) };
-            } catch (e) { settings = { ...DEFAULT_SETTINGS }; }
+            } catch (e) {}
+            populateVoices();
+            applySettingsToUI();
 
-            ttsEnabled = settings.ttsEnabled;
-            sfxEnabled = settings.sfxEnabled;
-            bgmEnabled = settings.bgmEnabled;
-            bgmAudio.volume = settings.bgmVolume;
-
-            droneState.chaseDistIdx = settings.chaseDistIdx;
+            droneState.chaseDistIdx = settings.chaseDistIdx ?? 1;
             document.getElementById('chase-dist-label').textContent = CHASE_DISTS[droneState.chaseDistIdx].label;
+            setFlightMode(settings.flightMode || 'NORMAL', true);
+            simTimeOfDay = typeof settings.timeOfDay === 'number' ? settings.timeOfDay : 58;
+            timePaused = !!settings.timePaused;
+            document.getElementById('time-slider').value = simTimeOfDay;
+            updateTimeOfDay(simTimeOfDay);
+            updateTimePauseUI();
+            if (settings.thirdsGrid) {
+                document.getElementById('thirds-grid').classList.remove('hidden');
+                document.getElementById('btn-grid').classList.add('text-sky-400');
+            }
+        }
 
-            droneState.mode = settings.flightMode;
-            ['CINE', 'NORMAL', 'SPORT'].forEach(m => {
-                const el = document.getElementById('mode-' + m);
-                if (el) el.className = m === settings.flightMode ? 'px-2 py-0.5 rounded bg-sky-500/30 text-sky-300' : 'px-2 py-0.5 rounded text-slate-400 hover:text-white';
-            });
-
-            document.getElementById('time-slider').value = settings.timeOfDay;
-            updateTimeOfDay(settings.timeOfDay);
-
-            document.getElementById('thirds-grid').classList.toggle('hidden', !settings.thirdsGrid);
-            document.getElementById('btn-grid').classList.toggle('text-sky-400', settings.thirdsGrid);
-
-            syncSettingsModalUI();
+        function saveSettings(closeAfter = false) {
+            onSettingsControlChange();
+            settings.chaseDistIdx = droneState.chaseDistIdx;
+            settings.flightMode = droneState.mode;
+            settings.timeOfDay = simTimeOfDay;
+            settings.timePaused = timePaused;
+            settings.thirdsGrid = !document.getElementById('thirds-grid').classList.contains('hidden');
+            try {
+                localStorage.setItem(SETTINGS_KEY, JSON.stringify(settings));
+                showToast('Settings saved', 'success');
+            } catch (e) {
+                showToast('Settings applied for this session', 'info');
+            }
+            SFX.click();
+            if (closeAfter) closeSettings();
         }
 
         function resetSettings() {
             settings = { ...DEFAULT_SETTINGS };
+            applySettingsToUI();
             try { localStorage.removeItem(SETTINGS_KEY); } catch (e) {}
-            loadSettings();
-            if (masterGain && audioCtx) masterGain.gain.setTargetAtTime(sfxEnabled ? settings.sfxVolume : 0, audioCtx.currentTime, 0.05);
-            if (bgmEnabled && !bgmLoadError) bgmAudio.play().catch(() => {});
-            showToast('Settings Reset to Defaults', 'info');
+            SFX.click();
+            showToast('Settings reset to defaults', 'info');
         }
 
-        function playTone(freq, dur, type = 'sine', vol = 0.14, freqEnd = null) {
-            if (!sfxEnabled) return;
-            initAudio();
-            if (!audioCtx) return;
-            const now = audioCtx.currentTime;
-            const osc = audioCtx.createOscillator();
-            const g = audioCtx.createGain();
-            osc.type = type;
-            osc.frequency.setValueAtTime(freq, now);
-            if (freqEnd) osc.frequency.exponentialRampToValueAtTime(freqEnd, now + dur);
-            g.gain.setValueAtTime(vol, now);
-            g.gain.exponentialRampToValueAtTime(0.001, now + dur);
-            osc.connect(g); g.connect(masterGain);
-            osc.start(now); osc.stop(now + dur);
+        function openSettings() {
+            populateVoices();
+            applySettingsToUI();
+            document.getElementById('settings-modal').classList.replace('hidden', 'flex');
+            SFX.click();
         }
 
-        const SFX = {
-            shutter: () => { playTone(1200, 0.04, 'square', 0.1, 300); setTimeout(() => playTone(800, 0.05, 'triangle', 0.08, 200), 45); },
-            recStart: () => { playTone(520, 0.12, 'sine', 0.12, 880); },
-            recStop: () => { playTone(880, 0.14, 'sine', 0.12, 440); },
-            warn: () => { playTone(980, 0.1, 'sawtooth', 0.08); setTimeout(() => playTone(980, 0.1, 'sawtooth', 0.08), 140); },
-            chime: () => { playTone(523.25, 0.18, 'triangle', 0.12); setTimeout(() => playTone(659.25, 0.22, 'triangle', 0.12), 110); setTimeout(() => playTone(783.99, 0.3, 'triangle', 0.12), 220); },
-            click: () => { playTone(680, 0.04, 'sine', 0.08); },
-            rthPing: () => { playTone(1100, 0.12, 'sine', 0.09); }
+        function closeSettings() {
+            document.getElementById('settings-modal').classList.replace('flex', 'hidden');
+        }
+
+        // =========================================================================
+        // 5. OFFICIAL DRONE GUIDELINES INTERACTIVE TUTORIAL (STRICT STEP-BY-STEP)
+        // =========================================================================
+        const stepMonitor = {
+            armedEvent: false,
+            climbedDuringStep: false,
+            distFlown: 0,
+            lastPos: new THREE.Vector3(),
+            cineSelected: false,
+            startGimbal: -0.14,
+            gimbalTilted: false,
+            captureDone: false,
+            rthTriggered: false
         };
 
-        function updatePropAudio() {
-            if (!audioCtx || !propGain) return;
-            const now = audioCtx.currentTime;
-            if (!droneState.armed) {
-                propGain.gain.setTargetAtTime(0, now, 0.12);
-                return;
-            }
-            const climbBoost = Math.max(0, droneState.vel.y / 25);
-            const speedBoost = Math.min(1, droneState.speed / 60);
-            const load = 0.25 + climbBoost * 0.45 + speedBoost * 0.35;
-            const baseFreq = 85 + load * 110;
-            propOscs.forEach(p => p.osc.frequency.setTargetAtTime(baseFreq * p.mult, now, 0.07));
-            propFilter.frequency.setTargetAtTime(280 + load * 650, now, 0.08);
-            propGain.gain.setTargetAtTime(0.06 + load * 0.08, now, 0.08);
+        function resetStepDetection(idx) {
+            stepMonitor.armedEvent = false;
+            stepMonitor.climbedDuringStep = false;
+            stepMonitor.distFlown = 0;
+            stepMonitor.lastPos.copy(droneState.pos);
+            stepMonitor.cineSelected = false;
+            stepMonitor.startGimbal = droneState.gimbalPitch;
+            stepMonitor.gimbalTilted = false;
+            stepMonitor.captureDone = false;
+            stepMonitor.rthTriggered = false;
         }
 
-        window.addEventListener('pointerdown', initAudio, { once: true });
-        window.addEventListener('keydown', initAudio, { once: true });
+        const TUTORIAL_STEPS = [
+            {
+                title: '1. Pre-Flight Check & Arming',
+                desc: 'Verify battery level and clear airspace around the helipad. Press ARM (or Spacebar) to start the rotors.',
+                tts: 'Step one. Pre-flight check. Verify clear airspace and press Spacebar or the Arm button to start your motors.',
+                status: () => stepMonitor.armedEvent ? 'Motors Armed' : 'Waiting: Press ARM or Spacebar',
+                check: () => stepMonitor.armedEvent && droneState.armed
+            },
+            {
+                title: '2. Controlled Vertical Takeoff',
+                desc: 'Gently ascend using Up Arrow (or left joystick) to a stable hover above 10 meters AGL.',
+                tts: 'Step two. Controlled takeoff. Ascend smoothly to at least ten meters above ground level.',
+                status: () => `Altitude: ${droneState.altAGL.toFixed(1)}m / 10.0m AGL`,
+                check: () => droneState.armed && stepMonitor.climbedDuringStep && droneState.altAGL >= 10
+            },
+            {
+                title: '3. VLOS & 122m Ceiling Compliance',
+                desc: 'Fly forward at least 40 meters using W/A/S/D while staying below the 122m (400ft) legal ceiling and outside the Red Aerodrome No-Fly Zone.',
+                tts: 'Step three. Maintain visual line of sight. Fly forty meters while staying below one hundred twenty two meters altitude and clear of the red no fly zone.',
+                status: () => `Distance Flown: ${Math.min(40, Math.round(stepMonitor.distFlown))}m / 40m`,
+                check: () => droneState.armed && stepMonitor.distFlown >= 40 && droneState.altAGL <= 122 && !droneState.inNFZ
+            },
+            {
+                title: '4. Cinematic Mode & Gimbal Framing',
+                desc: 'Switch to CINE mode (key 1) for smooth damped motion, then tilt the stabilized camera gimbal with Q/E or the Gimbal slider.',
+                tts: 'Step four. Switch to Cine mode by pressing one, then adjust your gimbal pitch using Q, E, or the gimbal slider.',
+                status: () => `CINE: ${stepMonitor.cineSelected ? 'OK' : 'Press 1'} • Gimbal: ${stepMonitor.gimbalTilted ? 'OK' : 'Tilt Q/E'}`,
+                check: () => stepMonitor.cineSelected && stepMonitor.gimbalTilted
+            },
+            {
+                title: '5. Aerial Video or Photo Capture',
+                desc: 'Frame a landscape view in the top-left 16:9 Gimbal FOV screen and press V to record video or P to capture a snapshot.',
+                tts: 'Step five. Aerial cinematography. Press V to record video or P to capture a photo from the gimbal feed.',
+                status: () => stepMonitor.captureDone ? 'Capture Saved!' : 'Waiting: Press V (Video) or P (Photo)',
+                check: () => stepMonitor.captureDone
+            },
+            {
+                title: '6. Automated Return to Home (RTH)',
+                desc: 'Activate RTH (key R or button) to autonomously return and land at the Home Helipad.',
+                tts: 'Final step. Engage Return to Home to bring the aircraft safely back to the helipad.',
+                status: () => stepMonitor.rthTriggered ? 'RTH Engaged' : 'Waiting: Press R or RTH button',
+                check: () => stepMonitor.rthTriggered && droneState.rthActive
+            }
+        ];
+
+        let currentStepIdx = 0;
+        let tutorialSkipped = false;
+        let tutorialFinished = false;
+        const completedSteps = new Set();
+
+        function renderTutorial(justCompletedTitle = '') {
+            if (tutorialSkipped) return;
+
+            const barsHTML = TUTORIAL_STEPS.map((_, i) => `
+                <div class="h-1.5 flex-1 rounded-full ${completedSteps.has(i) ? 'bg-emerald-400' : (i === currentStepIdx && !tutorialFinished ? 'bg-sky-400' : 'bg-white/15')}"></div>
+            `).join('');
+
+            document.getElementById('tut-bars').innerHTML = barsHTML;
+            const trackerBars = document.getElementById('tracker-bars');
+            if (trackerBars) trackerBars.innerHTML = barsHTML;
+
+            const banner = document.getElementById('tut-completed-banner');
+            const bannerText = document.getElementById('tut-completed-text');
+            if (justCompletedTitle) {
+                bannerText.textContent = `Completed: ${justCompletedTitle}`;
+                banner.classList.remove('hidden');
+                banner.classList.add('flex');
+            } else {
+                banner.classList.add('hidden');
+                banner.classList.remove('flex');
+            }
+
+            if (tutorialFinished) {
+                document.getElementById('tut-progress').textContent = `${TUTORIAL_STEPS.length}/${TUTORIAL_STEPS.length} DONE`;
+                document.getElementById('tut-content').innerHTML = `
+                    <div class="font-bold text-emerald-300 text-base">All Official Drone Guidelines Completed!</div>
+                    <p class="text-slate-300 text-xs leading-relaxed">You have mastered pre-flight arming, safe takeoff, 122m ceiling compliance, cinematic gimbal framing, aerial capture, and automated Return to Home. Enjoy exploring all 9 biomes!</p>
+                `;
+                document.getElementById('btn-tut-speak').classList.add('hidden');
+                document.getElementById('btn-tut-skip').classList.add('hidden');
+                document.getElementById('btn-tut-start').textContent = 'Start Free Flight';
+                document.getElementById('tutorial-tracker').classList.add('hidden');
+                return;
+            }
+
+            const step = TUTORIAL_STEPS[currentStepIdx];
+            document.getElementById('tut-progress').textContent = `Step ${currentStepIdx + 1}/${TUTORIAL_STEPS.length}`;
+            document.getElementById('tut-content').innerHTML = `
+                <div class="font-bold text-white text-base">${step.title}</div>
+                <p class="text-slate-300 text-xs leading-relaxed">${step.desc}</p>
+                <div id="tut-live-status" class="font-mono-tech text-[11px] text-sky-300 bg-black/40 px-3 py-1.5 rounded-lg border border-white/10">
+                    ${step.status()}
+                </div>
+            `;
+            document.getElementById('btn-tut-speak').classList.remove('hidden');
+            document.getElementById('btn-tut-skip').classList.remove('hidden');
+            document.getElementById('btn-tut-start').textContent = currentStepIdx === 0 ? 'Start Step 1' : `Start Step ${currentStepIdx + 1}`;
+
+            document.getElementById('tracker-step-title').textContent = step.title;
+            document.getElementById('tracker-live-status').textContent = step.status();
+        }
+
+        function isTutorialModalOpen() {
+            const modal = document.getElementById('tutorial-modal');
+            return Boolean(modal && !modal.classList.contains('hidden'));
+        }
+
+        function clearAllInputs() {
+            Object.keys(keys).forEach(k => { keys[k] = false; });
+            joyInput.moveX = 0;
+            joyInput.moveZ = 0;
+            joyInput.alt = 0;
+            joyInput.yaw = 0;
+        }
+
+        function openTutorialModal(justCompletedTitle = '', speakStep = false) {
+            if (tutorialSkipped) return;
+            clearAllInputs();
+            renderTutorial(justCompletedTitle);
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+            document.getElementById('tutorial-tracker').classList.add('hidden');
+            if (speakStep && !tutorialFinished) {
+                speak(TUTORIAL_STEPS[currentStepIdx].tts, true);
+            }
+        }
+
+        function closeTutorialModal() {
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            if (!tutorialSkipped && !tutorialFinished) {
+                document.getElementById('tutorial-tracker').classList.remove('hidden');
+            }
+            try { SFX.click(); } catch (e) {}
+        }
+
+        function skipTutorial() {
+            tutorialSkipped = true;
+            const modal = document.getElementById('tutorial-modal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+            document.getElementById('tutorial-tracker').classList.add('hidden');
+            if ('speechSynthesis' in window) window.speechSynthesis.cancel();
+            try { SFX.click(); } catch (e) {}
+            showToast('Tutorial skipped — Free Flight Mode', 'info');
+        }
+
+        function checkTutorialProgress() {
+            if (tutorialSkipped || tutorialFinished || isTutorialModalOpen()) return;
+            const step = TUTORIAL_STEPS[currentStepIdx];
+            const statusText = step.status();
+            const modalStatusEl = document.getElementById('tut-live-status');
+            if (modalStatusEl) modalStatusEl.textContent = statusText;
+            const trackerStatusEl = document.getElementById('tracker-live-status');
+            if (trackerStatusEl) trackerStatusEl.textContent = statusText;
+
+            if (!completedSteps.has(currentStepIdx) && step.check()) {
+                completedSteps.add(currentStepIdx);
+                SFX.chime();
+                const finishedTitle = step.title;
+
+                if (currentStepIdx < TUTORIAL_STEPS.length - 1) {
+                    currentStepIdx++;
+                    resetStepDetection(currentStepIdx);
+                    openTutorialModal(finishedTitle, true);
+                } else {
+                    tutorialFinished = true;
+                    openTutorialModal(finishedTitle, false);
+                    speak('Congratulations! You have completed all official drone guidelines tutorial steps.', true);
+                }
+            }
+        }
+
+        function replayTutorialTTS() {
+            if (!tutorialFinished) speak(TUTORIAL_STEPS[currentStepIdx].tts, true);
+        }
 
         // =========================================================================
-        // 4. DRONE PHYSICS, 3RD-PERSON CHASE CAM & CONTROLS
+        // 6. VIDEO RECORDING (MediaRecorder) & PHOTO GALLERY
         // =========================================================================
-        const keys = {};
-        const joyInput = { moveX: 0, moveZ: 0, alt: 0, yaw: 0 };
+        let mediaRecorder = null, recordedChunks = [], isRecording = false, recStartTime = 0;
+        const galleryItems = [];
+
+        function toggleRecording() {
+            if (isRecording) stopRecording();
+            else startRecording();
+        }
+
+        function startRecording() {
+            if (droneState.destroyed) {
+                showToast('Cannot record — aircraft destroyed.', 'danger');
+                return;
+            }
+            if (!fovCanvas.captureStream || typeof MediaRecorder === 'undefined') {
+                showToast('Video recording is not supported in this browser. Try PNG Snapshot (P).', 'warn');
+                return;
+            }
+            try {
+                const stream = fovCanvas.captureStream(30);
+                const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+                mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
+                recordedChunks = [];
+                mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
+                mediaRecorder.onstop = () => {
+                    if (!recordedChunks.length) return;
+                    const blob = new Blob(recordedChunks, { type: mime });
+                    const url = URL.createObjectURL(blob);
+                    const biome = getDominantBiome(droneState.pos.x, droneState.pos.z).name;
+                    galleryItems.unshift({ type: 'video', url, biome, time: new Date().toLocaleTimeString() });
+                    updateGalleryUI();
+                    showToast('Video clip saved to Gallery', 'success');
+                };
+                mediaRecorder.start();
+                isRecording = true;
+                recStartTime = performance.now();
+                stepMonitor.captureDone = true;
+                document.getElementById('rec-btn-label').textContent = 'STOP (V)';
+                document.getElementById('pip-rec-dot').className = 'w-2 h-2 rounded-full bg-red-500 rec-dot';
+                document.getElementById('pip-rec-timer').classList.remove('hidden');
+                SFX.recStart();
+                showToast('Recording 16:9 Gimbal FOV...', 'info');
+            } catch (err) {
+                showToast('Unable to start MediaRecorder in this browser.', 'warn');
+            }
+        }
+
+        function stopRecording() {
+            if (!isRecording || !mediaRecorder) return;
+            isRecording = false;
+            mediaRecorder.stop();
+            document.getElementById('rec-btn-label').textContent = 'REC (V)';
+            document.getElementById('pip-rec-dot').className = 'w-2 h-2 rounded-full bg-slate-500';
+            document.getElementById('pip-rec-timer').classList.add('hidden');
+            SFX.recStop();
+        }
+
+        function takePhoto() {
+            if (droneState.destroyed) {
+                showToast('Cannot take photo — aircraft destroyed.', 'danger');
+                return;
+            }
+            const url = fovCanvas.toDataURL('image/png');
+            const biome = getDominantBiome(droneState.pos.x, droneState.pos.z).name;
+            galleryItems.unshift({ type: 'image', url, biome, time: new Date().toLocaleTimeString() });
+            stepMonitor.captureDone = true;
+            updateGalleryUI();
+            SFX.shutter();
+            showToast('Snapshot saved to Gallery', 'success');
+        }
+
+        function updateGalleryUI() {
+            document.getElementById('gallery-count').textContent = galleryItems.length;
+            const grid = document.getElementById('gallery-grid');
+            if (!galleryItems.length) {
+                grid.innerHTML = `<div class="col-span-full text-center py-12 text-slate-400 text-xs">
+                    No captures yet. Press <span class="text-white font-mono-tech">V</span> to record video or <span class="text-white font-mono-tech">P</span> to take a photo.
+                </div>`;
+                return;
+            }
+            grid.innerHTML = galleryItems.map((item, idx) => `
+                <div class="rounded-xl overflow-hidden bg-slate-900/80 border border-white/10 flex flex-col">
+                    ${item.type === 'video'
+                        ? `<video src="${item.url}" controls class="w-full aspect-video bg-black"></video>`
+                        : `<img src="${item.url}" alt="Aerial capture" class="w-full aspect-video object-cover bg-black">`}
+                    <div class="p-2.5 flex items-center justify-between text-[11px]">
+                        <div>
+                            <div class="font-semibold text-white">${item.biome}</div>
+                            <div class="text-slate-400">${item.type.toUpperCase()} • ${item.time}</div>
+                        </div>
+                        <a href="${item.url}" download="aerostudio_${item.type}_${idx + 1}.${item.type === 'video' ? 'webm' : 'png'}"
+                           class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 font-semibold">Download</a>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function openGallery() {
+            updateGalleryUI();
+            document.getElementById('gallery-modal').classList.replace('hidden', 'flex');
+            SFX.click();
+        }
+        function closeGallery() {
+            document.getElementById('gallery-modal').classList.replace('flex', 'hidden');
+        }
+
+        // =========================================================================
+        // 7. DRONE STATE, CONTROLS, INPUTS & UI HELPERS
+        // =========================================================================
+        const FLIGHT_MODES = {
+            CINE:   { maxSpeed: 12, accel: 20, vSpeed:  7, yawSpeed: 1.1, damping: 0.90, maxTilt: 0.14 },
+            NORMAL: { maxSpeed: 28, accel: 46, vSpeed: 14, yawSpeed: 1.8, damping: 0.92, maxTilt: 0.26 },
+            SPORT:  { maxSpeed: 54, accel: 85, vSpeed: 24, yawSpeed: 2.6, damping: 0.94, maxTilt: 0.42 }
+        };
+
+        const CHASE_DISTS = [
+            { label: 'CLOSE', dist: 5.5, height: 2.2 },
+            { label: 'MED',   dist: 9.5, height: 3.6 },
+            { label: 'FAR',   dist: 16.5, height: 6.0 }
+        ];
 
         const droneState = {
             pos: HOME_POS.clone(),
@@ -1268,133 +2339,199 @@
             orbitYaw: 0,
             orbitPitch: 0.22,
             hasTakenOff: false,
-            hasTiltedGimbal: false
+            hasTiltedGimbal: false,
+            disarmAttempts: 0,
+            lastDisarmTime: 0,
+            forcedCrash: false,
+            windBlown: false,
+            destroyed: false,
+            highAltTimer: 0,
+            groundTouchTimer: 0,
+            waterTouchTimer: 0,
+            overWater: false,
+            nfzTimer: 0,
+            nfzShotFired: false
         };
 
-        const CHASE_DISTS = [
-            { label: 'CLOSE', dist: 6.2, height: 2.3 },
-            { label: 'MED',   dist: 10.5, height: 3.8 },
-            { label: 'FAR',   dist: 16.5, height: 6.0 }
-        ];
+        let crashModalTimeout = null;
+        const chaseCamPos = HOME_POS.clone().add(new THREE.Vector3(0, 4, 10));
+        const keys = {};
+        const joyInput = { moveX: 0, moveZ: 0, alt: 0, yaw: 0 };
 
-        const FLIGHT_MODES = {
-            CINE:   { maxSpeed: 18, accel: 24, vSpeed: 10, yawSpeed: 1.0, damping: 0.92, maxTilt: 0.12 },
-            NORMAL: { maxSpeed: 42, accel: 55, vSpeed: 20, yawSpeed: 1.8, damping: 0.90, maxTilt: 0.26 },
-            SPORT:  { maxSpeed: 80, accel: 105, vSpeed: 34, yawSpeed: 2.4, damping: 0.88, maxTilt: 0.42 }
-        };
-
-        const chaseCamPos = new THREE.Vector3(0, 20, 52);
-        let isDraggingOrbit = false, lastMouseX = 0, lastMouseY = 0;
-
-        const glCanvasEl = document.getElementById('webgl-canvas');
-        glCanvasEl.addEventListener('contextmenu', e => e.preventDefault());
-        glCanvasEl.addEventListener('mousedown', e => {
-            if (e.button !== 2) return;
-            isDraggingOrbit = true;
-            lastMouseX = e.clientX;
-            lastMouseY = e.clientY;
-        });
-        window.addEventListener('mouseup', e => { if (e.button === 2) isDraggingOrbit = false; });
-        window.addEventListener('mousemove', e => {
-            if (!isDraggingOrbit) return;
-            droneState.orbitYaw -= (e.clientX - lastMouseX) * 0.006;
-            droneState.orbitPitch = THREE.MathUtils.clamp(droneState.orbitPitch + (e.clientY - lastMouseY) * 0.005, -0.15, 0.95);
-            lastMouseX = e.clientX; lastMouseY = e.clientY;
-        });
-
-        let orbitTouchId = null, lastTouchX = 0, lastTouchY = 0;
-        glCanvasEl.addEventListener('touchstart', e => {
-            if (orbitTouchId !== null || e.touches.length === 0) return;
-            const t = e.changedTouches[0];
-            orbitTouchId = t.identifier;
-            lastTouchX = t.clientX;
-            lastTouchY = t.clientY;
-        }, { passive: true });
-        glCanvasEl.addEventListener('touchmove', e => {
-            if (orbitTouchId === null) return;
-            for (let i = 0; i < e.changedTouches.length; i++) {
-                const t = e.changedTouches[i];
-                if (t.identifier === orbitTouchId) {
-                    droneState.orbitYaw -= (t.clientX - lastTouchX) * 0.007;
-                    droneState.orbitPitch = THREE.MathUtils.clamp(droneState.orbitPitch + (t.clientY - lastTouchY) * 0.006, -0.15, 0.95);
-                    lastTouchX = t.clientX;
-                    lastTouchY = t.clientY;
-                    break;
-                }
-            }
-        }, { passive: true });
-        const endOrbitTouch = e => {
-            for (let i = 0; i < e.changedTouches.length; i++) {
-                if (e.changedTouches[i].identifier === orbitTouchId) {
-                    orbitTouchId = null;
-                    break;
-                }
-            }
-        };
-        glCanvasEl.addEventListener('touchend', endOrbitTouch, { passive: true });
-        glCanvasEl.addEventListener('touchcancel', endOrbitTouch, { passive: true });
-
-        window.addEventListener('keydown', e => {
-            if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'Space'].includes(e.code)) e.preventDefault();
-            if (e.repeat) { keys[e.code] = true; return; }
-            keys[e.code] = true;
-            if (e.code === 'Space') toggleArm();
-            if (e.code === 'Digit1') setFlightMode('CINE');
-            if (e.code === 'Digit2') setFlightMode('NORMAL');
-            if (e.code === 'Digit3') setFlightMode('SPORT');
-            if (e.code === 'KeyC') cycleChaseDistance();
-            if (e.code === 'KeyR') toggleRTH();
-            if (e.code === 'KeyV') toggleRecording();
-            if (e.code === 'KeyP') takePhoto();
-            if (e.code === 'KeyH') toggleCleanFeed();
-            if (e.code === 'KeyM') setPipMode(pipMode === 'fov' ? 'map' : 'fov');
-        });
-        window.addEventListener('keyup', e => { keys[e.code] = false; });
-
-        function setupJoystick(id, onChange) {
-            const base = document.getElementById(id);
-            if (!base) return;
-            const knob = base.querySelector('.joystick-knob');
-            let activePointerId = null;
-
-            const updateFromEvent = e => {
-                const rect = base.getBoundingClientRect();
-                const cx = rect.left + rect.width / 2;
-                const cy = rect.top + rect.height / 2;
-                const maxR = rect.width * 0.36;
-                let dx = e.clientX - cx;
-                let dy = e.clientY - cy;
-                const dist = Math.hypot(dx, dy);
-                if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
-                knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
-                onChange(dx / maxR, dy / maxR);
+        function showToast(msg, type = 'info') {
+            const c = document.getElementById('toast-container');
+            const colors = {
+                info: 'border-sky-400/50 text-sky-200',
+                success: 'border-emerald-400/60 text-emerald-200',
+                warn: 'border-amber-400/60 text-amber-200',
+                danger: 'border-red-500/80 text-red-200 bg-red-950/80'
             };
+            const el = document.createElement('div');
+            el.className = `glass-panel px-3.5 py-1.5 rounded-full text-xs font-semibold border ${colors[type] || colors.info}`;
+            el.textContent = msg;
+            c.appendChild(el);
+            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 320); }, 2800);
+        }
 
-            const resetKnob = () => {
-                activePointerId = null;
-                knob.style.transform = 'translate(-50%, -50%)';
-                onChange(0, 0);
-            };
+        function setFlightMode(mode, silent = false) {
+            if (!FLIGHT_MODES[mode]) return;
+            droneState.mode = mode;
+            ['CINE', 'NORMAL', 'SPORT'].forEach(m => {
+                const btn = document.getElementById(`mode-${m}`);
+                if (!btn) return;
+                btn.className = m === mode
+                    ? 'px-2 py-0.5 rounded bg-sky-500/30 text-sky-300'
+                    : 'px-2 py-0.5 rounded text-slate-400 hover:text-white';
+            });
+            if (!silent) {
+                if (mode === 'CINE') stepMonitor.cineSelected = true;
+                SFX.click();
+                showToast(`Flight Mode: ${mode}`, 'info');
+                speak(`${mode.toLowerCase()} mode.`, true);
+            }
+        }
 
-            base.addEventListener('pointerdown', e => {
-                e.stopPropagation();
-                activePointerId = e.pointerId;
-                base.setPointerCapture(e.pointerId);
-                updateFromEvent(e);
-            });
-            base.addEventListener('pointermove', e => {
-                if (e.pointerId !== activePointerId) return;
-                e.stopPropagation();
-                updateFromEvent(e);
-            });
-            base.addEventListener('pointerup', e => { if (e.pointerId === activePointerId) resetKnob(); });
-            base.addEventListener('pointercancel', e => { if (e.pointerId === activePointerId) resetKnob(); });
+        function cycleChaseDistance() {
+            droneState.chaseDistIdx = (droneState.chaseDistIdx + 1) % CHASE_DISTS.length;
+            droneState.orbitYaw = 0;
+            droneState.orbitPitch = 0.22;
+            const label = CHASE_DISTS[droneState.chaseDistIdx].label;
+            document.getElementById('chase-dist-label').textContent = label;
+            SFX.click();
+            showToast(`Chase Camera: ${label} (Facing Forward)`, 'info');
+        }
+        // Time of Day Progression: 10 real minutes (600s) = 1 in-game hour -> 24h cycle = 14400s
+        const TIME_UNITS_PER_SEC = 100 / (24 * 600);
+        let simTimeOfDay = 58;
+        let timePaused = false;
+
+        function onTimeSliderInput(val) {
+            simTimeOfDay = parseFloat(val);
+            updateTimeOfDay(simTimeOfDay);
+        }
+
+        function toggleTimePause() {
+            timePaused = !timePaused;
+            updateTimePauseUI();
+            try { SFX.click(); } catch (e) {}
+            showToast(timePaused ? 'Time of Day Paused' : 'Time of Day Resumed (10 min = 1 hr)', 'info');
+        }
+
+        function updateTimePauseUI() {
+            const btn = document.getElementById('btn-time-pause');
+            if (!btn) return;
+            btn.textContent = timePaused ? 'PAUSED' : 'PAUSE';
+            btn.classList.toggle('active', timePaused);
+            btn.classList.toggle('text-amber-300', timePaused);
+            btn.classList.toggle('text-sky-300', !timePaused);
+        }
+
+        function updateTimeOfDay(val) {
+            const t = ((parseFloat(val) % 100) + 100) % 100 / 100;
+            const angle = (t - 0.1) * Math.PI;
+            const sunY = Math.sin(angle) * 380;
+            const sunX = Math.cos(angle) * 420;
+            sunLight.position.set(sunX, Math.max(-40, sunY), 180);
+
+            let skyHex = 0x60a5fa, label = 'Midday', sunInt = 1.35, hemiInt = 0.78;
+            if (t < 0.18 || t > 0.88) {
+                skyHex = 0x0f172a; label = 'Night'; sunInt = 0.25; hemiInt = 0.3;
+            } else if (t < 0.32) {
+                skyHex = 0xfb923c; label = 'Sunrise'; sunInt = 1.05; hemiInt = 0.65;
+            } else if (t > 0.68) {
+                skyHex = 0xd97706; label = 'Sunset'; sunInt = 1.0; hemiInt = 0.6;
+            } else if (t > 0.52) {
+                skyHex = 0x38bdf8; label = 'Golden'; sunInt = 1.25; hemiInt = 0.74;
+            }
+            scene.background.setHex(skyHex);
+            scene.fog.color.setHex(skyHex);
+            sunLight.intensity = sunInt;
+            hemiLight.intensity = hemiInt;
+
+            const totalMinutes = Math.floor(t * 24 * 60);
+            const hh = String(Math.floor(totalMinutes / 60) % 24).padStart(2, '0');
+            const mm = String(totalMinutes % 60).padStart(2, '0');
+            document.getElementById('lighting-label').textContent = `${hh}:${mm} • ${label}`;
+        }
+
+        function toggleThirdsGrid() {
+            const grid = document.getElementById('thirds-grid');
+            grid.classList.toggle('hidden');
+            document.getElementById('btn-grid').classList.toggle('text-sky-400', !grid.classList.contains('hidden'));
+            SFX.click();
+        }
+
+        function toggleRTH() {
+            if (droneState.destroyed || !droneState.armed) {
+                showToast('Arm motors before activating RTH.', 'warn');
+                return;
+            }
+            droneState.rthActive = !droneState.rthActive;
+            document.getElementById('btn-rth').classList.toggle('active', droneState.rthActive);
+            SFX.rthPing();
+            if (droneState.rthActive) {
+                stepMonitor.rthTriggered = true;
+                showToast('Return to Home Engaged', 'warn');
+                speak('Return to home engaged.', true);
+            } else {
+                showToast('Return to Home Cancelled', 'info');
+            }
+        }
+
+        function setGimbalDegrees(deg) {
+            const clamped = THREE.MathUtils.clamp(parseFloat(deg), -85, 20);
+            droneState.gimbalPitch = THREE.MathUtils.degToRad(clamped);
+            droneState.hasTiltedGimbal = true;
+            if (Math.abs(droneState.gimbalPitch - stepMonitor.startGimbal) > 0.06) {
+                stepMonitor.gimbalTilted = true;
+            }
+            const rounded = Math.round(clamped);
+            document.getElementById('gimbal-slider').value = rounded;
+            document.getElementById('gimbal-slider-val').textContent = `${rounded}°`;
+            document.getElementById('pip-gimbal-angle').textContent = `${rounded}°`;
         }
 
         function toggleArm() {
             initAudio();
+            if (droneState.destroyed) {
+                showToast('Aircraft destroyed! Respawn a new drone first.', 'danger');
+                return;
+            }
+
+            // Safety Disarm Lock: check altitude when attempting to disarm in flight
+            if (droneState.armed && droneState.altAGL > 1.5) {
+                const now = performance.now();
+                if (now - droneState.lastDisarmTime > 6000) droneState.disarmAttempts = 0;
+                droneState.lastDisarmTime = now;
+                droneState.disarmAttempts++;
+
+                if (droneState.disarmAttempts < 5) {
+                    SFX.warn();
+                    showToast(`DISARM LOCKED IN FLIGHT (${droneState.altAGL.toFixed(1)}m AGL) — Attempt ${droneState.disarmAttempts}/5`, 'warn');
+                    speak(`Disarm locked in flight. Attempt ${droneState.disarmAttempts} of 5. Five consecutive attempts will cut motors.`, true);
+                    return;
+                } else {
+                    droneState.armed = false;
+                    droneState.rthActive = false;
+                    droneState.forcedCrash = true;
+                    droneState.disarmAttempts = 0;
+                    const btn = document.getElementById('btn-arm');
+                    btn.textContent = 'ARM';
+                    btn.className = 'flex-1 py-1.5 px-2 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold text-[10px] sm:text-[11px] transition';
+                    SFX.warn();
+                    showToast('EMERGENCY MOTOR CUTOFF! Drone plummeting!', 'danger');
+                    speak('Emergency motor cutoff engaged! Losing altitude!', true);
+                    return;
+                }
+            }
+
+            droneState.disarmAttempts = 0;
             droneState.armed = !droneState.armed;
-            if (!droneState.armed) droneState.rthActive = false;
+            if (!droneState.armed) {
+                droneState.rthActive = false;
+                droneState.groundTouchTimer = 0;
+                droneState.hasTakenOff = false;
+            }
             const btn = document.getElementById('btn-arm');
             btn.textContent = droneState.armed ? 'DISARM' : 'ARM';
             btn.className = droneState.armed
@@ -1402,315 +2539,111 @@
                 : 'flex-1 py-1.5 px-2 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold text-[10px] sm:text-[11px] transition';
             SFX.click();
             if (droneState.armed) {
+                stepMonitor.armedEvent = true;
                 showToast('Motors Armed — Ready for Takeoff', 'success');
                 speak('Motors armed. Clear for takeoff.', true);
+            } else if (droneState.overWater) {
+                SFX.warn();
+                showToast('WARNING: Disarmed over water! Arm & ascend within 5s!', 'danger');
+                speak('Warning! Disarmed on top of water! Arm and ascend immediately!', true);
             } else {
                 showToast('Motors Disarmed', 'info');
                 speak('Motors disarmed.', true);
             }
         }
 
-        function toggleRTH() {
-            if (!droneState.armed) {
-                showToast('Arm motors before activating Return to Home', 'warn');
-                return;
+        function triggerExplosion(reason) {
+            if (droneState.destroyed) return;
+            droneState.destroyed = true;
+            droneState.armed = false;
+            droneState.rthActive = false;
+            droneState.forcedCrash = false;
+            droneState.windBlown = false;
+            droneState.vel.set(0, 0, 0);
+
+            // Every explosion destroys the onboard SD card, wiping all active & saved footage and images
+            if (isRecording && mediaRecorder) {
+                mediaRecorder.onstop = null;
+                recordedChunks = [];
+                stopRecording();
             }
-            droneState.rthActive = !droneState.rthActive;
-            document.getElementById('btn-rth').classList.toggle('active', droneState.rthActive);
-            if (droneState.rthActive) {
-                SFX.rthPing();
-                showToast('Return to Home (RTH) Engaged', 'warn');
-                speak('Return to home engaged. Climbing to safe transit altitude.', true);
-            } else {
-                SFX.click();
-                showToast('Return to Home Cancelled', 'info');
-            }
+
+            galleryItems.length = 0;
+            updateGalleryUI();
+            document.getElementById('gallery-grid').innerHTML = `
+                <div class="col-span-full text-center py-12 text-slate-400 text-xs">
+                    All recorded footage and images were lost in the explosion. Press <span class="text-white font-mono-tech">V</span> to record new video or <span class="text-white font-mono-tech">P</span> to take a photo.
+                </div>`;
+
+            spawnExplosion(droneState.pos);
+            SFX.explosion();
+            droneGroup.visible = false;
+
+            document.getElementById('crash-reason').textContent = reason;
+            speak('Mayday! Aircraft destroyed! All onboard footage and images lost.', true);
+
+            // Let the 3D explosion, shockwave, and debris play out before showing the re-deploy modal
+            if (crashModalTimeout) clearTimeout(crashModalTimeout);
+            crashModalTimeout = setTimeout(() => {
+                if (droneState.destroyed) {
+                    document.getElementById('crash-modal').classList.replace('hidden', 'flex');
+                }
+            }, 1800);
         }
 
-        function setFlightMode(mode) {
-            droneState.mode = mode;
-            ['CINE', 'NORMAL', 'SPORT'].forEach(m => {
-                const el = document.getElementById('mode-' + m);
-                if (el) el.className = m === mode ? 'px-2 py-0.5 rounded bg-sky-500/30 text-sky-300' : 'px-2 py-0.5 rounded text-slate-400 hover:text-white';
-            });
+        function respawnDrone() {
+            if (crashModalTimeout) { clearTimeout(crashModalTimeout); crashModalTimeout = null; }
+            document.getElementById('crash-modal').classList.replace('flex', 'hidden');
+            if (interceptorMissile) { scene.remove(interceptorMissile); interceptorMissile = null; }
+            droneState.pos.copy(HOME_POS);
+            droneState.vel.set(0, 0, 0);
+            droneState.yaw = 0;
+            droneState.pitchTilt = 0;
+            droneState.rollTilt = 0;
+            droneState.armed = false;
+            droneState.rthActive = false;
+            droneState.battery = 100;
+            droneState.destroyed = false;
+            droneState.forcedCrash = false;
+            droneState.windBlown = false;
+            droneState.hasTakenOff = false;
+            droneState.disarmAttempts = 0;
+            droneState.highAltTimer = 0;
+            droneState.groundTouchTimer = 0;
+            droneState.waterTouchTimer = 0;
+            droneState.overWater = false;
+            droneState.nfzTimer = 0;
+            droneState.nfzShotFired = false;
+            flightTrail.length = 0;
+
+            const btn = document.getElementById('btn-arm');
+            btn.textContent = 'ARM';
+            btn.className = 'flex-1 py-1.5 px-2 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold text-[10px] sm:text-[11px] transition';
+            document.getElementById('btn-rth').classList.remove('active');
+            droneGroup.visible = true;
             SFX.click();
-            showToast(`Flight Mode: ${mode}`, 'info');
-            saveSettings(false);
-        }
-
-        function cycleChaseDistance() {
-            droneState.chaseDistIdx = (droneState.chaseDistIdx + 1) % CHASE_DISTS.length;
-            document.getElementById('chase-dist-label').textContent = CHASE_DISTS[droneState.chaseDistIdx].label;
-            SFX.click();
-            saveSettings(false);
-        }
-
-        function setGimbalDegrees(degVal) {
-            const deg = THREE.MathUtils.clamp(Number(degVal), -85, 20);
-            droneState.gimbalPitch = THREE.MathUtils.degToRad(deg);
-            droneState.hasTiltedGimbal = true;
-            document.getElementById('gimbal-slider').value = deg;
-            document.getElementById('gimbal-slider-val').textContent = `${Math.round(deg)}°`;
-            document.getElementById('pip-gimbal-angle').textContent = `${Math.round(deg)}°`;
-        }
-
-        function updateTimeOfDay(val) {
-            const t = Number(val) / 100;
-            const angle = t * Math.PI;
-            const sunY = Math.sin(angle) * 380 - 30;
-            const sunX = Math.cos(angle) * 420;
-            sunLight.position.set(sunX, Math.max(20, sunY), 220);
-
-            let skyHex, sunHex, hemiSky, label, intensity;
-            if (t < 0.22) {
-                skyHex = 0x1e293b; sunHex = 0xfb923c; hemiSky = 0x475569; label = 'Dawn'; intensity = 0.7;
-            } else if (t < 0.45) {
-                skyHex = 0x38bdf8; sunHex = 0xfffbeb; hemiSky = 0xe0f2fe; label = 'Midday'; intensity = 1.45;
-            } else if (t < 0.72) {
-                skyHex = 0xf97316; sunHex = 0xfdba74; hemiSky = 0xfed7aa; label = 'Golden Hour'; intensity = 1.2;
-            } else {
-                skyHex = 0x090d1a; sunHex = 0x93c5fd; hemiSky = 0x1e293b; label = 'Night'; intensity = 0.45;
-            }
-            scene.background.setHex(skyHex);
-            scene.fog.color.setHex(skyHex);
-            sunLight.color.setHex(sunHex);
-            sunLight.intensity = intensity;
-            hemiLight.color.setHex(hemiSky);
-            document.getElementById('lighting-label').textContent = label;
+            showToast('New Drone Deployed at Home Helipad', 'success');
+            speak('New aircraft deployed at home helipad.', true);
         }
 
         function teleportToBiome(biomeId) {
             const b = BIOMES.find(item => item.id === biomeId);
             if (!b) return;
-            const targetX = b.id === 'coastal' ? HOME_POS.x : b.cx;
-            const targetZ = b.id === 'coastal' ? HOME_POS.z : b.cz;
+            const targetX = b.id === 'lakeview' ? HOME_POS.x : b.cx;
+            const targetZ = b.id === 'lakeview' ? HOME_POS.z : b.cz;
             const ground = Math.max(0, getTerrainHeight(targetX, targetZ));
-            droneState.pos.set(targetX, ground + (b.id === 'coastal' ? 0.55 : 22), targetZ);
+            droneState.pos.set(targetX, ground + (b.id === 'lakeview' ? 0.55 : 22), targetZ);
             droneState.vel.set(0, 0, 0);
             droneState.rthActive = false;
+            droneState.groundTouchTimer = 0;
+            droneState.waterTouchTimer = 0;
+            droneState.hasTakenOff = b.id !== 'lakeview';
             flightTrail.length = 0;
             SFX.click();
             showToast(`Warped to ${b.name}`, 'info');
             speak(`Entering ${b.name}.`, true);
         }
 
-        // =========================================================================
-        // 5. OFFICIAL GUIDELINES INTERACTIVE TUTORIAL
-        // =========================================================================
-        const TUTORIAL_STEPS = [
-            {
-                title: '1. Pre-Flight & Arming',
-                rule: 'Inspect airspace, check battery, and keep the launch pad clear before arming motors.',
-                action: 'Press SPACE or tap ARM to spin up the rotors.',
-                tts: 'Step one: Pre-flight check. Verify your launch area is clear, then press Space or tap Arm to start the motors.',
-                check: () => droneState.armed
-            },
-            {
-                title: '2. Safe Vertical Takeoff',
-                rule: 'Climb smoothly to at least 10 meters AGL and verify stable hover control.',
-                action: 'Hold Up Arrow (or left joystick up) to climb above 10 m AGL.',
-                tts: 'Step two: Safe takeoff. Climb smoothly above ten meters above ground level and confirm hover stability.',
-                check: () => droneState.armed && droneState.altAGL >= 10
-            },
-            {
-                title: '3. 122m (400ft) Altitude Limit',
-                rule: 'FAA & Transport Canada regulations cap recreational flights at 122 m (400 ft) AGL.',
-                action: 'Fly forward with W/S/A/D while staying safely below 122 m AGL.',
-                tts: 'Step three: Altitude compliance. Practice forward flight while staying below the legal one hundred twenty two meter ceiling.',
-                check: () => droneState.speed > 5 && droneState.altAGL >= 10 && droneState.altAGL <= 122
-            },
-            {
-                title: '4. Gimbal Framing & CINE Mode',
-                rule: 'Switch to CINE mode for silky aerial shots and pitch the gimbal to frame the horizon.',
-                action: 'Select CINE (key 1) and adjust the Gimbal slider (or Q/E).',
-                tts: 'Step four: Aerial cinematography. Switch to Cine mode and adjust your gimbal tilt to frame your shot.',
-                check: () => droneState.mode === 'CINE' && droneState.hasTiltedGimbal
-            },
-            {
-                title: '5. Capture Footage or Photo',
-                rule: 'Use the stabilized 16:9 FOV feed to record video or snap high-resolution stills.',
-                action: 'Press V to record video or P to capture a snapshot.',
-                tts: 'Step five: Capture media. Press V to record video from the gimbal camera, or P to take a photo.',
-                check: () => galleryItems.length > 0 || isRecording
-            },
-            {
-                title: '6. Automated Return to Home',
-                rule: 'Always engage RTH when battery is low or visual line of sight is threatened.',
-                action: 'Press R or tap RTH to autonomously return to the Home Helipad.',
-                tts: 'Final step: Return to home. Press R or tap R T H to fly autonomously back to your launch pad.',
-                check: () => droneState.rthActive
-            }
-        ];
-
-        let currentStepIdx = 0;
-        const completedSteps = new Set();
-        let tutCollapsed = false;
-
-        function renderTutorial() {
-            const step = TUTORIAL_STEPS[currentStepIdx];
-            const done = completedSteps.has(currentStepIdx);
-            document.getElementById('tut-progress').textContent = `${completedSteps.size}/${TUTORIAL_STEPS.length}`;
-            document.getElementById('tut-bars').innerHTML = TUTORIAL_STEPS.map((_, i) => {
-                const bg = completedSteps.has(i) ? 'bg-emerald-400' : (i === currentStepIdx ? 'bg-sky-400' : 'bg-white/15');
-                return `<div class="h-1 flex-1 rounded-full ${bg}"></div>`;
-            }).join('');
-            document.getElementById('tut-content').innerHTML = `
-                <div class="flex items-center justify-between">
-                    <h4 class="font-bold text-white text-xs">${step.title}</h4>
-                    ${done ? '<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-bold">DONE</span>' : ''}
-                </div>
-                <p class="text-slate-300 leading-relaxed">${step.rule}</p>
-                <div class="p-2 rounded-lg bg-sky-500/10 border border-sky-400/25 text-sky-200 font-medium">${step.action}</div>
-            `;
-        }
-
-        function checkTutorialProgress() {
-            const step = TUTORIAL_STEPS[currentStepIdx];
-            if (!completedSteps.has(currentStepIdx) && step.check()) {
-                completedSteps.add(currentStepIdx);
-                SFX.chime();
-                showToast(`Completed: ${step.title}`, 'success');
-                renderTutorial();
-                if (currentStepIdx < TUTORIAL_STEPS.length - 1) {
-                    setTimeout(() => {
-                        currentStepIdx++;
-                        renderTutorial();
-                        speak(TUTORIAL_STEPS[currentStepIdx].tts, true);
-                    }, 1400);
-                } else {
-                    speak('Congratulations! You have completed all official drone flight guidelines.', true);
-                }
-            }
-        }
-
-        function nextTutorialStep() {
-            currentStepIdx = (currentStepIdx + 1) % TUTORIAL_STEPS.length;
-            renderTutorial();
-            speak(TUTORIAL_STEPS[currentStepIdx].tts, true);
-        }
-        function prevTutorialStep() {
-            currentStepIdx = (currentStepIdx - 1 + TUTORIAL_STEPS.length) % TUTORIAL_STEPS.length;
-            renderTutorial();
-            speak(TUTORIAL_STEPS[currentStepIdx].tts, true);
-        }
-        function replayTutorialTTS() { speak(TUTORIAL_STEPS[currentStepIdx].tts, true); }
-        function toggleTutorialCollapse() {
-            tutCollapsed = !tutCollapsed;
-            document.getElementById('tutorial-body').classList.toggle('hidden', tutCollapsed);
-            document.getElementById('tut-chevron').style.transform = tutCollapsed ? 'rotate(180deg)' : '';
-        }
-
-        // =========================================================================
-        // 6. VIDEO RECORDING (16:9 FOV) & MEDIA GALLERY
-        // =========================================================================
-        let isRecording = false, mediaRecorder = null, recordedChunks = [], recStartTime = 0;
-        const galleryItems = [];
-
-        function toggleRecording() {
-            if (!isRecording) startRecording();
-            else stopRecording();
-        }
-
-        function startRecording() {
-            if (typeof MediaRecorder === 'undefined' || !fovCanvas.captureStream) {
-                showToast('Video recording is not supported on this browser; use Snapshot (P).', 'warn');
-                return;
-            }
-            try {
-                const stream = fovCanvas.captureStream(30);
-                const mimeType = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
-                mediaRecorder = new MediaRecorder(stream, { mimeType });
-                recordedChunks = [];
-                mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
-                mediaRecorder.onstop = () => {
-                    const blob = new Blob(recordedChunks, { type: 'video/webm' });
-                    const url = URL.createObjectURL(blob);
-                    const biome = getDominantBiome(droneState.pos.x, droneState.pos.z).name;
-                    galleryItems.unshift({ type: 'video', url, biome, time: new Date().toLocaleTimeString() });
-                    updateGalleryUI();
-                    showToast('Video saved to Gallery', 'success');
-                };
-                mediaRecorder.start();
-                isRecording = true;
-                recStartTime = performance.now();
-                document.getElementById('rec-btn-label').textContent = 'STOP';
-                document.getElementById('pip-rec-dot').className = 'w-2 h-2 rounded-full bg-red-500 rec-dot';
-                document.getElementById('pip-rec-timer').classList.remove('hidden');
-                SFX.recStart();
-                showToast('Recording 16:9 Gimbal FOV...', 'info');
-            } catch (err) {
-                showToast('Unable to start MediaRecorder in this browser.', 'warn');
-            }
-        }
-
-        function stopRecording() {
-            if (!isRecording || !mediaRecorder) return;
-            isRecording = false;
-            mediaRecorder.stop();
-            document.getElementById('rec-btn-label').textContent = 'REC';
-            document.getElementById('pip-rec-dot').className = 'w-2 h-2 rounded-full bg-slate-500';
-            document.getElementById('pip-rec-timer').classList.add('hidden');
-            SFX.recStop();
-        }
-
-        function takePhoto() {
-            const url = fovCanvas.toDataURL('image/png');
-            const biome = getDominantBiome(droneState.pos.x, droneState.pos.z).name;
-            galleryItems.unshift({ type: 'image', url, biome, time: new Date().toLocaleTimeString() });
-            updateGalleryUI();
-            SFX.shutter();
-            showToast('Snapshot saved to Gallery', 'success');
-        }
-
-        function updateGalleryUI() {
-            document.getElementById('gallery-count').textContent = galleryItems.length;
-            const grid = document.getElementById('gallery-grid');
-            if (!galleryItems.length) return;
-            grid.innerHTML = galleryItems.map((item, idx) => `
-                <div class="rounded-xl overflow-hidden bg-slate-900/80 border border-white/10 flex flex-col">
-                    ${item.type === 'video'
-                        ? `<video src="${item.url}" controls class="w-full aspect-video bg-black"></video>`
-                        : `<img src="${item.url}" alt="Aerial capture" class="w-full aspect-video object-cover bg-black">`}
-                    <div class="p-2.5 flex items-center justify-between text-[11px]">
-                        <div>
-                            <div class="font-semibold text-white">${item.biome}</div>
-                            <div class="text-slate-400">${item.time} • ${item.type.toUpperCase()}</div>
-                        </div>
-                        <a href="${item.url}" download="aerostudio_${idx + 1}.${item.type === 'video' ? 'webm' : 'png'}"
-                           class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 font-semibold">
-                            Download
-                        </a>
-                    </div>
-                </div>
-            `).join('');
-        }
-
-        function openGallery() { document.getElementById('gallery-modal').classList.replace('hidden', 'flex'); }
-        function closeGallery() { document.getElementById('gallery-modal').classList.replace('flex', 'hidden'); }
-
-        // =========================================================================
-        // 7. UI HELPERS, PiP CONTROLS & TACTICAL 2D MAP VIEW
-        // =========================================================================
-        function showToast(msg, type = 'info') {
-            const container = document.getElementById('toast-container');
-            const colors = {
-                info: 'border-sky-400/50 text-sky-200',
-                success: 'border-emerald-400/50 text-emerald-200',
-                warn: 'border-amber-400/60 text-amber-200',
-                danger: 'border-red-500/70 text-red-200'
-            };
-            const el = document.createElement('div');
-            el.className = `glass-panel px-3.5 py-1.5 rounded-full text-xs font-semibold border ${colors[type] || colors.info}`;
-            el.textContent = msg;
-            container.appendChild(el);
-            setTimeout(() => { el.style.opacity = '0'; el.style.transition = 'opacity 0.3s'; setTimeout(() => el.remove(), 300); }, 2600);
-        }
-
-        function toggleThirdsGrid() {
-            document.getElementById('thirds-grid').classList.toggle('hidden');
-            document.getElementById('btn-grid').classList.toggle('text-sky-400');
-            saveSettings(false);
-        }
         function togglePipSize() { document.getElementById('pip-container').classList.toggle('expanded'); }
         function toggleCleanFeed() { document.body.classList.toggle('clean-feed'); }
         function toggleTouchJoysticks() {
@@ -1729,6 +2662,115 @@
             if (!document.fullscreenElement) document.documentElement.requestFullscreen?.().catch(() => {});
             else document.exitFullscreen?.().catch(() => {});
         }
+
+        function setupJoystick(id, onChange) {
+            const base = document.getElementById(id);
+            if (!base) return;
+            const knob = base.querySelector('.joystick-knob');
+            let activeId = null;
+
+            const updatePos = (clientX, clientY) => {
+                const rect = base.getBoundingClientRect();
+                const cx = rect.left + rect.width / 2;
+                const cy = rect.top + rect.height / 2;
+                const maxR = rect.width * 0.36;
+                let dx = clientX - cx, dy = clientY - cy;
+                const dist = Math.hypot(dx, dy);
+                if (dist > maxR) { dx = (dx / dist) * maxR; dy = (dy / dist) * maxR; }
+                knob.style.transform = `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px))`;
+                onChange(dx / maxR, dy / maxR);
+            };
+
+            const reset = () => {
+                activeId = null;
+                knob.style.transform = 'translate(-50%, -50%)';
+                onChange(0, 0);
+            };
+
+            base.addEventListener('pointerdown', e => {
+                initAudio();
+                activeId = e.pointerId;
+                base.setPointerCapture(e.pointerId);
+                updatePos(e.clientX, e.clientY);
+            });
+            base.addEventListener('pointermove', e => {
+                if (e.pointerId === activeId) updatePos(e.clientX, e.clientY);
+            });
+            base.addEventListener('pointerup', e => { if (e.pointerId === activeId) reset(); });
+            base.addEventListener('pointercancel', e => { if (e.pointerId === activeId) reset(); });
+        }
+
+        // Keyboard Listeners
+        window.addEventListener('keydown', e => {
+            if (e.target.tagName === 'INPUT' || e.target.tagName === 'SELECT') return;
+            if (isTutorialModalOpen()) {
+                if (['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight'].includes(e.code)) {
+                    e.preventDefault();
+                }
+                return;
+            }
+            initAudio();
+            keys[e.code] = true;
+            if (e.code === 'Space') { e.preventDefault(); toggleArm(); }
+            else if (e.code === 'Digit1') setFlightMode('CINE');
+            else if (e.code === 'Digit2') setFlightMode('NORMAL');
+            else if (e.code === 'Digit3') setFlightMode('SPORT');
+            else if (e.code === 'KeyC') cycleChaseDistance();
+            else if (e.code === 'KeyM') setPipMode(pipMode === 'fov' ? 'map' : 'fov');
+            else if (e.code === 'KeyV') toggleRecording();
+            else if (e.code === 'KeyP') takePhoto();
+            else if (e.code === 'KeyH') toggleCleanFeed();
+            else if (e.code === 'KeyR') toggleRTH();
+        });
+        window.addEventListener('keyup', e => { keys[e.code] = false; });
+
+        // Right-Click Orbit Camera (Desktop) & Single-Finger Touch Orbit (Mobile)
+        let isOrbiting = false, lastPointerX = 0, lastPointerY = 0;
+        const mainCanvas = document.getElementById('webgl-canvas');
+        mainCanvas.addEventListener('contextmenu', e => e.preventDefault());
+        mainCanvas.addEventListener('mousedown', e => {
+            initAudio();
+            if (e.button === 2) {
+                isOrbiting = true;
+                lastPointerX = e.clientX;
+                lastPointerY = e.clientY;
+            }
+        });
+        window.addEventListener('mousemove', e => {
+            if (!isOrbiting) return;
+            const dx = e.clientX - lastPointerX;
+            const dy = e.clientY - lastPointerY;
+            lastPointerX = e.clientX;
+            lastPointerY = e.clientY;
+            droneState.orbitYaw -= dx * 0.006;
+            droneState.orbitPitch = THREE.MathUtils.clamp(droneState.orbitPitch + dy * 0.005, -0.35, 1.15);
+        });
+        window.addEventListener('mouseup', e => { if (e.button === 2) isOrbiting = false; });
+
+        let touchOrbitId = null;
+        mainCanvas.addEventListener('touchstart', e => {
+            initAudio();
+            if (e.touches.length === 1) {
+                touchOrbitId = e.touches[0].identifier;
+                lastPointerX = e.touches[0].clientX;
+                lastPointerY = e.touches[0].clientY;
+            }
+        }, { passive: true });
+        mainCanvas.addEventListener('touchmove', e => {
+            if (touchOrbitId === null) return;
+            for (const t of e.touches) {
+                if (t.identifier === touchOrbitId) {
+                    const dx = t.clientX - lastPointerX;
+                    const dy = t.clientY - lastPointerY;
+                    lastPointerX = t.clientX;
+                    lastPointerY = t.clientY;
+                    droneState.orbitYaw -= dx * 0.007;
+                    droneState.orbitPitch = THREE.MathUtils.clamp(droneState.orbitPitch + dy * 0.006, -0.35, 1.15);
+                    break;
+                }
+            }
+        }, { passive: true });
+        mainCanvas.addEventListener('touchend', () => { touchOrbitId = null; });
 
         // Tactical 2D Map View (PiP FOV / MAP Switch)
         let pipMode = 'fov';
@@ -1816,7 +2858,7 @@
             mapCtx.strokeStyle = 'rgba(56,189,248,0.45)';
             mapCtx.strokeRect(mapX, mapY, mapSize, mapSize);
 
-            const shortNames = ['ALPINE', 'FOREST', 'TUNDRA', 'CANYON', 'COASTAL', 'SAKURA', 'DESERT', 'TROPICAL', 'VOLCANO'];
+            const shortNames = ['ALPINE', 'FOREST', 'TUNDRA', 'CANYON', 'LAKEVIEW', 'SAKURA', 'DESERT', 'TROPICAL', 'VOLCANO'];
             mapCtx.font = 'bold 9px Inter, sans-serif';
             mapCtx.textAlign = 'center';
             BIOMES.forEach((b, i) => {
@@ -1939,6 +2981,23 @@
         let lastTime = performance.now(), hudTimer = 0, warnCooldown = 0;
 
         function updatePhysics(dt) {
+            updateEffects(dt);
+
+            if (droneState.destroyed) {
+                updatePropAudio();
+                return;
+            }
+
+            // Pause flight controls, movement & hazard countdowns while the tutorial pop-up is open
+            if (isTutorialModalOpen()) {
+                droneState.vel.multiplyScalar(0.85);
+                const spinRate = droneState.armed ? 24 : 0;
+                propellers.forEach((p, idx) => { p.rotation.y += (idx % 2 === 0 ? 1 : -1) * spinRate * dt; });
+                propDiscs.forEach(d => { d.material.opacity = droneState.armed ? 0.24 : 0.0; });
+                updatePropAudio();
+                return;
+            }
+
             const cfg = FLIGHT_MODES[droneState.mode];
 
             // Gimbal pitch keyboard control (Q/E)
@@ -1950,7 +3009,7 @@
             let climb   = (keys['ArrowUp'] ? 1 : 0) - (keys['ArrowDown'] ? 1 : 0) + joyInput.alt;
             let yawIn   = (keys['ArrowLeft'] ? 1 : 0) - (keys['ArrowRight'] ? 1 : 0) + joyInput.yaw;
 
-            if (droneState.armed) {
+            if (droneState.armed && !droneState.windBlown) {
                 if (droneState.rthActive) {
                     const toHome = new THREE.Vector3(HOME_POS.x - droneState.pos.x, 0, HOME_POS.z - droneState.pos.z);
                     const dist = toHome.length();
@@ -1969,9 +3028,15 @@
                             droneState.pos.copy(HOME_POS);
                             droneState.vel.set(0, 0, 0);
                             droneState.rthActive = false;
+                            droneState.armed = false;
+                            droneState.hasTakenOff = false;
+                            droneState.groundTouchTimer = 0;
+                            const armBtn = document.getElementById('btn-arm');
+                            armBtn.textContent = 'ARM';
+                            armBtn.className = 'flex-1 py-1.5 px-2 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold text-[10px] sm:text-[11px] transition';
                             document.getElementById('btn-rth').classList.remove('active');
                             showToast('Landed safely at Home Helipad', 'success');
-                            speak('Touchdown at home helipad.', true);
+                            speak('Touchdown at home helipad. Motors disarmed.', true);
                         }
                     }
                 } else {
@@ -1997,51 +3062,162 @@
                 }
 
                 droneState.battery = Math.max(0, droneState.battery - dt * (0.04 + droneState.speed * 0.0012));
-                if (droneState.battery <= 0) toggleArm();
+                if (droneState.battery <= 0) {
+                    droneState.armed = false;
+                    droneState.forcedCrash = droneState.altAGL > 4;
+                }
+            } else if (droneState.windBlown) {
+                droneState.vel.x += 48 * dt;
+                droneState.vel.z += 28 * dt;
+                droneState.vel.y -= 26 * dt;
+                droneState.yaw += 5.5 * dt;
             } else {
-                droneState.vel.x *= 0.88;
-                droneState.vel.z *= 0.88;
-                droneState.vel.y -= 18 * dt;
+                droneState.vel.x *= 0.96;
+                droneState.vel.z *= 0.96;
+                droneState.vel.y -= 22 * dt;
+                if (droneState.forcedCrash) droneState.yaw += 6.5 * dt;
             }
 
             droneState.pos.addScaledVector(droneState.vel, dt);
             droneState.pos.x = THREE.MathUtils.clamp(droneState.pos.x, -HALF_WORLD + 40, HALF_WORLD - 40);
             droneState.pos.z = THREE.MathUtils.clamp(droneState.pos.z, -HALF_WORLD + 40, HALF_WORLD - 40);
 
-            const groundY = Math.max(0, getTerrainHeight(droneState.pos.x, droneState.pos.z));
-            if (droneState.pos.y < groundY + 0.55) {
+            const rawTerrainY = getTerrainHeight(droneState.pos.x, droneState.pos.z);
+            const groundY = Math.max(0, rawTerrainY);
+            droneState.overWater = rawTerrainY < 0;
+            if (droneState.pos.y <= groundY + 0.55) {
                 droneState.pos.y = groundY + 0.55;
+                if (droneState.forcedCrash) {
+                    triggerExplosion('Mid-air emergency disarm (5 consecutive attempts) caused an uncontrolled crash and explosion.');
+                    return;
+                }
+                if (droneState.windBlown) {
+                    triggerExplosion('Extreme high-altitude winds above 122m AGL blew the aircraft out of control, causing a crash and explosion.');
+                    return;
+                }
                 if (droneState.vel.y < 0) droneState.vel.y = 0;
             }
 
             droneState.altAGL = Math.max(0, droneState.pos.y - (groundY + 0.55));
+            if (droneState.altAGL > 1.5) droneState.hasTakenOff = true;
+            if (droneState.altAGL <= 1.5) droneState.disarmAttempts = 0;
             droneState.distFromHome = Math.hypot(droneState.pos.x - HOME_POS.x, droneState.pos.z - HOME_POS.z);
             droneState.speed = droneState.vel.length();
 
-            const nfzDist = Math.hypot(droneState.pos.x - NFZ_POS.x, droneState.pos.z - NFZ_POS.z);
-            droneState.inNFZ = nfzDist < NFZ_RADIUS;
-            droneState.nearNFZ = !droneState.inNFZ && nfzDist < NFZ_RADIUS + 45;
+            // Safety Compliance: Water Contact/Disarm (5s), Ground Contact (5s), High-Altitude (>122m), & NFZ (60s)
+            if (warnCooldown > 0) warnCooldown -= dt;
 
-            warnCooldown -= dt;
-            if (warnCooldown <= 0 && droneState.armed) {
+            // Water Contact / Disarmed on Water Warning (applies both armed and disarmed)
+            if (!droneState.windBlown && !droneState.forcedCrash && droneState.overWater && droneState.altAGL <= 0.25) {
+                const prevWater = droneState.waterTouchTimer;
+                droneState.waterTouchTimer += dt;
+                if (prevWater === 0 || warnCooldown <= 0) {
+                    warnCooldown = 2.5;
+                    SFX.warn();
+                    speak(droneState.armed
+                        ? 'Warning! Water contact detected! Ascend immediately!'
+                        : 'Warning! Aircraft disarmed on water! Arm and ascend immediately!', true);
+                }
+                if (droneState.waterTouchTimer >= 5.0) {
+                    triggerExplosion(
+                        droneState.armed
+                            ? 'Prolonged water contact (5 seconds) short-circuited the drone battery and caused an explosion.'
+                            : 'Disarming on top of water (5 seconds) flooded the electronics and caused a battery explosion.'
+                    );
+                    return;
+                }
+            } else {
+                droneState.waterTouchTimer = 0;
+            }
+
+            if (droneState.armed && !droneState.windBlown && !droneState.forcedCrash) {
+                // Ground / Terrain Contact Warning while armed (solid ground only, 5s until rotor strike explosion)
+                if (!droneState.rthActive && !droneState.overWater && droneState.altAGL <= 0.2 && (droneState.hasTakenOff || droneState.distFromHome > 8.0)) {
+                    const prevGround = droneState.groundTouchTimer;
+                    droneState.groundTouchTimer += dt;
+                    if (prevGround === 0 || warnCooldown <= 0) {
+                        warnCooldown = 2.5;
+                        SFX.warn();
+                        speak('Warning! Ground contact detected! Ascend or disarm immediately!', true);
+                    }
+                    if (droneState.groundTouchTimer >= 5.0) {
+                        triggerExplosion('Prolonged rotor contact with the ground (5 seconds) caused a motor strike and explosion.');
+                        return;
+                    }
+                } else {
+                    droneState.groundTouchTimer = 0;
+                }
+
+                if (droneState.altAGL > 122) {
+                    const prevTimer = droneState.highAltTimer;
+                    droneState.highAltTimer += dt;
+                    if (prevTimer === 0 || warnCooldown <= 0) {
+                        warnCooldown = 4.2;
+                        SFX.warn();
+                        speak('Warning! Altitude ceiling of one hundred twenty two meters exceeded. Descend immediately!', true);
+                    }
+                    // Sudden violent wind gust after 15 seconds above 122m
+                    if (droneState.highAltTimer >= 15) {
+                        droneState.windBlown = true;
+                        droneState.rthActive = false;
+                        droneState.vel.x += 34;
+                        droneState.vel.z += 24;
+                        droneState.vel.y -= 8;
+                        SFX.warn();
+                        speak('Extreme high altitude wind gust! Losing aircraft control!', true);
+                    }
+                } else {
+                    droneState.highAltTimer = Math.max(0, droneState.highAltTimer - dt * 2.5);
+                }
+
+                // Restricted Aerodrome NFZ Warning & 60s Air-Defense Shootdown
+                const nfzDist = Math.hypot(droneState.pos.x - NFZ_POS.x, droneState.pos.z - NFZ_POS.z);
+                droneState.inNFZ = nfzDist < NFZ_RADIUS;
+                droneState.nearNFZ = !droneState.inNFZ && nfzDist < NFZ_RADIUS + 45;
                 if (droneState.inNFZ) {
-                    warnCooldown = 4.0;
-                    SFX.warn();
-                    showToast('AIRSPACE VIOLATION: Exit Restricted Aerodrome NFZ!', 'danger');
-                    speak('Warning. Restricted airspace violation. Exit no fly zone immediately.', true);
-                } else if (droneState.altAGL > 122) {
-                    warnCooldown = 5.0;
-                    SFX.warn();
-                    showToast('ALTITUDE LIMIT: Descend below 122 m (400 ft) AGL', 'warn');
-                    speak('Altitude warning. Descend below one hundred twenty two meters.', true);
+                    const prevNfz = droneState.nfzTimer;
+                    droneState.nfzTimer += dt;
+                    if ((prevNfz === 0 || warnCooldown <= 0) && !droneState.nfzShotFired) {
+                        warnCooldown = 5.0;
+                        const rem = Math.max(1, Math.ceil(60 - droneState.nfzTimer));
+                        SFX.warn();
+                        speak(`Restricted aerodrome no fly zone violation. Exit immediately. ${rem} seconds remaining.`, true);
+                    }
+                    if (droneState.nfzTimer >= 60 && !droneState.nfzShotFired) {
+                        droneState.nfzShotFired = true;
+                        launchInterceptorMissile();
+                    }
+                } else {
+                    droneState.nfzTimer = Math.max(0, droneState.nfzTimer - dt * 2);
+                }
+            } else {
+                droneState.inNFZ = false;
+                droneState.nearNFZ = false;
+                droneState.groundTouchTimer = 0;
+            }
+
+            // Fresh per-step tutorial movement detection
+            if (droneState.armed) {
+                if (currentStepIdx === 1 && droneState.vel.y > 0.5) {
+                    stepMonitor.climbedDuringStep = true;
+                }
+                if (currentStepIdx === 2) {
+                    const stepMove = Math.hypot(droneState.pos.x - stepMonitor.lastPos.x, droneState.pos.z - stepMonitor.lastPos.z);
+                    if (droneState.altAGL <= 122) stepMonitor.distFlown += stepMove;
+                    stepMonitor.lastPos.copy(droneState.pos);
                 }
             }
 
             // Visual Drone Transform & Tilts
             const targetPitch = THREE.MathUtils.clamp(-forward * cfg.maxTilt, -cfg.maxTilt, cfg.maxTilt);
             const targetRoll = THREE.MathUtils.clamp(-strafe * cfg.maxTilt, -cfg.maxTilt, cfg.maxTilt);
-            droneState.pitchTilt = THREE.MathUtils.lerp(droneState.pitchTilt, droneState.armed ? targetPitch : 0, dt * 8);
-            droneState.rollTilt = THREE.MathUtils.lerp(droneState.rollTilt, droneState.armed ? targetRoll : 0, dt * 8);
+            if (droneState.forcedCrash || droneState.windBlown) {
+                droneState.pitchTilt += 5.5 * dt;
+                droneState.rollTilt += 7.2 * dt;
+            } else {
+                droneState.pitchTilt = THREE.MathUtils.lerp(droneState.pitchTilt, droneState.armed ? targetPitch : 0, dt * 8);
+                droneState.rollTilt = THREE.MathUtils.lerp(droneState.rollTilt, droneState.armed ? targetRoll : 0, dt * 8);
+            }
 
             droneGroup.position.copy(droneState.pos);
             droneGroup.rotation.set(droneState.pitchTilt, droneState.yaw, droneState.rollTilt, 'YXZ');
@@ -2075,6 +3251,13 @@
             chaseCamera.position.copy(chaseCamPos);
             chaseCamera.lookAt(droneState.pos.x, droneState.pos.y + 0.35, droneState.pos.z);
 
+            trailTimer += dt;
+            if (trailTimer > 0.35 && droneState.armed) {
+                trailTimer = 0;
+                flightTrail.push({ x: droneState.pos.x, z: droneState.pos.z });
+                if (flightTrail.length > 220) flightTrail.shift();
+            }
+
             updatePropAudio();
         }
 
@@ -2093,24 +3276,88 @@
             document.getElementById('mob-battery').textContent = `${bat}%`;
 
             let badgeText = 'DISARMED', badgeClass = 'bg-slate-500/20 text-slate-300 border-slate-500/40';
-            if (droneState.armed) {
-                if (droneState.inNFZ) { badgeText = 'NFZ VIOLATION'; badgeClass = 'bg-red-500/25 text-red-300 border-red-500/60'; }
-                else if (droneState.altAGL > 122) { badgeText = 'OVER 122m'; badgeClass = 'bg-amber-500/25 text-amber-300 border-amber-500/60'; }
-                else if (droneState.rthActive) { badgeText = 'RTH ACTIVE'; badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/50'; }
-                else { badgeText = 'COMPLIANT'; badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'; }
+            if (droneState.destroyed) {
+                badgeText = 'DESTROYED'; badgeClass = 'bg-red-600/35 text-red-200 border-red-500/80';
+            } else if (droneState.windBlown || droneState.forcedCrash) {
+                badgeText = 'MAYDAY'; badgeClass = 'bg-red-600/35 text-red-200 border-red-500/80';
+            } else if (droneState.waterTouchTimer > 0) {
+                const rem = Math.max(0, Math.ceil(5 - droneState.waterTouchTimer));
+                badgeText = `WATER ${rem}s`; badgeClass = 'bg-cyan-500/30 text-cyan-200 border-cyan-400/70';
+            } else if (droneState.armed) {
+                if (droneState.inNFZ) {
+                    const rem = Math.max(0, Math.ceil(60 - droneState.nfzTimer));
+                    badgeText = `NFZ ${rem}s`; badgeClass = 'bg-red-500/25 text-red-300 border-red-500/60';
+                } else if (droneState.groundTouchTimer > 0) {
+                    const rem = Math.max(0, Math.ceil(5 - droneState.groundTouchTimer));
+                    badgeText = `GROUND ${rem}s`; badgeClass = 'bg-orange-500/25 text-orange-300 border-orange-500/60';
+                } else if (droneState.altAGL > 122) {
+                    const rem = Math.max(0, Math.ceil(15 - droneState.highAltTimer));
+                    badgeText = `ALT WARN ${rem}s`; badgeClass = 'bg-red-500/25 text-red-300 border-red-500/60';
+                } else if (droneState.rthActive) {
+                    badgeText = 'RTH ACTIVE'; badgeClass = 'bg-amber-500/20 text-amber-300 border-amber-500/50';
+                } else {
+                    badgeText = 'COMPLIANT'; badgeClass = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40';
+                }
             }
-            const deskBadge = document.getElementById('compliance-badge');
-            deskBadge.textContent = badgeText;
-            deskBadge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${badgeClass}`;
+
+            const badge = document.getElementById('compliance-badge');
+            badge.textContent = badgeText;
+            badge.className = `px-2 py-0.5 rounded-full text-[10px] font-bold border whitespace-nowrap ${badgeClass}`;
             const mobBadge = document.getElementById('mob-badge');
             mobBadge.textContent = badgeText;
             mobBadge.className = `px-1.5 py-0.5 rounded-full text-[9px] font-bold border ${badgeClass}`;
 
-            if (isRecording) {
-                const elapsed = Math.floor((performance.now() - recStartTime) / 1000);
-                const mm = String(Math.floor(elapsed / 60)).padStart(2, '0');
-                const ss = String(elapsed % 60).padStart(2, '0');
-                document.getElementById('pip-rec-timer').textContent = `${mm}:${ss}`;
+            // Independent Stacked Warning Banners for NFZ Violation & Altitude Ceiling (>122m)
+            const activeFlight = droneState.armed && !droneState.destroyed && !droneState.windBlown;
+
+            const nfzBanner = document.getElementById('warning-banner-nfz');
+            const nfzText = document.getElementById('warning-banner-nfz-text');
+            if (activeFlight && droneState.inNFZ) {
+                const rem = Math.max(0, Math.ceil(60 - droneState.nfzTimer));
+                nfzText.textContent = `RESTRICTED NO-FLY ZONE — EXIT IMMEDIATELY (AIR DEFENSE IN ${rem}s)`;
+                nfzBanner.classList.remove('hidden');
+                nfzBanner.classList.add('flex');
+            } else {
+                nfzBanner.classList.add('hidden');
+                nfzBanner.classList.remove('flex');
+            }
+
+            const altBanner = document.getElementById('warning-banner-alt');
+            const altText = document.getElementById('warning-banner-alt-text');
+            if (activeFlight && droneState.altAGL > 122) {
+                const rem = Math.max(0, Math.ceil(15 - droneState.highAltTimer));
+                altText.textContent = `ALTITUDE WARNING: ${droneState.altAGL.toFixed(0)}m AGL (>122m CEILING) — DESCEND NOW (${rem}s)`;
+                altBanner.classList.remove('hidden');
+                altBanner.classList.add('flex');
+            } else {
+                altBanner.classList.add('hidden');
+                altBanner.classList.remove('flex');
+            }
+
+            const groundBanner = document.getElementById('warning-banner-ground');
+            const groundText = document.getElementById('warning-banner-ground-text');
+            if (activeFlight && droneState.groundTouchTimer > 0) {
+                const rem = Math.max(0, Math.ceil(5 - droneState.groundTouchTimer));
+                groundText.textContent = `GROUND CONTACT WARNING — ASCEND OR DISARM NOW (${rem}s)`;
+                groundBanner.classList.remove('hidden');
+                groundBanner.classList.add('flex');
+            } else {
+                groundBanner.classList.add('hidden');
+                groundBanner.classList.remove('flex');
+            }
+
+            const waterBanner = document.getElementById('warning-banner-water');
+            const waterText = document.getElementById('warning-banner-water-text');
+            if (!droneState.destroyed && !droneState.windBlown && droneState.waterTouchTimer > 0) {
+                const rem = Math.max(0, Math.ceil(5 - droneState.waterTouchTimer));
+                waterText.textContent = droneState.armed
+                    ? `WATER CONTACT WARNING — ASCEND IMMEDIATELY (${rem}s)`
+                    : `WATER IMMERSION WARNING — ARM & ASCEND NOW (${rem}s)`;
+                waterBanner.classList.remove('hidden');
+                waterBanner.classList.add('flex');
+            } else {
+                waterBanner.classList.add('hidden');
+                waterBanner.classList.remove('flex');
             }
         }
 
@@ -2120,18 +3367,22 @@
             lastTime = now;
 
             updatePhysics(dt);
+            updateWildlife(dt);
+
+            if (!timePaused) {
+                simTimeOfDay = (simTimeOfDay + dt * TIME_UNITS_PER_SEC) % 100;
+            }
 
             hudTimer += dt;
-            if (hudTimer > 0.08) { hudTimer = 0; updateHUD(); checkTutorialProgress(); }
-
-            trailTimer += dt;
-            if (trailTimer > 0.4) {
-                trailTimer = 0;
-                const last = flightTrail[flightTrail.length - 1];
-                if (!last || Math.hypot(droneState.pos.x - last.x, droneState.pos.z - last.z) > 6) {
-                    flightTrail.push({ x: droneState.pos.x, z: droneState.pos.z });
-                    if (flightTrail.length > 140) flightTrail.shift();
+            if (hudTimer >= 0.1) {
+                hudTimer = 0;
+                if (!timePaused) {
+                    const slider = document.getElementById('time-slider');
+                    if (slider && document.activeElement !== slider) slider.value = simTimeOfDay;
+                    updateTimeOfDay(simTimeOfDay);
                 }
+                updateHUD();
+                checkTutorialProgress();
             }
 
             // PASS 1: Render First-Person Gimbal FOV into top-left region of WebGL canvas, copy to fov-canvas
@@ -2149,7 +3400,7 @@
             if (pipMode === 'map') renderMapView();
 
             // PASS 2: Restore drone mesh & render full-screen 3rd-Person Chase Camera
-            droneGroup.visible = true;
+            droneGroup.visible = !droneState.destroyed;
             renderer.setScissorTest(false);
             renderer.setViewport(0, 0, w, h);
             renderer.render(scene, chaseCamera);
@@ -2162,15 +3413,15 @@
             initThree();
             initMapView();
             loadSettings();
-            renderTutorial();
+            resetStepDetection(0);
+            openTutorialModal('', false);
 
             setupJoystick('joy-left', (dx, dy) => { joyInput.yaw = -dx; joyInput.alt = -dy; });
             setupJoystick('joy-right', (dx, dy) => { joyInput.moveX = dx; joyInput.moveZ = dy; });
 
-            // Auto-enable touch joysticks and collapse tutorial drawer on phones
+            // Auto-enable touch joysticks on phones/tablets
             if (window.innerWidth < 640 || ('ontouchstart' in window && navigator.maxTouchPoints > 0)) {
                 toggleTouchJoysticks();
-                if (window.innerWidth < 640 && !tutCollapsed) toggleTutorialCollapse();
             }
 
             lastTime = performance.now();

@@ -75,16 +75,31 @@
         /* Phone vs Desktop Status Bar Visibility (handles portrait & landscape phones) */
         #desktop-telemetry-bar { display: none; }
         #mobile-telemetry-stack { display: flex; }
+        /* Virtual Joysticks: Left/Right raised above disarm menu on phones, Bottom-Center on tablets & computers */
+        #touch-joysticks {
+            left: 16px;
+            right: 16px;
+            bottom: 132px;
+            justify-content: space-between;
+        }
         @media (min-width: 768px) and (min-height: 520px) {
             #desktop-telemetry-bar { display: flex; }
             #mobile-telemetry-stack { display: none; }
+            #touch-joysticks {
+                left: 50%;
+                right: auto;
+                bottom: 32px;
+                transform: translateX(-50%);
+                justify-content: center;
+                gap: 5rem;
+            }
         }
         /* Compact landscape phone adjustments */
         @media (max-height: 480px) {
             #pip-container { width: 158px; }
             .joystick-base { width: 82px; height: 82px; }
             .joystick-knob { width: 36px; height: 36px; }
-            #touch-joysticks { bottom: 126px !important; }
+            #touch-joysticks { bottom: 122px; }
         }
         /* Portrait Orientation Lock Overlay (Phone Horizontal Lock) */
         #portrait-lock-overlay { display: none; }
@@ -386,17 +401,40 @@
     <!-- BOTTOM-RIGHT: GIMBAL SLIDER, ARM/RTH ACTIONS & CONTROLS CHEAT-SHEET -->
     <aside class="hud-element fixed bottom-3 right-3 z-20 flex flex-col items-end gap-2 transition-opacity duration-200">
         <!-- Quick Flight Actions + Gimbal Pitch -->
-        <div class="glass-panel rounded-2xl p-2.5 sm:p-3 w-44 sm:w-64 space-y-2 sm:space-y-2.5 text-xs">
+        <div class="glass-panel rounded-2xl p-2.5 sm:p-3 w-48 sm:w-64 space-y-2 sm:space-y-2.5 text-xs">
             <div class="flex items-center gap-1.5">
                 <button id="btn-arm" onclick="toggleArm()" class="flex-1 py-1.5 px-2 rounded-lg bg-emerald-600/80 hover:bg-emerald-500 text-white font-bold text-[10px] sm:text-[11px] transition">
                     ARM
                 </button>
-                <button id="btn-rth" onclick="toggleRTH()" class="glass-btn py-1.5 px-2 sm:px-2.5 rounded-lg text-amber-300 font-bold text-[10px] sm:text-[11px]">
+                <button id="btn-rth" onclick="toggleRTH()" class="glass-btn py-1.5 px-2.5 rounded-lg text-amber-300 font-bold text-[10px] sm:text-[11px]">
                     RTH
                 </button>
                 <button id="btn-touch" onclick="toggleTouchJoysticks()" class="glass-btn py-1.5 px-2 rounded-lg text-slate-300 text-[11px]" title="Toggle Virtual Joysticks">
-    <!-- OPTIONAL MOBILE VIRTUAL JOYSTICKS (Raised cleanly above Disarm / Gimbal menu) -->
-    <div id="touch-joysticks" class="hud-element fixed inset-x-4 sm:inset-x-auto sm:left-1/2 sm:-translate-x-1/2 bottom-36 z-20 hidden items-center justify-between sm:gap-20 pointer-events-none">
+                    <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="12" rx="3"/><circle cx="8" cy="12" r="1.5" fill="currentColor"/><path d="M15 11h2M16 10v2"/></svg>
+                </button>
+            </div>
+            <div>
+                <div class="flex justify-between text-[11px] mb-1">
+                    <span class="text-slate-400">Gimbal (Q/E)</span>
+                    <span id="gimbal-slider-val" class="font-mono-tech text-sky-300">-8°</span>
+                </div>
+                <input id="gimbal-slider" type="range" min="-85" max="20" value="-8" class="w-full" oninput="setGimbalDegrees(this.value)">
+            </div>
+            <!-- Compact Controls Cheat-Sheet (Desktop / Tablet) -->
+            <div class="hidden sm:grid grid-cols-2 gap-x-3 gap-y-1 text-[10px] text-slate-300 border-t border-white/10 pt-2">
+                <div><span class="font-mono-tech text-sky-400 font-bold">W/S/A/D</span> Move</div>
+                <div><span class="font-mono-tech text-sky-400 font-bold">↑/↓</span> Altitude</div>
+                <div><span class="font-mono-tech text-sky-400 font-bold">←/→</span> Yaw</div>
+                <div><span class="font-mono-tech text-sky-400 font-bold">1/2/3</span> Modes</div>
+                <div><span class="font-mono-tech text-sky-400 font-bold">Z / X</span> Zoom</div>
+                <div><span class="font-mono-tech text-sky-400 font-bold">C / M</span> Cam / Map</div>
+                <div class="col-span-2"><span class="font-mono-tech text-sky-400 font-bold">R-Click</span> Orbit Cam</div>
+            </div>
+        </div>
+    </aside>
+
+    <!-- VIRTUAL JOYSTICKS (Bottom-Center on Computer/Tablet, Left/Right Raised on Phone) -->
+    <div id="touch-joysticks" class="hud-element fixed z-20 hidden items-center pointer-events-none">
         <div class="flex flex-col items-center gap-1 pointer-events-auto">
             <div id="joy-left" class="joystick-base"><div class="joystick-knob"></div></div>
             <span class="text-[10px] font-semibold text-slate-300 bg-black/50 px-2 rounded">ALT / YAW</span>

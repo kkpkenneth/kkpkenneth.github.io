@@ -203,6 +203,12 @@
                 <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/><circle cx="12" cy="13" r="4"/></svg>
                 <span class="hidden sm:inline">(P)</span>
             </button>
+            <!-- Camera Optical Zoom Controls (X / Z) -->
+            <div class="flex items-center bg-black/45 rounded-lg border border-white/10 overflow-hidden">
+                <button onclick="adjustCameraZoom(-0.25)" class="px-1.5 py-1 hover:bg-white/10 text-slate-200 text-[10px] sm:text-[11px] font-bold" title="Zoom Out (X)">−</button>
+                <span id="pip-zoom-val" class="font-mono-tech text-[9px] sm:text-[10px] text-sky-300 px-1 min-w-[28px] text-center">1.0x</span>
+                <button onclick="adjustCameraZoom(0.25)" class="px-1.5 py-1 hover:bg-white/10 text-slate-200 text-[10px] sm:text-[11px] font-bold" title="Zoom In (Z)">+</button>
+            </div>
             <button onclick="toggleCleanFeed()" class="glass-btn py-1 px-1.5 sm:px-2 rounded-lg text-[10px] sm:text-[11px] font-medium text-slate-300 hidden sm:block" title="Clean Feed (H)">
                 HUD
             </button>
@@ -362,8 +368,9 @@
                 <div><span class="font-mono-tech text-sky-400 font-bold">↑/↓</span> Altitude</div>
                 <div><span class="font-mono-tech text-sky-400 font-bold">←/→</span> Yaw</div>
                 <div><span class="font-mono-tech text-sky-400 font-bold">1/2/3</span> Modes</div>
+                <div><span class="font-mono-tech text-sky-400 font-bold">Z / X</span> Zoom</div>
                 <div><span class="font-mono-tech text-sky-400 font-bold">C / M</span> Cam / Map</div>
-                <div><span class="font-mono-tech text-sky-400 font-bold">R-Click</span> Orbit Cam</div>
+                <div class="col-span-2"><span class="font-mono-tech text-sky-400 font-bold">R-Click</span> Orbit Cam</div>
             </div>
         </div>
     </aside>
@@ -724,6 +731,8 @@
         let droneGroup, gimbalGroup, strobeLight = null;
         const propellers = [], propDiscs = [];
         const explosionParticles = [];
+        const contactParticles = [];
+        const sharedParticleGeo = new THREE.DodecahedronGeometry(0.18, 0);
         let explosionFlash = null, explosionShockwave = null, interceptorMissile = null;
 
         function initThree() {
@@ -1534,6 +1543,75 @@
             }
         }
 
+        // Compute terrain surface color at (x, z) so dust particles match the active biome
+        function getSurfaceColorAt(x, z, y) {
+            const w = getBiomeWeights(x, z);
+            const res = new THREE.Color(0, 0, 0);
+            for (let b = 0; b < BIOMES.length; b++) {
+                if (w[b] < 0.005) continue;
+                const c = BIOMES[b].color.clone();
+                if (b === 0) {
+                    if (y > 32) c.lerp(new THREE.Color(0x475569), Math.min(1, (y - 32) / 22));
+                    if (y > 58) c.lerp(BIOMES[b].peakColor, Math.min(1, (y - 58) / 22));
+                }
+                if (b === 2) c.lerp(BIOMES[b].peakColor, Math.min(1, Math.max(0, (y - 4) / 10)));
+                if (b === 4 && y < 3.5) c.lerp(BIOMES[b].peakColor, 0.85);
+                if (b === 7 && y < 3.6) c.lerp(BIOMES[b].peakColor, 0.92);
+                if (b === 8 && y > 55 && Math.hypot(x - 750, z - 750) < 60) c.lerp(BIOMES[b].peakColor, 0.75);
+                res.r += c.r * w[b];
+                res.g += c.g * w[b];
+                res.b += c.b * w[b];
+            }
+            return res;
+        }
+
+        // Spawn water splash droplets or biome-matched ground dust puffs under the drone
+        function spawnContactParticles(pos, isWater, intensity = 1) {
+            if (contactParticles.length > 140) return;
+            const count = isWater ? Math.ceil(4 * intensity) : Math.ceil(3 * intensity);
+            const waterPalette = [0x38bdf8, 0x7dd3fc, 0xe0f2fe, 0x0284c7];
+            const groundBase = isWater ? null : getSurfaceColorAt(pos.x, pos.z, pos.y - 0.55);
+
+            for (let i = 0; i < count; i++) {
+                let colorHex;
+                if (isWater) {
+                    colorHex = waterPalette[Math.floor(Math.random() * waterPalette.length)];
+                } else {
+                    const c = groundBase.clone();
+                    const tint = 0.88 + Math.random() * 0.28;
+                    c.multiplyScalar(tint);
+                    colorHex = c.getHex();
+                }
+
+                const mat = new THREE.MeshBasicMaterial({
+                    color: colorHex,
+                    transparent: true,
+                    opacity: isWater ? 0.88 : 0.72
+                });
+                const mesh = new THREE.Mesh(sharedParticleGeo, mat);
+                const angle = Math.random() * Math.PI * 2;
+                const offsetR = 0.35 + Math.random() * 0.75;
+                mesh.position.set(
+                    pos.x + Math.cos(angle) * offsetR,
+                    pos.y - 0.38,
+                    pos.z + Math.sin(angle) * offsetR
+                );
+                const s = isWater ? (0.55 + Math.random() * 0.75) : (0.85 + Math.random() * 1.15);
+                mesh.scale.set(s, s, s);
+
+                const outSpeed = (isWater ? 3.2 : 2.6) * (0.6 + Math.random() * 0.9) * intensity;
+                const upSpeed  = (isWater ? 4.2 : 1.8) * (0.6 + Math.random() * 0.9) * intensity;
+                mesh.userData = {
+                    isWater,
+                    vel: new THREE.Vector3(Math.cos(angle) * outSpeed, upSpeed, Math.sin(angle) * outSpeed),
+                    age: 0,
+                    maxAge: isWater ? (0.45 + Math.random() * 0.35) : (0.65 + Math.random() * 0.45)
+                };
+                scene.add(mesh);
+                contactParticles.push(mesh);
+            }
+        }
+
         function launchInterceptorMissile() {
             if (interceptorMissile) scene.remove(interceptorMissile);
             const startY = Math.max(0, getTerrainHeight(NFZ_POS.x, NFZ_POS.z)) + 4;
@@ -1577,6 +1655,25 @@
                 if (life <= 0) {
                     scene.remove(p);
                     explosionParticles.splice(i, 1);
+                }
+            }
+            for (let i = contactParticles.length - 1; i >= 0; i--) {
+                const p = contactParticles[i];
+                p.userData.age += dt;
+                if (p.userData.isWater) {
+                    p.userData.vel.y -= 15.5 * dt;
+                } else {
+                    p.userData.vel.multiplyScalar(Math.pow(0.92, dt * 60));
+                    p.userData.vel.y += 0.6 * dt;
+                    p.scale.multiplyScalar(1 + dt * 1.4);
+                }
+                p.position.addScaledVector(p.userData.vel, dt);
+                const life = 1 - p.userData.age / p.userData.maxAge;
+                p.material.opacity = Math.max(0, life * (p.userData.isWater ? 0.88 : 0.72));
+                if (life <= 0) {
+                    scene.remove(p);
+                    p.material.dispose();
+                    contactParticles.splice(i, 1);
                 }
             }
             if (interceptorMissile && !droneState.destroyed) {
@@ -2065,6 +2162,9 @@
         let currentStepIdx = 0;
         let tutorialSkipped = false;
         let tutorialFinished = false;
+        let tutorialStepPending = false;
+        let tutorialPendingUntil = 0;
+        let tutorialStepTimeout = null;
         const completedSteps = new Set();
 
         function renderTutorial(justCompletedTitle = '') {
@@ -2157,6 +2257,8 @@
 
         function skipTutorial() {
             tutorialSkipped = true;
+            tutorialStepPending = false;
+            if (tutorialStepTimeout) { clearTimeout(tutorialStepTimeout); tutorialStepTimeout = null; }
             const modal = document.getElementById('tutorial-modal');
             modal.classList.add('hidden');
             modal.classList.remove('flex');
@@ -2168,27 +2270,58 @@
 
         function checkTutorialProgress() {
             if (tutorialSkipped || tutorialFinished || isTutorialModalOpen()) return;
+            const trackerStatusEl = document.getElementById('tracker-live-status');
+
+            if (tutorialStepPending) {
+                const rem = Math.max(1, Math.ceil((tutorialPendingUntil - performance.now()) / 1000));
+                if (trackerStatusEl) {
+                    trackerStatusEl.textContent = currentStepIdx < TUTORIAL_STEPS.length - 1
+                        ? `Step Complete! Next step in ${rem}s...`
+                        : `Final Step Complete! Finishing in ${rem}s...`;
+                }
+                return;
+            }
+
             const step = TUTORIAL_STEPS[currentStepIdx];
             const statusText = step.status();
             const modalStatusEl = document.getElementById('tut-live-status');
             if (modalStatusEl) modalStatusEl.textContent = statusText;
-            const trackerStatusEl = document.getElementById('tracker-live-status');
             if (trackerStatusEl) trackerStatusEl.textContent = statusText;
 
             if (!completedSteps.has(currentStepIdx) && step.check()) {
                 completedSteps.add(currentStepIdx);
                 SFX.chime();
                 const finishedTitle = step.title;
+                const isLastStep = currentStepIdx >= TUTORIAL_STEPS.length - 1;
+                tutorialStepPending = true;
+                tutorialPendingUntil = performance.now() + 3000;
 
-                if (currentStepIdx < TUTORIAL_STEPS.length - 1) {
-                    currentStepIdx++;
-                    resetStepDetection(currentStepIdx);
-                    openTutorialModal(finishedTitle, true);
-                } else {
-                    tutorialFinished = true;
-                    openTutorialModal(finishedTitle, false);
-                    speak('Congratulations! You have completed all official drone guidelines tutorial steps.', true);
+                renderTutorial();
+                if (trackerStatusEl) {
+                    trackerStatusEl.textContent = isLastStep
+                        ? 'Final Step Complete! Finishing in 3s...'
+                        : 'Step Complete! Next step in 3s...';
                 }
+                showToast(
+                    isLastStep ? 'Final step completed! Finishing tutorial in 3s...' : `Completed: ${finishedTitle} — Next step in 3s`,
+                    'success'
+                );
+
+                tutorialStepTimeout = setTimeout(() => {
+                    tutorialStepTimeout = null;
+                    tutorialStepPending = false;
+                    if (tutorialSkipped) return;
+
+                    if (!isLastStep) {
+                        currentStepIdx++;
+                        resetStepDetection(currentStepIdx);
+                        openTutorialModal(finishedTitle, true);
+                    } else {
+                        tutorialFinished = true;
+                        openTutorialModal(finishedTitle, false);
+                        speak('Congratulations! You have completed all official drone guidelines tutorial steps.', true);
+                    }
+                }, 3000);
             }
         }
 
@@ -2218,18 +2351,28 @@
             }
             try {
                 const stream = fovCanvas.captureStream(30);
-                const mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+                // Prioritize native MP4 recording; fall back to WebM if browser lacks MP4 MediaRecorder
+                const mp4Candidates = [
+                    'video/mp4;codecs=avc1.42E01E',
+                    'video/mp4;codecs=avc1',
+                    'video/mp4'
+                ];
+                let mime = mp4Candidates.find(m => MediaRecorder.isTypeSupported(m));
+                if (!mime) {
+                    mime = MediaRecorder.isTypeSupported('video/webm;codecs=vp9') ? 'video/webm;codecs=vp9' : 'video/webm';
+                }
                 mediaRecorder = new MediaRecorder(stream, { mimeType: mime });
                 recordedChunks = [];
                 mediaRecorder.ondataavailable = e => { if (e.data && e.data.size > 0) recordedChunks.push(e.data); };
                 mediaRecorder.onstop = () => {
                     if (!recordedChunks.length) return;
-                    const blob = new Blob(recordedChunks, { type: mime });
+                    const blobType = mime.startsWith('video/mp4') ? 'video/mp4' : mime;
+                    const blob = new Blob(recordedChunks, { type: blobType });
                     const url = URL.createObjectURL(blob);
                     const biome = getDominantBiome(droneState.pos.x, droneState.pos.z).name;
                     galleryItems.unshift({ type: 'video', url, biome, time: new Date().toLocaleTimeString() });
                     updateGalleryUI();
-                    showToast('Video clip saved to Gallery', 'success');
+                    showToast('MP4 video clip saved to Gallery', 'success');
                 };
                 mediaRecorder.start();
                 isRecording = true;
@@ -2286,9 +2429,9 @@
                     <div class="p-2.5 flex items-center justify-between text-[11px]">
                         <div>
                             <div class="font-semibold text-white">${item.biome}</div>
-                            <div class="text-slate-400">${item.type.toUpperCase()} • ${item.time}</div>
+                            <div class="text-slate-400">${item.type === 'video' ? 'MP4 VIDEO' : 'PNG PHOTO'} • ${item.time}</div>
                         </div>
-                        <a href="${item.url}" download="aerostudio_${item.type}_${idx + 1}.${item.type === 'video' ? 'webm' : 'png'}"
+                        <a href="${item.url}" download="aerostudio_${item.type}_${idx + 1}.${item.type === 'video' ? 'mp4' : 'png'}"
                            class="px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/35 text-sky-300 font-semibold">Download</a>
                     </div>
                 </div>
@@ -2326,6 +2469,7 @@
             pitchTilt: 0,
             rollTilt: 0,
             gimbalPitch: -0.14,
+            cameraZoom: 1.0,
             mode: 'NORMAL',
             armed: false,
             rthActive: false,
@@ -2349,6 +2493,7 @@
             groundTouchTimer: 0,
             waterTouchTimer: 0,
             overWater: false,
+            contactParticleTimer: 0,
             nfzTimer: 0,
             nfzShotFired: false
         };
@@ -2491,12 +2636,20 @@
             document.getElementById('pip-gimbal-angle').textContent = `${rounded}°`;
         }
 
+        function adjustCameraZoom(delta) {
+            const next = THREE.MathUtils.clamp(Math.round((droneState.cameraZoom + delta) * 100) / 100, 1.0, 4.0);
+            if (next === droneState.cameraZoom) return;
+            droneState.cameraZoom = next;
+            fovCamera.zoom = next;
+            fovCamera.updateProjectionMatrix();
+            const label = document.getElementById('pip-zoom-val');
+            if (label) label.textContent = `${next.toFixed(1)}x`;
+            SFX.click();
+        }
+
         function toggleArm() {
             initAudio();
-            if (droneState.destroyed) {
-                showToast('Aircraft destroyed! Respawn a new drone first.', 'danger');
-                return;
-            }
+            if (droneState.destroyed || droneState.forcedCrash || droneState.windBlown) return;
 
             // Safety Disarm Lock: check altitude when attempting to disarm in flight
             if (droneState.armed && droneState.altAGL > 1.5) {
@@ -2721,6 +2874,8 @@
             else if (e.code === 'KeyP') takePhoto();
             else if (e.code === 'KeyH') toggleCleanFeed();
             else if (e.code === 'KeyR') toggleRTH();
+            else if (e.code === 'KeyZ') adjustCameraZoom(0.25);
+            else if (e.code === 'KeyX') adjustCameraZoom(-0.25);
         });
         window.addEventListener('keyup', e => { keys[e.code] = false; });
 
@@ -3103,6 +3258,18 @@
             if (droneState.altAGL <= 1.5) droneState.disarmAttempts = 0;
             droneState.distFromHome = Math.hypot(droneState.pos.x - HOME_POS.x, droneState.pos.z - HOME_POS.z);
             droneState.speed = droneState.vel.length();
+
+            // Emit biome-matched ground dust or water splash particles when touching/skimming surfaces
+            droneState.contactParticleTimer += dt;
+            if (droneState.altAGL <= 0.45 && droneState.contactParticleTimer >= 0.055) {
+                if (droneState.overWater) {
+                    droneState.contactParticleTimer = 0;
+                    spawnContactParticles(droneState.pos, true, droneState.armed ? 1.35 : 0.7);
+                } else if (droneState.armed) {
+                    droneState.contactParticleTimer = 0;
+                    spawnContactParticles(droneState.pos, false, 1.0 + Math.min(0.8, droneState.speed / 25));
+                }
+            }
 
             // Safety Compliance: Water Contact/Disarm (5s), Ground Contact (5s), High-Altitude (>122m), & NFZ (60s)
             if (warnCooldown > 0) warnCooldown -= dt;

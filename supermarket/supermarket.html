@@ -1,0 +1,1981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>MallMart 3D — Shopping Mall Supermarket Game</title>
+
+  <!-- Inline SVG Data-URI Favicon (Shopping Cart) -->
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Cpath d='M14 18h6l5 22h22l4-16H22' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28' cy='48' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='48' r='4' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='17' r='6' fill='%23fbbf24'/%3E%3C/svg%3E" />
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Three.js r128 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap');
+
+    * { box-sizing: border-box; user-select: none; -webkit-user-select: none; }
+    html, body {
+      margin: 0; padding: 0; width: 100%; height: 100%;
+      overflow: hidden;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+    }
+
+    #game-canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+      cursor: grab;
+      touch-action: none;
+    }
+    #game-canvas:active { cursor: grabbing; }
+
+    /* Custom Scrollbars */
+    ::-webkit-scrollbar { width: 6px; height: 6px; }
+    ::-webkit-scrollbar-track { background: rgba(15, 23, 42, 0.35); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb { background: rgba(148, 163, 184, 0.5); border-radius: 999px; }
+    ::-webkit-scrollbar-thumb:hover { background: rgba(148, 163, 184, 0.8); }
+
+    /* Crosshair */
+    #crosshair {
+      position: fixed;
+      top: 50%; left: 50%;
+      transform: translate(-50%, -50%);
+      width: 18px; height: 18px;
+      pointer-events: none;
+      z-index: 25;
+      transition: transform 0.12s ease, border-color 0.12s ease;
+    }
+    #crosshair::before, #crosshair::after {
+      content: '';
+      position: absolute;
+      background: rgba(255, 255, 255, 0.9);
+      box-shadow: 0 0 4px rgba(0, 0, 0, 0.7);
+      border-radius: 2px;
+    }
+    #crosshair::before { top: 8px; left: 0; width: 18px; height: 2px; }
+    #crosshair::after { left: 8px; top: 0; height: 18px; width: 2px; }
+    #crosshair.active {
+      transform: translate(-50%, -50%) scale(1.35);
+    }
+    #crosshair.active::before, #crosshair.active::after {
+      background: #fbbf24;
+    }
+
+    /* Sale Banner Pulse */
+    @keyframes salePulse {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(251, 191, 36, 0.65); }
+      50% { box-shadow: 0 0 24px 4px rgba(251, 191, 36, 0.9); }
+    }
+    .sale-pulse { animation: salePulse 1.6s infinite; }
+
+    @keyframes badgeFlash {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.7; transform: scale(1.06); }
+    }
+    .badge-flash { animation: badgeFlash 1s infinite; }
+
+    /* Receipt Paper Zigzag */
+    .receipt-paper {
+      background: #fffdf7;
+      color: #1e293b;
+      font-family: 'Courier New', Courier, monospace;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Glass Panel */
+    .glass {
+      background: rgba(15, 23, 42, 0.78);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- 3D WebGL Canvas -->
+  <canvas id="game-canvas"></canvas>
+
+  <!-- Center Crosshair -->
+  <div id="crosshair" class="hidden"></div>
+
+  <!-- ==================== START SCREEN MODAL ==================== -->
+  <div id="start-screen" class="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-6 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-4xl bg-slate-900/95 border border-white/15 rounded-3xl shadow-2xl overflow-hidden my-auto">
+      <!-- Header -->
+      <div class="bg-gradient-to-r from-emerald-600 via-teal-600 to-cyan-600 p-5 sm:p-7 text-white relative overflow-hidden">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3 relative z-10">
+          <div>
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-white/20 text-xs font-bold tracking-wider uppercase mb-2">
+              <span>🛒 100 Groceries</span> • <span>10 Aisles</span> • <span>6 Flash Sale Types</span>
+            </div>
+            <h1 class="text-3xl sm:text-4xl font-black tracking-tight">MallMart 3D</h1>
+            <p class="text-emerald-50 text-sm sm:text-base mt-1">Shop a recipe list in a bustling 3D supermarket. Catch sudden flash sales to finish within budget!</p>
+          </div>
+          <div class="flex flex-col items-start sm:items-end text-xs bg-black/25 rounded-2xl p-3 border border-white/15">
+            <span class="font-bold text-amber-300 uppercase tracking-wider">Controls</span>
+            <span>WASD / Arrows: Walk</span>
+            <span>Drag Canvas / Q &amp; E: Look</span>
+            <span>E / Space / Click: Grab Item</span>
+            <span>C: Go to Checkout</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Recipe Selector -->
+      <div class="p-5 sm:p-7">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-bold text-white flex items-center gap-2">
+            <span>📖</span> Choose Your Recipe Shopping List
+          </h2>
+          <button id="btn-random-recipe" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-400/40 text-xs font-bold transition cursor-pointer">
+            🎲 Random Recipe
+          </button>
+        </div>
+
+        <div id="recipe-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 max-h-64 sm:max-h-72 overflow-y-auto pr-1">
+          <!-- Populated dynamically -->
+        </div>
+
+        <!-- Selected Recipe Preview & Start Button -->
+        <div class="mt-5 pt-4 border-t border-white/10 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-4">
+          <div id="selected-recipe-summary" class="flex-1 bg-slate-800/70 rounded-2xl p-3.5 border border-white/10">
+            <!-- Populated dynamically -->
+          </div>
+          <button id="btn-start-game" class="px-8 py-4 rounded-2xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-lg shadow-lg shadow-emerald-500/25 transition transform hover:scale-[1.02] active:scale-[0.98] cursor-pointer whitespace-nowrap">
+            Start Shopping 🛒
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== IN-GAME HUD ==================== -->
+  <div id="hud" class="hidden fixed inset-0 pointer-events-none z-20">
+
+    <!-- TOP BAR: Budget, Savings, Audio & Controls -->
+    <div class="pointer-events-auto fixed top-3 left-3 right-3 flex flex-wrap items-center justify-between gap-2">
+      <!-- Budget Pill -->
+      <div class="glass rounded-2xl px-4 py-2.5 flex items-center gap-4 shadow-lg">
+        <div>
+          <div class="text-[11px] uppercase tracking-wider text-slate-400 font-bold">Cart / Budget</div>
+          <div class="flex items-baseline gap-1.5">
+            <span id="hud-cart-total" class="text-xl font-black text-emerald-400">$0.00</span>
+            <span class="text-slate-400 text-sm font-semibold">/</span>
+            <span id="hud-budget" class="text-base font-bold text-white">$0.00</span>
+          </div>
+        </div>
+        <div class="w-28 sm:w-36">
+          <div class="w-full h-2.5 bg-slate-700/80 rounded-full overflow-hidden">
+            <div id="hud-budget-bar" class="h-full bg-emerald-400 transition-all duration-300" style="width: 0%"></div>
+          </div>
+          <div id="hud-savings" class="text-[11px] font-bold text-amber-300 mt-1">Saved: $0.00</div>
+        </div>
+      </div>
+
+      <!-- Flash Sale Ticker -->
+      <div id="sale-banner" class="hidden glass sale-pulse rounded-2xl px-4 py-2 bg-gradient-to-r from-amber-500/25 via-rose-500/25 to-amber-500/25 border-amber-400/50 max-w-md flex items-center gap-2.5">
+        <span class="text-xl">📢</span>
+        <div class="min-w-0">
+          <div class="text-[10px] font-black uppercase tracking-widest text-amber-300">Flash Sale Active!</div>
+          <div id="sale-banner-text" class="text-xs sm:text-sm font-bold text-white truncate">Loading deals...</div>
+        </div>
+      </div>
+
+      <!-- Action & Audio Toggles -->
+      <div class="glass rounded-2xl p-1.5 flex items-center gap-1.5 shadow-lg">
+        <button id="btn-toggle-bgm" title="Toggle Background Music" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition cursor-pointer">🎵 BGM</button>
+        <button id="btn-toggle-sfx" title="Toggle Sound Effects" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition cursor-pointer">🔔 SFX</button>
+        <button id="btn-toggle-tts" title="Toggle PA Voice Announcements" class="px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition cursor-pointer">🗣️ TTS</button>
+        <button id="btn-pointer-lock" title="Toggle Mouse Look Lock (ESC to unlock)" class="hidden sm:inline-flex px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-700/70 text-slate-200 border border-white/15 hover:bg-slate-600/80 transition cursor-pointer">🖱️ Lock</button>
+        <button id="btn-toggle-cart" class="px-3 py-1.5 rounded-xl text-xs font-black bg-indigo-500 hover:bg-indigo-400 text-white transition cursor-pointer flex items-center gap-1">
+          <span>🛒</span> <span id="hud-cart-count">0</span>
+        </button>
+        <button id="btn-checkout" class="px-3 py-1.5 rounded-xl text-xs font-black bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition cursor-pointer">
+          Checkout
+        </button>
+      </div>
+    </div>
+
+    <!-- LEFT PANEL: Recipe Shopping List -->
+    <div class="pointer-events-auto fixed top-24 left-3 w-64 sm:w-72 max-h-[55vh] flex flex-col glass rounded-2xl shadow-xl overflow-hidden">
+      <div class="px-3.5 py-2.5 bg-white/5 border-b border-white/10 flex items-center justify-between">
+        <div class="min-w-0">
+          <div class="text-[10px] uppercase tracking-wider text-emerald-400 font-extrabold">Recipe List</div>
+          <div id="hud-recipe-name" class="text-sm font-black text-white truncate">Recipe Name</div>
+        </div>
+        <div id="hud-recipe-progress" class="text-xs font-black px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300">0/0</div>
+      </div>
+      <div id="hud-recipe-list" class="p-2.5 space-y-1.5 overflow-y-auto flex-1 text-xs">
+        <!-- Recipe items populated here -->
+      </div>
+    </div>
+
+    <!-- RIGHT DRAWER: Interactive Shopping Cart -->
+    <div id="cart-drawer" class="hidden pointer-events-auto fixed top-24 right-3 w-72 sm:w-80 max-h-[60vh] flex flex-col glass rounded-2xl shadow-2xl overflow-hidden">
+      <div class="px-3.5 py-2.5 bg-indigo-500/20 border-b border-white/10 flex items-center justify-between">
+        <div class="font-black text-sm text-white flex items-center gap-1.5"><span>🛒</span> Your Cart</div>
+        <button id="btn-close-cart" class="text-slate-300 hover:text-white text-xs font-bold px-2 py-0.5 rounded-lg bg-white/10 cursor-pointer">✕</button>
+      </div>
+      <div id="cart-items-list" class="p-2.5 space-y-2 overflow-y-auto flex-1 text-xs">
+        <!-- Cart items populated here -->
+      </div>
+      <div class="p-3 bg-white/5 border-t border-white/10 flex items-center justify-between">
+        <div>
+          <div class="text-[10px] text-slate-400 uppercase font-bold">Total Due</div>
+          <div id="cart-drawer-total" class="text-base font-black text-emerald-400">$0.00</div>
+        </div>
+        <button id="btn-drawer-checkout" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs transition cursor-pointer">
+          Pay at Checkout →
+        </button>
+      </div>
+    </div>
+
+    <!-- CENTER-BOTTOM: Floating Item Inspection Card -->
+    <div id="inspect-card" class="hidden pointer-events-auto fixed bottom-6 left-1/2 -translate-x-1/2 glass rounded-2xl p-3.5 w-72 sm:w-80 shadow-2xl border-amber-400/40">
+      <div class="flex items-start gap-3">
+        <div id="inspect-emoji" class="text-3xl bg-white/10 w-12 h-12 rounded-xl flex items-center justify-center shrink-0">🍅</div>
+        <div class="flex-1 min-w-0">
+          <div class="flex items-center justify-between gap-2">
+            <div id="inspect-name" class="font-black text-sm text-white truncate">Item Name</div>
+            <span id="inspect-aisle" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/10 text-slate-300 shrink-0">A1</span>
+          </div>
+          <div class="flex items-center gap-2 mt-1">
+            <span id="inspect-price" class="text-base font-black text-emerald-400">$2.99</span>
+            <span id="inspect-deal" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase">50% OFF</span>
+          </div>
+          <div id="inspect-recipe-tag" class="text-[11px] font-semibold mt-1 text-sky-300">Needed for recipe (0/2)</div>
+        </div>
+      </div>
+      <button id="btn-grab-item" class="mt-3 w-full py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs transition cursor-pointer">
+        + Add to Cart [E / Space]
+      </button>
+    </div>
+
+    <!-- BOTTOM-RIGHT: Live 2D Minimap -->
+    <div class="pointer-events-auto fixed bottom-3 right-3 glass rounded-2xl p-2 shadow-xl">
+      <div class="flex items-center justify-between px-1 mb-1">
+        <span class="text-[10px] font-extrabold uppercase tracking-wider text-slate-300">Store Map</span>
+        <span class="text-[9px] text-slate-400">🔵 Need &nbsp; 🟡 Sale</span>
+      </div>
+      <canvas id="minimap" width="160" height="160" class="rounded-xl bg-slate-900/90 border border-white/10 block"></canvas>
+    </div>
+
+    <!-- BOTTOM-LEFT: Touch Controls (Mobile / Tablet) -->
+    <div class="pointer-events-auto fixed bottom-3 left-3 flex sm:hidden flex-col items-center gap-1.5">
+      <button data-move="forward" class="touch-btn w-12 h-12 rounded-2xl glass text-lg font-black active:bg-emerald-500/40">▲</button>
+      <div class="flex gap-1.5">
+        <button data-move="left" class="touch-btn w-12 h-12 rounded-2xl glass text-lg font-black active:bg-emerald-500/40">◀</button>
+        <button data-move="backward" class="touch-btn w-12 h-12 rounded-2xl glass text-lg font-black active:bg-emerald-500/40">▼</button>
+        <button data-move="right" class="touch-btn w-12 h-12 rounded-2xl glass text-lg font-black active:bg-emerald-500/40">▶</button>
+      </div>
+    </div>
+
+    <!-- Toast Notification -->
+    <div id="toast" class="hidden fixed top-20 left-1/2 -translate-x-1/2 px-4 py-2 rounded-full bg-slate-900/95 border border-emerald-400/50 text-emerald-300 text-xs font-bold shadow-xl z-40">
+      Added to cart!
+    </div>
+  </div>
+
+  <!-- ==================== CHECKOUT RECEIPT MODAL ==================== -->
+  <div id="checkout-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/85 backdrop-blur-md overflow-y-auto">
+    <div class="w-full max-w-md my-auto">
+      <div class="receipt-paper rounded-2xl p-5 sm:p-6 relative">
+        <div class="text-center border-b-2 border-dashed border-slate-300 pb-3">
+          <div class="text-2xl font-black tracking-tight text-slate-900">MALLMART 3D</div>
+          <div class="text-xs text-slate-500">OFFICIAL SUPERMARKET RECEIPT</div>
+          <div id="receipt-verdict-badge" class="mt-2 inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">
+            PERFECT SHOPPING!
+          </div>
+          <div id="receipt-stars" class="text-2xl mt-1">⭐⭐⭐</div>
+        </div>
+
+        <div class="py-3 border-b-2 border-dashed border-slate-300 text-xs">
+          <div class="font-bold text-slate-700 mb-1.5 flex justify-between">
+            <span>ITEM</span><span>TOTAL</span>
+          </div>
+          <div id="receipt-items" class="space-y-1 max-h-44 overflow-y-auto pr-1">
+            <!-- Populated dynamically -->
+          </div>
+        </div>
+
+        <div class="py-3 border-b-2 border-dashed border-slate-300 text-xs space-y-1">
+          <div class="flex justify-between text-slate-600"><span>ORIGINAL SUBTOTAL:</span><span id="receipt-orig">$0.00</span></div>
+          <div class="flex justify-between text-emerald-700 font-bold"><span>FLASH SALE SAVINGS:</span><span id="receipt-saved">-$0.00</span></div>
+          <div class="flex justify-between text-base font-black text-slate-900 pt-1"><span>FINAL TOTAL:</span><span id="receipt-final">$0.00</span></div>
+          <div class="flex justify-between text-slate-600"><span>YOUR BUDGET:</span><span id="receipt-budget">$0.00</span></div>
+        </div>
+
+        <div id="receipt-recipe-status" class="py-3 text-xs">
+          <!-- Missing / Complete summary -->
+        </div>
+
+        <div class="flex gap-2 mt-2">
+          <button id="btn-keep-shopping" class="flex-1 py-2.5 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs transition cursor-pointer">
+            ← Back to Store
+          </button>
+          <button id="btn-play-again" class="flex-1 py-2.5 rounded-xl bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs transition cursor-pointer">
+            Play Another Recipe 🛒
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+<script>
+(() => {
+  'use strict';
+
+  // ============================================================================
+  // 1. CATALOG OF 100 GROCERY ITEMS ACROSS 10 AISLES (10 ITEMS PER AISLE)
+  // ============================================================================
+  const DEPARTMENTS = [
+    { aisle: 1, name: 'Fresh Produce', color: '#22c55e' },
+    { aisle: 2, name: 'Fruits & Berries', color: '#f43f5e' },
+    { aisle: 3, name: 'Meat & Poultry', color: '#ef4444' },
+    { aisle: 4, name: 'Seafood & Deli', color: '#0ea5e9' },
+    { aisle: 5, name: 'Dairy & Eggs', color: '#f59e0b' },
+    { aisle: 6, name: 'Bakery & Bread', color: '#d97706' },
+    { aisle: 7, name: 'Pasta, Rice & Grains', color: '#eab308' },
+    { aisle: 8, name: 'Canned & Sauces', color: '#dc2626' },
+    { aisle: 9, name: 'Spices, Oils & Condiments', color: '#a855f7' },
+    { aisle: 10, name: 'Frozen, Snacks & Drinks', color: '#06b6d4' }
+  ];
+
+  // Exactly 100 distinct grocery items
+  const GROCERIES = [
+    // Aisle 1: Fresh Produce
+    { id: 'roma_tomatoes', name: 'Roma Tomatoes', aisle: 1, basePrice: 2.49, emoji: '🍅', color: 0xe11d48, shape: 'produce' },
+    { id: 'yellow_onions', name: 'Yellow Onions', aisle: 1, basePrice: 1.79, emoji: '🧅', color: 0xd97706, shape: 'produce' },
+    { id: 'garlic_bulbs', name: 'Garlic Bulbs', aisle: 1, basePrice: 1.29, emoji: '🧄', color: 0xf1f5f9, shape: 'produce' },
+    { id: 'russet_potatoes', name: 'Russet Potatoes', aisle: 1, basePrice: 3.49, emoji: '🥔', color: 0xa16207, shape: 'bag' },
+    { id: 'carrots', name: 'Carrots', aisle: 1, basePrice: 2.19, emoji: '🥕', color: 0xf97316, shape: 'bag' },
+    { id: 'fresh_basil', name: 'Fresh Basil', aisle: 1, basePrice: 2.99, emoji: '🌿', color: 0x16a34a, shape: 'bag' },
+    { id: 'spinach', name: 'Baby Spinach', aisle: 1, basePrice: 3.29, emoji: '🥬', color: 0x15803d, shape: 'box' },
+    { id: 'bell_peppers', name: 'Bell Peppers', aisle: 1, basePrice: 2.79, emoji: '🫑', color: 0x22c55e, shape: 'produce' },
+    { id: 'avocados', name: 'Avocados', aisle: 1, basePrice: 2.49, emoji: '🥑', color: 0x14532d, shape: 'produce' },
+    { id: 'lemons', name: 'Lemons', aisle: 1, basePrice: 1.99, emoji: '🍋', color: 0xfacc15, shape: 'produce' },
+
+    // Aisle 2: Fruits & Berries
+    { id: 'strawberries', name: 'Strawberries', aisle: 2, basePrice: 4.49, emoji: '🍓', color: 0xf43f5e, shape: 'box' },
+    { id: 'blueberries', name: 'Blueberries', aisle: 2, basePrice: 4.29, emoji: '🫐', color: 0x3b82f6, shape: 'box' },
+    { id: 'bananas', name: 'Bananas', aisle: 2, basePrice: 1.49, emoji: '🍌', color: 0xfde047, shape: 'produce' },
+    { id: 'apples', name: 'Honeycrisp Apples', aisle: 2, basePrice: 3.99, emoji: '🍎', color: 0xdc2626, shape: 'produce' },
+    { id: 'limes', name: 'Limes', aisle: 2, basePrice: 1.79, emoji: '🍋', color: 0x84cc16, shape: 'produce' },
+    { id: 'mangoes', name: 'Mangoes', aisle: 2, basePrice: 2.99, emoji: '🥭', color: 0xf59e0b, shape: 'produce' },
+    { id: 'grapes', name: 'Red Grapes', aisle: 2, basePrice: 4.99, emoji: '🍇', color: 0x7e22ce, shape: 'bag' },
+    { id: 'peaches', name: 'Peaches', aisle: 2, basePrice: 3.49, emoji: '🍑', color: 0xfb923c, shape: 'produce' },
+    { id: 'oranges', name: 'Navel Oranges', aisle: 2, basePrice: 3.79, emoji: '🍊', color: 0xea580c, shape: 'produce' },
+    { id: 'pineapples', name: 'Pineapples', aisle: 2, basePrice: 4.49, emoji: '🍍', color: 0xeab308, shape: 'can' },
+
+    // Aisle 3: Meat & Poultry
+    { id: 'ground_beef', name: 'Ground Beef', aisle: 3, basePrice: 6.99, emoji: '🥩', color: 0xb91c1c, shape: 'box' },
+    { id: 'chicken_breast', name: 'Chicken Breast', aisle: 3, basePrice: 7.49, emoji: '🍗', color: 0xfecaca, shape: 'box' },
+    { id: 'bacon_strips', name: 'Bacon Strips', aisle: 3, basePrice: 5.99, emoji: '🥓', color: 0x991b1b, shape: 'box' },
+    { id: 'italian_sausage', name: 'Italian Sausage', aisle: 3, basePrice: 5.49, emoji: '🌭', color: 0xc2410c, shape: 'box' },
+    { id: 'pork_chops', name: 'Pork Chops', aisle: 3, basePrice: 6.49, emoji: '🍖', color: 0xfda4af, shape: 'box' },
+    { id: 'turkey_breast', name: 'Turkey Breast', aisle: 3, basePrice: 6.99, emoji: '🦃', color: 0xfed7aa, shape: 'box' },
+    { id: 'ribeye_steak', name: 'Ribeye Steak', aisle: 3, basePrice: 12.99, emoji: '🥩', color: 0x7f1d1d, shape: 'box' },
+    { id: 'lamb_chops', name: 'Lamb Chops', aisle: 3, basePrice: 11.99, emoji: '🍖', color: 0x881337, shape: 'box' },
+    { id: 'chicken_thighs', name: 'Chicken Thighs', aisle: 3, basePrice: 5.79, emoji: '🍗', color: 0xfca5a5, shape: 'box' },
+    { id: 'chorizo', name: 'Spicy Chorizo', aisle: 3, basePrice: 4.99, emoji: '🌶️', color: 0xdc2626, shape: 'loaf' },
+
+    // Aisle 4: Seafood & Deli
+    { id: 'salmon_fillet', name: 'Salmon Fillet', aisle: 4, basePrice: 10.99, emoji: '🐟', color: 0xfb7185, shape: 'box' },
+    { id: 'jumbo_shrimp', name: 'Jumbo Shrimp', aisle: 4, basePrice: 9.49, emoji: '🦐', color: 0xf97316, shape: 'bag' },
+    { id: 'tuna_steaks', name: 'Tuna Steaks', aisle: 4, basePrice: 9.99, emoji: '🐟', color: 0xbe123c, shape: 'box' },
+    { id: 'cod_fillet', name: 'Cod Fillet', aisle: 4, basePrice: 8.49, emoji: '🐠', color: 0xe2e8f0, shape: 'box' },
+    { id: 'smoked_ham', name: 'Smoked Ham', aisle: 4, basePrice: 5.99, emoji: '🍖', color: 0xf472b6, shape: 'box' },
+    { id: 'salami', name: 'Genoa Salami', aisle: 4, basePrice: 5.49, emoji: '🥩', color: 0x9f1239, shape: 'loaf' },
+    { id: 'roast_beef', name: 'Deli Roast Beef', aisle: 4, basePrice: 6.99, emoji: '🥪', color: 0x78350f, shape: 'box' },
+    { id: 'prosciutto', name: 'Prosciutto', aisle: 4, basePrice: 7.99, emoji: '🥓', color: 0xe11d48, shape: 'box' },
+    { id: 'crab_meat', name: 'Crab Meat', aisle: 4, basePrice: 11.49, emoji: '🦀', color: 0xef4444, shape: 'can' },
+    { id: 'mussels', name: 'Fresh Mussels', aisle: 4, basePrice: 6.49, emoji: '🦪', color: 0x1e293b, shape: 'bag' },
+
+    // Aisle 5: Dairy & Eggs
+    { id: 'whole_milk', name: 'Whole Milk', aisle: 5, basePrice: 3.79, emoji: '🥛', color: 0xf8fafc, shape: 'carton' },
+    { id: 'large_eggs', name: 'Large Eggs (12ct)', aisle: 5, basePrice: 3.99, emoji: '🥚', color: 0xfef3c7, shape: 'box' },
+    { id: 'unsalted_butter', name: 'Unsalted Butter', aisle: 5, basePrice: 4.49, emoji: '🧈', color: 0xfde047, shape: 'box' },
+    { id: 'cheddar_cheese', name: 'Cheddar Cheese', aisle: 5, basePrice: 4.79, emoji: '🧀', color: 0xf59e0b, shape: 'box' },
+    { id: 'mozzarella', name: 'Fresh Mozzarella', aisle: 5, basePrice: 4.99, emoji: '🧀', color: 0xfefce8, shape: 'produce' },
+    { id: 'parmesan', name: 'Parmesan Cheese', aisle: 5, basePrice: 5.49, emoji: '🧀', color: 0xfef08a, shape: 'box' },
+    { id: 'heavy_cream', name: 'Heavy Cream', aisle: 5, basePrice: 3.49, emoji: '🥛', color: 0xe0f2fe, shape: 'carton' },
+    { id: 'greek_yogurt', name: 'Greek Yogurt', aisle: 5, basePrice: 4.29, emoji: '🥣', color: 0x38bdf8, shape: 'can' },
+    { id: 'sour_cream', name: 'Sour Cream', aisle: 5, basePrice: 2.79, emoji: '🥣', color: 0xf1f5f9, shape: 'can' },
+    { id: 'cream_cheese', name: 'Cream Cheese', aisle: 5, basePrice: 3.29, emoji: '🧈', color: 0xbfdbfe, shape: 'box' },
+
+    // Aisle 6: Bakery & Bread
+    { id: 'sourdough_loaf', name: 'Sourdough Loaf', aisle: 6, basePrice: 4.99, emoji: '🍞', color: 0xb45309, shape: 'loaf' },
+    { id: 'burger_buns', name: 'Burger Buns', aisle: 6, basePrice: 3.49, emoji: '🍔', color: 0xd97706, shape: 'bag' },
+    { id: 'flour_tortillas', name: 'Flour Tortillas', aisle: 6, basePrice: 3.29, emoji: '🌮', color: 0xfef3c7, shape: 'bag' },
+    { id: 'baguette', name: 'French Baguette', aisle: 6, basePrice: 2.99, emoji: '🥖', color: 0xca8a04, shape: 'loaf' },
+    { id: 'pita_bread', name: 'Pita Bread', aisle: 6, basePrice: 3.19, emoji: '🫓', color: 0xfde68a, shape: 'bag' },
+    { id: 'brioche_buns', name: 'Brioche Buns', aisle: 6, basePrice: 4.49, emoji: '🥐', color: 0xf59e0b, shape: 'bag' },
+    { id: 'pizza_dough', name: 'Fresh Pizza Dough', aisle: 6, basePrice: 3.99, emoji: '🍕', color: 0xfef9c3, shape: 'bag' },
+    { id: 'croissants', name: 'Butter Croissants', aisle: 6, basePrice: 5.49, emoji: '🥐', color: 0xd97706, shape: 'box' },
+    { id: 'naan_bread', name: 'Garlic Naan Bread', aisle: 6, basePrice: 3.99, emoji: '🫓', color: 0xfcd34d, shape: 'bag' },
+    { id: 'breadcrumbs', name: 'Panko Breadcrumbs', aisle: 6, basePrice: 2.49, emoji: '🍞', color: 0xfbbf24, shape: 'can' },
+
+    // Aisle 7: Pasta, Rice & Grains
+    { id: 'spaghetti', name: 'Spaghetti Pasta', aisle: 7, basePrice: 2.29, emoji: '🍝', color: 0xeab308, shape: 'box' },
+    { id: 'penne_pasta', name: 'Penne Pasta', aisle: 7, basePrice: 2.29, emoji: '🍝', color: 0xca8a04, shape: 'box' },
+    { id: 'jasmine_rice', name: 'Jasmine Rice', aisle: 7, basePrice: 4.49, emoji: '🍚', color: 0xf8fafc, shape: 'bag' },
+    { id: 'arborio_rice', name: 'Arborio Rice', aisle: 7, basePrice: 4.99, emoji: '🍚', color: 0xfef9c3, shape: 'box' },
+    { id: 'oats', name: 'Rolled Oats', aisle: 7, basePrice: 3.49, emoji: '🥣', color: 0xd6d3d1, shape: 'can' },
+    { id: 'quinoa', name: 'Organic Quinoa', aisle: 7, basePrice: 5.29, emoji: '🌾', color: 0xfde68a, shape: 'bag' },
+    { id: 'rice_noodles', name: 'Rice Noodles', aisle: 7, basePrice: 3.19, emoji: '🍜', color: 0xf1f5f9, shape: 'bag' },
+    { id: 'ramen_noodles', name: 'Ramen Noodles', aisle: 7, basePrice: 2.99, emoji: '🍜', color: 0xf97316, shape: 'box' },
+    { id: 'all_purpose_flour', name: 'All-Purpose Flour', aisle: 7, basePrice: 3.29, emoji: '🌾', color: 0xffffff, shape: 'bag' },
+    { id: 'cornmeal', name: 'Yellow Cornmeal', aisle: 7, basePrice: 2.79, emoji: '🌽', color: 0xfacc15, shape: 'bag' },
+
+    // Aisle 8: Canned & Sauces
+    { id: 'crushed_tomatoes', name: 'Crushed Tomatoes', aisle: 8, basePrice: 2.49, emoji: '🥫', color: 0xdc2626, shape: 'can' },
+    { id: 'tomato_paste', name: 'Tomato Paste', aisle: 8, basePrice: 1.49, emoji: '🥫', color: 0x991b1b, shape: 'can' },
+    { id: 'coconut_milk', name: 'Coconut Milk', aisle: 8, basePrice: 2.99, emoji: '🥥', color: 0xf8fafc, shape: 'can' },
+    { id: 'chicken_broth', name: 'Chicken Broth', aisle: 8, basePrice: 2.79, emoji: '🍲', color: 0xfbbf24, shape: 'carton' },
+    { id: 'beef_broth', name: 'Beef Broth', aisle: 8, basePrice: 2.79, emoji: '🍲', color: 0x78350f, shape: 'carton' },
+    { id: 'soy_sauce', name: 'Soy Sauce', aisle: 8, basePrice: 3.49, emoji: '🍾', color: 0x1e1b4b, shape: 'bottle' },
+    { id: 'marinara_sauce', name: 'Marinara Sauce', aisle: 8, basePrice: 4.29, emoji: '🍝', color: 0xef4444, shape: 'bottle' },
+    { id: 'black_beans', name: 'Black Beans', aisle: 8, basePrice: 1.39, emoji: '🥫', color: 0x1e293b, shape: 'can' },
+    { id: 'chickpeas', name: 'Chickpeas', aisle: 8, basePrice: 1.49, emoji: '🥫', color: 0xd97706, shape: 'can' },
+    { id: 'salsa', name: 'Chunky Salsa', aisle: 8, basePrice: 3.79, emoji: '🌶️', color: 0xb91c1c, shape: 'bottle' },
+
+    // Aisle 9: Spices, Oils & Condiments
+    { id: 'olive_oil', name: 'Extra Virgin Olive Oil', aisle: 9, basePrice: 7.99, emoji: '🫒', color: 0x65a30d, shape: 'bottle' },
+    { id: 'sesame_oil', name: 'Toasted Sesame Oil', aisle: 9, basePrice: 5.49, emoji: '🍾', color: 0x92400e, shape: 'bottle' },
+    { id: 'sea_salt', name: 'Sea Salt', aisle: 9, basePrice: 2.49, emoji: '🧂', color: 0xe2e8f0, shape: 'can' },
+    { id: 'black_pepper', name: 'Black Pepper', aisle: 9, basePrice: 3.29, emoji: '🧂', color: 0x334155, shape: 'can' },
+    { id: 'paprika', name: 'Smoked Paprika', aisle: 9, basePrice: 3.49, emoji: '🌶️', color: 0xdc2626, shape: 'can' },
+    { id: 'cumin', name: 'Ground Cumin', aisle: 9, basePrice: 3.19, emoji: '🫙', color: 0xa16207, shape: 'can' },
+    { id: 'curry_powder', name: 'Curry Powder', aisle: 9, basePrice: 3.99, emoji: '🍛', color: 0xeab308, shape: 'can' },
+    { id: 'maple_syrup', name: 'Pure Maple Syrup', aisle: 9, basePrice: 6.99, emoji: '🍁', color: 0x9a3412, shape: 'bottle' },
+    { id: 'honey', name: 'Wildflower Honey', aisle: 9, basePrice: 5.99, emoji: '🍯', color: 0xf59e0b, shape: 'bottle' },
+    { id: 'ketchup', name: 'Tomato Ketchup', aisle: 9, basePrice: 3.29, emoji: '🍅', color: 0xef4444, shape: 'bottle' },
+
+    // Aisle 10: Frozen, Snacks & Drinks
+    { id: 'frozen_peas', name: 'Frozen Sweet Peas', aisle: 10, basePrice: 2.49, emoji: '🫛', color: 0x22c55e, shape: 'bag' },
+    { id: 'french_fries', name: 'Crispy French Fries', aisle: 10, basePrice: 4.29, emoji: '🍟', color: 0xfacc15, shape: 'bag' },
+    { id: 'vanilla_ice_cream', name: 'Vanilla Ice Cream', aisle: 10, basePrice: 5.49, emoji: '🍨', color: 0xfef9c3, shape: 'can' },
+    { id: 'orange_juice', name: 'Orange Juice', aisle: 10, basePrice: 4.49, emoji: '🧃', color: 0xf97316, shape: 'carton' },
+    { id: 'sparkling_water', name: 'Sparkling Water', aisle: 10, basePrice: 3.99, emoji: '💧', color: 0x38bdf8, shape: 'bottle' },
+    { id: 'tortilla_chips', name: 'Tortilla Chips', aisle: 10, basePrice: 3.79, emoji: '🥨', color: 0xfde047, shape: 'bag' },
+    { id: 'dark_chocolate', name: 'Dark Chocolate Bar', aisle: 10, basePrice: 3.49, emoji: '🍫', color: 0x451a03, shape: 'box' },
+    { id: 'almonds', name: 'Roasted Almonds', aisle: 10, basePrice: 5.99, emoji: '🥜', color: 0xb45309, shape: 'bag' },
+    { id: 'coffee_beans', name: 'Arabica Coffee Beans', aisle: 10, basePrice: 8.99, emoji: '☕', color: 0x431407, shape: 'bag' },
+    { id: 'green_tea', name: 'Green Tea Box', aisle: 10, basePrice: 3.99, emoji: '🍵', color: 0x15803d, shape: 'box' }
+  ];
+
+  const GROCERY_MAP = Object.fromEntries(GROCERIES.map(g => [g.id, g]));
+
+  // ============================================================================
+  // 2. RECIPES (8 SELECTABLE DISHES + BUDGETS)
+  // ============================================================================
+  const RECIPES = [
+    {
+      id: 'bolognese',
+      name: 'Spaghetti Bolognese',
+      emoji: '🍝',
+      desc: 'Rich Italian meat sauce over al dente spaghetti.',
+      budgetRatio: 0.86,
+      items: [
+        { id: 'ground_beef', qty: 2 },
+        { id: 'spaghetti', qty: 2 },
+        { id: 'crushed_tomatoes', qty: 2 },
+        { id: 'yellow_onions', qty: 1 },
+        { id: 'garlic_bulbs', qty: 1 },
+        { id: 'olive_oil', qty: 1 },
+        { id: 'parmesan', qty: 1 }
+      ]
+    },
+    {
+      id: 'tacos',
+      name: 'Loaded Beef Tacos',
+      emoji: '🌮',
+      desc: 'Savory spiced beef tacos with fresh avocado & salsa.',
+      budgetRatio: 0.87,
+      items: [
+        { id: 'ground_beef', qty: 2 },
+        { id: 'flour_tortillas', qty: 2 },
+        { id: 'cheddar_cheese', qty: 1 },
+        { id: 'avocados', qty: 2 },
+        { id: 'salsa', qty: 1 },
+        { id: 'sour_cream', qty: 1 },
+        { id: 'limes', qty: 2 },
+        { id: 'black_beans', qty: 1 }
+      ]
+    },
+    {
+      id: 'tikka_masala',
+      name: 'Chicken Tikka Masala',
+      emoji: '🍛',
+      desc: 'Creamy spiced tomato curry served with jasmine rice & naan.',
+      budgetRatio: 0.85,
+      items: [
+        { id: 'chicken_breast', qty: 2 },
+        { id: 'jasmine_rice', qty: 1 },
+        { id: 'crushed_tomatoes', qty: 2 },
+        { id: 'heavy_cream', qty: 1 },
+        { id: 'curry_powder', qty: 1 },
+        { id: 'naan_bread', qty: 2 },
+        { id: 'garlic_bulbs', qty: 1 },
+        { id: 'yellow_onions', qty: 1 }
+      ]
+    },
+    {
+      id: 'risotto',
+      name: 'Creamy Pea & Parmesan Risotto',
+      emoji: '🍚',
+      desc: 'Velvety Arborio rice simmered in broth with sweet peas.',
+      budgetRatio: 0.88,
+      items: [
+        { id: 'arborio_rice', qty: 2 },
+        { id: 'chicken_broth', qty: 2 },
+        { id: 'frozen_peas', qty: 1 },
+        { id: 'parmesan', qty: 2 },
+        { id: 'unsalted_butter', qty: 1 },
+        { id: 'yellow_onions', qty: 1 },
+        { id: 'olive_oil', qty: 1 }
+      ]
+    },
+    {
+      id: 'burgers',
+      name: 'Classic Cheeseburgers & Fries',
+      emoji: '🍔',
+      desc: 'Juicy cheeseburgers on toasted buns with crispy fries.',
+      budgetRatio: 0.86,
+      items: [
+        { id: 'ground_beef', qty: 2 },
+        { id: 'burger_buns', qty: 2 },
+        { id: 'cheddar_cheese', qty: 2 },
+        { id: 'roma_tomatoes', qty: 2 },
+        { id: 'french_fries', qty: 2 },
+        { id: 'ketchup', qty: 1 },
+        { id: 'bacon_strips', qty: 1 }
+      ]
+    },
+    {
+      id: 'thai_curry',
+      name: 'Thai Coconut Shrimp Curry',
+      emoji: '🦐',
+      desc: 'Fragrant coconut milk curry with jumbo shrimp & bell peppers.',
+      budgetRatio: 0.85,
+      items: [
+        { id: 'jumbo_shrimp', qty: 2 },
+        { id: 'coconut_milk', qty: 2 },
+        { id: 'jasmine_rice', qty: 1 },
+        { id: 'bell_peppers', qty: 2 },
+        { id: 'curry_powder', qty: 1 },
+        { id: 'limes', qty: 2 },
+        { id: 'soy_sauce', qty: 1 }
+      ]
+    },
+    {
+      id: 'pancakes',
+      name: 'Berry Pancake Brunch',
+      emoji: '🥞',
+      desc: 'Fluffy buttermilk-style pancakes topped with berries & maple syrup.',
+      budgetRatio: 0.88,
+      items: [
+        { id: 'all_purpose_flour', qty: 1 },
+        { id: 'large_eggs', qty: 1 },
+        { id: 'whole_milk', qty: 1 },
+        { id: 'unsalted_butter', qty: 1 },
+        { id: 'strawberries', qty: 2 },
+        { id: 'blueberries', qty: 2 },
+        { id: 'maple_syrup', qty: 1 },
+        { id: 'orange_juice', qty: 1 }
+      ]
+    },
+    {
+      id: 'pizza',
+      name: 'Homemade Margherita Pizza',
+      emoji: '🍕',
+      desc: 'Crisp crust with marinara, fresh mozzarella, basil & olive oil.',
+      budgetRatio: 0.87,
+      items: [
+        { id: 'pizza_dough', qty: 2 },
+        { id: 'marinara_sauce', qty: 1 },
+        { id: 'mozzarella', qty: 2 },
+        { id: 'fresh_basil', qty: 1 },
+        { id: 'roma_tomatoes', qty: 2 },
+        { id: 'olive_oil', qty: 1 },
+        { id: 'sparkling_water', qty: 1 }
+      ]
+    }
+  ];
+
+  // Compute undiscounted cost & tight budget for each recipe
+  RECIPES.forEach(r => {
+    const fullCost = r.items.reduce((sum, it) => sum + GROCERY_MAP[it.id].basePrice * it.qty, 0);
+    r.fullCost = Number(fullCost.toFixed(2));
+    r.budget = Number((fullCost * r.budgetRatio).toFixed(2));
+  });
+
+  // ============================================================================
+  // 3. ALL 6 REQUIRED DISCOUNT TYPES & PRICING MATH
+  // ============================================================================
+  const DISCOUNT_TYPES = [
+    {
+      code: 'PCT_10',
+      label: '10% OFF',
+      speech: '10 percent off',
+      calc: (price, qty) => price * 0.90 * qty
+    },
+    {
+      code: 'PCT_25',
+      label: '25% OFF',
+      speech: '25 percent off',
+      calc: (price, qty) => price * 0.75 * qty
+    },
+    {
+      code: 'PCT_50',
+      label: '50% OFF',
+      speech: '50 percent off',
+      calc: (price, qty) => price * 0.50 * qty
+    },
+    {
+      code: 'B1G1',
+      label: 'BUY 1 GET 1 FREE',
+      speech: 'Buy 1 Get 1 Free',
+      calc: (price, qty) => Math.ceil(qty / 2) * price
+    },
+    {
+      code: 'B2G1',
+      label: 'BUY 2 GET 1 FREE',
+      speech: 'Buy 2 Get 1 Free',
+      calc: (price, qty) => (qty - Math.floor(qty / 3)) * price
+    },
+    {
+      code: 'B2G2',
+      label: 'BUY 2 GET 2 FREE',
+      speech: 'Buy 2 Get 2 Free',
+      calc: (price, qty) => (Math.floor(qty / 4) * 2 + Math.min(qty % 4, 2)) * price
+    }
+  ];
+
+  const DISCOUNT_MAP = Object.fromEntries(DISCOUNT_TYPES.map(d => [d.code, d]));
+
+  function calcLinePrice(itemId, qty, discountCode) {
+    const base = GROCERY_MAP[itemId].basePrice;
+    const orig = base * qty;
+    if (!discountCode || !DISCOUNT_MAP[discountCode]) {
+      return { orig, final: orig, saved: 0 };
+    }
+    const final = DISCOUNT_MAP[discountCode].calc(base, qty);
+    return { orig, final, saved: Math.max(0, orig - final) };
+  }
+
+  // ============================================================================
+  // 4. AUDIO ENGINE: PROCEDURAL BGM, SFX (Web Audio API) & TTS (Web Speech API)
+  // ============================================================================
+  const AudioEngine = {
+    ctx: null,
+    bgmEnabled: true,
+    sfxEnabled: true,
+    ttsEnabled: true,
+    bgmTimer: null,
+    bgmStep: 0,
+
+    init() {
+      if (!this.ctx) {
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        if (AudioCtx) this.ctx = new AudioCtx();
+      }
+      if (this.ctx && this.ctx.state === 'suspended') {
+        this.ctx.resume();
+      }
+      if (this.bgmEnabled && !this.bgmTimer) {
+        this.startBGM();
+      }
+    },
+
+    // Upbeat Shopping Mall Bossa-Nova / Elevator Synth Loop
+    startBGM() {
+      if (this.bgmTimer || !this.ctx) return;
+      const chords = [
+        [261.63, 329.63, 392.00, 493.88], // Cmaj7
+        [220.00, 261.63, 329.63, 392.00], // Am7
+        [293.66, 349.23, 440.00, 523.25], // Dm7
+        [196.00, 246.94, 293.66, 349.23]  // G7
+      ];
+      const bassNotes = [130.81, 110.00, 146.83, 98.00];
+      const melody = [523.25, 659.25, 587.33, 523.25, 440.00, 523.25, 587.33, 659.25];
+
+      this.bgmTimer = setInterval(() => {
+        if (!this.bgmEnabled || !this.ctx || this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const step = this.bgmStep % 16;
+        const bar = Math.floor(step / 4);
+        const beat = step % 4;
+
+        // Soft electric piano chord on beats 0 and 2.5 feel
+        if (beat === 0 || beat === 2) {
+          chords[bar].forEach(freq => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'sine';
+            osc.frequency.setValueAtTime(freq, now);
+            gain.gain.setValueAtTime(0.001, now);
+            gain.gain.linearRampToValueAtTime(0.022, now + 0.03);
+            gain.gain.exponentialRampToValueAtTime(0.0008, now + 0.55);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(now);
+            osc.stop(now + 0.58);
+          });
+        }
+
+        // Walking bassline
+        const bassOsc = this.ctx.createOscillator();
+        const bassGain = this.ctx.createGain();
+        bassOsc.type = 'triangle';
+        const bassFreq = beat === 2 ? bassNotes[bar] * 1.5 : bassNotes[bar];
+        bassOsc.frequency.setValueAtTime(bassFreq, now);
+        bassGain.gain.setValueAtTime(0.04, now);
+        bassGain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+        bassOsc.connect(bassGain);
+        bassGain.connect(this.ctx.destination);
+        bassOsc.start(now);
+        bassOsc.stop(now + 0.26);
+
+        // Light breezy melody note every 2 steps
+        if (step % 2 === 0) {
+          const melOsc = this.ctx.createOscillator();
+          const melGain = this.ctx.createGain();
+          melOsc.type = 'triangle';
+          melOsc.frequency.setValueAtTime(melody[(step / 2) % melody.length], now);
+          melGain.gain.setValueAtTime(0.016, now);
+          melGain.gain.exponentialRampToValueAtTime(0.0008, now + 0.28);
+          melOsc.connect(melGain);
+          melGain.connect(this.ctx.destination);
+          melOsc.start(now);
+          melOsc.stop(now + 0.3);
+        }
+
+        this.bgmStep++;
+      }, 310);
+    },
+
+    stopBGM() {
+      if (this.bgmTimer) {
+        clearInterval(this.bgmTimer);
+        this.bgmTimer = null;
+      }
+    },
+
+    playTone(freq, duration, type = 'sine', vol = 0.12, delay = 0) {
+      if (!this.sfxEnabled || !this.ctx) return;
+      const now = this.ctx.currentTime + delay;
+      const osc = this.ctx.createOscillator();
+      const gain = this.ctx.createGain();
+      osc.type = type;
+      osc.frequency.setValueAtTime(freq, now);
+      gain.gain.setValueAtTime(0.001, now);
+      gain.gain.linearRampToValueAtTime(vol, now + 0.01);
+      gain.gain.exponentialRampToValueAtTime(0.0008, now + duration);
+      osc.connect(gain);
+      gain.connect(this.ctx.destination);
+      osc.start(now);
+      osc.stop(now + duration + 0.02);
+    },
+
+    // Barcode scanner beep on pickup
+    sfxPickup() {
+      this.playTone(1320, 0.09, 'square', 0.07, 0);
+      this.playTone(1760, 0.11, 'sine', 0.09, 0.07);
+    },
+
+    // Soft pop on remove
+    sfxRemove() {
+      this.playTone(420, 0.09, 'sine', 0.1, 0);
+      this.playTone(280, 0.1, 'sine', 0.08, 0.06);
+    },
+
+    // PA intercom ding-dong chime
+    sfxPA() {
+      this.playTone(659.25, 0.28, 'sine', 0.14, 0);
+      this.playTone(523.25, 0.42, 'sine', 0.14, 0.24);
+    },
+
+    // Cash register cha-ching
+    sfxCheckout() {
+      this.playTone(880, 0.1, 'triangle', 0.12, 0);
+      this.playTone(1318.5, 0.12, 'triangle', 0.12, 0.08);
+      this.playTone(2093, 0.35, 'sine', 0.14, 0.16);
+    },
+
+    // Error buzz
+    sfxError() {
+      this.playTone(165, 0.22, 'sawtooth', 0.1, 0);
+      this.playTone(140, 0.28, 'sawtooth', 0.1, 0.18);
+    },
+
+    // Celebratory fanfare
+    sfxWin() {
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        this.playTone(f, 0.28, 'triangle', 0.13, i * 0.11);
+      });
+    },
+
+    // Web Speech API TTS with clean queue management
+    speak(text, urgent = false) {
+      if (!this.ttsEnabled || !('speechSynthesis' in window)) return;
+      try {
+        if (urgent) window.speechSynthesis.cancel();
+        const utter = new SpeechSynthesisUtterance(text);
+        utter.rate = 1.05;
+        utter.pitch = 1.02;
+        utter.volume = 0.9;
+        window.speechSynthesis.speak(utter);
+      } catch (e) {
+        // Ignore speech synthesis errors on restricted browsers
+      }
+    }
+  };
+
+  // ============================================================================
+  // 5. GAME STATE
+  // ============================================================================
+  const state = {
+    started: false,
+    paused: false,
+    selectedRecipeId: RECIPES[0].id,
+    recipe: RECIPES[0],
+    // cart: { [itemId]: { qty: number, discountCode: string | null } }
+    cart: {},
+    // activeSales: { [itemId]: { code: string, expiresAt: number } }
+    activeSales: {},
+    hoveredItemId: null,
+    nextSaleAt: 0,
+    checkedOut: false,
+    player: {
+      x: 0,
+      z: 14.5,
+      yaw: 0, // 0 faces -Z (into the store)
+      pitch: -0.06,
+      speed: 7.5
+    },
+    keys: {},
+    touchMove: { forward: false, backward: false, left: false, right: false },
+    dragging: false,
+    lastMouseX: 0,
+    lastMouseY: 0
+  };
+
+  // ============================================================================
+  // 6. THREE.JS 3D SUPERMARKET SCENE
+  // ============================================================================
+  const canvas = document.getElementById('game-canvas');
+  const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setSize(window.innerWidth, window.innerHeight);
+  renderer.shadowMap.enabled = false; // Keep 60fps rock solid
+
+  const scene = new THREE.Scene();
+  scene.background = new THREE.Color(0xe2e8f0);
+  scene.fog = new THREE.Fog(0xe2e8f0, 26, 62);
+
+  const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 100);
+  scene.add(camera);
+
+  // Lighting: bright mall atrium
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95);
+  hemiLight.position.set(0, 20, 0);
+  scene.add(hemiLight);
+
+  const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.75);
+  dirLight.position.set(12, 24, 15);
+  scene.add(dirLight);
+
+  // Helper: Create CanvasTexture for signs / floor / badges
+  function createFloorTexture() {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 256;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#f8fafc';
+    ctx.fillRect(0, 0, 256, 256);
+    ctx.fillStyle = '#f1f5f9';
+    ctx.fillRect(0, 0, 128, 128);
+    ctx.fillRect(128, 128, 128, 128);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 3;
+    ctx.strokeRect(0, 0, 256, 256);
+    ctx.beginPath();
+    ctx.moveTo(128, 0); ctx.lineTo(128, 256);
+    ctx.moveTo(0, 128); ctx.lineTo(256, 128);
+    ctx.stroke();
+    const tex = new THREE.CanvasTexture(c);
+    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
+    tex.repeat.set(22, 22);
+    return tex;
+  }
+
+  function createSignTexture(title, subtitle, bgColor = '#0f172a', accent = '#10b981') {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 160;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, 512, 160);
+    ctx.fillStyle = accent;
+    ctx.fillRect(0, 0, 512, 18);
+    ctx.fillRect(0, 142, 512, 18);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 44px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText(title, 256, 76);
+    ctx.fillStyle = '#cbd5e1';
+    ctx.font = '700 28px Inter, sans-serif';
+    ctx.fillText(subtitle, 256, 122);
+    return new THREE.CanvasTexture(c);
+  }
+
+  function createSaleTagTexture(label) {
+    const c = document.createElement('canvas');
+    c.width = 256; c.height = 96;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(4, 4, 248, 88);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, 248, 88);
+    ctx.fillStyle = '#fef08a';
+    ctx.font = '900 26px Inter, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.fillText('⚡ SALE ⚡', 128, 36);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 24px Inter, sans-serif';
+    ctx.fillText(label, 128, 72);
+    return new THREE.CanvasTexture(c);
+  }
+
+  // Store Dimensions: X in [-18, 18], Z in [-18, 18]
+  const STORE_BOUNDS = { minX: -16.8, maxX: 16.8, minZ: -16.8, maxZ: 16.8 };
+
+  // Floor
+  const floorGeo = new THREE.PlaneGeometry(40, 40);
+  const floorMat = new THREE.MeshLambertMaterial({ map: createFloorTexture() });
+  const floor = new THREE.Mesh(floorGeo, floorMat);
+  floor.rotation.x = -Math.PI / 2;
+  scene.add(floor);
+
+  // Mall Walls
+  const wallMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
+  const wallAccentMat = new THREE.MeshLambertMaterial({ color: 0x0f766e });
+  function addWall(x, y, z, w, h, d, mat = wallMat) {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
+    m.position.set(x, y, z);
+    scene.add(m);
+  }
+  addWall(0, 4.5, -18.5, 38, 9, 1);
+  addWall(0, 4.5, 18.5, 38, 9, 1);
+  addWall(-18.5, 4.5, 0, 1, 9, 38);
+  addWall(18.5, 4.5, 0, 1, 9, 38);
+  // Decorative green stripe along walls
+  addWall(0, 7.6, -17.9, 37, 0.8, 0.15, wallAccentMat);
+  addWall(0, 7.6, 17.9, 37, 0.8, 0.15, wallAccentMat);
+
+  // Mall Atrium Ceiling Beams & Skylight
+  const beamMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
+  for (let z = -15; z <= 15; z += 6) {
+    const beam = new THREE.Mesh(new THREE.BoxGeometry(37, 0.45, 0.55), beamMat);
+    beam.position.set(0, 8.8, z);
+    scene.add(beam);
+  }
+  const skylight = new THREE.Mesh(
+    new THREE.PlaneGeometry(24, 34),
+    new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide })
+  );
+  skylight.rotation.x = Math.PI / 2;
+  skylight.position.set(0, 9.1, 0);
+  scene.add(skylight);
+
+  // Checkout Zone at Front (Z = 14.5 to 17.5)
+  const checkoutZoneGeo = new THREE.PlaneGeometry(14, 3.6);
+  const checkoutZoneMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.28 });
+  const checkoutZone = new THREE.Mesh(checkoutZoneGeo, checkoutZoneMat);
+  checkoutZone.rotation.x = -Math.PI / 2;
+  checkoutZone.position.set(0, 0.03, 15.8);
+  scene.add(checkoutZone);
+
+  // Cashier Counters
+  const counterMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
+  const beltMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+  [-4.5, 4.5].forEach(cx => {
+    const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 1.4), counterMat);
+    counter.position.set(cx, 0.55, 16.8);
+    scene.add(counter);
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.8), beltMat);
+    belt.position.set(cx, 1.15, 16.8);
+    scene.add(belt);
+  });
+
+  // Overhead Checkout Sign
+  const checkoutSign = new THREE.Mesh(
+    new THREE.BoxGeometry(6.5, 1.5, 0.2),
+    new THREE.MeshBasicMaterial({ map: createSignTexture('CHECKOUT', 'Walk Here or Press [C]', '#064e3b', '#34d399') })
+  );
+  checkoutSign.position.set(0, 5.2, 16.2);
+  scene.add(checkoutSign);
+
+  // ============================================================================
+  // 7. BUILD 5 DOUBLE-SIDED AISLE RACKS (10 ROWS x 10 ITEMS = 100 ITEMS)
+  // ============================================================================
+  const shelfColliders = []; // AABB colliders for player movement
+  const itemMeshes = [];     // Raycastable grocery meshes
+  const itemVisuals = {};    // itemId -> { group, mesh, saleSprite, halo, pos }
+
+  const rackXPositions = [-12, -6, 0, 6, 12]; // 5 double-sided shelving units
+  const rackLength = 22; // Z from -13 to +9
+  const rackCenterZ = -2;
+
+  const rackMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
+  const shelfBoardMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
+
+  // Shared geometries for grocery shapes
+  const shapeGeos = {
+    box: new THREE.BoxGeometry(0.46, 0.52, 0.34),
+    bottle: new THREE.CylinderGeometry(0.14, 0.17, 0.62, 10),
+    can: new THREE.CylinderGeometry(0.18, 0.18, 0.42, 10),
+    produce: new THREE.SphereGeometry(0.22, 12, 10),
+    bag: new THREE.BoxGeometry(0.42, 0.54, 0.24),
+    loaf: new THREE.BoxGeometry(0.56, 0.28, 0.30),
+    carton: new THREE.BoxGeometry(0.32, 0.62, 0.32)
+  };
+
+  rackXPositions.forEach((rx, rackIdx) => {
+    // Rack spine
+    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.7, rackLength), rackMat);
+    spine.position.set(rx, 1.35, rackCenterZ);
+    scene.add(spine);
+
+    // 3 shelf levels on both sides
+    [0.65, 1.45, 2.25].forEach(sy => {
+      const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, rackLength), shelfBoardMat);
+      board.position.set(rx, sy, rackCenterZ);
+      scene.add(board);
+    });
+
+    // Collider for this rack
+    shelfColliders.push({
+      minX: rx - 1.05,
+      maxX: rx + 1.05,
+      minZ: rackCenterZ - rackLength / 2 - 0.3,
+      maxZ: rackCenterZ + rackLength / 2 + 0.3
+    });
+
+    // Overhead hanging sign for the 2 aisles on this rack
+    const leftAisle = rackIdx * 2 + 1;
+    const rightAisle = rackIdx * 2 + 2;
+    const leftDept = DEPARTMENTS[leftAisle - 1];
+    const rightDept = DEPARTMENTS[rightAisle - 1];
+
+    const signTex = createSignTexture(
+      `AISLE ${leftAisle}  |  AISLE ${rightAisle}`,
+      `${leftDept.name} • ${rightDept.name}`,
+      '#0f172a',
+      leftDept.color
+    );
+    const signMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(4.4, 1.3, 0.18),
+      new THREE.MeshBasicMaterial({ map: signTex })
+    );
+    signMesh.position.set(rx, 4.6, rackCenterZ + rackLength / 2 - 1);
+    scene.add(signMesh);
+
+    // Place 10 items on left side (leftAisle) and 10 items on right side (rightAisle)
+    [
+      { aisleNum: leftAisle, side: -1 },
+      { aisleNum: rightAisle, side: 1 }
+    ].forEach(({ aisleNum, side }) => {
+      const aisleItems = GROCERIES.filter(g => g.aisle === aisleNum);
+      aisleItems.forEach((item, idx) => {
+        const zPos = (rackCenterZ - rackLength / 2 + 1.5) + idx * 2.1;
+        const yPos = 1.49 + 0.28; // Middle shelf eye level
+        const xPos = rx + side * 0.52;
+
+        const group = new THREE.Group();
+        group.position.set(xPos, yPos, zPos);
+
+        const geo = shapeGeos[item.shape] || shapeGeos.box;
+        const mat = new THREE.MeshLambertMaterial({ color: item.color });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.userData = { itemId: item.id };
+        group.add(mesh);
+
+        // Add a second twin item slightly behind/beside for rich stocked shelf look
+        const twin = new THREE.Mesh(geo, mat);
+        twin.position.set(0, 0, 0.42);
+        twin.userData = { itemId: item.id };
+        group.add(twin);
+
+        // Glowing gold halo ring (hidden unless on sale)
+        const halo = new THREE.Mesh(
+          new THREE.RingGeometry(0.32, 0.44, 20),
+          new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
+        );
+        halo.rotation.x = -Math.PI / 2;
+        halo.position.set(0, -0.24, 0.2);
+        halo.visible = false;
+        group.add(halo);
+
+        // Floating sale tag sprite (hidden unless on sale)
+        const saleSprite = new THREE.Sprite(
+          new THREE.SpriteMaterial({ transparent: true })
+        );
+        saleSprite.scale.set(1.15, 0.45, 1);
+        saleSprite.position.set(0, 0.72, 0.2);
+        saleSprite.visible = false;
+        group.add(saleSprite);
+
+        scene.add(group);
+        itemMeshes.push(mesh, twin);
+        itemVisuals[item.id] = {
+          group,
+          mesh,
+          halo,
+          saleSprite,
+          pos: { x: xPos, y: yPos, z: zPos }
+        };
+      });
+    });
+  });
+
+  // ============================================================================
+  // 8. 3D SHOPPING CART ATTACHED TO CAMERA
+  // ============================================================================
+  const cartGroup = new THREE.Group();
+  const wireMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
+  const handleMat = new THREE.MeshLambertMaterial({ color: 0xef4444 });
+
+  // Cart basket frame
+  const basketBottom = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 0.72), wireMat);
+  basketBottom.position.set(0, -0.58, -1.15);
+  cartGroup.add(basketBottom);
+
+  const frontWall = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 0.04), wireMat);
+  frontWall.position.set(0, -0.44, -1.50);
+  cartGroup.add(frontWall);
+
+  [-0.33, 0.33].forEach(sx => {
+    const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, 0.72), wireMat);
+    sideWall.position.set(sx, -0.44, -1.15);
+    cartGroup.add(sideWall);
+  });
+
+  const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.74, 8), handleMat);
+  handleBar.rotation.z = Math.PI / 2;
+  handleBar.position.set(0, -0.32, -0.78);
+  cartGroup.add(handleBar);
+
+  // Container for mini 3D items inside the cart
+  const cartItemsGroup = new THREE.Group();
+  cartGroup.add(cartItemsGroup);
+  camera.add(cartGroup);
+
+  function rebuildCart3DItems() {
+    while (cartItemsGroup.children.length > 0) {
+      cartItemsGroup.remove(cartItemsGroup.children[0]);
+    }
+    let idx = 0;
+    Object.entries(state.cart).forEach(([itemId, entry]) => {
+      const item = GROCERY_MAP[itemId];
+      const count = Math.min(entry.qty, 4);
+      for (let i = 0; i < count; i++) {
+        if (idx >= 18) return;
+        const mini = new THREE.Mesh(
+          new THREE.BoxGeometry(0.13, 0.13, 0.13),
+          new THREE.MeshLambertMaterial({ color: item.color })
+        );
+        const col = idx % 4;
+        const row = Math.floor(idx / 4) % 3;
+        const layer = Math.floor(idx / 12);
+        mini.position.set(-0.2 + col * 0.135, -0.49 + layer * 0.13, -1.36 + row * 0.18);
+        cartItemsGroup.add(mini);
+        idx++;
+      }
+    });
+  }
+
+  // ============================================================================
+  // 9. DYNAMIC FLASH SALES SYSTEM
+  // ============================================================================
+  const saleTextureCache = {};
+  function getSaleTex(label) {
+    if (!saleTextureCache[label]) saleTextureCache[label] = createSaleTagTexture(label);
+    return saleTextureCache[label];
+  }
+
+  function triggerFlashSale(preferRecipe = false, announce = true) {
+    const recipeIds = state.recipe.items.map(i => i.id);
+    let pool = GROCERIES.map(g => g.id).filter(id => !state.activeSales[id]);
+    if (pool.length === 0) return;
+
+    let chosenId;
+    if (preferRecipe || Math.random() < 0.45) {
+      const recipePool = recipeIds.filter(id => !state.activeSales[id]);
+      if (recipePool.length > 0) {
+        chosenId = recipePool[Math.floor(Math.random() * recipePool.length)];
+      }
+    }
+    if (!chosenId) {
+      chosenId = pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    const discount = DISCOUNT_TYPES[Math.floor(Math.random() * DISCOUNT_TYPES.length)];
+    const durationMs = (35 + Math.random() * 20) * 1000;
+    state.activeSales[chosenId] = {
+      code: discount.code,
+      expiresAt: Date.now() + durationMs
+    };
+
+    // Update 3D visual
+    const vis = itemVisuals[chosenId];
+    if (vis) {
+      vis.halo.visible = true;
+      vis.saleSprite.material.map = getSaleTex(discount.label);
+      vis.saleSprite.material.needsUpdate = true;
+      vis.saleSprite.visible = true;
+    }
+
+    const item = GROCERY_MAP[chosenId];
+    updateSaleBanner(`${item.emoji} ${item.name} (Aisle ${item.aisle}) — ${discount.label}!`);
+    renderHUD();
+
+    if (announce && state.started && !state.checkedOut) {
+      AudioEngine.sfxPA();
+      AudioEngine.speak(
+        `Attention shoppers! Flash sale in Aisle ${item.aisle}: ${item.name} is now ${discount.speech}!`,
+        true
+      );
+    }
+  }
+
+  function updateSales(now) {
+    let changed = false;
+    Object.entries(state.activeSales).forEach(([itemId, sale]) => {
+      if (now >= sale.expiresAt) {
+        delete state.activeSales[itemId];
+        const vis = itemVisuals[itemId];
+        if (vis) {
+          vis.halo.visible = false;
+          vis.saleSprite.visible = false;
+        }
+        changed = true;
+      }
+    });
+
+    if (now >= state.nextSaleAt) {
+      triggerFlashSale(false, true);
+      state.nextSaleAt = now + (10000 + Math.random() * 6000);
+    }
+
+    if (changed) renderHUD();
+  }
+
+  function updateSaleBanner(text) {
+    const banner = document.getElementById('sale-banner');
+    const bannerText = document.getElementById('sale-banner-text');
+    bannerText.textContent = text;
+    banner.classList.remove('hidden');
+  }
+
+  // ============================================================================
+  // 10. CART MANAGEMENT & PRICING
+  // ============================================================================
+  function addToCart(itemId) {
+    const activeSale = state.activeSales[itemId];
+    const existing = state.cart[itemId];
+    const newQty = existing ? existing.qty + 1 : 1;
+
+    // Lock in active discount, or keep existing discount if better
+    let discountCode = existing ? existing.discountCode : null;
+    if (activeSale) {
+      if (!discountCode) {
+        discountCode = activeSale.code;
+      } else {
+        const curCost = calcLinePrice(itemId, newQty, discountCode).final;
+        const newCost = calcLinePrice(itemId, newQty, activeSale.code).final;
+        if (newCost < curCost) discountCode = activeSale.code;
+      }
+    }
+
+    state.cart[itemId] = { qty: newQty, discountCode };
+    AudioEngine.sfxPickup();
+    rebuildCart3DItems();
+    renderHUD();
+
+    const item = GROCERY_MAP[itemId];
+    showToast(`Added ${item.emoji} ${item.name}${discountCode ? ' (' + DISCOUNT_MAP[discountCode].label + ')' : ''}`);
+  }
+
+  function changeCartQty(itemId, delta) {
+    const entry = state.cart[itemId];
+    if (!entry) return;
+    entry.qty += delta;
+    if (entry.qty <= 0) {
+      delete state.cart[itemId];
+      AudioEngine.sfxRemove();
+    } else {
+      AudioEngine.sfxPickup();
+    }
+    rebuildCart3DItems();
+    renderHUD();
+  }
+
+  function getCartTotals() {
+    let origTotal = 0;
+    let finalTotal = 0;
+    let itemCount = 0;
+    Object.entries(state.cart).forEach(([itemId, entry]) => {
+      const p = calcLinePrice(itemId, entry.qty, entry.discountCode);
+      origTotal += p.orig;
+      finalTotal += p.final;
+      itemCount += entry.qty;
+    });
+    return {
+      origTotal,
+      finalTotal,
+      savedTotal: Math.max(0, origTotal - finalTotal),
+      itemCount
+    };
+  }
+
+  // ============================================================================
+  // 11. UI RENDERING (START SCREEN, HUD, CART, CHECKOUT, MINIMAP)
+  // ============================================================================
+  let toastTimeout = null;
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    el.textContent = msg;
+    el.classList.remove('hidden');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => el.classList.add('hidden'), 1800);
+  }
+
+  function renderStartScreen() {
+    const grid = document.getElementById('recipe-grid');
+    grid.innerHTML = '';
+    RECIPES.forEach(r => {
+      const active = r.id === state.selectedRecipeId;
+      const card = document.createElement('button');
+      card.className = `text-left p-3.5 rounded-2xl border transition cursor-pointer ${
+        active
+          ? 'bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/15'
+          : 'bg-slate-800/60 border-white/10 hover:bg-slate-800'
+      }`;
+      card.innerHTML = `
+        <div class="flex items-center justify-between mb-1">
+          <span class="text-2xl">${r.emoji}</span>
+          <span class="text-[11px] font-black px-2 py-0.5 rounded-full bg-amber-400/20 text-amber-300">$${r.budget.toFixed(2)}</span>
+        </div>
+        <div class="font-extrabold text-sm text-white leading-tight">${r.name}</div>
+        <div class="text-[11px] text-slate-400 mt-1">${r.items.length} ingredients • Est. $${r.fullCost.toFixed(2)}</div>
+      `;
+      card.onclick = () => {
+        state.selectedRecipeId = r.id;
+        renderStartScreen();
+      };
+      grid.appendChild(card);
+    });
+
+    const sel = RECIPES.find(r => r.id === state.selectedRecipeId) || RECIPES[0];
+    document.getElementById('selected-recipe-summary').innerHTML = `
+      <div class="flex items-center gap-2">
+        <span class="text-xl">${sel.emoji}</span>
+        <span class="font-black text-white text-sm">${sel.name}</span>
+        <span class="text-xs font-bold text-emerald-400 ml-auto">Budget: $${sel.budget.toFixed(2)}</span>
+      </div>
+      <div class="text-xs text-slate-300 mt-1">${sel.desc}</div>
+      <div class="text-[11px] text-amber-300/90 mt-1.5 font-semibold">
+        Full shelf price is $${sel.fullCost.toFixed(2)} — catch flash sales to stay under $${sel.budget.toFixed(2)}!
+      </div>
+    `;
+  }
+
+  function renderHUD() {
+    const totals = getCartTotals();
+    const budget = state.recipe.budget;
+    const pct = Math.min(100, (totals.finalTotal / budget) * 100);
+    const overBudget = totals.finalTotal > budget;
+
+    const totalEl = document.getElementById('hud-cart-total');
+    totalEl.textContent = `$${totals.finalTotal.toFixed(2)}`;
+    totalEl.className = `text-xl font-black ${overBudget ? 'text-rose-400' : 'text-emerald-400'}`;
+    document.getElementById('hud-budget').textContent = `$${budget.toFixed(2)}`;
+    document.getElementById('hud-savings').textContent = `Saved: $${totals.savedTotal.toFixed(2)}`;
+    document.getElementById('hud-cart-count').textContent = totals.itemCount;
+
+    const bar = document.getElementById('hud-budget-bar');
+    bar.style.width = `${pct}%`;
+    bar.className = `h-full transition-all duration-300 ${
+      overBudget ? 'bg-rose-500' : pct > 80 ? 'bg-amber-400' : 'bg-emerald-400'
+    }`;
+
+    // Recipe Shopping List
+    document.getElementById('hud-recipe-name').textContent = `${state.recipe.emoji} ${state.recipe.name}`;
+    const listEl = document.getElementById('hud-recipe-list');
+    listEl.innerHTML = '';
+    let completedCount = 0;
+
+    state.recipe.items.forEach(req => {
+      const item = GROCERY_MAP[req.id];
+      const inCart = state.cart[req.id]?.qty || 0;
+      const done = inCart >= req.qty;
+      if (done) completedCount++;
+      const onSale = state.activeSales[req.id];
+
+      const row = document.createElement('div');
+      row.className = `flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl border ${
+        done
+          ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-200'
+          : 'bg-white/5 border-white/10 text-slate-200'
+      }`;
+      row.innerHTML = `
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span>${done ? '✅' : item.emoji}</span>
+          <div class="truncate">
+            <div class="font-bold truncate ${done ? 'line-through opacity-75' : ''}">${item.name}</div>
+            <div class="text-[10px] text-slate-400">Aisle ${item.aisle} • $${item.basePrice.toFixed(2)}</div>
+          </div>
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          ${onSale ? `<span class="badge-flash text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400 text-slate-950">SALE</span>` : ''}
+          <span class="font-black text-[11px] ${done ? 'text-emerald-300' : 'text-white'}">${inCart}/${req.qty}</span>
+        </div>
+      `;
+      listEl.appendChild(row);
+    });
+    document.getElementById('hud-recipe-progress').textContent = `${completedCount}/${state.recipe.items.length}`;
+
+    // Cart Drawer
+    const cartList = document.getElementById('cart-items-list');
+    cartList.innerHTML = '';
+    const entries = Object.entries(state.cart);
+    if (entries.length === 0) {
+      cartList.innerHTML = `<div class="text-center text-slate-400 py-6">Your cart is empty.<br/>Aim at any shelf item and press <b>E</b>!</div>`;
+    } else {
+      entries.forEach(([itemId, entry]) => {
+        const item = GROCERY_MAP[itemId];
+        const p = calcLinePrice(itemId, entry.qty, entry.discountCode);
+        const row = document.createElement('div');
+        row.className = 'p-2 rounded-xl bg-white/5 border border-white/10 flex items-center justify-between gap-2';
+        row.innerHTML = `
+          <div class="min-w-0 flex-1">
+            <div class="font-bold text-white truncate">${item.emoji} ${item.name}</div>
+            <div class="flex items-center gap-1.5 mt-0.5">
+              ${p.saved > 0 ? `<span class="line-through text-slate-400 text-[10px]">$${p.orig.toFixed(2)}</span>` : ''}
+              <span class="font-black text-emerald-400">$${p.final.toFixed(2)}</span>
+              ${entry.discountCode ? `<span class="text-[9px] font-black px-1.5 py-0.5 rounded bg-amber-400/20 text-amber-300">${DISCOUNT_MAP[entry.discountCode].label}</span>` : ''}
+            </div>
+          </div>
+          <div class="flex items-center gap-1 shrink-0">
+            <button data-act="dec" data-id="${itemId}" class="w-6 h-6 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-black cursor-pointer">-</button>
+            <span class="w-5 text-center font-bold">${entry.qty}</span>
+            <button data-act="inc" data-id="${itemId}" class="w-6 h-6 rounded-lg bg-slate-700 hover:bg-slate-600 text-white font-black cursor-pointer">+</button>
+          </div>
+        `;
+        cartList.appendChild(row);
+      });
+      cartList.querySelectorAll('button[data-act]').forEach(btn => {
+        btn.onclick = () => changeCartQty(btn.dataset.id, btn.dataset.act === 'inc' ? 1 : -1);
+      });
+    }
+    document.getElementById('cart-drawer-total').textContent = `$${totals.finalTotal.toFixed(2)}`;
+  }
+
+  function updateInspectCard() {
+    const card = document.getElementById('inspect-card');
+    const crosshair = document.getElementById('crosshair');
+    if (!state.hoveredItemId || !state.started || state.checkedOut) {
+      card.classList.add('hidden');
+      crosshair.classList.remove('active');
+      return;
+    }
+
+    crosshair.classList.add('active');
+    const item = GROCERY_MAP[state.hoveredItemId];
+    const sale = state.activeSales[state.hoveredItemId];
+    const req = state.recipe.items.find(r => r.id === state.hoveredItemId);
+    const inCart = state.cart[state.hoveredItemId]?.qty || 0;
+
+    document.getElementById('inspect-emoji').textContent = item.emoji;
+    document.getElementById('inspect-name').textContent = item.name;
+    document.getElementById('inspect-aisle').textContent = `Aisle ${item.aisle}`;
+    document.getElementById('inspect-price').textContent = `$${item.basePrice.toFixed(2)}`;
+
+    const dealEl = document.getElementById('inspect-deal');
+    if (sale) {
+      dealEl.textContent = DISCOUNT_MAP[sale.code].label;
+      dealEl.classList.remove('hidden');
+    } else {
+      dealEl.classList.add('hidden');
+    }
+
+    const reqTag = document.getElementById('inspect-recipe-tag');
+    if (req) {
+      reqTag.textContent = inCart >= req.qty
+        ? `✅ Recipe item complete (${inCart}/${req.qty})`
+        : `📋 Needed for recipe (${inCart}/${req.qty})`;
+      reqTag.className = `text-[11px] font-bold mt-1 ${inCart >= req.qty ? 'text-emerald-400' : 'text-sky-300'}`;
+    } else {
+      reqTag.textContent = `Not on your recipe list (In cart: ${inCart})`;
+      reqTag.className = 'text-[11px] font-medium mt-1 text-slate-400';
+    }
+
+    card.classList.remove('hidden');
+  }
+
+  // Live 2D Minimap
+  const minimapCanvas = document.getElementById('minimap');
+  const mctx = minimapCanvas.getContext('2d');
+  function renderMinimap(now) {
+    const w = minimapCanvas.width;
+    const h = minimapCanvas.height;
+    mctx.clearRect(0, 0, w, h);
+
+    const toMapX = x => ((x + 18.5) / 37) * w;
+    const toMapY = z => ((z + 18.5) / 37) * h;
+
+    // Checkout Zone
+    mctx.fillStyle = 'rgba(16, 185, 129, 0.35)';
+    mctx.fillRect(toMapX(-7), toMapY(14), toMapX(7) - toMapX(-7), toMapY(17.6) - toMapY(14));
+
+    // Aisles
+    mctx.fillStyle = '#475569';
+    shelfColliders.forEach(c => {
+      mctx.fillRect(toMapX(c.minX), toMapY(c.minZ), toMapX(c.maxX) - toMapX(c.minX), toMapY(c.maxZ) - toMapY(c.minZ));
+    });
+
+    // Needed recipe items (blue dots)
+    state.recipe.items.forEach(req => {
+      const inCart = state.cart[req.id]?.qty || 0;
+      if (inCart < req.qty && itemVisuals[req.id]) {
+        const p = itemVisuals[req.id].pos;
+        mctx.fillStyle = '#38bdf8';
+        mctx.beginPath();
+        mctx.arc(toMapX(p.x), toMapY(p.z), 3.5, 0, Math.PI * 2);
+        mctx.fill();
+      }
+    });
+
+    // Active flash sales (pulsing gold dots)
+    const pulse = 3.2 + Math.sin(now * 0.008) * 1.4;
+    Object.keys(state.activeSales).forEach(id => {
+      const vis = itemVisuals[id];
+      if (!vis) return;
+      mctx.fillStyle = '#fbbf24';
+      mctx.beginPath();
+      mctx.arc(toMapX(vis.pos.x), toMapY(vis.pos.z), pulse, 0, Math.PI * 2);
+      mctx.fill();
+    });
+
+    // Player position & facing cone
+    const px = toMapX(state.player.x);
+    const py = toMapY(state.player.z);
+    const dirX = -Math.sin(state.player.yaw);
+    const dirY = -Math.cos(state.player.yaw);
+
+    mctx.fillStyle = 'rgba(52, 211, 153, 0.35)';
+    mctx.beginPath();
+    mctx.moveTo(px, py);
+    const ang = Math.atan2(dirY, dirX);
+    mctx.arc(px, py, 16, ang - 0.45, ang + 0.45);
+    mctx.closePath();
+    mctx.fill();
+
+    mctx.fillStyle = '#10b981';
+    mctx.beginPath();
+    mctx.arc(px, py, 4.2, 0, Math.PI * 2);
+    mctx.fill();
+    mctx.strokeStyle = '#ffffff';
+    mctx.lineWidth = 1.5;
+    mctx.stroke();
+  }
+
+  // ============================================================================
+  // 12. CHECKOUT & END-OF-GAME RECEIPT
+  // ============================================================================
+  function openCheckout() {
+    if (!state.started || state.checkedOut) return;
+    state.checkedOut = true;
+    if (document.pointerLockElement) document.exitPointerLock();
+
+    const totals = getCartTotals();
+    const budget = state.recipe.budget;
+    const withinBudget = totals.finalTotal <= budget;
+
+    const missing = [];
+    state.recipe.items.forEach(req => {
+      const have = state.cart[req.id]?.qty || 0;
+      if (have < req.qty) {
+        missing.push(`${GROCERY_MAP[req.id].name} (${have}/${req.qty})`);
+      }
+    });
+    const allItems = missing.length === 0;
+    const won = allItems && withinBudget;
+
+    // Stars
+    let stars = '⭐';
+    if (won) {
+      stars = totals.savedTotal >= 5 ? '⭐⭐⭐' : '⭐⭐';
+    } else if (allItems || withinBudget) {
+      stars = '⭐';
+    } else {
+      stars = '☆';
+    }
+
+    const badge = document.getElementById('receipt-verdict-badge');
+    if (won) {
+      badge.textContent = '🎉 ALL INGREDIENTS WITHIN BUDGET!';
+      badge.className = 'mt-2 inline-block px-3 py-1 rounded-full text-xs font-black uppercase bg-emerald-100 text-emerald-800';
+      AudioEngine.sfxCheckout();
+      setTimeout(() => AudioEngine.sfxWin(), 300);
+      AudioEngine.speak(`Checkout complete! Amazing job! You got every ingredient for ${state.recipe.name} within budget and saved ${totals.savedTotal.toFixed(2)} dollars!`, true);
+    } else if (!allItems && !withinBudget) {
+      badge.textContent = '❌ OVER BUDGET & MISSING ITEMS';
+      badge.className = 'mt-2 inline-block px-3 py-1 rounded-full text-xs font-black uppercase bg-rose-100 text-rose-800';
+      AudioEngine.sfxError();
+      AudioEngine.speak(`Oh no! You are over budget and still missing ingredients.`, true);
+    } else if (!withinBudget) {
+      badge.textContent = '💸 OVER BUDGET!';
+      badge.className = 'mt-2 inline-block px-3 py-1 rounded-full text-xs font-black uppercase bg-rose-100 text-rose-800';
+      AudioEngine.sfxError();
+      AudioEngine.speak(`Oops! You have all the ingredients, but you went over budget.`, true);
+    } else {
+      badge.textContent = '📋 MISSING INGREDIENTS!';
+      badge.className = 'mt-2 inline-block px-3 py-1 rounded-full text-xs font-black uppercase bg-amber-100 text-amber-800';
+      AudioEngine.sfxError();
+      AudioEngine.speak(`Almost! You are within budget, but still missing some recipe ingredients.`, true);
+    }
+
+    document.getElementById('receipt-stars').textContent = stars;
+
+    const itemsEl = document.getElementById('receipt-items');
+    itemsEl.innerHTML = '';
+    const entries = Object.entries(state.cart);
+    if (entries.length === 0) {
+      itemsEl.innerHTML = '<div class="text-slate-400 italic">No items in cart.</div>';
+    } else {
+      entries.forEach(([id, entry]) => {
+        const item = GROCERY_MAP[id];
+        const p = calcLinePrice(id, entry.qty, entry.discountCode);
+        const div = document.createElement('div');
+        div.className = 'flex justify-between gap-2';
+        div.innerHTML = `
+          <span class="truncate">${entry.qty}x ${item.name} ${entry.discountCode ? '[' + DISCOUNT_MAP[entry.discountCode].label + ']' : ''}</span>
+          <span class="font-bold shrink-0">$${p.final.toFixed(2)}</span>
+        `;
+        itemsEl.appendChild(div);
+      });
+    }
+
+    document.getElementById('receipt-orig').textContent = `$${totals.origTotal.toFixed(2)}`;
+    document.getElementById('receipt-saved').textContent = `-$${totals.savedTotal.toFixed(2)}`;
+    document.getElementById('receipt-final').textContent = `$${totals.finalTotal.toFixed(2)}`;
+    document.getElementById('receipt-budget').textContent = `$${budget.toFixed(2)}`;
+
+    const statusEl = document.getElementById('receipt-recipe-status');
+    if (allItems) {
+      statusEl.innerHTML = `<div class="text-emerald-700 font-bold">✅ All ${state.recipe.items.length} recipe ingredients collected!</div>`;
+    } else {
+      statusEl.innerHTML = `<div class="text-rose-700 font-bold">Missing: ${missing.join(', ')}</div>`;
+    }
+
+    document.getElementById('checkout-modal').classList.remove('hidden');
+  }
+
+  // ============================================================================
+  // 13. START / RESET GAME ROUND
+  // ============================================================================
+  function startRound() {
+    AudioEngine.init();
+    state.recipe = RECIPES.find(r => r.id === state.selectedRecipeId) || RECIPES[0];
+    state.cart = {};
+    state.checkedOut = false;
+    state.started = true;
+    state.player.x = 0;
+    state.player.z = 13.5;
+    state.player.yaw = 0;
+    state.player.pitch = -0.05;
+
+    // Clear old sales
+    Object.keys(state.activeSales).forEach(id => {
+      if (itemVisuals[id]) {
+        itemVisuals[id].halo.visible = false;
+        itemVisuals[id].saleSprite.visible = false;
+      }
+    });
+    state.activeSales = {};
+
+    // Seed 5 initial flash sales (2 guaranteed from recipe)
+    triggerFlashSale(true, false);
+    triggerFlashSale(true, false);
+    triggerFlashSale(false, false);
+    triggerFlashSale(false, false);
+    triggerFlashSale(false, false);
+    state.nextSaleAt = Date.now() + 12000;
+
+    rebuildCart3DItems();
+    renderHUD();
+
+    document.getElementById('start-screen').classList.add('hidden');
+    document.getElementById('checkout-modal').classList.add('hidden');
+    document.getElementById('hud').classList.remove('hidden');
+    document.getElementById('crosshair').classList.remove('hidden');
+
+    AudioEngine.speak(
+      `Welcome to MallMart 3D! Today's recipe is ${state.recipe.name}. Your budget is ${state.recipe.budget.toFixed(2)} dollars. Watch for flash sales!`,
+      true
+    );
+  }
+
+  // ============================================================================
+  // 14. INPUT & EVENT LISTENERS
+  // ============================================================================
+  window.addEventListener('keydown', e => {
+    const k = e.key.toLowerCase();
+    state.keys[k] = true;
+    if (!state.started || state.checkedOut) return;
+    if (k === 'e' || k === ' ') {
+      if (state.hoveredItemId) {
+        e.preventDefault();
+        addToCart(state.hoveredItemId);
+      }
+    } else if (k === 'c') {
+      openCheckout();
+    }
+  });
+
+  window.addEventListener('keyup', e => {
+    state.keys[e.key.toLowerCase()] = false;
+  });
+
+  // Mouse drag look + Pointer Lock look
+  canvas.addEventListener('mousedown', e => {
+    state.dragging = true;
+    state.lastMouseX = e.clientX;
+    state.lastMouseY = e.clientY;
+  });
+  window.addEventListener('mouseup', () => { state.dragging = false; });
+  window.addEventListener('mousemove', e => {
+    if (!state.started || state.checkedOut) return;
+    if (document.pointerLockElement === canvas) {
+      state.player.yaw -= e.movementX * 0.0024;
+      state.player.pitch = Math.max(-0.55, Math.min(0.45, state.player.pitch - e.movementY * 0.0022));
+    } else if (state.dragging) {
+      const dx = e.clientX - state.lastMouseX;
+      const dy = e.clientY - state.lastMouseY;
+      state.lastMouseX = e.clientX;
+      state.lastMouseY = e.clientY;
+      state.player.yaw -= dx * 0.0045;
+      state.player.pitch = Math.max(-0.55, Math.min(0.45, state.player.pitch - dy * 0.0035));
+    }
+  });
+
+  // Touch drag look on canvas
+  canvas.addEventListener('touchstart', e => {
+    if (e.touches.length === 1) {
+      state.dragging = true;
+      state.lastMouseX = e.touches[0].clientX;
+      state.lastMouseY = e.touches[0].clientY;
+    }
+  }, { passive: true });
+  canvas.addEventListener('touchend', () => { state.dragging = false; });
+  canvas.addEventListener('touchmove', e => {
+    if (!state.dragging || !state.started || state.checkedOut || e.touches.length !== 1) return;
+    const dx = e.touches[0].clientX - state.lastMouseX;
+    const dy = e.touches[0].clientY - state.lastMouseY;
+    state.lastMouseX = e.touches[0].clientX;
+    state.lastMouseY = e.touches[0].clientY;
+    state.player.yaw -= dx * 0.0055;
+    state.player.pitch = Math.max(-0.55, Math.min(0.45, state.player.pitch - dy * 0.004));
+  }, { passive: true });
+
+  // Mobile D-pad touch buttons
+  document.querySelectorAll('.touch-btn').forEach(btn => {
+    const dir = btn.dataset.move;
+    const on = () => { state.touchMove[dir] = true; };
+    const off = () => { state.touchMove[dir] = false; };
+    btn.addEventListener('touchstart', e => { e.preventDefault(); on(); });
+    btn.addEventListener('touchend', off);
+    btn.addEventListener('mousedown', on);
+    btn.addEventListener('mouseup', off);
+    btn.addEventListener('mouseleave', off);
+  });
+
+  // UI Buttons
+  document.getElementById('btn-random-recipe').onclick = () => {
+    const r = RECIPES[Math.floor(Math.random() * RECIPES.length)];
+    state.selectedRecipeId = r.id;
+    renderStartScreen();
+  };
+  document.getElementById('btn-start-game').onclick = startRound;
+  document.getElementById('btn-grab-item').onclick = () => {
+    if (state.hoveredItemId) addToCart(state.hoveredItemId);
+  };
+  document.getElementById('btn-toggle-cart').onclick = () => {
+    document.getElementById('cart-drawer').classList.toggle('hidden');
+  };
+  document.getElementById('btn-close-cart').onclick = () => {
+    document.getElementById('cart-drawer').classList.add('hidden');
+  };
+  document.getElementById('btn-checkout').onclick = openCheckout;
+  document.getElementById('btn-drawer-checkout').onclick = openCheckout;
+  document.getElementById('btn-keep-shopping').onclick = () => {
+    state.checkedOut = false;
+    state.player.z = 12.2;
+    document.getElementById('checkout-modal').classList.add('hidden');
+  };
+  document.getElementById('btn-play-again').onclick = () => {
+    state.started = false;
+    state.checkedOut = false;
+    document.getElementById('checkout-modal').classList.add('hidden');
+    document.getElementById('hud').classList.add('hidden');
+    document.getElementById('crosshair').classList.add('hidden');
+    document.getElementById('start-screen').classList.remove('hidden');
+    renderStartScreen();
+  };
+
+  // Pointer Lock toggle
+  document.getElementById('btn-pointer-lock').onclick = () => {
+    if (document.pointerLockElement === canvas) {
+      document.exitPointerLock();
+    } else if (canvas.requestPointerLock) {
+      canvas.requestPointerLock();
+    }
+  };
+
+  // Audio Mute Toggles
+  function styleToggleBtn(btn, active) {
+    btn.className = active
+      ? 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 hover:bg-emerald-500/30 transition cursor-pointer'
+      : 'px-2.5 py-1.5 rounded-xl text-xs font-bold bg-slate-800 text-slate-400 border border-white/10 hover:bg-slate-700 transition cursor-pointer line-through';
+  }
+  document.getElementById('btn-toggle-bgm').onclick = function () {
+    AudioEngine.bgmEnabled = !AudioEngine.bgmEnabled;
+    if (AudioEngine.bgmEnabled) AudioEngine.startBGM();
+    else AudioEngine.stopBGM();
+    styleToggleBtn(this, AudioEngine.bgmEnabled);
+  };
+  document.getElementById('btn-toggle-sfx').onclick = function () {
+    AudioEngine.sfxEnabled = !AudioEngine.sfxEnabled;
+    styleToggleBtn(this, AudioEngine.sfxEnabled);
+  };
+  document.getElementById('btn-toggle-tts').onclick = function () {
+    AudioEngine.ttsEnabled = !AudioEngine.ttsEnabled;
+    if (!AudioEngine.ttsEnabled && 'speechSynthesis' in window) window.speechSynthesis.cancel();
+    styleToggleBtn(this, AudioEngine.ttsEnabled);
+  };
+
+  window.addEventListener('resize', () => {
+    camera.aspect = window.innerWidth / window.innerHeight;
+    camera.updateProjectionMatrix();
+    renderer.setSize(window.innerWidth, window.innerHeight);
+  });
+
+  // ============================================================================
+  // 15. MAIN GAME LOOP (MOVEMENT, COLLISIONS, RAYCASTING, ANIMATION)
+  // ============================================================================
+  const raycaster = new THREE.Raycaster();
+  const centerNDC = new THREE.Vector2(0, 0);
+  let lastTime = performance.now();
+
+  function collidesWithShelf(x, z) {
+    const r = 0.45;
+    for (let i = 0; i < shelfColliders.length; i++) {
+      const c = shelfColliders[i];
+      if (x + r > c.minX && x - r < c.maxX && z + r > c.minZ && z - r < c.maxZ) {
+        return true;
+      }
+    }
+    return false;
+  }
+
+  function animate(now) {
+    requestAnimationFrame(animate);
+    const dt = Math.min(0.05, (now - lastTime) / 1000);
+    lastTime = now;
+
+    if (state.started && !state.checkedOut) {
+      // Turn with Q/E keys
+      if (state.keys['q']) state.player.yaw += 1.9 * dt;
+      if (state.keys['e'] && !state.hoveredItemId) state.player.yaw -= 1.9 * dt;
+
+      // Movement vector
+      let moveF = 0, moveR = 0;
+      if (state.keys['w'] || state.keys['arrowup'] || state.touchMove.forward) moveF += 1;
+      if (state.keys['s'] || state.keys['arrowdown'] || state.touchMove.backward) moveF -= 1;
+      if (state.keys['a'] || state.keys['arrowleft'] || state.touchMove.left) moveR -= 1;
+      if (state.keys['d'] || state.keys['arrowright'] || state.touchMove.right) moveR += 1;
+
+      if (moveF !== 0 || moveR !== 0) {
+        const len = Math.hypot(moveF, moveR);
+        moveF /= len; moveR /= len;
+        const sinY = Math.sin(state.player.yaw);
+        const cosY = Math.cos(state.player.yaw);
+        const dx = (-sinY * moveF + cosY * moveR) * state.player.speed * dt;
+        const dz = (-cosY * moveF - sinY * moveR) * state.player.speed * dt;
+
+        const nextX = Math.max(STORE_BOUNDS.minX, Math.min(STORE_BOUNDS.maxX, state.player.x + dx));
+        const nextZ = Math.max(STORE_BOUNDS.minZ, Math.min(STORE_BOUNDS.maxZ, state.player.z + dz));
+
+        if (!collidesWithShelf(nextX, state.player.z)) state.player.x = nextX;
+        if (!collidesWithShelf(state.player.x, nextZ)) state.player.z = nextZ;
+      }
+
+      // Check if player walked into Checkout Zone
+      if (state.player.z > 14.8 && Math.abs(state.player.x) < 6.5 && Object.keys(state.cart).length > 0) {
+        openCheckout();
+      }
+
+      // Update camera
+      camera.position.set(state.player.x, 1.65, state.player.z);
+      camera.rotation.order = 'YXZ';
+      camera.rotation.y = state.player.yaw;
+      camera.rotation.x = state.player.pitch;
+
+      // Raycast from crosshair to shelf items
+      raycaster.setFromCamera(centerNDC, camera);
+      raycaster.far = 6.5;
+      const hits = raycaster.intersectObjects(itemMeshes, false);
+      const hitId = hits.length > 0 ? hits[0].object.userData.itemId : null;
+      if (hitId !== state.hoveredItemId) {
+        state.hoveredItemId = hitId;
+        updateInspectCard();
+      }
+
+      // Animate active sale tags & halos
+      Object.keys(state.activeSales).forEach(id => {
+        const vis = itemVisuals[id];
+        if (vis) {
+          vis.saleSprite.position.y = 0.72 + Math.sin(now * 0.006) * 0.09;
+          vis.halo.rotation.z = now * 0.003;
+        }
+      });
+
+      updateSales(Date.now());
+      renderMinimap(now);
+    } else if (!state.started) {
+      // Gentle attract camera pan on start screen
+      const t = now * 0.00025;
+      camera.position.set(Math.sin(t) * 10, 4.2, Math.cos(t) * 11);
+      camera.lookAt(0, 1.5, -2);
+    }
+
+    renderer.render(scene, camera);
+  }
+
+  // Initialize on window load
+  window.onload = () => {
+    renderStartScreen();
+    requestAnimationFrame(animate);
+  };
+})();
+</script>
+</body>
+</html>

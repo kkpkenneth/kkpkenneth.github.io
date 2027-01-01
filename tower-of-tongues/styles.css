@@ -1,0 +1,243 @@
+:root {
+      --ink: #1b1714;
+      --parchment: #f6efe2;
+      --parchment-dark: #e8dcc6;
+      --gold: #d49b27;
+      --gold-light: #f6d57a;
+      --teal: #2a7b76;
+      --terracotta: #c85a3b;
+      --leather: #3d2417;
+      --leather-dark: #24140c;
+      --seal-red: #b52b27;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #16120f;
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      color: var(--ink);
+    }
+
+    .font-display {
+      font-family: 'Cinzel', Georgia, serif;
+    }
+
+    .font-rune {
+      font-family: 'Noto Serif TC', 'Songti TC', 'PMingLiU', serif;
+    }
+
+    #canvas-container {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      touch-action: none;
+    }
+
+    #canvas-container canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Cel-shaded UI cards & buttons */
+    .cel-card {
+      background-color: var(--parchment);
+      border: 2.5px solid var(--ink);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+
+    .cel-btn {
+      border: 2px solid var(--ink);
+      box-shadow: 3px 3px 0px var(--ink);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+    .cel-btn:hover:not(:disabled) {
+      transform: translate(-1px, -1px);
+      box-shadow: 4px 4px 0px var(--ink);
+    }
+    .cel-btn:active:not(:disabled) {
+      transform: translate(2px, 2px);
+      box-shadow: 1px 1px 0px var(--ink);
+    }
+    .cel-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .paper-bg {
+      background-color: #f8f2e4;
+      background-image: radial-gradient(rgba(27, 23, 20, 0.045) 1px, transparent 0);
+      background-size: 16px 16px;
+    }
+
+    /* Carved Rune Stone Tile */
+    .rune-stone {
+      background: linear-gradient(145deg, #2d251f, #1c1612);
+      color: #f6d57a;
+      border: 2px solid #8a6d3b;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 2px 2px 0px #0f0c0a;
+      transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+      cursor: pointer;
+    }
+    .rune-stone:hover:not(:disabled) {
+      transform: translateY(-2px);
+      border-color: #f6d57a;
+    }
+    .rune-stone.selected-rune {
+      border-color: #4fd1c5;
+      box-shadow: 0 0 0 3px rgba(79, 209, 197, 0.55), 3px 3px 0px #0f0c0a;
+    }
+
+    /* Brass Rune Machine Console */
+    .machine-chassis {
+      background: linear-gradient(160deg, #3a2e25, #221a14);
+      border: 3px solid #120d0a;
+      box-shadow: 0 14px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(246,213,122,0.28);
+    }
+
+    /* Leather-Bound Journal Book */
+    .book-cover {
+      background: linear-gradient(145deg, var(--leather), var(--leather-dark));
+      border: 3px solid #120a06;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.75), inset 0 0 0 2px rgba(212, 155, 39, 0.35);
+    }
+    .book-spread {
+      background: linear-gradient(90deg, #f3e8d2 0%, #f9f2e3 46%, #dfd0b4 49.5%, #cbb894 50%, #dfd0b4 50.5%, #f9f2e3 54%, #f3e8d2 100%);
+      border: 2px solid #5c4328;
+      box-shadow: inset 0 0 24px rgba(92, 67, 40, 0.22);
+    }
+    .wax-seal {
+      background: radial-gradient(circle at 35% 35%, #d9413b, var(--seal-red) 65%, #7a1714 100%);
+      border: 2.5px solid #5e110e;
+      box-shadow: 0 4px 14px rgba(181, 43, 39, 0.55), inset 0 2px 4px rgba(255,255,255,0.25);
+    }
+
+    @keyframes sealSlam {
+      0% { transform: scale(2.8) rotate(-25deg); opacity: 0; }
+      55% { transform: scale(0.9) rotate(4deg); opacity: 1; }
+      75% { transform: scale(1.06) rotate(-2deg); opacity: 1; }
+      100% { transform: scale(1) rotate(-6deg); opacity: 1; }
+    }
+    .animate-seal { animation: sealSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
+
+    @keyframes sparkBurst {
+      0% { transform: translate(0, 0) scale(1); opacity: 1; }
+      100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+    }
+    .spark-dot {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 9999px;
+      background: #f6d57a;
+      box-shadow: 0 0 8px #f6d57a;
+      pointer-events: none;
+      animation: sparkBurst 0.85s ease-out forwards;
+    }
+
+    /* Radical Magic Pill & Glow */
+    .magic-pill {
+      transition: transform 0.14s ease, box-shadow 0.18s ease, opacity 0.18s ease;
+    }
+    .magic-pill.unlocked:hover {
+      transform: translateY(-2px);
+    }
+    .magic-pill.active-magic {
+      box-shadow: 0 0 14px var(--magic-glow, rgba(246, 213, 122, 0.7)), 2px 2px 0px #0f0c0a;
+    }
+
+    /* Floating 3D Speech Bubble */
+    #speech-bubble-3d {
+      position: fixed;
+      z-index: 15;
+      pointer-events: auto;
+      transform: translate(-50%, -100%);
+      transition: opacity 0.2s ease;
+    }
+    #speech-bubble-3d::after {
+      content: '';
+      position: absolute;
+      bottom: -10px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 9px 0 9px;
+      border-style: solid;
+      border-color: var(--ink) transparent transparent transparent;
+    }
+    #speech-bubble-3d::before {
+      content: '';
+      position: absolute;
+      bottom: -7px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 8px 7px 0 7px;
+      border-style: solid;
+      border-color: var(--parchment) transparent transparent transparent;
+      z-index: 1;
+    }
+
+    /* Animations */
+    @keyframes goldStamp {
+      0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(212, 155, 39, 0.9); }
+      50% { transform: scale(1.05); box-shadow: 0 0 24px 8px rgba(246, 213, 122, 0.85); }
+      100% { transform: scale(1); box-shadow: 3px 3px 0px var(--ink); }
+    }
+    .validated-flash { animation: goldStamp 0.8s ease-out; }
+
+    @keyframes gentleShake {
+      0%, 100% { transform: translateX(0); }
+      20% { transform: translateX(-6px); }
+      40% { transform: translateX(6px); }
+      60% { transform: translateX(-4px); }
+      80% { transform: translateX(4px); }
+    }
+    .shake-error { animation: gentleShake 0.4s ease-in-out; }
+
+    /* Virtual Joystick */
+    #joystick-zone {
+      position: fixed;
+      bottom: 24px;
+      left: 24px;
+      width: 112px;
+      height: 112px;
+      z-index: 20;
+      touch-action: none;
+    }
+    #joystick-base {
+      width: 100%;
+      height: 100%;
+      border-radius: 9999px;
+      background: rgba(27, 23, 20, 0.42);
+      border: 2px solid rgba(246, 239, 226, 0.55);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(2px);
+    }
+    #joystick-knob {
+      width: 46px;
+      height: 46px;
+      border-radius: 9999px;
+      background: rgba(246, 213, 122, 0.9);
+      border: 2.5px solid var(--ink);
+      box-shadow: 0 2px 6px rgba(0,0,0,0.4);
+      transform: translate(0px, 0px);
+      pointer-events: none;
+    }
+
+    input[type="text"] {
+      user-select: text;
+    }

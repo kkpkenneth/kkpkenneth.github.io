@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>MallMart 3D — International Supermarket Career</title>
+  <title>Hypermarket 3D — International Supermarket Career</title>
 
   <!-- Inline SVG Data-URI Favicon (Shopping Cart) -->
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2310b981'/%3E%3Cpath d='M14 18h6l5 22h22l4-16H22' fill='none' stroke='%23ffffff' stroke-width='4.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='28' cy='48' r='4' fill='%23ffffff'/%3E%3Ccircle cx='44' cy='48' r='4' fill='%23ffffff'/%3E%3Ccircle cx='47' cy='17' r='6' fill='%23fbbf24'/%3E%3C/svg%3E" />
@@ -29,10 +29,11 @@
       display: block;
       width: 100vw;
       height: 100vh;
-      cursor: grab;
+      cursor: default;
       touch-action: none;
     }
-    #game-canvas:active { cursor: grabbing; }
+    #game-canvas.dragging { cursor: grabbing; }
+    #game-canvas.hovering-item { cursor: pointer; }
 
     /* Custom Scrollbars */
     ::-webkit-scrollbar { width: 6px; height: 6px; }
@@ -133,8 +134,8 @@
               </svg>
             </div>
             <div>
-              <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-200">100 Groceries &bull; 10 Countries &bull; 12 Career Levels</div>
-              <h1 class="text-2xl sm:text-3xl font-black tracking-tight">MallMart 3D</h1>
+              <div class="text-[11px] font-bold uppercase tracking-widest text-emerald-200">104 Groceries &bull; 11 Countries &bull; 27 Career Levels</div>
+              <h1 class="text-2xl sm:text-3xl font-black tracking-tight">Hypermarket 3D</h1>
             </div>
           </div>
 
@@ -142,7 +143,7 @@
           <div class="flex flex-wrap items-center gap-2">
             <div class="bg-slate-950/50 border border-white/15 rounded-2xl px-3.5 py-2 text-xs">
               <div class="text-slate-400 font-semibold uppercase text-[10px]">Career Level</div>
-              <div id="menu-career-level" class="font-black text-emerald-400 text-sm">Level 1 / 12</div>
+              <div id="menu-career-level" class="font-black text-emerald-400 text-sm">Level 1 / 27</div>
             </div>
             <div class="bg-slate-950/50 border border-white/15 rounded-2xl px-3.5 py-2 text-xs">
               <div class="text-slate-400 font-semibold uppercase text-[10px]">Carryover Savings</div>
@@ -166,16 +167,18 @@
             <select id="filter-country" class="bg-slate-800 border border-white/15 text-white text-xs font-bold rounded-xl px-3 py-2 cursor-pointer">
               <option value="ALL">All Countries (10)</option>
             </select>
-            <select id="filter-component" class="bg-slate-800 border border-white/15 text-white text-xs font-bold rounded-xl px-3 py-2 cursor-pointer">
-              <option value="ALL">All Components</option>
-              <option value="protein">Has Protein</option>
-              <option value="sauce">Has Sauce</option>
-              <option value="produce">Has Produce</option>
-              <option value="base">Has Base / Grain</option>
-              <option value="dairy">Has Dairy</option>
-              <option value="pantry">Has Pantry / Spice</option>
-              <option value="bakery">Has Bakery</option>
-              <option value="beverage">Has Beverage</option>
+            <select id="filter-category" class="bg-slate-800 border border-white/15 text-white text-xs font-bold rounded-xl px-3 py-2 cursor-pointer">
+              <option value="ALL">All Supermarket Categories</option>
+              <option value="Produce">Produce</option>
+              <option value="Meat & Poultry">Meat &amp; Poultry</option>
+              <option value="Seafood">Seafood</option>
+              <option value="Condiments & Sauces">Condiments &amp; Sauces</option>
+              <option value="Pasta & Grains">Pasta &amp; Grains</option>
+              <option value="Dairy & Eggs">Dairy &amp; Eggs</option>
+              <option value="Bakery">Bakery</option>
+              <option value="Pantry & Dry Goods">Pantry &amp; Dry Goods</option>
+              <option value="Frozen & Refrigerated">Frozen &amp; Refrigerated</option>
+              <option value="Beverages & Snacks">Beverages &amp; Snacks</option>
             </select>
           </div>
 
@@ -274,6 +277,7 @@
         <div class="min-w-0">
           <div id="hud-recipe-country" class="text-[10px] uppercase tracking-wider text-emerald-400 font-extrabold">Country</div>
           <div id="hud-recipe-name" class="text-sm font-black text-white truncate">Recipe Name</div>
+          <div id="hud-recipe-zh" class="hidden text-[11px] font-medium text-slate-300 truncate"></div>
         </div>
         <div id="hud-recipe-progress" class="text-xs font-black px-2 py-1 rounded-lg bg-emerald-500/20 text-emerald-300 shrink-0">0/0</div>
       </div>
@@ -323,7 +327,7 @@
           </div>
           <div class="flex items-center gap-2 mt-1">
             <span id="inspect-price" class="text-base font-black text-emerald-400">$2.99</span>
-            <span id="inspect-component" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-slate-200 uppercase">produce</span>
+            <span id="inspect-category" class="text-[10px] font-bold px-1.5 py-0.5 rounded bg-slate-700 text-slate-200 uppercase">Produce</span>
             <span id="inspect-deal" class="hidden text-[10px] font-black px-2 py-0.5 rounded-full bg-amber-400 text-slate-950 uppercase">50% OFF</span>
           </div>
           <div id="inspect-recipe-tag" class="text-[11px] font-semibold mt-1 text-sky-300">Needed for recipe</div>
@@ -331,7 +335,7 @@
       </div>
       <div class="mt-3 flex gap-2">
         <button id="btn-grab-item" class="flex-1 py-2 rounded-xl bg-gradient-to-r from-emerald-500 to-teal-500 hover:from-emerald-400 hover:to-teal-400 text-slate-950 font-black text-xs transition cursor-pointer">
-          + Add to Cart [E]
+          + Add to Cart [E / Space]
         </button>
         <button id="btn-drop-item" class="px-3 py-2 rounded-xl bg-slate-700 hover:bg-slate-600 text-white font-bold text-xs transition cursor-pointer">
           -1
@@ -355,6 +359,15 @@
       <div id="joystick-base">
         <div id="joystick-knob"></div>
       </div>
+    </div>
+
+    <!-- BOTTOM-LEFT: Desktop Controls Hint -->
+    <div class="hidden sm:flex pointer-events-none fixed bottom-3 left-3 glass rounded-xl px-3 py-1.5 text-[11px] font-semibold text-slate-200 items-center gap-2 shadow-lg">
+      <span><b class="text-emerald-300">WASD</b>: Drive Cart</span>
+      <span class="text-slate-500">|</span>
+      <span><b class="text-emerald-300">Arrows / Right-Drag</b>: Look</span>
+      <span class="text-slate-500">|</span>
+      <span><b class="text-emerald-300">Click / E / Space</b>: Pick Up</span>
     </div>
 
     <!-- Toast -->
@@ -389,7 +402,7 @@
     <div class="w-full max-w-md my-auto">
       <div class="receipt-paper rounded-2xl p-5 sm:p-6">
         <div class="text-center border-b-2 border-dashed border-slate-300 pb-3">
-          <div class="text-2xl font-black tracking-tight text-slate-900">MALLMART 3D</div>
+          <div class="text-2xl font-black tracking-tight text-slate-900">HYPERMARKET 3D</div>
           <div id="receipt-level-title" class="text-xs font-bold text-slate-600 mt-0.5">LEVEL 1 RECEIPT</div>
           <div id="receipt-verdict-badge" class="mt-2 inline-block px-3 py-1 rounded-full text-xs font-black uppercase tracking-wider bg-emerald-100 text-emerald-800">
             LEVEL COMPLETE!
@@ -432,144 +445,148 @@
      ========================================================================== -->
 <script id="recipes-module">
 window.RECIPES_DB = {
-  version: '2.0',
+  version: '2.1',
   departments: [
-    { aisle: 1, name: 'Fresh Produce', color: '#22c55e' },
-    { aisle: 2, name: 'Proteins & Meat', color: '#ef4444' },
-    { aisle: 3, name: 'Seafood & Fish', color: '#0ea5e9' },
-    { aisle: 4, name: 'Sauces & Condiments', color: '#dc2626' },
-    { aisle: 5, name: 'Grains & Pasta', color: '#eab308' },
+    { aisle: 1, name: 'Produce', color: '#22c55e' },
+    { aisle: 2, name: 'Meat & Poultry', color: '#ef4444' },
+    { aisle: 3, name: 'Seafood', color: '#0ea5e9' },
+    { aisle: 4, name: 'Condiments & Sauces', color: '#dc2626' },
+    { aisle: 5, name: 'Pasta & Grains', color: '#eab308' },
     { aisle: 6, name: 'Dairy & Eggs', color: '#f59e0b' },
-    { aisle: 7, name: 'Bakery & Flatbreads', color: '#d97706' },
-    { aisle: 8, name: 'Pantry & Spices', color: '#a855f7' },
-    { aisle: 9, name: 'Frozen & Plant-Based', color: '#06b6d4' },
+    { aisle: 7, name: 'Bakery', color: '#d97706' },
+    { aisle: 8, name: 'Pantry & Dry Goods', color: '#a855f7' },
+    { aisle: 9, name: 'Frozen & Refrigerated', color: '#06b6d4' },
     { aisle: 10, name: 'Beverages & Snacks', color: '#ec4899' }
   ],
 
-  // 100 Distinct Groceries across 10 Aisles (10 per aisle), each tagged with a culinary component
+  // 104 Distinct Groceries across 10 Supermarket Aisles, categorized by real supermarket departments
   groceries: [
-    // Aisle 1: Fresh Produce
-    { id: 'tomatoes', name: 'Roma Tomatoes', aisle: 1, basePrice: 2.40, component: 'produce', color: 0xe11d48, shape: 'produce' },
-    { id: 'onions', name: 'Yellow Onions', aisle: 1, basePrice: 1.60, component: 'produce', color: 0xd97706, shape: 'produce' },
-    { id: 'garlic', name: 'Garlic Bulbs', aisle: 1, basePrice: 1.20, component: 'produce', color: 0xf1f5f9, shape: 'produce' },
-    { id: 'scallions', name: 'Green Scallions', aisle: 1, basePrice: 1.50, component: 'produce', color: 0x22c55e, shape: 'bag' },
-    { id: 'bell_peppers', name: 'Bell Peppers', aisle: 1, basePrice: 2.50, component: 'produce', color: 0x16a34a, shape: 'produce' },
-    { id: 'avocados', name: 'Hass Avocados', aisle: 1, basePrice: 2.60, component: 'produce', color: 0x14532d, shape: 'produce' },
-    { id: 'fresh_basil', name: 'Fresh Basil', aisle: 1, basePrice: 2.20, component: 'produce', color: 0x15803d, shape: 'bag' },
-    { id: 'cilantro', name: 'Fresh Cilantro', aisle: 1, basePrice: 1.50, component: 'produce', color: 0x4ade80, shape: 'bag' },
-    { id: 'limes', name: 'Fresh Limes', aisle: 1, basePrice: 1.80, component: 'produce', color: 0x84cc16, shape: 'produce' },
-    { id: 'cucumber', name: 'English Cucumber', aisle: 1, basePrice: 1.90, component: 'produce', color: 0x166534, shape: 'loaf' },
+    // Aisle 1: Produce
+    { id: 'tomatoes', name: 'Roma Tomatoes', aisle: 1, basePrice: 2.40, category: 'Produce', color: 0xe11d48, shape: 'produce' },
+    { id: 'onions', name: 'Yellow Onions', aisle: 1, basePrice: 1.60, category: 'Produce', color: 0xd97706, shape: 'produce' },
+    { id: 'garlic', name: 'Garlic Bulbs', aisle: 1, basePrice: 1.20, category: 'Produce', color: 0xf1f5f9, shape: 'produce' },
+    { id: 'scallions', name: 'Green Scallions', aisle: 1, basePrice: 1.50, category: 'Produce', color: 0x22c55e, shape: 'bag' },
+    { id: 'bell_peppers', name: 'Bell Peppers', aisle: 1, basePrice: 2.50, category: 'Produce', color: 0x16a34a, shape: 'produce' },
+    { id: 'avocados', name: 'Hass Avocados', aisle: 1, basePrice: 2.60, category: 'Produce', color: 0x14532d, shape: 'produce' },
+    { id: 'fresh_basil', name: 'Fresh Basil', aisle: 1, basePrice: 2.20, category: 'Produce', color: 0x15803d, shape: 'bag' },
+    { id: 'cilantro', name: 'Fresh Cilantro', aisle: 1, basePrice: 1.50, category: 'Produce', color: 0x4ade80, shape: 'bag' },
+    { id: 'limes', name: 'Fresh Limes', aisle: 1, basePrice: 1.80, category: 'Produce', color: 0x84cc16, shape: 'produce' },
+    { id: 'cucumber', name: 'English Cucumber', aisle: 1, basePrice: 1.90, category: 'Produce', color: 0x166534, shape: 'loaf' },
+    { id: 'eggplant', name: 'Chinese Eggplant', aisle: 1, basePrice: 2.30, category: 'Produce', color: 0x6b21a8, shape: 'loaf' },
 
-    // Aisle 2: Proteins & Meat
-    { id: 'chicken_breast', name: 'Chicken Breast', aisle: 2, basePrice: 6.80, component: 'protein', color: 0xfecaca, shape: 'box' },
-    { id: 'ground_beef', name: 'Ground Beef', aisle: 2, basePrice: 6.50, component: 'protein', color: 0xb91c1c, shape: 'box' },
-    { id: 'pork_belly', name: 'Sliced Pork Belly', aisle: 2, basePrice: 7.40, component: 'protein', color: 0xfda4af, shape: 'box' },
-    { id: 'ribeye_steak', name: 'Ribeye Steak', aisle: 2, basePrice: 11.50, component: 'protein', color: 0x7f1d1d, shape: 'box' },
-    { id: 'lamb_shoulder', name: 'Lamb Shoulder', aisle: 2, basePrice: 10.80, component: 'protein', color: 0x881337, shape: 'box' },
-    { id: 'bacon_strips', name: 'Smoked Bacon', aisle: 2, basePrice: 5.50, component: 'protein', color: 0x991b1b, shape: 'box' },
-    { id: 'italian_sausage', name: 'Italian Sausage', aisle: 2, basePrice: 5.20, component: 'protein', color: 0xc2410c, shape: 'box' },
-    { id: 'chicken_thighs', name: 'Chicken Thighs', aisle: 2, basePrice: 5.60, component: 'protein', color: 0xfca5a5, shape: 'box' },
-    { id: 'duck_breast', name: 'Duck Breast', aisle: 2, basePrice: 12.20, component: 'protein', color: 0x9f1239, shape: 'box' },
-    { id: 'chorizo', name: 'Spicy Chorizo', aisle: 2, basePrice: 4.90, component: 'protein', color: 0xdc2626, shape: 'loaf' },
+    // Aisle 2: Meat & Poultry
+    { id: 'chicken_breast', name: 'Chicken Breast', aisle: 2, basePrice: 6.80, category: 'Meat & Poultry', color: 0xfecaca, shape: 'box' },
+    { id: 'ground_beef', name: 'Ground Beef', aisle: 2, basePrice: 6.50, category: 'Meat & Poultry', color: 0xb91c1c, shape: 'box' },
+    { id: 'ground_pork', name: 'Ground Pork', aisle: 2, basePrice: 5.40, category: 'Meat & Poultry', color: 0xfda4af, shape: 'box' },
+    { id: 'pork_belly', name: 'Sliced Pork Belly', aisle: 2, basePrice: 7.40, category: 'Meat & Poultry', color: 0xfda4af, shape: 'box' },
+    { id: 'ribeye_steak', name: 'Ribeye Steak', aisle: 2, basePrice: 11.50, category: 'Meat & Poultry', color: 0x7f1d1d, shape: 'box' },
+    { id: 'lamb_shoulder', name: 'Lamb Shoulder', aisle: 2, basePrice: 10.80, category: 'Meat & Poultry', color: 0x881337, shape: 'box' },
+    { id: 'bacon_strips', name: 'Smoked Bacon', aisle: 2, basePrice: 5.50, category: 'Meat & Poultry', color: 0x991b1b, shape: 'box' },
+    { id: 'italian_sausage', name: 'Italian Sausage', aisle: 2, basePrice: 5.20, category: 'Meat & Poultry', color: 0xc2410c, shape: 'box' },
+    { id: 'chicken_thighs', name: 'Chicken Thighs', aisle: 2, basePrice: 5.60, category: 'Meat & Poultry', color: 0xfca5a5, shape: 'box' },
+    { id: 'duck_breast', name: 'Duck Breast', aisle: 2, basePrice: 12.20, category: 'Meat & Poultry', color: 0x9f1239, shape: 'box' },
+    { id: 'chorizo', name: 'Spicy Chorizo', aisle: 2, basePrice: 4.90, category: 'Meat & Poultry', color: 0xdc2626, shape: 'loaf' },
 
-    // Aisle 3: Seafood & Fish
-    { id: 'salmon_fillet', name: 'Atlantic Salmon', aisle: 3, basePrice: 9.80, component: 'protein', color: 0xfb7185, shape: 'box' },
-    { id: 'jumbo_shrimp', name: 'Jumbo Shrimp', aisle: 3, basePrice: 8.90, component: 'protein', color: 0xf97316, shape: 'bag' },
-    { id: 'tuna_loin', name: 'Sushi-Grade Tuna', aisle: 3, basePrice: 11.20, component: 'protein', color: 0xbe123c, shape: 'box' },
-    { id: 'cod_fillet', name: 'Pacific Cod', aisle: 3, basePrice: 7.90, component: 'protein', color: 0xe2e8f0, shape: 'box' },
-    { id: 'mussels', name: 'Fresh Mussels', aisle: 3, basePrice: 6.20, component: 'protein', color: 0x1e293b, shape: 'bag' },
-    { id: 'scallops', name: 'Sea Scallops', aisle: 3, basePrice: 12.50, component: 'protein', color: 0xfef3c7, shape: 'box' },
-    { id: 'calamari', name: 'Squid Rings', aisle: 3, basePrice: 6.90, component: 'protein', color: 0xf8fafc, shape: 'bag' },
-    { id: 'crab_meat', name: 'Lump Crab Meat', aisle: 3, basePrice: 10.90, component: 'protein', color: 0xef4444, shape: 'can' },
-    { id: 'anchovies', name: 'Cured Anchovies', aisle: 3, basePrice: 3.80, component: 'protein', color: 0x64748b, shape: 'can' },
-    { id: 'smoked_trout', name: 'Smoked Trout', aisle: 3, basePrice: 8.40, component: 'protein', color: 0xf472b6, shape: 'box' },
+    // Aisle 3: Seafood
+    { id: 'salmon_fillet', name: 'Atlantic Salmon', aisle: 3, basePrice: 9.80, category: 'Seafood', color: 0xfb7185, shape: 'box' },
+    { id: 'jumbo_shrimp', name: 'Jumbo Shrimp', aisle: 3, basePrice: 8.90, category: 'Seafood', color: 0xf97316, shape: 'bag' },
+    { id: 'tuna_loin', name: 'Sushi-Grade Tuna', aisle: 3, basePrice: 11.20, category: 'Seafood', color: 0xbe123c, shape: 'box' },
+    { id: 'cod_fillet', name: 'Pacific Cod', aisle: 3, basePrice: 7.90, category: 'Seafood', color: 0xe2e8f0, shape: 'box' },
+    { id: 'mussels', name: 'Fresh Mussels', aisle: 3, basePrice: 6.20, category: 'Seafood', color: 0x1e293b, shape: 'bag' },
+    { id: 'scallops', name: 'Sea Scallops', aisle: 3, basePrice: 12.50, category: 'Seafood', color: 0xfef3c7, shape: 'box' },
+    { id: 'calamari', name: 'Squid Rings', aisle: 3, basePrice: 6.90, category: 'Seafood', color: 0xf8fafc, shape: 'bag' },
+    { id: 'crab_meat', name: 'Lump Crab Meat', aisle: 3, basePrice: 10.90, category: 'Seafood', color: 0xef4444, shape: 'can' },
+    { id: 'anchovies', name: 'Cured Anchovies', aisle: 3, basePrice: 3.80, category: 'Seafood', color: 0x64748b, shape: 'can' },
+    { id: 'smoked_trout', name: 'Smoked Trout', aisle: 3, basePrice: 8.40, category: 'Seafood', color: 0xf472b6, shape: 'box' },
 
-    // Aisle 4: Sauces & Condiments
-    { id: 'soy_sauce', name: 'Soy Sauce', aisle: 4, basePrice: 3.10, component: 'sauce', color: 0x1e1b4b, shape: 'bottle' },
-    { id: 'marinara_sauce', name: 'Marinara Sauce', aisle: 4, basePrice: 3.80, component: 'sauce', color: 0xef4444, shape: 'bottle' },
-    { id: 'gochujang', name: 'Gochujang Paste', aisle: 4, basePrice: 4.50, component: 'sauce', color: 0x991b1b, shape: 'can' },
-    { id: 'red_curry_paste', name: 'Thai Curry Paste', aisle: 4, basePrice: 3.60, component: 'sauce', color: 0xb91c1c, shape: 'can' },
-    { id: 'salsa_verde', name: 'Chunky Salsa', aisle: 4, basePrice: 3.40, component: 'sauce', color: 0x65a30d, shape: 'bottle' },
-    { id: 'oyster_sauce', name: 'Oyster Sauce', aisle: 4, basePrice: 3.50, component: 'sauce', color: 0x451a03, shape: 'bottle' },
-    { id: 'fish_sauce', name: 'Thai Fish Sauce', aisle: 4, basePrice: 3.20, component: 'sauce', color: 0x92400e, shape: 'bottle' },
-    { id: 'tahini_sauce', name: 'Sesame Tahini', aisle: 4, basePrice: 4.90, component: 'sauce', color: 0xd6d3d1, shape: 'bottle' },
-    { id: 'bbq_sauce', name: 'Smoky BBQ Sauce', aisle: 4, basePrice: 3.30, component: 'sauce', color: 0x7c2d12, shape: 'bottle' },
-    { id: 'dijon_mustard', name: 'Dijon Mustard', aisle: 4, basePrice: 3.40, component: 'sauce', color: 0xeab308, shape: 'bottle' },
+    // Aisle 4: Condiments & Sauces
+    { id: 'soy_sauce', name: 'Soy Sauce', aisle: 4, basePrice: 3.10, category: 'Condiments & Sauces', color: 0x1e1b4b, shape: 'bottle' },
+    { id: 'marinara_sauce', name: 'Marinara Sauce', aisle: 4, basePrice: 3.80, category: 'Condiments & Sauces', color: 0xef4444, shape: 'bottle' },
+    { id: 'gochujang', name: 'Gochujang Paste', aisle: 4, basePrice: 4.50, category: 'Condiments & Sauces', color: 0x991b1b, shape: 'can' },
+    { id: 'red_curry_paste', name: 'Thai Curry Paste', aisle: 4, basePrice: 3.60, category: 'Condiments & Sauces', color: 0xb91c1c, shape: 'can' },
+    { id: 'salsa_verde', name: 'Chunky Salsa', aisle: 4, basePrice: 3.40, category: 'Condiments & Sauces', color: 0x65a30d, shape: 'bottle' },
+    { id: 'oyster_sauce', name: 'Oyster Sauce', aisle: 4, basePrice: 3.50, category: 'Condiments & Sauces', color: 0x451a03, shape: 'bottle' },
+    { id: 'fish_sauce', name: 'Thai Fish Sauce', aisle: 4, basePrice: 3.20, category: 'Condiments & Sauces', color: 0x92400e, shape: 'bottle' },
+    { id: 'tahini_sauce', name: 'Sesame Tahini', aisle: 4, basePrice: 4.90, category: 'Condiments & Sauces', color: 0xd6d3d1, shape: 'bottle' },
+    { id: 'bbq_sauce', name: 'Smoky BBQ Sauce', aisle: 4, basePrice: 3.30, category: 'Condiments & Sauces', color: 0x7c2d12, shape: 'bottle' },
+    { id: 'dijon_mustard', name: 'Dijon Mustard', aisle: 4, basePrice: 3.40, category: 'Condiments & Sauces', color: 0xeab308, shape: 'bottle' },
 
-    // Aisle 5: Grains & Pasta
-    { id: 'spaghetti', name: 'Spaghetti Pasta', aisle: 5, basePrice: 2.20, component: 'base', color: 0xeab308, shape: 'box' },
-    { id: 'sushi_rice', name: 'Short-Grain Rice', aisle: 5, basePrice: 3.90, component: 'base', color: 0xf8fafc, shape: 'bag' },
-    { id: 'jasmine_rice', name: 'Jasmine Rice', aisle: 5, basePrice: 4.10, component: 'base', color: 0xfef9c3, shape: 'bag' },
-    { id: 'basmati_rice', name: 'Basmati Rice', aisle: 5, basePrice: 4.40, component: 'base', color: 0xfefce8, shape: 'bag' },
-    { id: 'rice_noodles', name: 'Pad Thai Noodles', aisle: 5, basePrice: 2.90, component: 'base', color: 0xf1f5f9, shape: 'bag' },
-    { id: 'ramen_noodles', name: 'Ramen Noodles', aisle: 5, basePrice: 2.50, component: 'base', color: 0xf97316, shape: 'box' },
-    { id: 'arborio_rice', name: 'Arborio Rice', aisle: 5, basePrice: 4.60, component: 'base', color: 0xfde68a, shape: 'box' },
-    { id: 'couscous', name: 'Golden Couscous', aisle: 5, basePrice: 3.20, component: 'base', color: 0xfacc15, shape: 'box' },
-    { id: 'quinoa', name: 'Organic Quinoa', aisle: 5, basePrice: 4.80, component: 'base', color: 0xd6d3d1, shape: 'bag' },
-    { id: 'penne_pasta', name: 'Penne Rigate', aisle: 5, basePrice: 2.30, component: 'base', color: 0xca8a04, shape: 'box' },
+    // Aisle 5: Pasta & Grains
+    { id: 'spaghetti', name: 'Spaghetti Pasta', aisle: 5, basePrice: 2.20, category: 'Pasta & Grains', color: 0xeab308, shape: 'box' },
+    { id: 'sushi_rice', name: 'Short-Grain Rice', aisle: 5, basePrice: 3.90, category: 'Pasta & Grains', color: 0xf8fafc, shape: 'bag' },
+    { id: 'jasmine_rice', name: 'Jasmine Rice', aisle: 5, basePrice: 4.10, category: 'Pasta & Grains', color: 0xfef9c3, shape: 'bag' },
+    { id: 'basmati_rice', name: 'Basmati Rice', aisle: 5, basePrice: 4.40, category: 'Pasta & Grains', color: 0xfefce8, shape: 'bag' },
+    { id: 'rice_noodles', name: 'Pad Thai Noodles', aisle: 5, basePrice: 2.90, category: 'Pasta & Grains', color: 0xf1f5f9, shape: 'bag' },
+    { id: 'ramen_noodles', name: 'Ramen Noodles', aisle: 5, basePrice: 2.50, category: 'Pasta & Grains', color: 0xf97316, shape: 'box' },
+    { id: 'arborio_rice', name: 'Arborio Rice', aisle: 5, basePrice: 4.60, category: 'Pasta & Grains', color: 0xfde68a, shape: 'box' },
+    { id: 'couscous', name: 'Golden Couscous', aisle: 5, basePrice: 3.20, category: 'Pasta & Grains', color: 0xfacc15, shape: 'box' },
+    { id: 'quinoa', name: 'Organic Quinoa', aisle: 5, basePrice: 4.80, category: 'Pasta & Grains', color: 0xd6d3d1, shape: 'bag' },
+    { id: 'penne_pasta', name: 'Penne Rigate', aisle: 5, basePrice: 2.30, category: 'Pasta & Grains', color: 0xca8a04, shape: 'box' },
 
     // Aisle 6: Dairy & Eggs
-    { id: 'large_eggs', name: 'Free-Range Eggs', aisle: 6, basePrice: 3.60, component: 'dairy', color: 0xfef3c7, shape: 'box' },
-    { id: 'unsalted_butter', name: 'French Butter', aisle: 6, basePrice: 4.20, component: 'dairy', color: 0xfde047, shape: 'box' },
-    { id: 'cheddar_cheese', name: 'Sharp Cheddar', aisle: 6, basePrice: 4.40, component: 'dairy', color: 0xf59e0b, shape: 'box' },
-    { id: 'mozzarella', name: 'Fresh Mozzarella', aisle: 6, basePrice: 4.70, component: 'dairy', color: 0xfefce8, shape: 'produce' },
-    { id: 'parmesan', name: 'Parmigiano Cheese', aisle: 6, basePrice: 5.20, component: 'dairy', color: 0xfef08a, shape: 'box' },
-    { id: 'heavy_cream', name: 'Heavy Cream', aisle: 6, basePrice: 3.30, component: 'dairy', color: 0xe0f2fe, shape: 'carton' },
-    { id: 'feta_cheese', name: 'Greek Feta', aisle: 6, basePrice: 4.60, component: 'dairy', color: 0xf8fafc, shape: 'box' },
-    { id: 'greek_yogurt', name: 'Greek Yogurt', aisle: 6, basePrice: 3.90, component: 'dairy', color: 0x38bdf8, shape: 'can' },
-    { id: 'sour_cream', name: 'Sour Cream', aisle: 6, basePrice: 2.60, component: 'dairy', color: 0xf1f5f9, shape: 'can' },
-    { id: 'whole_milk', name: 'Whole Milk', aisle: 6, basePrice: 3.50, component: 'dairy', color: 0xffffff, shape: 'carton' },
+    { id: 'large_eggs', name: 'Free-Range Eggs', aisle: 6, basePrice: 3.60, category: 'Dairy & Eggs', color: 0xfef3c7, shape: 'box' },
+    { id: 'salted_egg', name: 'Salted Duck Eggs', aisle: 6, basePrice: 3.80, category: 'Dairy & Eggs', color: 0xe0f2fe, shape: 'box' },
+    { id: 'century_egg', name: 'Century Eggs', aisle: 6, basePrice: 4.20, category: 'Dairy & Eggs', color: 0x475569, shape: 'box' },
+    { id: 'unsalted_butter', name: 'French Butter', aisle: 6, basePrice: 4.20, category: 'Dairy & Eggs', color: 0xfde047, shape: 'box' },
+    { id: 'cheddar_cheese', name: 'Sharp Cheddar', aisle: 6, basePrice: 4.40, category: 'Dairy & Eggs', color: 0xf59e0b, shape: 'box' },
+    { id: 'mozzarella', name: 'Fresh Mozzarella', aisle: 6, basePrice: 4.70, category: 'Dairy & Eggs', color: 0xfefce8, shape: 'produce' },
+    { id: 'parmesan', name: 'Parmigiano Cheese', aisle: 6, basePrice: 5.20, category: 'Dairy & Eggs', color: 0xfef08a, shape: 'box' },
+    { id: 'heavy_cream', name: 'Heavy Cream', aisle: 6, basePrice: 3.30, category: 'Dairy & Eggs', color: 0xe0f2fe, shape: 'carton' },
+    { id: 'feta_cheese', name: 'Greek Feta', aisle: 6, basePrice: 4.60, category: 'Dairy & Eggs', color: 0xf8fafc, shape: 'box' },
+    { id: 'greek_yogurt', name: 'Greek Yogurt', aisle: 6, basePrice: 3.90, category: 'Dairy & Eggs', color: 0x38bdf8, shape: 'can' },
+    { id: 'sour_cream', name: 'Sour Cream', aisle: 6, basePrice: 2.60, category: 'Dairy & Eggs', color: 0xf1f5f9, shape: 'can' },
+    { id: 'whole_milk', name: 'Whole Milk', aisle: 6, basePrice: 3.50, category: 'Dairy & Eggs', color: 0xffffff, shape: 'carton' },
 
-    // Aisle 7: Bakery & Flatbreads
-    { id: 'baguette', name: 'French Baguette', aisle: 7, basePrice: 2.80, component: 'bakery', color: 0xca8a04, shape: 'loaf' },
-    { id: 'tortillas', name: 'Corn Tortillas', aisle: 7, basePrice: 2.90, component: 'bakery', color: 0xfef3c7, shape: 'bag' },
-    { id: 'naan_bread', name: 'Garlic Naan', aisle: 7, basePrice: 3.60, component: 'bakery', color: 0xfcd34d, shape: 'bag' },
-    { id: 'pita_bread', name: 'Warm Pita Bread', aisle: 7, basePrice: 3.10, component: 'bakery', color: 0xfde68a, shape: 'bag' },
-    { id: 'burger_buns', name: 'Brioche Buns', aisle: 7, basePrice: 3.90, component: 'bakery', color: 0xd97706, shape: 'bag' },
-    { id: 'sourdough', name: 'Sourdough Loaf', aisle: 7, basePrice: 4.50, component: 'bakery', color: 0xb45309, shape: 'loaf' },
-    { id: 'pizza_dough', name: 'Artisan Dough', aisle: 7, basePrice: 3.70, component: 'bakery', color: 0xfef9c3, shape: 'bag' },
-    { id: 'croissants', name: 'Butter Croissants', aisle: 7, basePrice: 4.90, component: 'bakery', color: 0xf59e0b, shape: 'box' },
-    { id: 'bao_buns', name: 'Steamed Bao Buns', aisle: 7, basePrice: 4.10, component: 'bakery', color: 0xf8fafc, shape: 'bag' },
-    { id: 'panko', name: 'Panko Crumbs', aisle: 7, basePrice: 2.40, component: 'bakery', color: 0xfbbf24, shape: 'can' },
+    // Aisle 7: Bakery
+    { id: 'baguette', name: 'French Baguette', aisle: 7, basePrice: 2.80, category: 'Bakery', color: 0xca8a04, shape: 'loaf' },
+    { id: 'tortillas', name: 'Corn Tortillas', aisle: 7, basePrice: 2.90, category: 'Bakery', color: 0xfef3c7, shape: 'bag' },
+    { id: 'naan_bread', name: 'Garlic Naan', aisle: 7, basePrice: 3.60, category: 'Bakery', color: 0xfcd34d, shape: 'bag' },
+    { id: 'pita_bread', name: 'Warm Pita Bread', aisle: 7, basePrice: 3.10, category: 'Bakery', color: 0xfde68a, shape: 'bag' },
+    { id: 'burger_buns', name: 'Brioche Buns', aisle: 7, basePrice: 3.90, category: 'Bakery', color: 0xd97706, shape: 'bag' },
+    { id: 'sourdough', name: 'Sourdough Loaf', aisle: 7, basePrice: 4.50, category: 'Bakery', color: 0xb45309, shape: 'loaf' },
+    { id: 'pizza_dough', name: 'Artisan Dough', aisle: 7, basePrice: 3.70, category: 'Bakery', color: 0xfef9c3, shape: 'bag' },
+    { id: 'croissants', name: 'Butter Croissants', aisle: 7, basePrice: 4.90, category: 'Bakery', color: 0xf59e0b, shape: 'box' },
+    { id: 'bao_buns', name: 'Steamed Bao Buns', aisle: 7, basePrice: 4.10, category: 'Bakery', color: 0xf8fafc, shape: 'bag' },
+    { id: 'panko', name: 'Panko Crumbs', aisle: 7, basePrice: 2.40, category: 'Bakery', color: 0xfbbf24, shape: 'can' },
 
-    // Aisle 8: Pantry & Spices
-    { id: 'olive_oil', name: 'Olive Oil', aisle: 8, basePrice: 6.50, component: 'pantry', color: 0x65a30d, shape: 'bottle' },
-    { id: 'sesame_oil', name: 'Sesame Oil', aisle: 8, basePrice: 4.80, component: 'pantry', color: 0x92400e, shape: 'bottle' },
-    { id: 'coconut_milk', name: 'Coconut Milk', aisle: 8, basePrice: 2.70, component: 'pantry', color: 0xf8fafc, shape: 'can' },
-    { id: 'garam_masala', name: 'Garam Masala', aisle: 8, basePrice: 3.80, component: 'pantry', color: 0xb45309, shape: 'can' },
-    { id: 'crushed_tomatoes', name: 'Crushed Tomatoes', aisle: 8, basePrice: 2.30, component: 'pantry', color: 0xdc2626, shape: 'can' },
-    { id: 'chicken_broth', name: 'Chicken Broth', aisle: 8, basePrice: 2.60, component: 'pantry', color: 0xfbbf24, shape: 'carton' },
-    { id: 'nori_sheets', name: 'Roasted Nori', aisle: 8, basePrice: 3.40, component: 'pantry', color: 0x14532d, shape: 'bag' },
-    { id: 'kalamata_olives', name: 'Kalamata Olives', aisle: 8, basePrice: 4.20, component: 'pantry', color: 0x3b0764, shape: 'bottle' },
-    { id: 'black_beans', name: 'Black Beans', aisle: 8, basePrice: 1.50, component: 'pantry', color: 0x1e293b, shape: 'can' },
-    { id: 'chickpeas', name: 'Chickpeas', aisle: 8, basePrice: 1.60, component: 'pantry', color: 0xd97706, shape: 'can' },
+    // Aisle 8: Pantry & Dry Goods
+    { id: 'olive_oil', name: 'Olive Oil', aisle: 8, basePrice: 6.50, category: 'Pantry & Dry Goods', color: 0x65a30d, shape: 'bottle' },
+    { id: 'sesame_oil', name: 'Sesame Oil', aisle: 8, basePrice: 4.80, category: 'Pantry & Dry Goods', color: 0x92400e, shape: 'bottle' },
+    { id: 'coconut_milk', name: 'Coconut Milk', aisle: 8, basePrice: 2.70, category: 'Pantry & Dry Goods', color: 0xf8fafc, shape: 'can' },
+    { id: 'garam_masala', name: 'Garam Masala', aisle: 8, basePrice: 3.80, category: 'Pantry & Dry Goods', color: 0xb45309, shape: 'can' },
+    { id: 'crushed_tomatoes', name: 'Crushed Tomatoes', aisle: 8, basePrice: 2.30, category: 'Pantry & Dry Goods', color: 0xdc2626, shape: 'can' },
+    { id: 'chicken_broth', name: 'Chicken Broth', aisle: 8, basePrice: 2.60, category: 'Pantry & Dry Goods', color: 0xfbbf24, shape: 'carton' },
+    { id: 'nori_sheets', name: 'Roasted Nori', aisle: 8, basePrice: 3.40, category: 'Pantry & Dry Goods', color: 0x14532d, shape: 'bag' },
+    { id: 'kalamata_olives', name: 'Kalamata Olives', aisle: 8, basePrice: 4.20, category: 'Pantry & Dry Goods', color: 0x3b0764, shape: 'bottle' },
+    { id: 'black_beans', name: 'Black Beans', aisle: 8, basePrice: 1.50, category: 'Pantry & Dry Goods', color: 0x1e293b, shape: 'can' },
+    { id: 'chickpeas', name: 'Chickpeas', aisle: 8, basePrice: 1.60, category: 'Pantry & Dry Goods', color: 0xd97706, shape: 'can' },
 
-    // Aisle 9: Frozen & Plant-Based
-    { id: 'silken_tofu', name: 'Organic Tofu', aisle: 9, basePrice: 2.80, component: 'protein', color: 0xf8fafc, shape: 'box' },
-    { id: 'kimchi', name: 'Napa Kimchi', aisle: 9, basePrice: 4.60, component: 'produce', color: 0xef4444, shape: 'bottle' },
-    { id: 'edamame', name: 'Frozen Edamame', aisle: 9, basePrice: 2.90, component: 'produce', color: 0x22c55e, shape: 'bag' },
-    { id: 'french_fries', name: 'Crispy Fries', aisle: 9, basePrice: 3.80, component: 'base', color: 0xfacc15, shape: 'bag' },
-    { id: 'frozen_peas', name: 'Sweet Peas', aisle: 9, basePrice: 2.20, component: 'produce', color: 0x16a34a, shape: 'bag' },
-    { id: 'gyoza_dumplings', name: 'Pork Gyoza', aisle: 9, basePrice: 5.20, component: 'protein', color: 0xfde68a, shape: 'bag' },
-    { id: 'falafel', name: 'Herb Falafel', aisle: 9, basePrice: 4.50, component: 'protein', color: 0x65a30d, shape: 'box' },
-    { id: 'paneer', name: 'Fresh Paneer', aisle: 9, basePrice: 4.80, component: 'dairy', color: 0xfefce8, shape: 'box' },
-    { id: 'bok_choy', name: 'Baby Bok Choy', aisle: 9, basePrice: 2.40, component: 'produce', color: 0x4ade80, shape: 'bag' },
-    { id: 'miso_paste', name: 'White Miso Paste', aisle: 9, basePrice: 4.10, component: 'sauce', color: 0xd97706, shape: 'can' },
+    // Aisle 9: Frozen & Refrigerated
+    { id: 'silken_tofu', name: 'Organic Tofu', aisle: 9, basePrice: 2.80, category: 'Frozen & Refrigerated', color: 0xf8fafc, shape: 'box' },
+    { id: 'kimchi', name: 'Napa Kimchi', aisle: 9, basePrice: 4.60, category: 'Frozen & Refrigerated', color: 0xef4444, shape: 'bottle' },
+    { id: 'edamame', name: 'Frozen Edamame', aisle: 9, basePrice: 2.90, category: 'Frozen & Refrigerated', color: 0x22c55e, shape: 'bag' },
+    { id: 'french_fries', name: 'Crispy Fries', aisle: 9, basePrice: 3.80, category: 'Frozen & Refrigerated', color: 0xfacc15, shape: 'bag' },
+    { id: 'frozen_peas', name: 'Sweet Peas', aisle: 9, basePrice: 2.20, category: 'Frozen & Refrigerated', color: 0x16a34a, shape: 'bag' },
+    { id: 'gyoza_dumplings', name: 'Pork Gyoza', aisle: 9, basePrice: 5.20, category: 'Frozen & Refrigerated', color: 0xfde68a, shape: 'bag' },
+    { id: 'falafel', name: 'Herb Falafel', aisle: 9, basePrice: 4.50, category: 'Frozen & Refrigerated', color: 0x65a30d, shape: 'box' },
+    { id: 'paneer', name: 'Fresh Paneer', aisle: 9, basePrice: 4.80, category: 'Frozen & Refrigerated', color: 0xfefce8, shape: 'box' },
+    { id: 'bok_choy', name: 'Baby Bok Choy', aisle: 9, basePrice: 2.40, category: 'Frozen & Refrigerated', color: 0x4ade80, shape: 'bag' },
+    { id: 'miso_paste', name: 'White Miso Paste', aisle: 9, basePrice: 4.10, category: 'Frozen & Refrigerated', color: 0xd97706, shape: 'can' },
 
     // Aisle 10: Beverages & Snacks
-    { id: 'green_tea', name: 'Matcha Green Tea', aisle: 10, basePrice: 3.90, component: 'beverage', color: 0x15803d, shape: 'box' },
-    { id: 'sparkling_water', name: 'Sparkling Water', aisle: 10, basePrice: 2.90, component: 'beverage', color: 0x38bdf8, shape: 'bottle' },
-    { id: 'mango_lassi', name: 'Mango Nectar', aisle: 10, basePrice: 3.50, component: 'beverage', color: 0xf59e0b, shape: 'carton' },
-    { id: 'cola_pack', name: 'Craft Cola', aisle: 10, basePrice: 3.40, component: 'beverage', color: 0x451a03, shape: 'can' },
-    { id: 'apple_cider', name: 'Sparkling Cider', aisle: 10, basePrice: 4.60, component: 'beverage', color: 0xfacc15, shape: 'bottle' },
-    { id: 'tortilla_chips', name: 'Tortilla Chips', aisle: 10, basePrice: 3.20, component: 'base', color: 0xfde047, shape: 'bag' },
-    { id: 'roasted_peanuts', name: 'Crushed Peanuts', aisle: 10, basePrice: 3.10, component: 'pantry', color: 0xb45309, shape: 'bag' },
-    { id: 'dark_chocolate', name: 'Dark Chocolate', aisle: 10, basePrice: 3.60, component: 'pantry', color: 0x431407, shape: 'box' },
-    { id: 'espresso_roast', name: 'Espresso Beans', aisle: 10, basePrice: 7.20, component: 'beverage', color: 0x292524, shape: 'bag' },
-    { id: 'lemonade', name: 'Fresh Lemonade', aisle: 10, basePrice: 3.10, component: 'beverage', color: 0xfef08a, shape: 'bottle' }
+    { id: 'green_tea', name: 'Matcha Green Tea', aisle: 10, basePrice: 3.90, category: 'Beverages & Snacks', color: 0x15803d, shape: 'box' },
+    { id: 'sparkling_water', name: 'Sparkling Water', aisle: 10, basePrice: 2.90, category: 'Beverages & Snacks', color: 0x38bdf8, shape: 'bottle' },
+    { id: 'mango_lassi', name: 'Mango Nectar', aisle: 10, basePrice: 3.50, category: 'Beverages & Snacks', color: 0xf59e0b, shape: 'carton' },
+    { id: 'cola_pack', name: 'Craft Cola', aisle: 10, basePrice: 3.40, category: 'Beverages & Snacks', color: 0x451a03, shape: 'can' },
+    { id: 'apple_cider', name: 'Sparkling Cider', aisle: 10, basePrice: 4.60, category: 'Beverages & Snacks', color: 0xfacc15, shape: 'bottle' },
+    { id: 'tortilla_chips', name: 'Tortilla Chips', aisle: 10, basePrice: 3.20, category: 'Beverages & Snacks', color: 0xfde047, shape: 'bag' },
+    { id: 'roasted_peanuts', name: 'Crushed Peanuts', aisle: 10, basePrice: 3.10, category: 'Beverages & Snacks', color: 0xb45309, shape: 'bag' },
+    { id: 'dark_chocolate', name: 'Dark Chocolate', aisle: 10, basePrice: 3.60, category: 'Beverages & Snacks', color: 0x431407, shape: 'box' },
+    { id: 'espresso_roast', name: 'Espresso Beans', aisle: 10, basePrice: 7.20, category: 'Beverages & Snacks', color: 0x292524, shape: 'bag' },
+    { id: 'lemonade', name: 'Fresh Lemonade', aisle: 10, basePrice: 3.10, category: 'Beverages & Snacks', color: 0xfef08a, shape: 'bottle' }
   ],
 
-  // 12 Progressive Career Levels: Level 1 = 2 items -> Level 12 = 10 items
+  // 17 Progressive Career Levels (Budget is always >= 100% of regular ingredient prices)
   recipes: [
     {
       level: 1,
@@ -577,7 +594,7 @@ window.RECIPES_DB = {
       name: 'Tamago Kake Gohan',
       country: 'Japan',
       desc: 'Classic comforting Japanese egg over warm steamed rice.',
-      budgetRatio: 0.92,
+      budgetRatio: 1.05,
       items: [
         { id: 'sushi_rice', qty: 1 },
         { id: 'large_eggs', qty: 1 }
@@ -585,11 +602,25 @@ window.RECIPES_DB = {
     },
     {
       level: 2,
+      id: 'cn_steamed_egg',
+      name: 'Silky Steamed Egg Custard',
+      zhName: '蒸水蛋',
+      country: 'China',
+      desc: 'Velvety Cantonese steamed egg custard finished with soy sauce and scallions.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'large_eggs', qty: 1 },
+        { id: 'soy_sauce', qty: 1 },
+        { id: 'scallions', qty: 1 }
+      ]
+    },
+    {
+      level: 3,
       id: 'it_pomodoro',
       name: 'Spaghetti al Pomodoro',
       country: 'Italy',
       desc: 'Simple Italian spaghetti tossed with marinara and fresh basil.',
-      budgetRatio: 0.90,
+      budgetRatio: 1.05,
       items: [
         { id: 'spaghetti', qty: 1 },
         { id: 'marinara_sauce', qty: 1 },
@@ -597,12 +628,41 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 3,
+      level: 4,
+      id: 'cn_tomato_egg',
+      name: 'Tomato & Egg Stir-Fry',
+      zhName: '番茄炒蛋',
+      country: 'China',
+      desc: 'Beloved home-style stir-fried sweet Roma tomatoes with fluffy scrambled eggs.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'tomatoes', qty: 2 },
+        { id: 'large_eggs', qty: 1 },
+        { id: 'scallions', qty: 1 }
+      ]
+    },
+    {
+      level: 5,
+      id: 'cn_century_egg_soup',
+      name: 'Century Egg & Cilantro Soup',
+      zhName: '皮蛋芫茜湯',
+      country: 'China',
+      desc: 'Fragrant Cantonese broth simmered with century egg, fresh cilantro, and silken tofu.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'century_egg', qty: 1 },
+        { id: 'cilantro', qty: 1 },
+        { id: 'silken_tofu', qty: 1 },
+        { id: 'chicken_broth', qty: 1 }
+      ]
+    },
+    {
+      level: 6,
       id: 'fr_bistro_baguette',
       name: 'Parisian Bistro Plate',
       country: 'France',
       desc: 'Warm French baguette with cultured butter, Dijon, and sparkling water.',
-      budgetRatio: 0.90,
+      budgetRatio: 1.05,
       items: [
         { id: 'baguette', qty: 1 },
         { id: 'unsalted_butter', qty: 1 },
@@ -611,12 +671,43 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 4,
+      level: 7,
+      id: 'cn_salted_egg_pork',
+      name: 'Steamed Pork Patty with Salted Egg',
+      zhName: '鹹蛋蒸肉餅',
+      country: 'China',
+      desc: 'Juicy Cantonese steamed minced pork patty topped with rich salted duck egg.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'ground_pork', qty: 1 },
+        { id: 'salted_egg', qty: 1 },
+        { id: 'soy_sauce', qty: 1 },
+        { id: 'scallions', qty: 1 }
+      ]
+    },
+    {
+      level: 8,
+      id: 'cn_crispy_eggplant',
+      name: 'Crispy Sweet & Spicy Eggplant',
+      zhName: '風味茄子',
+      country: 'China',
+      desc: 'Golden crispy Chinese eggplant tossed in a sweet, garlicky, spicy glaze.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'eggplant', qty: 2 },
+        { id: 'garlic', qty: 1 },
+        { id: 'scallions', qty: 1 },
+        { id: 'soy_sauce', qty: 1 },
+        { id: 'sesame_oil', qty: 1 }
+      ]
+    },
+    {
+      level: 9,
       id: 'kr_kimchi_rice',
       name: 'Kimchi Fried Rice',
       country: 'Korea',
       desc: 'Savory wok-fried rice with tangy kimchi, gochujang, egg, and scallions.',
-      budgetRatio: 0.89,
+      budgetRatio: 1.05,
       items: [
         { id: 'sushi_rice', qty: 1 },
         { id: 'kimchi', qty: 1 },
@@ -626,12 +717,12 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 5,
+      level: 10,
       id: 'med_greek_bowl',
       name: 'Mediterranean Falafel Bowl',
       country: 'Mediterranean',
       desc: 'Herb falafel over couscous with feta, cucumber, olives, and tahini.',
-      budgetRatio: 0.88,
+      budgetRatio: 1.05,
       items: [
         { id: 'falafel', qty: 1 },
         { id: 'couscous', qty: 1 },
@@ -642,12 +733,12 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 6,
+      level: 11,
       id: 'mx_street_tacos',
       name: 'Loaded Street Tacos',
       country: 'Mexico',
       desc: 'Spiced beef tacos on corn tortillas with avocado, salsa, lime, and beans.',
-      budgetRatio: 0.88,
+      budgetRatio: 1.05,
       items: [
         { id: 'ground_beef', qty: 1 },
         { id: 'tortillas', qty: 2 },
@@ -658,12 +749,12 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 7,
+      level: 12,
       id: 'cn_bokchoy_stirfry',
       name: 'Wok Chicken & Bok Choy',
       country: 'China',
       desc: 'High-heat chicken stir-fry with soy, oyster sauce, sesame oil, and jasmine rice.',
-      budgetRatio: 0.87,
+      budgetRatio: 1.05,
       items: [
         { id: 'chicken_breast', qty: 1 },
         { id: 'bok_choy', qty: 2 },
@@ -675,12 +766,12 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 8,
+      level: 13,
       id: 'us_bbq_burger',
       name: 'Smokehouse BBQ Burgers',
       country: 'USA',
       desc: 'Brioche cheeseburgers with bacon, BBQ sauce, crispy fries, and craft cola.',
-      budgetRatio: 0.87,
+      budgetRatio: 1.05,
       items: [
         { id: 'ground_beef', qty: 2 },
         { id: 'burger_buns', qty: 1 },
@@ -692,12 +783,12 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 9,
+      level: 14,
       id: 'th_shrimp_curry',
       name: 'Thai Red Shrimp Curry',
       country: 'Thailand',
       desc: 'Fragrant coconut red curry with jumbo shrimp, rice noodles, fish sauce, and peanuts.',
-      budgetRatio: 0.86,
+      budgetRatio: 1.05,
       items: [
         { id: 'jumbo_shrimp', qty: 1 },
         { id: 'red_curry_paste', qty: 1 },
@@ -710,12 +801,12 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 10,
+      level: 15,
       id: 'in_tikka_feast',
       name: 'Royal Chicken Tikka Feast',
       country: 'India',
       desc: 'Creamy spiced chicken curry with basmati rice, garlic naan, paneer, and mango nectar.',
-      budgetRatio: 0.86,
+      budgetRatio: 1.05,
       items: [
         { id: 'chicken_thighs', qty: 2 },
         { id: 'basmati_rice', qty: 1 },
@@ -728,12 +819,12 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 11,
+      level: 16,
       id: 'jp_sushi_banquet',
       name: 'Tokyo Sushi & Miso Banquet',
       country: 'Japan',
       desc: 'Salmon and tuna rolls with nori, avocado, edamame, miso tofu soup, and matcha.',
-      budgetRatio: 0.85,
+      budgetRatio: 1.05,
       items: [
         { id: 'salmon_fillet', qty: 1 },
         { id: 'tuna_loin', qty: 1 },
@@ -747,12 +838,12 @@ window.RECIPES_DB = {
       ]
     },
     {
-      level: 12,
+      level: 17,
       id: 'fr_grand_seafood',
       name: 'Grand Coastal Feast',
       country: 'France',
       desc: 'Ultimate 10-item chef banquet: scallops, duck, mussels, arborio, butter, cream, and cider.',
-      budgetRatio: 0.85,
+      budgetRatio: 1.05,
       items: [
         { id: 'scallops', qty: 1 },
         { id: 'duck_breast', qty: 1 },
@@ -764,6 +855,199 @@ window.RECIPES_DB = {
         { id: 'olive_oil', qty: 1 },
         { id: 'garlic', qty: 1 },
         { id: 'apple_cider', qty: 1 }
+      ]
+    },
+    {
+      level: 18,
+      id: 'it_margherita_pizza',
+      name: 'Neapolitan Margherita Pizza',
+      country: 'Italy',
+      desc: 'Artisan crust baked with marinara, fresh mozzarella, basil, olive oil, and parmesan.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'pizza_dough', qty: 1 },
+        { id: 'marinara_sauce', qty: 1 },
+        { id: 'mozzarella', qty: 1 },
+        { id: 'fresh_basil', qty: 1 },
+        { id: 'olive_oil', qty: 1 },
+        { id: 'parmesan', qty: 1 },
+        { id: 'sparkling_water', qty: 1 }
+      ]
+    },
+    {
+      level: 19,
+      id: 'jp_tonkotsu_ramen',
+      name: 'Pork Belly Miso Ramen',
+      country: 'Japan',
+      desc: 'Rich miso ramen broth loaded with seared pork belly, soft-boiled egg, nori, and bok choy.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'ramen_noodles', qty: 2 },
+        { id: 'pork_belly', qty: 1 },
+        { id: 'miso_paste', qty: 1 },
+        { id: 'chicken_broth', qty: 1 },
+        { id: 'large_eggs', qty: 1 },
+        { id: 'scallions', qty: 1 },
+        { id: 'nori_sheets', qty: 1 },
+        { id: 'bok_choy', qty: 1 }
+      ]
+    },
+    {
+      level: 20,
+      id: 'es_seafood_paella',
+      name: 'Spanish Chorizo & Seafood Paella',
+      country: 'Spain',
+      desc: 'Saffron-style skillet rice packed with spicy chorizo, jumbo shrimp, mussels, and calamari.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'arborio_rice', qty: 1 },
+        { id: 'chorizo', qty: 1 },
+        { id: 'jumbo_shrimp', qty: 1 },
+        { id: 'mussels', qty: 1 },
+        { id: 'calamari', qty: 1 },
+        { id: 'bell_peppers', qty: 1 },
+        { id: 'frozen_peas', qty: 1 },
+        { id: 'garlic', qty: 1 },
+        { id: 'olive_oil', qty: 1 }
+      ]
+    },
+    {
+      level: 21,
+      id: 'cn_braised_pork_bao',
+      name: 'Braised Pork Belly Bao',
+      zhName: '扣肉刈包',
+      country: 'China',
+      desc: 'Fluffy steamed bao buns stuffed with savory braised pork belly, cucumber, cilantro, and crushed peanuts.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'pork_belly', qty: 1 },
+        { id: 'bao_buns', qty: 2 },
+        { id: 'soy_sauce', qty: 1 },
+        { id: 'oyster_sauce', qty: 1 },
+        { id: 'garlic', qty: 1 },
+        { id: 'scallions', qty: 1 },
+        { id: 'cucumber', qty: 1 },
+        { id: 'roasted_peanuts', qty: 1 },
+        { id: 'cilantro', qty: 1 }
+      ]
+    },
+    {
+      level: 22,
+      id: 'th_pad_thai_deluxe',
+      name: 'Royal Shrimp Pad Thai',
+      country: 'Thailand',
+      desc: 'Wok-tossed rice noodles with jumbo shrimp, tofu, egg, fish sauce, lime, and roasted peanuts.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'rice_noodles', qty: 2 },
+        { id: 'jumbo_shrimp', qty: 1 },
+        { id: 'silken_tofu', qty: 1 },
+        { id: 'large_eggs', qty: 1 },
+        { id: 'fish_sauce', qty: 1 },
+        { id: 'limes', qty: 2 },
+        { id: 'scallions', qty: 1 },
+        { id: 'roasted_peanuts', qty: 1 },
+        { id: 'garlic', qty: 1 }
+      ]
+    },
+    {
+      level: 23,
+      id: 'it_sausage_penne',
+      name: 'Creamy Tuscan Sausage Penne',
+      country: 'Italy',
+      desc: 'Hearty penne pasta simmered with Italian sausage, crushed tomatoes, cream, parmesan, and sourdough.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'penne_pasta', qty: 2 },
+        { id: 'italian_sausage', qty: 1 },
+        { id: 'heavy_cream', qty: 1 },
+        { id: 'crushed_tomatoes', qty: 1 },
+        { id: 'parmesan', qty: 1 },
+        { id: 'garlic', qty: 1 },
+        { id: 'onions', qty: 1 },
+        { id: 'fresh_basil', qty: 1 },
+        { id: 'sourdough', qty: 1 }
+      ]
+    },
+    {
+      level: 24,
+      id: 'med_lamb_feast',
+      name: 'Mediterranean Spiced Lamb Feast',
+      country: 'Mediterranean',
+      desc: 'Slow-roasted lamb shoulder with golden couscous, warm pita, Greek yogurt, feta, olives, and lemonade.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'lamb_shoulder', qty: 1 },
+        { id: 'couscous', qty: 1 },
+        { id: 'pita_bread', qty: 2 },
+        { id: 'greek_yogurt', qty: 1 },
+        { id: 'feta_cheese', qty: 1 },
+        { id: 'chickpeas', qty: 1 },
+        { id: 'kalamata_olives', qty: 1 },
+        { id: 'cucumber', qty: 1 },
+        { id: 'olive_oil', qty: 1 },
+        { id: 'lemonade', qty: 1 }
+      ]
+    },
+    {
+      level: 25,
+      id: 'kr_kbbq_night',
+      name: 'Seoul Pork & Gyoza BBQ Night',
+      country: 'Korea',
+      desc: 'Tabletop pork belly feast with napa kimchi, gochujang, crispy gyoza, edamame, rice, and craft cola.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'pork_belly', qty: 2 },
+        { id: 'kimchi', qty: 2 },
+        { id: 'gochujang', qty: 1 },
+        { id: 'gyoza_dumplings', qty: 1 },
+        { id: 'sushi_rice', qty: 1 },
+        { id: 'sesame_oil', qty: 1 },
+        { id: 'garlic', qty: 1 },
+        { id: 'scallions', qty: 1 },
+        { id: 'edamame', qty: 1 },
+        { id: 'cola_pack', qty: 1 }
+      ]
+    },
+    {
+      level: 26,
+      id: 'us_surf_and_turf',
+      name: 'Steakhouse Surf & Turf Dinner',
+      country: 'USA',
+      desc: 'Pan-seared ribeye steak paired with lump crab, sea scallops, garlic butter, fries, and dark chocolate.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'ribeye_steak', qty: 1 },
+        { id: 'crab_meat', qty: 1 },
+        { id: 'scallops', qty: 1 },
+        { id: 'unsalted_butter', qty: 1 },
+        { id: 'garlic', qty: 1 },
+        { id: 'french_fries', qty: 1 },
+        { id: 'sour_cream', qty: 1 },
+        { id: 'cheddar_cheese', qty: 1 },
+        { id: 'sourdough', qty: 1 },
+        { id: 'dark_chocolate', qty: 1 }
+      ]
+    },
+    {
+      level: 27,
+      id: 'fr_parisian_brunch',
+      name: 'Grand Parisian Café & Seafood Gala',
+      country: 'France',
+      desc: 'Ultimate 11-item finale: smoked trout, panko-crusted cod, butter croissants, espresso, chocolate, and cider.',
+      budgetRatio: 1.05,
+      items: [
+        { id: 'smoked_trout', qty: 1 },
+        { id: 'cod_fillet', qty: 1 },
+        { id: 'croissants', qty: 2 },
+        { id: 'unsalted_butter', qty: 1 },
+        { id: 'whole_milk', qty: 1 },
+        { id: 'espresso_roast', qty: 1 },
+        { id: 'dark_chocolate', qty: 1 },
+        { id: 'panko', qty: 1 },
+        { id: 'dijon_mustard', qty: 1 },
+        { id: 'apple_cider', qty: 1 },
+        { id: 'quinoa', qty: 1 }
       ]
     }
   ]
@@ -790,7 +1074,9 @@ window.RECIPES_DB = {
         return sum + (g ? g.basePrice * it.qty : 0);
       }, 0);
       r.fullCost = Number(fullCost.toFixed(2));
-      r.baseBudget = Number((fullCost * (r.budgetRatio || 0.88)).toFixed(2));
+      // Guarantee base budget is ALWAYS at least the full regular price of all ingredients
+      const ratio = Math.max(1.0, r.budgetRatio || 1.05);
+      r.baseBudget = Number(Math.max(r.fullCost, fullCost * ratio).toFixed(2));
     });
   }
   computeRecipeBudgets(DB.recipes);
@@ -821,7 +1107,7 @@ window.RECIPES_DB = {
   // ============================================================================
   // 2. CAREER PERSISTENCE (LEVEL, CARRYOVER MONEY, HOME PANTRY)
   // ============================================================================
-  const STORAGE_KEY = 'mallmart3d_career_v2';
+  const STORAGE_KEY = 'hypermarket3d_career_v2';
   const career = {
     currentLevel: 1,
     carryoverMoney: 0,
@@ -984,60 +1270,188 @@ window.RECIPES_DB = {
     cart: {},
     activeSales: {},
     hoveredItemId: null,
+    crosshairHit: false,
+    unlockedItemIds: new Set(),
     nextSaleAt: 0,
     // Spawn at far back entrance (z = -15.6) facing +Z toward the aisles & distant Checkout Bay (z = +16.5)
-    player: { x: 0, z: -15.6, yaw: Math.PI, pitch: -0.05, speed: 7.8 },
+    player: { x: 0, z: -15.6, yaw: Math.PI, pitch: -0.08, speed: 7.8 },
     keys: {},
     joyX: 0,
     joyY: 0,
     dragging: false,
+    isTouchDevice: false,
+    mouseNDC: new THREE.Vector2(0, 0),
     lastMouseX: 0,
     lastMouseY: 0
   };
 
   // ============================================================================
-  // 5. THREE.JS 3D SUPERMARKET SCENE
+  // 5. THREE.JS 3D SUPERMARKET SCENE, SHELVES, OCCLUDERS & GROCERIES
   // ============================================================================
   const canvas = document.getElementById('game-canvas');
   const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
   renderer.setSize(window.innerWidth, window.innerHeight);
 
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color(0xe2e8f0);
-  scene.fog = new THREE.Fog(0xe2e8f0, 28, 65);
+  scene.background = new THREE.Color(0x0f172a);
+  scene.fog = new THREE.Fog(0x0f172a, 24, 52);
 
-  const camera = new THREE.PerspectiveCamera(68, window.innerWidth / window.innerHeight, 0.1, 100);
-  scene.add(camera);
+  const camera = new THREE.PerspectiveCamera(62, window.innerWidth / window.innerHeight, 0.1, 100);
+  camera.up.set(0, 1, 0);
 
-  scene.add(new THREE.HemisphereLight(0xffffff, 0xcbd5e1, 0.95));
-  const dirLight = new THREE.DirectionalLight(0xfffbeb, 0.75);
-  dirLight.position.set(12, 24, 15);
+  // Lighting
+  const hemiLight = new THREE.HemisphereLight(0xf8fafc, 0x334155, 0.95);
+  scene.add(hemiLight);
+  const dirLight = new THREE.DirectionalLight(0xffffff, 0.65);
+  dirLight.position.set(8, 16, -6);
   scene.add(dirLight);
+  const fillLight = new THREE.DirectionalLight(0xe0f2fe, 0.35);
+  fillLight.position.set(-10, 12, 12);
+  scene.add(fillLight);
 
-  function createFloorTexture() {
-    const c = document.createElement('canvas');
-    c.width = 256; c.height = 256;
-    const ctx = c.getContext('2d');
-    ctx.fillStyle = '#f8fafc'; ctx.fillRect(0, 0, 256, 256);
-    ctx.fillStyle = '#f1f5f9'; ctx.fillRect(0, 0, 128, 128); ctx.fillRect(128, 128, 128, 128);
-    ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 3; ctx.strokeRect(0, 0, 256, 256);
-    const tex = new THREE.CanvasTexture(c);
-    tex.wrapS = tex.wrapT = THREE.RepeatWrapping;
-    tex.repeat.set(22, 22);
-    return tex;
+  const STORE_BOUNDS = { minX: -17.2, maxX: 17.2, minZ: -17.0, maxZ: 17.0 };
+  const shelfColliders = [];
+  const occluderMeshes = [];
+  const itemMeshes = [];
+  const itemVisuals = {};
+
+  // Checkered Tile Floor
+  const floorCanvas = document.createElement('canvas');
+  floorCanvas.width = 256; floorCanvas.height = 256;
+  const fctx = floorCanvas.getContext('2d');
+  fctx.fillStyle = '#e2e8f0';
+  fctx.fillRect(0, 0, 256, 256);
+  fctx.fillStyle = '#cbd5e1';
+  fctx.fillRect(0, 0, 128, 128);
+  fctx.fillRect(128, 128, 128, 128);
+  const floorTex = new THREE.CanvasTexture(floorCanvas);
+  floorTex.wrapS = floorTex.wrapT = THREE.RepeatWrapping;
+  floorTex.repeat.set(18, 18);
+
+  const floorMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(37, 37),
+    new THREE.MeshStandardMaterial({ map: floorTex, roughness: 0.75, metalness: 0.05 })
+  );
+  floorMesh.rotation.x = -Math.PI / 2;
+  scene.add(floorMesh);
+
+  // Ceiling & Overhead Lights
+  const ceilingMesh = new THREE.Mesh(
+    new THREE.PlaneGeometry(37, 37),
+    new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.9 })
+  );
+  ceilingMesh.rotation.x = Math.PI / 2;
+  ceilingMesh.position.y = 6.0;
+  scene.add(ceilingMesh);
+
+  const lightStripMat = new THREE.MeshBasicMaterial({ color: 0xf8fafc });
+  for (let lx = -12; lx <= 12; lx += 6) {
+    for (let lz = -12; lz <= 12; lz += 8) {
+      const strip = new THREE.Mesh(new THREE.BoxGeometry(0.35, 0.08, 4.5), lightStripMat);
+      strip.position.set(lx, 5.92, lz);
+      scene.add(strip);
+    }
   }
 
-  function createSignTexture(title, subtitle, bgColor = '#0f172a', accent = '#10b981') {
+  // Perimeter Store Walls (Opaque Occluders)
+  const wallMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.85 });
+  const wallDefs = [
+    { pos: [0, 3, -18.2], size: [37, 6, 0.5] },
+    { pos: [0, 3, 18.2], size: [37, 6, 0.5] },
+    { pos: [-18.2, 3, 0], size: [0.5, 6, 37] },
+    { pos: [18.2, 3, 0], size: [0.5, 6, 37] }
+  ];
+  wallDefs.forEach(w => {
+    const m = new THREE.Mesh(new THREE.BoxGeometry(...w.size), wallMat);
+    m.position.set(...w.pos);
+    scene.add(m);
+    occluderMeshes.push(m);
+  });
+
+  // Helper: Create Canvas Textures for Signs & Sale Tags
+  function createSignTexture(title, subtitle, bgColor, fgColor = '#ffffff') {
     const c = document.createElement('canvas');
-    c.width = 512; c.height = 160;
+    c.width = 768; c.height = 192;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = bgColor; ctx.fillRect(0, 0, 512, 160);
-    ctx.fillStyle = accent; ctx.fillRect(0, 0, 512, 18); ctx.fillRect(0, 142, 512, 18);
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 42px Inter, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText(title, 256, 74);
-    ctx.fillStyle = '#cbd5e1'; ctx.font = '700 26px Inter, sans-serif';
-    ctx.fillText(subtitle, 256, 120);
+    ctx.fillStyle = bgColor;
+    ctx.fillRect(0, 0, 768, 192);
+    ctx.strokeStyle = 'rgba(255,255,255,0.35)';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(8, 8, 752, 176);
+    ctx.fillStyle = fgColor;
+    ctx.textAlign = 'center';
+    ctx.font = '900 50px Inter, sans-serif';
+    ctx.fillText(title, 384, 86, 710);
+    if (subtitle) {
+      ctx.font = '700 30px Inter, sans-serif';
+      ctx.fillStyle = '#e2e8f0';
+      ctx.fillText(subtitle, 384, 142, 710);
+    }
+    return new THREE.CanvasTexture(c);
+  }
+
+  function drawWrappedText(ctx, text, cx, startY, maxWidth, lineHeight) {
+    const words = text.split(' ');
+    const lines = [];
+    let current = '';
+    words.forEach(word => {
+      const test = current ? `${current} ${word}` : word;
+      if (ctx.measureText(test).width > maxWidth && current) {
+        lines.push(current);
+        current = word;
+      } else {
+        current = test;
+      }
+    });
+    if (current) lines.push(current);
+    lines.forEach((line, i) => {
+      ctx.fillText(line, cx, startY + i * lineHeight, maxWidth);
+    });
+  }
+
+  function createEndCapAisleTexture(leftAisle, rightAisle, leftDept, rightDept, swapped = false) {
+    const c = document.createElement('canvas');
+    c.width = 512; c.height = 620;
+    const ctx = c.getContext('2d');
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, 512, 620);
+    ctx.strokeStyle = '#38bdf8';
+    ctx.lineWidth = 14;
+    ctx.strokeRect(12, 12, 488, 596);
+
+    // Center divider
+    ctx.fillStyle = '#334155';
+    ctx.fillRect(252, 40, 8, 540);
+
+    const L = swapped ? { num: rightAisle, dept: rightDept } : { num: leftAisle, dept: leftDept };
+    const R = swapped ? { num: leftAisle, dept: leftDept } : { num: rightAisle, dept: rightDept };
+
+    const colMaxW = 200;
+    ctx.textAlign = 'center';
+
+    // Left half
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '900 148px Inter, sans-serif';
+    ctx.fillText(String(L.num), 134, 210, colMaxW);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 36px Inter, sans-serif';
+    ctx.fillText('← AISLE', 134, 280, colMaxW);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 28px Inter, sans-serif';
+    drawWrappedText(ctx, L.dept.name, 134, 355, colMaxW, 38);
+
+    // Right half
+    ctx.fillStyle = '#fbbf24';
+    ctx.font = '900 148px Inter, sans-serif';
+    ctx.fillText(String(R.num), 378, 210, colMaxW);
+    ctx.fillStyle = '#38bdf8';
+    ctx.font = '900 36px Inter, sans-serif';
+    ctx.fillText('AISLE →', 378, 280, colMaxW);
+    ctx.fillStyle = '#f8fafc';
+    ctx.font = '700 28px Inter, sans-serif';
+    drawWrappedText(ctx, R.dept.name, 378, 355, colMaxW, 38);
+
     return new THREE.CanvasTexture(c);
   }
 
@@ -1045,224 +1459,345 @@ window.RECIPES_DB = {
     const c = document.createElement('canvas');
     c.width = 256; c.height = 96;
     const ctx = c.getContext('2d');
-    ctx.fillStyle = '#dc2626'; ctx.fillRect(4, 4, 248, 88);
-    ctx.strokeStyle = '#fbbf24'; ctx.lineWidth = 8; ctx.strokeRect(4, 4, 248, 88);
-    ctx.fillStyle = '#fef08a'; ctx.font = '900 24px Inter, sans-serif'; ctx.textAlign = 'center';
-    ctx.fillText('FLASH SALE', 128, 36);
-    ctx.fillStyle = '#ffffff'; ctx.font = '900 23px Inter, sans-serif';
-    ctx.fillText(label, 128, 72);
+    ctx.fillStyle = '#dc2626';
+    ctx.fillRect(0, 0, 256, 96);
+    ctx.strokeStyle = '#fbbf24';
+    ctx.lineWidth = 8;
+    ctx.strokeRect(4, 4, 248, 88);
+    ctx.fillStyle = '#fef08a';
+    ctx.textAlign = 'center';
+    ctx.font = '900 22px Inter, sans-serif';
+    ctx.fillText('FLASH SALE', 128, 34, 224);
+    ctx.fillStyle = '#ffffff';
+    ctx.font = '900 24px Inter, sans-serif';
+    ctx.fillText(label, 128, 72, 224);
     return new THREE.CanvasTexture(c);
   }
 
-  const STORE_BOUNDS = { minX: -16.8, maxX: 16.8, minZ: -17.0, maxZ: 17.2 };
-
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(40, 40), new THREE.MeshLambertMaterial({ map: createFloorTexture() }));
-  floor.rotation.x = -Math.PI / 2;
-  scene.add(floor);
-
-  const wallMat = new THREE.MeshLambertMaterial({ color: 0xf1f5f9 });
-  const wallAccentMat = new THREE.MeshLambertMaterial({ color: 0x0f766e });
-  function addWall(x, y, z, w, h, d, mat = wallMat) {
-    const m = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), mat);
-    m.position.set(x, y, z);
-    scene.add(m);
-  }
-  addWall(0, 4.5, -18.5, 38, 9, 1);
-  addWall(0, 4.5, 18.5, 38, 9, 1);
-  addWall(-18.5, 4.5, 0, 1, 9, 38);
-  addWall(18.5, 4.5, 0, 1, 9, 38);
-  addWall(0, 7.6, -17.9, 37, 0.8, 0.15, wallAccentMat);
-  addWall(0, 7.6, 17.9, 37, 0.8, 0.15, wallAccentMat);
-
-  // Atrium Ceiling Beams & Skylight
-  const beamMat = new THREE.MeshLambertMaterial({ color: 0x334155 });
-  for (let z = -15; z <= 15; z += 6) {
-    const beam = new THREE.Mesh(new THREE.BoxGeometry(37, 0.45, 0.55), beamMat);
-    beam.position.set(0, 8.8, z);
-    scene.add(beam);
-  }
-  const skylight = new THREE.Mesh(
-    new THREE.PlaneGeometry(24, 34),
-    new THREE.MeshBasicMaterial({ color: 0xe0f2fe, side: THREE.DoubleSide })
-  );
-  skylight.rotation.x = Math.PI / 2;
-  skylight.position.set(0, 9.1, 0);
-  scene.add(skylight);
-
-  // Entrance Sign at Spawn (Z = -17.5)
-  const entranceSign = new THREE.Mesh(
-    new THREE.BoxGeometry(6.5, 1.4, 0.2),
-    new THREE.MeshBasicMaterial({ map: createSignTexture('ENTRANCE', 'Walk Forward into Aisles', '#1e293b', '#38bdf8') })
-  );
-  entranceSign.position.set(0, 5.2, -17.6);
-  scene.add(entranceSign);
-
-  // DISTANT CHECKOUT BAY at opposite end of mall (Z = +15.2 to +17.5)
-  const checkoutZone = new THREE.Mesh(
-    new THREE.PlaneGeometry(12, 3.2),
-    new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.3 })
-  );
+  // Distant Checkout Bay at Z = +16.0
+  const checkoutZoneMat = new THREE.MeshBasicMaterial({ color: 0x10b981, transparent: true, opacity: 0.28 });
+  const checkoutZone = new THREE.Mesh(new THREE.PlaneGeometry(12, 3.2), checkoutZoneMat);
   checkoutZone.rotation.x = -Math.PI / 2;
-  checkoutZone.position.set(0, 0.03, 16.0);
+  checkoutZone.position.set(0, 0.02, 16.0);
   scene.add(checkoutZone);
 
-  const counterMat = new THREE.MeshLambertMaterial({ color: 0x1e293b });
-  const beltMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
-  [-4.2, 4.2].forEach(cx => {
-    const counter = new THREE.Mesh(new THREE.BoxGeometry(2.6, 1.1, 1.4), counterMat);
-    counter.position.set(cx, 0.55, 17.0);
-    scene.add(counter);
-    const belt = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.1, 0.8), beltMat);
-    belt.position.set(cx, 1.15, 17.0);
-    scene.add(belt);
-  });
-
-  const checkoutSign = new THREE.Mesh(
-    new THREE.BoxGeometry(6.8, 1.5, 0.2),
-    new THREE.MeshBasicMaterial({ map: createSignTexture('CHECKOUT BAY', 'Walk Here to Confirm Checkout', '#064e3b', '#34d399') })
+  const checkoutSignTex = createSignTexture('CHECKOUT LANES', 'Drive In & Confirm Payment', '#047857', '#ecfdf5');
+  const checkoutBanner = new THREE.Mesh(
+    new THREE.PlaneGeometry(6.8, 1.5),
+    new THREE.MeshBasicMaterial({ map: checkoutSignTex, side: THREE.DoubleSide })
   );
-  checkoutSign.position.set(0, 5.2, 16.5);
-  scene.add(checkoutSign);
+  checkoutBanner.position.set(0, 3.9, 16.8);
+  checkoutBanner.rotation.y = Math.PI;
+  scene.add(checkoutBanner);
 
-  // ============================================================================
-  // 6. 5 DOUBLE-SIDED AISLES (10 DEPARTMENTS x 10 ITEMS = 100 GROCERIES)
-  // ============================================================================
-  const shelfColliders = [];
-  const itemMeshes = [];
-  const itemVisuals = {};
+  // Entrance Sign at Z = -17.6
+  const entranceTex = createSignTexture('HYPERMARKET 3D', 'Welcome! Follow Your Recipe List', '#0f172a', '#34d399');
+  const entranceBanner = new THREE.Mesh(
+    new THREE.PlaneGeometry(7.2, 1.5),
+    new THREE.MeshBasicMaterial({ map: entranceTex, side: THREE.DoubleSide })
+  );
+  entranceBanner.position.set(0, 3.9, -17.7);
+  scene.add(entranceBanner);
 
-  const rackXPositions = [-12, -6, 0, 6, 12];
-  const rackLength = 22;
-  const rackCenterZ = -1; // Z from -12 to +10
+  // Build 5 Double-Sided Shelving Units (Aisles 1–10)
+  const aisleXPositions = [-12, -6, 0, 6, 12];
+  const shelfMetalMat = new THREE.MeshStandardMaterial({ color: 0x475569, roughness: 0.6, metalness: 0.25 });
+  const shelfBackMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.85 });
+  const shelfDeckMat = new THREE.MeshStandardMaterial({ color: 0xe2e8f0, roughness: 0.55 });
+  const shelfLevelsY = [0.24, 0.92, 1.60, 2.28];
 
-  const rackMat = new THREE.MeshLambertMaterial({ color: 0x475569 });
-  const shelfBoardMat = new THREE.MeshLambertMaterial({ color: 0xe2e8f0 });
-  const shapeGeos = {
-    box: new THREE.BoxGeometry(0.46, 0.52, 0.34),
-    bottle: new THREE.CylinderGeometry(0.14, 0.17, 0.62, 10),
-    can: new THREE.CylinderGeometry(0.18, 0.18, 0.42, 10),
-    produce: new THREE.SphereGeometry(0.22, 12, 10),
-    bag: new THREE.BoxGeometry(0.42, 0.54, 0.24),
-    loaf: new THREE.BoxGeometry(0.56, 0.28, 0.30),
-    carton: new THREE.BoxGeometry(0.32, 0.62, 0.32)
-  };
+  aisleXPositions.forEach((ax, unitIdx) => {
+    const leftAisleNum = unitIdx * 2 + 1;
+    const rightAisleNum = unitIdx * 2 + 2;
+    const leftDept = DEPARTMENTS[leftAisleNum - 1];
+    const rightDept = DEPARTMENTS[rightAisleNum - 1];
 
-  rackXPositions.forEach((rx, rackIdx) => {
-    const spine = new THREE.Mesh(new THREE.BoxGeometry(0.3, 2.7, rackLength), rackMat);
-    spine.position.set(rx, 1.35, rackCenterZ);
-    scene.add(spine);
+    // Central Opaque Backboard (prevents seeing or targeting items behind the shelf)
+    const backboard = new THREE.Mesh(new THREE.BoxGeometry(0.18, 2.52, 19.0), shelfBackMat);
+    backboard.position.set(ax, 1.26, 0);
+    scene.add(backboard);
+    occluderMeshes.push(backboard);
 
-    [0.65, 1.45, 2.25].forEach(sy => {
-      const board = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.08, rackLength), shelfBoardMat);
-      board.position.set(rx, sy, rackCenterZ);
-      scene.add(board);
+    // Solid Horizontal Shelf Decks
+    shelfLevelsY.forEach(sy => {
+      const deck = new THREE.Mesh(new THREE.BoxGeometry(1.44, 0.08, 19.0), shelfDeckMat);
+      deck.position.set(ax, sy, 0);
+      scene.add(deck);
+      occluderMeshes.push(deck);
     });
 
-    shelfColliders.push({
-      minX: rx - 1.05, maxX: rx + 1.05,
-      minZ: rackCenterZ - rackLength / 2 - 0.3, maxZ: rackCenterZ + rackLength / 2 + 0.3
+    // Solid End-Caps (North & South)
+    [-9.56, 9.56].forEach(ez => {
+      const cap = new THREE.Mesh(new THREE.BoxGeometry(1.48, 2.52, 0.14), shelfMetalMat);
+      cap.position.set(ax, 1.26, ez);
+      scene.add(cap);
+      occluderMeshes.push(cap);
     });
 
-    const leftAisle = rackIdx * 2 + 1;
-    const rightAisle = rackIdx * 2 + 2;
-    const leftDept = DEPARTMENTS[leftAisle - 1];
-    const rightDept = DEPARTMENTS[rightAisle - 1];
-
-    const signTex = createSignTexture(
-      `AISLE ${leftAisle}  |  AISLE ${rightAisle}`,
-      `${leftDept.name} • ${rightDept.name}`,
-      '#0f172a',
-      leftDept.color
+    // Giant End-Cap Aisle Number Signs on both ends of each unit
+    const northTex = createEndCapAisleTexture(leftAisleNum, rightAisleNum, leftDept, rightDept, true);
+    const northSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.44, 1.76),
+      new THREE.MeshBasicMaterial({ map: northTex })
     );
-    // Double-sided overhead aisle sign visible from both entrance & checkout ends
-    const signMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(4.4, 1.25, 0.18),
-      new THREE.MeshBasicMaterial({ map: signTex })
+    northSign.position.set(ax, 1.38, -9.65);
+    northSign.rotation.y = Math.PI;
+    scene.add(northSign);
+
+    const southTex = createEndCapAisleTexture(leftAisleNum, rightAisleNum, leftDept, rightDept, false);
+    const southSign = new THREE.Mesh(
+      new THREE.PlaneGeometry(1.44, 1.76),
+      new THREE.MeshBasicMaterial({ map: southTex })
     );
-    signMesh.position.set(rx, 4.6, rackCenterZ - rackLength / 2 + 1.2);
-    scene.add(signMesh);
+    southSign.position.set(ax, 1.38, 9.65);
+    scene.add(southSign);
 
-    [
-      { aisleNum: leftAisle, side: -1 },
-      { aisleNum: rightAisle, side: 1 }
-    ].forEach(({ aisleNum, side }) => {
-      const aisleItems = GROCERIES.filter(g => g.aisle === aisleNum);
-      aisleItems.forEach((item, idx) => {
-        const zPos = (rackCenterZ - rackLength / 2 + 1.5) + idx * 2.1;
-        const yPos = 1.77;
-        const xPos = rx + side * 0.52;
+    // Overhead Department Banner (True double-sided board readable from both directions)
+    const overheadGroup = new THREE.Group();
+    const overheadBoard = new THREE.Mesh(
+      new THREE.BoxGeometry(4.46, 1.11, 0.06),
+      shelfBackMat
+    );
+    overheadGroup.add(overheadBoard);
 
-        const group = new THREE.Group();
-        group.position.set(xPos, yPos, zPos);
+    // +Z face (readable when walking from Checkout toward Entrance: -X is Left, +X is Right)
+    const overheadSouthTex = createSignTexture(
+      `AISLE ${leftAisleNum} & ${rightAisleNum}`,
+      `${leftDept.name}  •  ${rightDept.name}`,
+      '#1e293b',
+      '#fbbf24'
+    );
+    const overheadSouthFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 1.05),
+      new THREE.MeshBasicMaterial({ map: overheadSouthTex })
+    );
+    overheadSouthFace.position.z = 0.035;
+    overheadGroup.add(overheadSouthFace);
 
-        const geo = shapeGeos[item.shape] || shapeGeos.box;
-        const mat = new THREE.MeshLambertMaterial({ color: item.color });
-        const mesh = new THREE.Mesh(geo, mat);
-        mesh.userData = { itemId: item.id };
-        group.add(mesh);
+    // -Z face (readable when walking from Entrance toward Checkout: +X is Left, -X is Right)
+    const overheadNorthTex = createSignTexture(
+      `AISLE ${rightAisleNum} & ${leftAisleNum}`,
+      `${rightDept.name}  •  ${leftDept.name}`,
+      '#1e293b',
+      '#fbbf24'
+    );
+    const overheadNorthFace = new THREE.Mesh(
+      new THREE.PlaneGeometry(4.4, 1.05),
+      new THREE.MeshBasicMaterial({ map: overheadNorthTex })
+    );
+    overheadNorthFace.position.z = -0.035;
+    overheadNorthFace.rotation.y = Math.PI;
+    overheadGroup.add(overheadNorthFace);
 
-        const twin = new THREE.Mesh(geo, mat);
-        twin.position.set(0, 0, 0.42);
-        twin.userData = { itemId: item.id };
-        group.add(twin);
+    overheadGroup.position.set(ax, 3.65, 0);
+    scene.add(overheadGroup);
 
-        const halo = new THREE.Mesh(
-          new THREE.RingGeometry(0.32, 0.44, 20),
-          new THREE.MeshBasicMaterial({ color: 0xfbbf24, side: THREE.DoubleSide })
-        );
-        halo.rotation.x = -Math.PI / 2;
-        halo.position.set(0, -0.24, 0.2);
-        halo.visible = false;
-        group.add(halo);
+    shelfColliders.push({ minX: ax - 0.84, maxX: ax + 0.84, minZ: -9.7, maxZ: 9.7 });
+  });
 
-        const saleSprite = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true }));
-        saleSprite.scale.set(1.15, 0.45, 1);
-        saleSprite.position.set(0, 0.72, 0.2);
-        saleSprite.visible = false;
-        group.add(saleSprite);
+  // Helper: Create Distinct 3D Mesh per Grocery Shape
+  function createGroceryGeometry(shape) {
+    switch (shape) {
+      case 'bottle': return new THREE.CylinderGeometry(0.11, 0.13, 0.42, 12);
+      case 'can': return new THREE.CylinderGeometry(0.13, 0.13, 0.28, 14);
+      case 'produce': return new THREE.SphereGeometry(0.16, 12, 10);
+      case 'loaf': return new THREE.BoxGeometry(0.22, 0.18, 0.44);
+      case 'carton': return new THREE.BoxGeometry(0.20, 0.38, 0.20);
+      case 'bag': return new THREE.BoxGeometry(0.24, 0.32, 0.14);
+      case 'box':
+      default: return new THREE.BoxGeometry(0.28, 0.26, 0.22);
+    }
+  }
 
-        scene.add(group);
-        itemMeshes.push(mesh, twin);
-        itemVisuals[item.id] = { group, mesh, halo, saleSprite, pos: { x: xPos, y: yPos, z: zPos } };
+  // Stock All Groceries onto Their Respective Aisles
+  const itemsByAisle = {};
+  GROCERIES.forEach(g => {
+    if (!itemsByAisle[g.aisle]) itemsByAisle[g.aisle] = [];
+    itemsByAisle[g.aisle].push(g);
+  });
+
+  const saleBackingMat = new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.7 });
+
+  Object.entries(itemsByAisle).forEach(([aisleStr, list]) => {
+    const aisleNum = Number(aisleStr);
+    const unitIdx = Math.floor((aisleNum - 1) / 2);
+    const ax = aisleXPositions[unitIdx];
+    const side = aisleNum % 2 === 1 ? -1 : 1; // Odd = -X face, Even = +X face
+    const count = list.length;
+
+    list.forEach((g, idx) => {
+      const zFrac = count > 1 ? idx / (count - 1) : 0.5;
+      const iz = -8.2 + zFrac * 16.4;
+      const shelfRow = idx % 2 === 0 ? 1 : 2; // Reachable middle/upper decks (0.92 and 1.60)
+      const baseY = shelfLevelsY[shelfRow] + 0.04;
+      const geom = createGroceryGeometry(g.shape);
+      geom.computeBoundingBox();
+      const halfH = (geom.boundingBox.max.y - geom.boundingBox.min.y) * 0.5;
+      const iy = baseY + halfH;
+      const ix = ax + side * 0.46;
+
+      const mat = new THREE.MeshStandardMaterial({
+        color: g.color,
+        roughness: 0.45,
+        metalness: 0.08
       });
+      const mesh = new THREE.Mesh(geom, mat);
+      mesh.position.set(ix, iy, iz);
+      mesh.userData = {
+        itemId: g.id,
+        facingNormal: new THREE.Vector3(side, 0, 0)
+      };
+      scene.add(mesh);
+      itemMeshes.push(mesh);
+
+      // Rail-Mounted 3D Flash-Sale Sign (mounted cleanly 0.14m outside the front shelf lip)
+      const saleSignGroup = new THREE.Group();
+      const faceMat = new THREE.MeshBasicMaterial({
+        map: createSaleTagTexture('SALE'),
+        depthTest: true,
+        depthWrite: true
+      });
+      const faceMesh = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.24), faceMat);
+      faceMesh.position.z = 0.015;
+      const backPlate = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.26, 0.02), saleBackingMat);
+      saleSignGroup.add(backPlate, faceMesh);
+      saleSignGroup.position.set(ax + side * 0.86, baseY + 0.36, iz);
+      saleSignGroup.rotation.y = side > 0 ? Math.PI / 2 : -Math.PI / 2;
+      saleSignGroup.visible = false;
+      scene.add(saleSignGroup);
+
+      itemVisuals[g.id] = {
+        mesh,
+        pos: new THREE.Vector3(ix, iy, iz),
+        saleSignGroup,
+        saleFaceMat: faceMat
+      };
     });
   });
 
-  // 3D Shopping Cart attached to Camera
+  // Progressive Level-by-Level Stocking
+  let activeRaycastTargets = [...occluderMeshes];
+
+  function applyLevelStock(upToLevel) {
+    const unlocked = new Set();
+    DB.recipes.forEach(r => {
+      if (r.level <= upToLevel) {
+        r.items.forEach(it => unlocked.add(it.id));
+      }
+    });
+    state.unlockedItemIds = unlocked;
+
+    const stockedMeshes = [];
+    GROCERIES.forEach(g => {
+      const vis = itemVisuals[g.id];
+      if (!vis) return;
+      const isStocked = unlocked.has(g.id);
+      vis.mesh.visible = isStocked;
+      if (!isStocked) {
+        vis.saleSignGroup.visible = false;
+      } else {
+        stockedMeshes.push(vis.mesh);
+      }
+    });
+    activeRaycastTargets = [...occluderMeshes, ...stockedMeshes];
+  }
+
+  // ============================================================================
+  // 6. UPRIGHT WORLD-SPACE 3D SHOPPING CART (Y-UP, RESTING AT Y = 0)
+  // ============================================================================
   const cartGroup = new THREE.Group();
-  const wireMat = new THREE.MeshLambertMaterial({ color: 0x94a3b8 });
-  const handleMat = new THREE.MeshLambertMaterial({ color: 0x10b981 });
-  const basketBottom = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.04, 0.72), wireMat);
-  basketBottom.position.set(0, -0.58, -1.15);
-  cartGroup.add(basketBottom);
-  const frontWall = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.28, 0.04), wireMat);
-  frontWall.position.set(0, -0.44, -1.50);
-  cartGroup.add(frontWall);
-  [-0.33, 0.33].forEach(sx => {
-    const sideWall = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.28, 0.72), wireMat);
-    sideWall.position.set(sx, -0.44, -1.15);
-    cartGroup.add(sideWall);
+  const cartChromeMat = new THREE.MeshStandardMaterial({ color: 0xcbd5e1, roughness: 0.3, metalness: 0.75 });
+  const cartAccentMat = new THREE.MeshStandardMaterial({ color: 0x10b981, roughness: 0.4, metalness: 0.2 });
+  const cartWheelMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+  const cartBasketMat = new THREE.MeshStandardMaterial({
+    color: 0xe2e8f0,
+    roughness: 0.35,
+    metalness: 0.65,
+    wireframe: true
   });
-  const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.74, 8), handleMat);
+
+  // 4 Upright Wheels resting on floor (radius 0.08 -> center at y = 0.08)
+  const wheelGeom = new THREE.CylinderGeometry(0.08, 0.08, 0.05, 14);
+  wheelGeom.rotateZ(Math.PI / 2);
+  [[-0.28, -0.22], [0.28, -0.22], [-0.28, -0.88], [0.28, -0.88]].forEach(([wx, wz]) => {
+    const wheel = new THREE.Mesh(wheelGeom, cartWheelMat);
+    wheel.position.set(wx, 0.08, wz);
+    cartGroup.add(wheel);
+  });
+
+  // Lower Chassis Frame (y = 0.18)
+  const chassis = new THREE.Mesh(new THREE.BoxGeometry(0.60, 0.05, 0.76), cartChromeMat);
+  chassis.position.set(0, 0.18, -0.55);
+  cartGroup.add(chassis);
+
+  // Support Struts
+  [[-0.26, -0.22], [0.26, -0.22], [-0.26, -0.86], [0.26, -0.86]].forEach(([sx, sz]) => {
+    const strut = new THREE.Mesh(new THREE.CylinderGeometry(0.02, 0.02, 0.20, 8), cartChromeMat);
+    strut.position.set(sx, 0.28, sz);
+    cartGroup.add(strut);
+  });
+
+  // Open-Top Basket (y = 0.35 to 0.85)
+  const basketFloor = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.04, 0.78), cartChromeMat);
+  basketFloor.position.set(0, 0.37, -0.55);
+  cartGroup.add(basketFloor);
+
+  const basketCage = new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.48, 0.78, 4, 3, 4), cartBasketMat);
+  basketCage.position.set(0, 0.62, -0.55);
+  cartGroup.add(basketCage);
+
+  // Top Rim Rails
+  const rimFront = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.04, 0.04), cartAccentMat);
+  rimFront.position.set(0, 0.86, -0.94);
+  const rimLeft = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.80), cartAccentMat);
+  rimLeft.position.set(-0.32, 0.86, -0.55);
+  const rimRight = new THREE.Mesh(new THREE.BoxGeometry(0.04, 0.04, 0.80), cartAccentMat);
+  rimRight.position.set(0.32, 0.86, -0.55);
+  cartGroup.add(rimFront, rimLeft, rimRight);
+
+  // Push Handle Posts & Bar (y = 0.98)
+  [-0.30, 0.30].forEach(hx => {
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.022, 0.022, 0.26, 8), cartChromeMat);
+    post.position.set(hx, 0.90, -0.14);
+    post.rotation.x = 0.32;
+    cartGroup.add(post);
+  });
+  const handleBar = new THREE.Mesh(new THREE.CylinderGeometry(0.028, 0.028, 0.66, 12), cartAccentMat);
   handleBar.rotation.z = Math.PI / 2;
-  handleBar.position.set(0, -0.32, -0.78);
+  handleBar.position.set(0, 0.99, -0.09);
   cartGroup.add(handleBar);
+
+  // Container for Visible Collected Groceries Inside Basket
   const cartItemsGroup = new THREE.Group();
   cartGroup.add(cartItemsGroup);
-  camera.add(cartGroup);
+  cartGroup.position.set(state.player.x, 0, state.player.z);
+  cartGroup.rotation.set(0, state.player.yaw, 0);
+  scene.add(cartGroup);
 
   function rebuildCart3DItems() {
-    while (cartItemsGroup.children.length > 0) cartItemsGroup.remove(cartItemsGroup.children[0]);
+    while (cartItemsGroup.children.length > 0) {
+      cartItemsGroup.remove(cartItemsGroup.children[0]);
+    }
     let idx = 0;
-    Object.entries(state.cart).forEach(([itemId, entry]) => {
-      const item = GROCERY_MAP[itemId];
-      for (let i = 0; i < Math.min(entry.qty, 4); i++) {
+    Object.entries(state.cart).forEach(([id, entry]) => {
+      const g = GROCERY_MAP[id];
+      if (!g) return;
+      const showCount = Math.min(entry.qty, 4);
+      for (let i = 0; i < showCount; i++) {
         if (idx >= 18) return;
+        const col = idx % 3;
+        const row = Math.floor(idx / 3) % 3;
+        const layer = Math.floor(idx / 9);
         const mini = new THREE.Mesh(
-          new THREE.BoxGeometry(0.13, 0.13, 0.13),
-          new THREE.MeshLambertMaterial({ color: item.color })
+          createGroceryGeometry(g.shape),
+          new THREE.MeshStandardMaterial({ color: g.color, roughness: 0.5 })
         );
-        mini.position.set(-0.2 + (idx % 4) * 0.135, -0.49 + Math.floor(idx / 12) * 0.13, -1.36 + (Math.floor(idx / 4) % 3) * 0.18);
+        mini.scale.setScalar(0.55);
+        mini.position.set(
+          -0.18 + col * 0.18,
+          0.48 + layer * 0.18,
+          -0.32 - row * 0.22
+        );
         cartItemsGroup.add(mini);
         idx++;
       }
@@ -1270,50 +1805,45 @@ window.RECIPES_DB = {
   }
 
   // ============================================================================
-  // 7. FLASH SALES ENGINE
+  // 7. FLASH SALE ENGINE
   // ============================================================================
-  const saleTextureCache = {};
-  function getSaleTex(label) {
-    if (!saleTextureCache[label]) saleTextureCache[label] = createSaleTagTexture(label);
-    return saleTextureCache[label];
-  }
+  function triggerFlashSale(preferRecipe = true, announce = true) {
+    const stockedPool = Array.from(state.unlockedItemIds).filter(id => !state.activeSales[id] && itemVisuals[id]);
+    if (stockedPool.length === 0) return;
 
-  function triggerFlashSale(preferRecipe = false, announce = true) {
-    const recipeIds = state.recipe.items.map(i => i.id);
-    const pool = GROCERIES.map(g => g.id).filter(id => !state.activeSales[id]);
-    if (pool.length === 0) return;
-
-    let chosenId;
-    if (preferRecipe || Math.random() < 0.48) {
-      const recipePool = recipeIds.filter(id => !state.activeSales[id]);
-      if (recipePool.length > 0) chosenId = recipePool[Math.floor(Math.random() * recipePool.length)];
+    let candidates = stockedPool;
+    if (preferRecipe) {
+      const needed = state.recipe.items
+        .map(r => r.id)
+        .filter(id => stockedPool.includes(id));
+      if (needed.length > 0) candidates = needed;
     }
-    if (!chosenId) chosenId = pool[Math.floor(Math.random() * pool.length)];
 
-    const discount = DISCOUNT_TYPES[Math.floor(Math.random() * DISCOUNT_TYPES.length)];
-    state.activeSales[chosenId] = {
-      code: discount.code,
-      expiresAt: Date.now() + (35 + Math.random() * 20) * 1000
-    };
+    const itemId = candidates[Math.floor(Math.random() * candidates.length)];
+    const disc = DISCOUNT_TYPES[Math.floor(Math.random() * DISCOUNT_TYPES.length)];
+    const expiresAt = Date.now() + 45000;
+    state.activeSales[itemId] = { code: disc.code, expiresAt };
 
-    const vis = itemVisuals[chosenId];
+    const vis = itemVisuals[itemId];
     if (vis) {
-      vis.halo.visible = true;
-      vis.saleSprite.material.map = getSaleTex(discount.label);
-      vis.saleSprite.material.needsUpdate = true;
-      vis.saleSprite.visible = true;
+      if (vis.saleFaceMat.map) vis.saleFaceMat.map.dispose();
+      vis.saleFaceMat.map = createSaleTagTexture(disc.label);
+      vis.saleFaceMat.needsUpdate = true;
+      vis.saleSignGroup.visible = true;
     }
 
-    const item = GROCERY_MAP[chosenId];
+    const item = GROCERY_MAP[itemId];
     const banner = document.getElementById('sale-banner');
-    document.getElementById('sale-banner-text').textContent = `${item.name} (Aisle ${item.aisle}) — ${discount.label}`;
+    const bannerText = document.getElementById('sale-banner-text');
+    bannerText.textContent = `${item.name} (Aisle ${item.aisle}): ${disc.label}!`;
     banner.classList.remove('hidden');
-    renderHUD();
 
     if (announce && state.started && !state.checkedOut) {
       AudioEngine.sfxPA();
-      AudioEngine.speak(`Attention shoppers! Flash sale in Aisle ${item.aisle}: ${item.name} is now ${discount.speech}!`, true);
+      AudioEngine.speak(`Flash sale on Aisle ${item.aisle}! ${item.name} is now ${disc.speech}!`);
     }
+    renderHUD();
+    updateInspectCard();
   }
 
   function updateSales(now) {
@@ -1321,96 +1851,111 @@ window.RECIPES_DB = {
     Object.entries(state.activeSales).forEach(([id, sale]) => {
       if (now >= sale.expiresAt) {
         delete state.activeSales[id];
-        if (itemVisuals[id]) {
-          itemVisuals[id].halo.visible = false;
-          itemVisuals[id].saleSprite.visible = false;
-        }
+        if (itemVisuals[id]) itemVisuals[id].saleSignGroup.visible = false;
         changed = true;
       }
     });
     if (now >= state.nextSaleAt) {
-      triggerFlashSale(false, true);
-      state.nextSaleAt = now + (10000 + Math.random() * 6000);
+      triggerFlashSale(Math.random() < 0.7, true);
+      state.nextSaleAt = now + 18000;
+      changed = true;
     }
-    if (changed) renderHUD();
-  }
-
-  // ============================================================================
-  // 8. CART, PANTRY & PRICING LOGIC
-  // ============================================================================
-  function addToCart(itemId) {
-    const activeSale = state.activeSales[itemId];
-    const existing = state.cart[itemId];
-    const newQty = existing ? existing.qty + 1 : 1;
-
-    let discountCode = existing ? existing.discountCode : null;
-    if (activeSale) {
-      if (!discountCode || calcLinePrice(itemId, newQty, activeSale.code).final < calcLinePrice(itemId, newQty, discountCode).final) {
-        discountCode = activeSale.code;
+    if (changed) {
+      if (Object.keys(state.activeSales).length === 0) {
+        document.getElementById('sale-banner').classList.add('hidden');
       }
+      renderHUD();
+      updateInspectCard();
     }
-
-    state.cart[itemId] = { qty: newQty, discountCode };
-    AudioEngine.sfxPickup();
-    rebuildCart3DItems();
-    renderHUD();
-    updateInspectCard();
-
-    const item = GROCERY_MAP[itemId];
-    showToast(`Added ${item.name}${discountCode ? ' (' + DISCOUNT_MAP[discountCode].label + ')' : ''}`);
   }
 
-  function changeCartQty(itemId, delta) {
-    const entry = state.cart[itemId];
-    if (!entry) return;
-    entry.qty += delta;
-    if (entry.qty <= 0) {
-      delete state.cart[itemId];
-      AudioEngine.sfxRemove();
-    } else {
-      AudioEngine.sfxPickup();
-    }
-    rebuildCart3DItems();
-    renderHUD();
-    updateInspectCard();
-  }
-
-  function getCartTotals() {
-    let origTotal = 0, finalTotal = 0, itemCount = 0;
-    Object.entries(state.cart).forEach(([id, entry]) => {
-      const p = calcLinePrice(id, entry.qty, entry.discountCode);
-      origTotal += p.orig;
-      finalTotal += p.final;
-      itemCount += entry.qty;
-    });
-    return { origTotal, finalTotal, savedTotal: Math.max(0, origTotal - finalTotal), itemCount };
-  }
-
+  // ============================================================================
+  // 8. CART, PANTRY & TOAST HELPERS
+  // ============================================================================
   function getPantryCount() {
-    return Object.values(career.pantry).reduce((a, b) => a + b, 0);
+    return Object.values(career.pantry).reduce((sum, q) => sum + (q || 0), 0);
   }
 
   function getEffectiveHave(itemId) {
     return (career.pantry[itemId] || 0) + (state.cart[itemId]?.qty || 0);
   }
 
-  // ============================================================================
-  // 9. UI RENDERING (START SCREEN, HUD, CART, PANTRY, MINIMAP)
-  // ============================================================================
-  let toastTimeout = null;
+  function getCartTotals() {
+    let origTotal = 0, finalTotal = 0, savedTotal = 0, itemCount = 0;
+    Object.entries(state.cart).forEach(([id, entry]) => {
+      const p = calcLinePrice(id, entry.qty, entry.discountCode);
+      origTotal += p.orig;
+      finalTotal += p.final;
+      savedTotal += p.saved;
+      itemCount += entry.qty;
+    });
+    return {
+      origTotal: Number(origTotal.toFixed(2)),
+      finalTotal: Number(finalTotal.toFixed(2)),
+      savedTotal: Number(savedTotal.toFixed(2)),
+      itemCount
+    };
+  }
+
+  function addToCart(itemId) {
+    const item = GROCERY_MAP[itemId];
+    if (!item) return;
+    const sale = state.activeSales[itemId];
+    if (!state.cart[itemId]) {
+      state.cart[itemId] = { qty: 1, discountCode: sale ? sale.code : null };
+    } else {
+      state.cart[itemId].qty += 1;
+      if (sale) state.cart[itemId].discountCode = sale.code;
+    }
+    AudioEngine.sfxPickup();
+    rebuildCart3DItems();
+    renderHUD();
+    updateInspectCard();
+    showToast(`Added ${item.name}${sale ? ' (' + DISCOUNT_MAP[sale.code].label + ')' : ''}`);
+  }
+
+  function changeCartQty(itemId, delta) {
+    const entry = state.cart[itemId];
+    if (!entry) {
+      if (delta > 0) addToCart(itemId);
+      return;
+    }
+    entry.qty += delta;
+    if (entry.qty <= 0) {
+      delete state.cart[itemId];
+      AudioEngine.sfxRemove();
+    } else if (delta > 0) {
+      AudioEngine.sfxPickup();
+    } else {
+      AudioEngine.sfxRemove();
+    }
+    rebuildCart3DItems();
+    renderHUD();
+    updateInspectCard();
+  }
+
+  let toastTimer = null;
   function showToast(msg) {
     const el = document.getElementById('toast');
     el.textContent = msg;
     el.classList.remove('hidden');
-    clearTimeout(toastTimeout);
-    toastTimeout = setTimeout(() => el.classList.add('hidden'), 1800);
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => el.classList.add('hidden'), 2200);
   }
 
+  // ============================================================================
+  // 9. UI RENDERING (START SCREEN, HUD, INSPECT CARD, MINIMAP)
+  // ============================================================================
   function populateCountryFilter() {
     const sel = document.getElementById('filter-country');
-    const countries = [...new Set(DB.recipes.map(r => r.country))].sort();
-    sel.innerHTML = `<option value="ALL">All Countries (${countries.length})</option>` +
-      countries.map(c => `<option value="${c}">${c}</option>`).join('');
+    const countries = Array.from(new Set(DB.recipes.map(r => r.country))).sort();
+    sel.innerHTML = `<option value="ALL">All Countries (${countries.length})</option>`;
+    countries.forEach(c => {
+      const opt = document.createElement('option');
+      opt.value = c;
+      opt.textContent = c;
+      sel.appendChild(opt);
+    });
   }
 
   function renderStartScreen() {
@@ -1418,14 +1963,21 @@ window.RECIPES_DB = {
     document.getElementById('menu-carryover-money').textContent = `$${career.carryoverMoney.toFixed(2)}`;
     document.getElementById('menu-pantry-count').textContent = `${getPantryCount()} items`;
 
+    // Ensure selected recipe is always unlocked
+    let currentSel = DB.recipes.find(r => r.id === state.selectedRecipeId);
+    if (!currentSel || currentSel.level > career.currentLevel) {
+      currentSel = DB.recipes.find(r => r.level === career.currentLevel) || DB.recipes[0];
+      state.selectedRecipeId = currentSel.id;
+    }
+
     const countryFilter = document.getElementById('filter-country').value;
-    const compFilter = document.getElementById('filter-component').value;
+    const catFilter = document.getElementById('filter-category').value;
 
     const filtered = DB.recipes.filter(r => {
       if (countryFilter !== 'ALL' && r.country !== countryFilter) return false;
-      if (compFilter !== 'ALL') {
-        const hasComp = r.items.some(it => GROCERY_MAP[it.id]?.component === compFilter);
-        if (!hasComp) return false;
+      if (catFilter !== 'ALL') {
+        const hasCat = r.items.some(it => GROCERY_MAP[it.id]?.category === catFilter);
+        if (!hasCat) return false;
       }
       return true;
     });
@@ -1433,26 +1985,41 @@ window.RECIPES_DB = {
     const grid = document.getElementById('recipe-grid');
     grid.innerHTML = '';
     filtered.forEach(r => {
-      const active = r.id === state.selectedRecipeId;
+      const locked = r.level > career.currentLevel;
+      const cleared = r.level < career.currentLevel;
+      const active = !locked && r.id === state.selectedRecipeId;
       const card = document.createElement('button');
-      card.className = `text-left p-3.5 rounded-2xl border transition cursor-pointer ${
-        active
-          ? 'bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/15'
-          : 'bg-slate-800/60 border-white/10 hover:bg-slate-800'
+      card.className = `text-left p-3.5 rounded-2xl border transition ${
+        locked
+          ? 'bg-slate-900/50 border-white/5 opacity-55 cursor-not-allowed'
+          : active
+            ? 'bg-emerald-500/20 border-emerald-400 shadow-lg shadow-emerald-500/15 cursor-pointer'
+            : 'bg-slate-800/60 border-white/10 hover:bg-slate-800 cursor-pointer'
       }`;
       card.innerHTML = `
         <div class="flex items-center justify-between gap-1 mb-1">
-          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded bg-white/10 text-emerald-300">LVL ${r.level}</span>
-          <span class="text-[10px] font-bold uppercase text-slate-300">${r.country}</span>
+          <span class="text-[10px] font-black uppercase px-2 py-0.5 rounded ${
+            locked ? 'bg-slate-800 text-slate-400' : cleared ? 'bg-emerald-500/25 text-emerald-300' : 'bg-white/10 text-emerald-300'
+          }">LVL ${r.level}${cleared ? ' ✓' : ''}</span>
+          ${locked
+            ? `<span class="text-[10px] font-black uppercase text-amber-300/90 flex items-center gap-1"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>Locked</span>`
+            : `<span class="text-[10px] font-bold uppercase text-slate-300">${r.country}</span>`
+          }
         </div>
-        <div class="font-extrabold text-sm text-white leading-tight">${r.name}</div>
+        <div class="font-extrabold text-sm ${locked ? 'text-slate-400' : 'text-white'} leading-tight">${r.name}</div>
+        ${r.zhName ? `<div class="text-[11px] text-slate-400 font-medium mt-0.5">${r.zhName}</div>` : ''}
         <div class="flex items-center justify-between mt-2 text-[11px]">
           <span class="text-slate-400">${r.items.length} items</span>
-          <span class="font-black text-amber-300">Base $${r.baseBudget.toFixed(2)}</span>
+          <span class="font-black ${locked ? 'text-slate-500' : 'text-amber-300'}">${locked ? `Unlock at Lvl ${r.level - 1}` : `Base $${r.baseBudget.toFixed(2)}`}</span>
         </div>
       `;
       card.onclick = () => {
+        if (locked) {
+          showToast(`Complete Level ${r.level - 1} to unlock Level ${r.level}!`);
+          return;
+        }
         state.selectedRecipeId = r.id;
+        applyLevelStock(r.level);
         renderStartScreen();
       };
       grid.appendChild(card);
@@ -1464,12 +2031,15 @@ window.RECIPES_DB = {
 
     document.getElementById('selected-recipe-summary').innerHTML = `
       <div class="flex flex-wrap items-center justify-between gap-2">
-        <div class="font-black text-white text-sm">Level ${sel.level}: ${sel.name} <span class="text-emerald-400 font-bold">(${sel.country})</span></div>
+        <div>
+          <div class="font-black text-white text-sm">Level ${sel.level}: ${sel.name} <span class="text-emerald-400 font-bold">(${sel.country})</span></div>
+          ${sel.zhName ? `<div class="text-[11px] text-slate-400 font-medium">${sel.zhName}</div>` : ''}
+        </div>
         <div class="text-xs font-black text-amber-300">Total Budget: $${totalBudget.toFixed(2)} <span class="text-slate-400 font-normal">($${sel.baseBudget.toFixed(2)} + $${career.carryoverMoney.toFixed(2)} carryover)</span></div>
       </div>
       <div class="text-xs text-slate-300 mt-1">${sel.desc}</div>
       <div class="text-[11px] text-sky-300 mt-1.5 font-semibold">
-        ${sel.items.length} ingredients (Est. shelf cost $${sel.fullCost.toFixed(2)})${pantryCredited > 0 ? ` • ${pantryCredited} already partially/fully in Home Pantry!` : ''}
+        ${sel.items.length} ingredients (Regular shelf cost $${sel.fullCost.toFixed(2)})${pantryCredited > 0 ? ` • ${pantryCredited} already partially/fully in Home Pantry!` : ''}
       </div>
     `;
   }
@@ -1496,6 +2066,14 @@ window.RECIPES_DB = {
     // Recipe Shopping List (shows In Pantry vs To Buy)
     document.getElementById('hud-recipe-country').textContent = `Level ${state.recipe.level} • ${state.recipe.country}`;
     document.getElementById('hud-recipe-name').textContent = state.recipe.name;
+    const hudZh = document.getElementById('hud-recipe-zh');
+    if (state.recipe.zhName) {
+      hudZh.textContent = state.recipe.zhName;
+      hudZh.classList.remove('hidden');
+    } else {
+      hudZh.textContent = '';
+      hudZh.classList.add('hidden');
+    }
     const listEl = document.getElementById('hud-recipe-list');
     listEl.innerHTML = '';
     let completedCount = 0;
@@ -1580,7 +2158,7 @@ window.RECIPES_DB = {
         row.innerHTML = `
           <div>
             <div class="font-bold text-white">${item.name}</div>
-            <div class="text-[10px] text-slate-400 uppercase">${item.component}</div>
+            <div class="text-[10px] text-slate-400 uppercase">${item.category}</div>
           </div>
           <span class="font-black text-sky-300">x${qty}</span>
         `;
@@ -1598,7 +2176,7 @@ window.RECIPES_DB = {
       return;
     }
 
-    crosshair.classList.add('active');
+    crosshair.classList.toggle('active', Boolean(state.crosshairHit));
     const item = GROCERY_MAP[state.hoveredItemId];
     const sale = state.activeSales[state.hoveredItemId];
     const req = state.recipe.items.find(r => r.id === state.hoveredItemId);
@@ -1607,12 +2185,12 @@ window.RECIPES_DB = {
 
     const swatch = document.getElementById('inspect-swatch');
     swatch.style.backgroundColor = '#' + item.color.toString(16).padStart(6, '0');
-    swatch.textContent = item.component.slice(0, 4);
+    swatch.textContent = `A${item.aisle}`;
 
     document.getElementById('inspect-name').textContent = item.name;
     document.getElementById('inspect-aisle').textContent = `Aisle ${item.aisle}`;
     document.getElementById('inspect-price').textContent = `$${item.basePrice.toFixed(2)}`;
-    document.getElementById('inspect-component').textContent = item.component;
+    document.getElementById('inspect-category').textContent = item.category;
 
     const dealEl = document.getElementById('inspect-deal');
     if (sale) {
@@ -1702,6 +2280,7 @@ window.RECIPES_DB = {
         : `<span class="text-amber-300 font-bold">${missingCount} recipe ingredient(s) still missing.</span>`}</div>
     `;
     document.getElementById('checkout-confirm-modal').classList.remove('hidden');
+    document.getElementById('crosshair').classList.add('hidden');
     updateInspectCard();
   }
 
@@ -1711,12 +2290,14 @@ window.RECIPES_DB = {
     // Gently step player back out of checkout bay if standing inside
     if (state.player.z > 14.2) state.player.z = 13.6;
     document.getElementById('checkout-confirm-modal').classList.add('hidden');
+    document.getElementById('crosshair').classList.remove('hidden');
   }
 
   function finalizeCheckout() {
     state.confirmOpen = false;
     state.checkedOut = true;
     document.getElementById('checkout-confirm-modal').classList.add('hidden');
+    document.getElementById('crosshair').classList.add('hidden');
 
     const totals = getCartTotals();
     const budget = state.totalBudget;
@@ -1769,7 +2350,9 @@ window.RECIPES_DB = {
       AudioEngine.speak(withinBudget ? 'Missing recipe ingredients.' : 'Over budget! Try catching more flash sales.', true);
     }
 
-    document.getElementById('receipt-level-title').textContent = `LEVEL ${state.recipe.level}: ${state.recipe.name.toUpperCase()}`;
+    document.getElementById('receipt-level-title').innerHTML =
+      `LEVEL ${state.recipe.level}: ${state.recipe.name.toUpperCase()}` +
+      (state.recipe.zhName ? `<div class="text-[11px] font-medium text-slate-500 mt-0.5">${state.recipe.zhName}</div>` : '');
     const badge = document.getElementById('receipt-verdict-badge');
     if (won) {
       badge.textContent = 'LEVEL COMPLETE — WITHIN BUDGET!';
@@ -1830,8 +2413,13 @@ window.RECIPES_DB = {
   // 11. START ROUND
   // ============================================================================
   function startRound() {
+    const targetRecipe = DB.recipes.find(r => r.id === state.selectedRecipeId) || DB.recipes[0];
+    if (targetRecipe.level > career.currentLevel) {
+      showToast(`Complete Level ${targetRecipe.level - 1} to unlock Level ${targetRecipe.level}!`);
+      return;
+    }
     AudioEngine.init();
-    state.recipe = DB.recipes.find(r => r.id === state.selectedRecipeId) || DB.recipes[0];
+    state.recipe = targetRecipe;
     state.totalBudget = Number((state.recipe.baseBudget + career.carryoverMoney).toFixed(2));
     state.cart = {};
     state.checkedOut = false;
@@ -1841,20 +2429,24 @@ window.RECIPES_DB = {
     state.player.x = 0;
     state.player.z = -15.6;
     state.player.yaw = Math.PI;
-    state.player.pitch = -0.05;
+    state.player.pitch = -0.08;
+    cartGroup.position.set(state.player.x, 0, state.player.z);
+    cartGroup.rotation.set(0, state.player.yaw, 0);
 
     Object.keys(state.activeSales).forEach(id => {
       if (itemVisuals[id]) {
-        itemVisuals[id].halo.visible = false;
-        itemVisuals[id].saleSprite.visible = false;
+        itemVisuals[id].saleSignGroup.visible = false;
       }
     });
     state.activeSales = {};
 
-    triggerFlashSale(true, false);
-    triggerFlashSale(true, false);
-    triggerFlashSale(false, false);
-    triggerFlashSale(false, false);
+    // Progressive stocking: Level 1 shows Level 1 items, Level 2 shows Levels 1-2, Level 3 shows Levels 1-3, etc.
+    applyLevelStock(state.recipe.level);
+
+    const initialSales = Math.min(4, Math.max(1, Math.floor(state.unlockedItemIds.size / 2)));
+    for (let i = 0; i < initialSales; i++) {
+      triggerFlashSale(i < 2, false);
+    }
     state.nextSaleAt = Date.now() + 12000;
 
     rebuildCart3DItems();
@@ -1867,7 +2459,7 @@ window.RECIPES_DB = {
     document.getElementById('crosshair').classList.remove('hidden');
 
     AudioEngine.speak(
-      `Level ${state.recipe.level}: ${state.recipe.name} from ${state.recipe.country}. Your total budget is ${state.totalBudget.toFixed(2)} dollars.`,
+      `Welcome to Hypermarket 3D! Level ${state.recipe.level}: ${state.recipe.name} from ${state.recipe.country}. Your total budget is ${state.totalBudget.toFixed(2)} dollars.`,
       true
     );
   }
@@ -1876,7 +2468,7 @@ window.RECIPES_DB = {
   // 12. EXPORT recipes.js & IMPORT recipes.json
   // ============================================================================
   document.getElementById('btn-export-recipes').onclick = () => {
-    const content = `// MallMart 3D Modular Recipe Database\nwindow.RECIPES_DB = ${JSON.stringify(window.RECIPES_DB, null, 2)};\n`;
+    const content = `// Hypermarket 3D Modular Recipe Database\nwindow.RECIPES_DB = ${JSON.stringify(window.RECIPES_DB, null, 2)};\n`;
     const blob = new Blob([content], { type: 'application/javascript' });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
@@ -1894,7 +2486,7 @@ window.RECIPES_DB = {
       try {
         const parsed = JSON.parse(reader.result);
         const list = Array.isArray(parsed) ? parsed : parsed.recipes;
-        if (!Array.isArray(list) || list.length === 0) throw new Error('Invalid format');
+        if (!Array.isArray(list) || list.length === 0) throw new Error('No recipes found');
         DB.recipes = list;
         computeRecipeBudgets(DB.recipes);
         state.selectedRecipeId = DB.recipes[0].id;
@@ -1902,44 +2494,83 @@ window.RECIPES_DB = {
         renderStartScreen();
         showToast(`Imported ${list.length} recipes!`);
       } catch (err) {
-        showToast('Invalid recipes.json file');
+        showToast('Invalid recipes.json format');
       }
     };
     reader.readAsText(file);
+    e.target.value = '';
   };
 
   // ============================================================================
-  // 13. INPUTS, MOBILE JOYSTICK & EVENT LISTENERS
+  // 13. INPUT & EVENT LISTENERS
   // ============================================================================
   window.addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     state.keys[k] = true;
-    if (!state.started || state.checkedOut || state.confirmOpen) return;
-    if (k === 'e' || k === ' ') {
-      if (state.hoveredItemId) { e.preventDefault(); addToCart(state.hoveredItemId); }
-    } else if (k === 'c') {
-      openCheckoutConfirm();
+    if (!state.started || state.checkedOut) return;
+    if (e.code === 'Space' || k.startsWith('arrow')) {
+      e.preventDefault();
+    }
+    if (k === 'escape') {
+      if (state.confirmOpen) closeCheckoutConfirm();
+      else {
+        document.getElementById('cart-drawer').classList.add('hidden');
+        document.getElementById('pantry-drawer').classList.add('hidden');
+      }
+      return;
+    }
+    if (state.confirmOpen) return;
+    if ((k === 'e' || e.code === 'Space') && state.hoveredItemId) addToCart(state.hoveredItemId);
+    if (k === 'c') {
+      document.getElementById('pantry-drawer').classList.add('hidden');
+      document.getElementById('cart-drawer').classList.toggle('hidden');
+    }
+    if (k === 'p') {
+      document.getElementById('cart-drawer').classList.add('hidden');
+      document.getElementById('pantry-drawer').classList.toggle('hidden');
     }
   });
-  window.addEventListener('keyup', e => { state.keys[e.key.toLowerCase()] = false; });
-
-  canvas.addEventListener('mousedown', e => {
-    state.dragging = true; state.lastMouseX = e.clientX; state.lastMouseY = e.clientY;
+  window.addEventListener('keyup', e => {
+    state.keys[e.key.toLowerCase()] = false;
   });
-  window.addEventListener('mouseup', () => { state.dragging = false; });
+
+  canvas.addEventListener('contextmenu', e => e.preventDefault());
+  canvas.addEventListener('mousedown', e => {
+    if (!state.started || state.checkedOut || state.confirmOpen) return;
+    if (e.button === 2) {
+      // Right-click drag rotates camera (no Pointer Lock)
+      state.dragging = true;
+      state.lastMouseX = e.clientX;
+      state.lastMouseY = e.clientY;
+      canvas.classList.add('dragging');
+    } else if (e.button === 0 && state.hoveredItemId) {
+      // Left-click picks up the hovered visible grocery item
+      addToCart(state.hoveredItemId);
+    }
+  });
+  window.addEventListener('mouseup', e => {
+    if (e.button === 2 || state.dragging) {
+      state.dragging = false;
+      canvas.classList.remove('dragging');
+    }
+  });
   window.addEventListener('mousemove', e => {
+    state.mouseNDC.x = (e.clientX / window.innerWidth) * 2 - 1;
+    state.mouseNDC.y = -(e.clientY / window.innerHeight) * 2 + 1;
     if (!state.started || state.checkedOut || state.confirmOpen) return;
     if (state.dragging) {
       const dx = e.clientX - state.lastMouseX;
       const dy = e.clientY - state.lastMouseY;
       state.lastMouseX = e.clientX; state.lastMouseY = e.clientY;
       state.player.yaw -= dx * 0.0045;
-      state.player.pitch = Math.max(-0.55, Math.min(0.45, state.player.pitch - dy * 0.0035));
+      state.player.pitch = Math.max(-0.65, Math.min(0.55, state.player.pitch - dy * 0.0035));
     }
   });
 
   // Touch look on canvas
   canvas.addEventListener('touchstart', e => {
+    state.isTouchDevice = true;
+    document.getElementById('crosshair').classList.remove('hidden');
     if (e.touches.length === 1) {
       state.dragging = true; state.lastMouseX = e.touches[0].clientX; state.lastMouseY = e.touches[0].clientY;
     }
@@ -1951,7 +2582,7 @@ window.RECIPES_DB = {
     const dy = e.touches[0].clientY - state.lastMouseY;
     state.lastMouseX = e.touches[0].clientX; state.lastMouseY = e.touches[0].clientY;
     state.player.yaw -= dx * 0.0055;
-    state.player.pitch = Math.max(-0.55, Math.min(0.45, state.player.pitch - dy * 0.004));
+    state.player.pitch = Math.max(-0.65, Math.min(0.55, state.player.pitch - dy * 0.004));
   }, { passive: true });
 
   // Virtual Joystick (Mobile)
@@ -1976,7 +2607,7 @@ window.RECIPES_DB = {
 
   // Buttons
   document.getElementById('filter-country').onchange = renderStartScreen;
-  document.getElementById('filter-component').onchange = renderStartScreen;
+  document.getElementById('filter-category').onchange = renderStartScreen;
   document.getElementById('btn-reset-career').onclick = resetCareer;
   document.getElementById('btn-start-career').onclick = startRound;
   document.getElementById('btn-grab-item').onclick = () => { if (state.hoveredItemId) addToCart(state.hoveredItemId); };
@@ -2045,7 +2676,24 @@ window.RECIPES_DB = {
   // ============================================================================
   const raycaster = new THREE.Raycaster();
   const centerNDC = new THREE.Vector2(0, 0);
+  const toCamVec = new THREE.Vector3();
   let lastTime = performance.now();
+
+  function raycastGroceryAt(ndc) {
+    raycaster.setFromCamera(ndc, camera);
+    raycaster.far = 6.5;
+    const hits = raycaster.intersectObjects(activeRaycastTargets, false);
+    if (hits.length > 0) {
+      const firstHit = hits[0].object;
+      if (firstHit.visible && firstHit.userData && firstHit.userData.itemId && firstHit.userData.facingNormal) {
+        toCamVec.subVectors(camera.position, firstHit.position).normalize();
+        if (toCamVec.dot(firstHit.userData.facingNormal) > 0.05) {
+          return firstHit.userData.itemId;
+        }
+      }
+    }
+    return null;
+  }
 
   function collidesWithShelf(x, z) {
     const r = 0.45;
@@ -2062,14 +2710,16 @@ window.RECIPES_DB = {
     lastTime = now;
 
     if (state.started && !state.checkedOut && !state.confirmOpen) {
-      if (state.keys['q']) state.player.yaw += 1.9 * dt;
-      if (state.keys['e'] && !state.hoveredItemId) state.player.yaw -= 1.9 * dt;
+      if (state.keys['q'] || state.keys['arrowleft']) state.player.yaw += 2.1 * dt;
+      if ((state.keys['e'] && !state.hoveredItemId) || state.keys['arrowright']) state.player.yaw -= 2.1 * dt;
+      if (state.keys['arrowup']) state.player.pitch = Math.min(0.55, state.player.pitch + 1.4 * dt);
+      if (state.keys['arrowdown']) state.player.pitch = Math.max(-0.65, state.player.pitch - 1.4 * dt);
 
       let moveF = state.joyY, moveR = state.joyX;
-      if (state.keys['w'] || state.keys['arrowup']) moveF += 1;
-      if (state.keys['s'] || state.keys['arrowdown']) moveF -= 1;
-      if (state.keys['a'] || state.keys['arrowleft']) moveR -= 1;
-      if (state.keys['d'] || state.keys['arrowright']) moveR += 1;
+      if (state.keys['w']) moveF += 1;
+      if (state.keys['s']) moveF -= 1;
+      if (state.keys['a']) moveR -= 1;
+      if (state.keys['d']) moveR += 1;
 
       if (Math.abs(moveF) > 0.05 || Math.abs(moveR) > 0.05) {
         const len = Math.max(1, Math.hypot(moveF, moveR));
@@ -2090,34 +2740,53 @@ window.RECIPES_DB = {
         openCheckoutConfirm();
       }
 
-      camera.position.set(state.player.x, 1.65, state.player.z);
-      camera.rotation.order = 'YXZ';
-      camera.rotation.y = state.player.yaw;
-      camera.rotation.x = state.player.pitch;
+      // Sync upright 3D shopping cart with player position & yaw
+      cartGroup.position.set(state.player.x, 0, state.player.z);
+      cartGroup.rotation.set(0, state.player.yaw, 0);
 
-      raycaster.setFromCamera(centerNDC, camera);
-      raycaster.far = 6.5;
-      const hits = raycaster.intersectObjects(itemMeshes, false);
-      const hitId = hits.length > 0 ? hits[0].object.userData.itemId : null;
-      if (hitId !== state.hoveredItemId) {
-        state.hoveredItemId = hitId;
-        updateInspectCard();
+      // Trailing third-person camera behind and slightly above the upright cart (100% level horizon)
+      const camDist = 1.35;
+      state.player.pitch = Math.max(-0.65, Math.min(0.55, state.player.pitch));
+      camera.up.set(0, 1, 0);
+      camera.position.set(
+        state.player.x + Math.sin(state.player.yaw) * camDist,
+        1.68,
+        state.player.z + Math.cos(state.player.yaw) * camDist
+      );
+      camera.rotation.set(state.player.pitch, state.player.yaw, 0, 'YXZ');
+
+      // Raycast from center crosshair first, with mouse cursor fallback on desktop
+      let hitId = raycastGroceryAt(centerNDC);
+      let isCrosshairHit = Boolean(hitId);
+      if (!hitId && !state.isTouchDevice) {
+        hitId = raycastGroceryAt(state.mouseNDC);
       }
 
-      Object.keys(state.activeSales).forEach(id => {
-        const vis = itemVisuals[id];
-        if (vis) {
-          vis.saleSprite.position.y = 0.72 + Math.sin(now * 0.006) * 0.09;
-          vis.halo.rotation.z = now * 0.003;
+      if (hitId !== state.hoveredItemId || isCrosshairHit !== state.crosshairHit) {
+        if (state.hoveredItemId && itemVisuals[state.hoveredItemId]) {
+          itemVisuals[state.hoveredItemId].mesh.material.emissive.setHex(0x000000);
         }
-      });
+        state.hoveredItemId = hitId;
+        state.crosshairHit = isCrosshairHit;
+        if (hitId && itemVisuals[hitId]) {
+          itemVisuals[hitId].mesh.material.emissive.setHex(0x263849);
+          canvas.classList.add('hovering-item');
+        } else {
+          canvas.classList.remove('hovering-item');
+        }
+        updateInspectCard();
+      }
 
       updateSales(Date.now());
       renderMinimap(now);
     } else if (!state.started) {
       const t = now * 0.00025;
-      camera.position.set(Math.sin(t) * 10, 4.2, Math.cos(t) * 11);
-      camera.lookAt(0, 1.5, -1);
+      const camX = Math.sin(t) * 10;
+      const camZ = Math.cos(t) * 11;
+      camera.up.set(0, 1, 0);
+      camera.position.set(camX, 4.2, camZ);
+      const orbitYaw = Math.atan2(camX, camZ + 1);
+      camera.rotation.set(-0.24, orbitYaw, 0, 'YXZ');
     }
 
     renderer.render(scene, camera);
@@ -2125,6 +2794,8 @@ window.RECIPES_DB = {
 
   window.onload = () => {
     populateCountryFilter();
+    const initialRecipe = DB.recipes.find(r => r.id === state.selectedRecipeId) || DB.recipes[0];
+    applyLevelStock(initialRecipe.level);
     renderStartScreen();
     requestAnimationFrame(animate);
   };

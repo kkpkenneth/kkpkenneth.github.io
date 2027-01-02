@@ -168,34 +168,34 @@ const LEVELS = [
       {
         id: 'p1', title: 'Branches I',
         desc: 'Collect the first four Earthly Branches.',
-        npcName: 'Zodiac Master', npcHint: 'The twelvefold wheel begins: 子 scurries, 丑 plows, 寅 roars, and 卯 leaps.',
+        npcName: 'Zodiac Master', npcHint: 'Watch the twelve beasts around the dial: 子 rules midnight (11 PM–1 AM), 丑 the dead of night, 寅 the predawn, and 卯 sunrise.',
         words: [
-          makeWord('l5b_1', '子', '1st Branch (Zi / Rat)', 'zǐ', { visualType: 'badge', visualVal: 'Rat', badgeBg: '#3b4d73' }),
-          makeWord('l5b_2', '丑', '2nd Branch (Chou / Ox)', 'chǒu', { visualType: 'badge', visualVal: 'Ox', badgeBg: '#5c4d3e' }),
-          makeWord('l5b_3', '寅', '3rd Branch (Yin / Tiger)', 'yín', { visualType: 'badge', visualVal: 'Tiger', badgeBg: '#b86b14' }),
-          makeWord('l5b_4', '卯', '4th Branch (Mao / Rabbit)', 'mǎo', { visualType: 'badge', visualVal: 'Rabbit', badgeBg: '#468c5a' })
+          makeWord('l5b_1', '子', '11 PM – 1 AM (Zi)', 'zǐ', { visualType: 'badge', visualVal: '11p-1a', badgeBg: '#3b4d73' }),
+          makeWord('l5b_2', '丑', '1 AM – 3 AM (Chou)', 'chǒu', { visualType: 'badge', visualVal: '1a-3a', badgeBg: '#5c4d3e' }),
+          makeWord('l5b_3', '寅', '3 AM – 5 AM (Yin)', 'yín', { visualType: 'badge', visualVal: '3a-5a', badgeBg: '#b86b14' }),
+          makeWord('l5b_4', '卯', '5 AM – 7 AM (Mao)', 'mǎo', { visualType: 'badge', visualVal: '5a-7a', badgeBg: '#468c5a' })
         ]
       },
       {
         id: 'p2', title: 'Branches II',
         desc: 'Collect the middle four Earthly Branches.',
-        npcName: 'Hourglass Keeper', npcHint: 'High in the clouds 辰 coils, through grass 巳 glides, at noon 午 gallops, and on the hill 未 grazes.',
+        npcName: 'Hourglass Keeper', npcHint: 'Morning climbs with 辰 (7–9 AM) and 巳 (9–11 AM), peaks at high noon with 午 (11 AM–1 PM), and softens into afternoon with 未.',
         words: [
-          makeWord('l5b_5', '辰', '5th Branch (Chen / Dragon)', 'chén', { visualType: 'badge', visualVal: 'Dragon', badgeBg: '#2a7b76' }),
-          makeWord('l5b_6', '巳', '6th Branch (Si / Snake)', 'sì', { visualType: 'badge', visualVal: 'Snake', badgeBg: '#3c7a5f' }),
-          makeWord('l5b_7', '午', '7th Branch (Wu / Horse)', 'wǔ', { visualType: 'badge', visualVal: 'Horse', badgeBg: '#c85a3b' }),
-          makeWord('l5b_8', '未', '8th Branch (Wei / Goat)', 'wèi', { visualType: 'badge', visualVal: 'Goat', badgeBg: '#9c6e24' })
+          makeWord('l5b_5', '辰', '7 AM – 9 AM (Chen)', 'chén', { visualType: 'badge', visualVal: '7a-9a', badgeBg: '#2a7b76' }),
+          makeWord('l5b_6', '巳', '9 AM – 11 AM (Si)', 'sì', { visualType: 'badge', visualVal: '9a-11a', badgeBg: '#3c7a5f' }),
+          makeWord('l5b_7', '午', '11 AM – 1 PM (Wu)', 'wǔ', { visualType: 'badge', visualVal: '11a-1p', badgeBg: '#c85a3b' }),
+          makeWord('l5b_8', '未', '1 PM – 3 PM (Wei)', 'wèi', { visualType: 'badge', visualVal: '1p-3p', badgeBg: '#9c6e24' })
         ]
       },
       {
         id: 'p3', title: 'Branches III',
         desc: 'Collect the final four Earthly Branches.',
-        npcName: 'Night Watchman', npcHint: 'The final quartet closes the year: 申 swings through branches, 酉 crows at dusk, 戌 guards the gate, and 亥 rests in the pen.',
+        npcName: 'Night Watchman', npcHint: 'Late afternoon belongs to 申 (3–5 PM), dusk to 酉 (5–7 PM), evening to 戌 (7–9 PM), and deep night to 亥 (9–11 PM).',
         words: [
-          makeWord('l5b_9', '申', '9th Branch (Shen / Monkey)', 'shēn', { visualType: 'badge', visualVal: 'Monkey', badgeBg: '#8c5a32' }),
-          makeWord('l5b_10', '酉', '10th Branch (You / Rooster)', 'yǒu', { visualType: 'badge', visualVal: 'Rooster', badgeBg: '#b84632' }),
-          makeWord('l5b_11', '戌', '11th Branch (Xu / Dog)', 'xū', { visualType: 'badge', visualVal: 'Dog', badgeBg: '#6b5344' }),
-          makeWord('l5b_12', '亥', '12th Branch (Hai / Pig)', 'hài', { visualType: 'badge', visualVal: 'Pig', badgeBg: '#8c4b6e' })
+          makeWord('l5b_9', '申', '3 PM – 5 PM (Shen)', 'shēn', { visualType: 'badge', visualVal: '3p-5p', badgeBg: '#8c5a32' }),
+          makeWord('l5b_10', '酉', '5 PM – 7 PM (You)', 'yǒu', { visualType: 'badge', visualVal: '5p-7p', badgeBg: '#b84632' }),
+          makeWord('l5b_11', '戌', '7 PM – 9 PM (Xu)', 'xū', { visualType: 'badge', visualVal: '7p-9p', badgeBg: '#6b5344' }),
+          makeWord('l5b_12', '亥', '9 PM – 11 PM (Hai)', 'hài', { visualType: 'badge', visualVal: '9p-11p', badgeBg: '#8c4b6e' })
         ]
       }
     ]
@@ -890,3 +890,25 @@ const LEVELS = [
     ]
   }
 ];
+
+/* =========================================================================
+   6. HIDDEN LEVELS (UNLOCKED BY EQUIPPING 5 RUNES OF THE SAME RADICAL)
+   ========================================================================= */
+const HIDDEN_LEVELS = {
+  water: {
+    id: 'hidden_water', title: 'Hidden Grotto of Tides', reqMagic: 'water', reward: 120,
+    palette: { sky: 0x16384c, fog: 0x16384c, floor: 0x204d63, tile: 0x2d6e87, wall: 0x1b4965, dark: 0x0f2c3f, accent: 0x38bdf8 }
+  },
+  fire: {
+    id: 'hidden_fire', title: 'Hidden Ember Forge', reqMagic: 'fire', reward: 140,
+    palette: { sky: 0x2e130e, fog: 0x2e130e, floor: 0x452018, tile: 0x632b1d, wall: 0x7a2818, dark: 0x3d140c, accent: 0xf97316 }
+  },
+  wood: {
+    id: 'hidden_wood', title: 'Hidden Jade Grove', reqMagic: 'wood', reward: 130,
+    palette: { sky: 0x1a3324, fog: 0x1a3324, floor: 0x294d36, tile: 0x3a6b4b, wall: 0x1e402b, dark: 0x112619, accent: 0x4ade80 }
+  },
+  earth: {
+    id: 'hidden_earth', title: 'Hidden Terracotta Vault', reqMagic: 'earth', reward: 150,
+    palette: { sky: 0x382817, fog: 0x382817, floor: 0x5c4328, tile: 0x785936, wall: 0x8c6239, dark: 0x47301a, accent: 0xfacc15 }
+  }
+};

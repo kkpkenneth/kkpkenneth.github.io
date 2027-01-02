@@ -1,5 +1,5 @@
 /* =========================================================================
-   NPC DIALOGUE, RUNE INSPECTION & LEATHER-BOUND JOURNAL (NO SEAL, SPARKLES)
+   NPC DIALOGUE, RUNE INSPECTION & LEATHER-BOUND JOURNAL
    ========================================================================= */
 let typewriterTimer = null;
 
@@ -141,18 +141,10 @@ function closeNoteModal() {
 }
 
 /* =========================================================================
-   JOURNAL: 2-PAGE SPINE-SAFE CODEX, FLOATING WORLD RUNES & 5-SLOT EQUIPMENT
+   JOURNAL: 2-PAGE CODEX, FREEFORM 3D WORLD RUNES & DRAGGABLE 3D EQUIPMENT
    ========================================================================= */
 let isValidatingPage = false;
-
-function shuffleArray(arr) {
-  const copy = [...arr];
-  for (let i = copy.length - 1; i > 0; i--) {
-    const j = Math.floor(Math.random() * (i + 1));
-    [copy[i], copy[j]] = [copy[j], copy[i]];
-  }
-  return copy;
-}
+let worldRuneTopZ = 10;
 
 function openJournal() {
   SoundFX.click();
@@ -211,6 +203,23 @@ function getAllCollectedWords() {
   return result;
 }
 
+function build3DDominoCubeHTML(word, mag, dur, delay) {
+  const faceContent = `
+    <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
+    <span class="font-rune text-2xl font-bold leading-tight text-[#f6d57a]">${word.glyph}</span>
+  `;
+  return `
+    <div class="domino-3d-cube" style="--rune-color:${mag.color}; --float-dur:${dur}s; --float-delay:${delay}s;">
+      <div class="domino-3d-face domino-3d-front">${faceContent}</div>
+      <div class="domino-3d-face domino-3d-back">${faceContent}</div>
+      <div class="domino-3d-face domino-3d-left"></div>
+      <div class="domino-3d-face domino-3d-right"></div>
+      <div class="domino-3d-face domino-3d-top"></div>
+      <div class="domino-3d-face domino-3d-bottom"></div>
+    </div>
+  `;
+}
+
 window.switchJournalMode = function(mode) {
   if (isValidatingPage) return;
   SoundFX.click();
@@ -218,27 +227,102 @@ window.switchJournalMode = function(mode) {
   renderJournal();
 };
 
+function ensureEquipSlots() {
+  while (state.equippedRunes.length < 5) state.equippedRunes.push(null);
+  if (state.equippedRunes.length > 5) state.equippedRunes = state.equippedRunes.slice(0, 5);
+}
+
 window.toggleEquipRune = function(wordId) {
+  ensureEquipSlots();
   const idx = state.equippedRunes.indexOf(wordId);
   if (idx !== -1) {
-    state.equippedRunes.splice(idx, 1);
+    state.equippedRunes[idx] = null;
     SoundFX.click();
   } else {
-    if (state.equippedRunes.length >= 5) {
+    const emptyIdx = state.equippedRunes.findIndex(id => !id);
+    if (emptyIdx === -1) {
       SoundFX.error();
-      showToast('All 5 equipment slots are full! Tap an equipped rune to unequip it first.');
+      showToast('All 5 equipment slots are full! Drag or tap an equipped rune to remove it.');
       return;
     }
-    state.equippedRunes.push(wordId);
+    state.equippedRunes[emptyIdx] = wordId;
     SoundFX.equip();
   }
   saveState();
   renderJournal();
+  updateHUD();
+};
+
+window.onEquipDragStart = function(e, wordId, fromSlot) {
+  e.dataTransfer.setData('text/plain', JSON.stringify({ wordId, fromSlot }));
+  e.dataTransfer.effectAllowed = 'move';
+};
+
+window.onEquipSlotDragOver = function(e) {
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+};
+
+window.onEquipSlotDragLeave = function(e) {
+  e.currentTarget.classList.remove('drag-over');
+};
+
+window.onEquipSlotDrop = function(e, targetSlot) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  const raw = e.dataTransfer.getData('text/plain');
+  if (!raw) return;
+  let data;
+  try { data = JSON.parse(raw); } catch { return; }
+  if (!data.wordId) return;
+
+  ensureEquipSlots();
+  if (data.fromSlot === targetSlot) return;
+
+  const existing = state.equippedRunes[targetSlot];
+  const prevIdx = state.equippedRunes.indexOf(data.wordId);
+  if (prevIdx !== -1) state.equippedRunes[prevIdx] = null;
+
+  if (data.fromSlot !== null && data.fromSlot !== undefined && existing && existing !== data.wordId) {
+    state.equippedRunes[data.fromSlot] = existing;
+  }
+
+  state.equippedRunes[targetSlot] = data.wordId;
+  SoundFX.equip();
+  saveState();
+  renderJournal();
+  updateHUD();
+};
+
+window.onEquipPoolDragOver = function(e) {
+  e.preventDefault();
+};
+
+window.onEquipPoolDrop = function(e) {
+  e.preventDefault();
+  const raw = e.dataTransfer.getData('text/plain');
+  if (!raw) return;
+  let data;
+  try { data = JSON.parse(raw); } catch { return; }
+  if (data.fromSlot === null || data.fromSlot === undefined) return;
+
+  ensureEquipSlots();
+  state.equippedRunes[data.fromSlot] = null;
+  SoundFX.click();
+  saveState();
+  renderJournal();
+  updateHUD();
 };
 
 window.onRuneDragStart = function(e, wordId) {
   if (isValidatingPage) return;
-  e.dataTransfer.setData('text/plain', wordId);
+  e.dataTransfer.setData('text/plain', JSON.stringify({ wordId, fromSlot: null }));
+  e.dataTransfer.effectAllowed = 'move';
+};
+
+window.onSlotDragStart = function(e, slotIdx, wordId) {
+  if (isValidatingPage) return;
+  e.dataTransfer.setData('text/plain', JSON.stringify({ wordId, fromSlot: slotIdx }));
   e.dataTransfer.effectAllowed = 'move';
 };
 
@@ -256,21 +340,57 @@ window.onSlotDrop = function(e, slotIdx) {
   e.preventDefault();
   e.currentTarget.classList.remove('drag-over');
   if (isValidatingPage) return;
-  const wordId = e.dataTransfer.getData('text/plain');
-  if (!wordId) return;
-  placeRuneInSlot(slotIdx, wordId);
+  const raw = e.dataTransfer.getData('text/plain');
+  if (!raw) return;
+  let data;
+  try { data = JSON.parse(raw); } catch { data = { wordId: raw, fromSlot: null }; }
+  if (!data.wordId) return;
+  placeRuneInSlot(slotIdx, data.wordId, data.fromSlot);
 };
 
-function placeRuneInSlot(slotIdx, wordId) {
+window.onTrayDragOver = function(e) {
+  if (isValidatingPage) return;
+  e.preventDefault();
+};
+
+window.onTrayDrop = function(e) {
+  e.preventDefault();
+  if (isValidatingPage) return;
+  const raw = e.dataTransfer.getData('text/plain');
+  if (!raw) return;
+  let data;
+  try { data = JSON.parse(raw); } catch { return; }
+  if (data.fromSlot === null || data.fromSlot === undefined) return;
+  const lv = getLevel();
+  const ls = getLevelState(lv.num);
+  const partIdx = state.journalPartIdx;
+  if (ls.validatedParts.includes(partIdx)) return;
+  if (ls.slots[partIdx]) {
+    delete ls.slots[partIdx][data.fromSlot];
+    SoundFX.click();
+    saveState();
+    renderJournal();
+  }
+};
+
+function placeRuneInSlot(slotIdx, wordId, fromSlot = null) {
   const lv = getLevel();
   const ls = getLevelState(lv.num);
   const partIdx = state.journalPartIdx;
   if (ls.validatedParts.includes(partIdx) || isValidatingPage) return;
   if (!ls.slots[partIdx]) ls.slots[partIdx] = {};
 
+  if (fromSlot === slotIdx) return;
+
+  const existingInTarget = ls.slots[partIdx][slotIdx];
+
   Object.keys(ls.slots[partIdx]).forEach(k => {
     if (ls.slots[partIdx][k] === wordId) delete ls.slots[partIdx][k];
   });
+
+  if (fromSlot !== null && fromSlot !== undefined && existingInTarget && existingInTarget !== wordId) {
+    ls.slots[partIdx][fromSlot] = existingInTarget;
+  }
 
   ls.slots[partIdx][slotIdx] = wordId;
   state.selectedTrayWordId = null;
@@ -305,7 +425,6 @@ function checkAutoValidateJournal() {
     return;
   }
 
-  // Sequential chime -> shine -> fix, then sparkles + sparkly sound (no seal)
   isValidatingPage = true;
   fb.textContent = 'Resonating...';
   fb.className = 'text-xs sm:text-sm font-bold text-[#2a7b76]';
@@ -343,88 +462,160 @@ function checkAutoValidateJournal() {
 }
 
 function renderJournalWorldRunes() {
-  const collected = shuffleArray(getAllCollectedWords());
+  const collected = getAllCollectedWords();
   document.getElementById('world-runes-count').textContent = `${collected.length} Collected`;
-  const grid = document.getElementById('journal-world-runes-grid');
-  grid.classList.add('rune-spin-stage');
+  const board = document.getElementById('journal-world-runes-grid');
+  board.className = 'world-runes-board';
 
   if (collected.length === 0) {
-    grid.innerHTML = `<span class="text-xs text-[#7a6855] italic">Explore the Tower and click floating 3D domino runes to fill your Codex.</span>`;
+    board.innerHTML = `<div class="w-full h-full flex items-center justify-center"><span class="text-xs text-[#7a6855] italic">Explore the Tower and click floating 3D domino runes to fill your Codex.</span></div>`;
     return;
   }
 
-  grid.innerHTML = collected.map(({ word, validated }) => {
+  let dirtyPositions = false;
+  board.innerHTML = collected.map(({ word, validated }, idx) => {
     const mag = getWordMagic(word);
-    const dur = (3.4 + Math.random() * 2.2).toFixed(2);
-    const delay = (-(Math.random() * 4)).toFixed(2);
-    const rx = Math.round((Math.random() - 0.5) * 14);
-    const ry = Math.round((Math.random() - 0.5) * 14);
-    const tooltip = validated ? `${word.meaning} (${word.roman})` : 'Undeciphered Rune';
+    if (!state.worldRunePositions[word.id]) {
+      const col = idx % 8;
+      const row = Math.floor(idx / 8);
+      state.worldRunePositions[word.id] = {
+        x: Math.min(86, 4 + col * 11.5),
+        y: Math.min(76, 6 + row * 24)
+      };
+      dirtyPositions = true;
+    }
+    const pos = state.worldRunePositions[word.id];
+    const dur = (4.2 + (idx % 4) * 0.55).toFixed(2);
+    const delay = (-((idx * 0.7) % 4)).toFixed(2);
+    const tooltip = validated ? `${word.meaning} (${word.roman}) — Drag to move` : 'Drag to move • Tap to hear';
     return `
-      <button onclick="speakChinese('${word.glyph}'); SoundFX.click();"
+      <div class="domino-3d-wrap"
+        data-word-id="${word.id}"
+        data-glyph="${word.glyph}"
         title="${escapeHTML(tooltip)}"
-        style="--float-dur:${dur}s; --float-delay:${delay}s; --rx:${rx}px; --ry:${ry}px; border-color:${mag.color};"
-        class="floating-rune-chip domino-tile">
-        <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
-        <span class="font-rune text-2xl font-bold leading-tight text-[#f6d57a]">${word.glyph}</span>
-      </button>
+        style="left:${pos.x}%; top:${pos.y}%; z-index:${idx + 1};">
+        ${build3DDominoCubeHTML(word, mag, dur, delay)}
+      </div>
     `;
   }).join('');
+
+  if (dirtyPositions) saveState();
+
+  board.querySelectorAll('.domino-3d-wrap').forEach(el => {
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const boardRect = board.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      const offsetX = e.clientX - elRect.left;
+      const offsetY = e.clientY - elRect.top;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+
+      el.classList.add('is-dragging');
+      el.style.zIndex = ++worldRuneTopZ;
+      el.setPointerCapture?.(e.pointerId);
+
+      function onMove(ev) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 4) moved = true;
+        if (!moved) return;
+        const maxLeft = Math.max(1, boardRect.width - elRect.width);
+        const maxTop = Math.max(1, boardRect.height - elRect.height);
+        const clampedLeft = Math.max(0, Math.min(maxLeft, ev.clientX - boardRect.left - offsetX));
+        const clampedTop = Math.max(0, Math.min(maxTop, ev.clientY - boardRect.top - offsetY));
+        const pctX = (clampedLeft / boardRect.width) * 100;
+        const pctY = (clampedTop / boardRect.height) * 100;
+        el.style.left = `${pctX.toFixed(2)}%`;
+        el.style.top = `${pctY.toFixed(2)}%`;
+      }
+
+      function onUp(ev) {
+        el.classList.remove('is-dragging');
+        el.releasePointerCapture?.(ev.pointerId);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+
+        const wordId = el.dataset.wordId;
+        if (moved) {
+          state.worldRunePositions[wordId] = {
+            x: parseFloat(el.style.left),
+            y: parseFloat(el.style.top)
+          };
+          SoundFX.slot();
+          saveState();
+        } else {
+          SoundFX.click();
+          speakChinese(el.dataset.glyph);
+        }
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+  });
 }
 
 function renderJournalEquipment() {
+  ensureEquipSlots();
   const collected = getAllCollectedWords();
   const byId = new Map(collected.map(item => [item.word.id, item]));
 
   const slotsEl = document.getElementById('journal-equip-slots');
-  slotsEl.classList.add('rune-spin-stage');
   slotsEl.innerHTML = [0, 1, 2, 3, 4].map(slotIdx => {
     const wId = state.equippedRunes[slotIdx];
     const entry = wId ? byId.get(wId) : null;
     if (!entry) {
       return `
-        <div class="equip-slot text-center">
-          <span class="text-[10px] font-display font-bold text-[#8f7f6d]">SLOT ${slotIdx + 1}</span>
+        <div class="equip-slot text-center"
+          ondragover="onEquipSlotDragOver(event)"
+          ondragleave="onEquipSlotDragLeave(event)"
+          ondrop="onEquipSlotDrop(event, ${slotIdx})">
+          <span class="text-[10px] font-display font-bold text-[#8f7f6d] pointer-events-none">SLOT ${slotIdx + 1}</span>
         </div>
       `;
     }
     const { word, validated } = entry;
     const mag = getWordMagic(word);
-    const tooltip = validated ? `${word.meaning} (${word.roman})` : 'Equipped Rune';
+    const tooltip = validated ? `${word.meaning} (${word.roman}) — Drag to swap or remove` : 'Drag to swap or remove';
     return `
-      <button onclick="toggleEquipRune('${word.id}')"
-        title="${escapeHTML(tooltip)}"
-        style="--float-dur:4.2s; --float-delay:-${slotIdx * 0.6}s; border-color:${mag.color};"
-        class="equip-slot filled floating-rune-chip domino-tile">
-        <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
-        <span class="font-rune text-2xl font-bold text-[#f6d57a]">${word.glyph}</span>
-      </button>
+      <div class="equip-slot filled"
+        ondragover="onEquipSlotDragOver(event)"
+        ondragleave="onEquipSlotDragLeave(event)"
+        ondrop="onEquipSlotDrop(event, ${slotIdx})">
+        <div class="domino-3d-inline"
+          draggable="true"
+          title="${escapeHTML(tooltip)}"
+          ondragstart="onEquipDragStart(event, '${word.id}', ${slotIdx})"
+          onclick="toggleEquipRune('${word.id}')">
+          ${build3DDominoCubeHTML(word, mag, '4.4', `-${(slotIdx * 0.65).toFixed(2)}`)}
+        </div>
+      </div>
     `;
   }).join('');
 
   const poolEl = document.getElementById('journal-equip-pool');
-  poolEl.classList.add('rune-spin-stage');
-  const available = shuffleArray(collected.filter(c => !state.equippedRunes.includes(c.word.id)));
+  poolEl.ondragover = onEquipPoolDragOver;
+  poolEl.ondrop = onEquipPoolDrop;
+
+  const available = collected.filter(c => !state.equippedRunes.includes(c.word.id));
   if (available.length === 0) {
     poolEl.innerHTML = `<span class="text-xs text-[#7a6855] italic">Collect more runes across the Tower to equip them here.</span>`;
     return;
   }
 
-  poolEl.innerHTML = available.map(({ word, validated }) => {
+  poolEl.innerHTML = available.map(({ word, validated }, idx) => {
     const mag = getWordMagic(word);
-    const dur = (3.4 + Math.random() * 2.2).toFixed(2);
-    const delay = (-(Math.random() * 4)).toFixed(2);
-    const rx = Math.round((Math.random() - 0.5) * 12);
-    const ry = Math.round((Math.random() - 0.5) * 12);
-    const tooltip = validated ? `${word.meaning} (${word.roman})` : 'Tap to Equip';
+    const dur = (4.0 + (idx % 4) * 0.5).toFixed(2);
+    const delay = (-((idx * 0.6) % 4)).toFixed(2);
+    const tooltip = validated ? `${word.meaning} (${word.roman}) — Drag or tap to equip` : 'Drag or tap to equip';
     return `
-      <button onclick="toggleEquipRune('${word.id}')"
+      <div class="domino-3d-inline"
+        draggable="true"
         title="${escapeHTML(tooltip)}"
-        style="--float-dur:${dur}s; --float-delay:${delay}s; --rx:${rx}px; --ry:${ry}px; border-color:${mag.color};"
-        class="floating-rune-chip domino-tile">
-        <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
-        <span class="font-rune text-2xl font-bold text-[#f6efe2]">${word.glyph}</span>
-      </button>
+        ondragstart="onEquipDragStart(event, '${word.id}', null)"
+        onclick="toggleEquipRune('${word.id}')">
+        ${build3DDominoCubeHTML(word, mag, dur, delay)}
+      </div>
     `;
   }).join('');
 }
@@ -434,7 +625,8 @@ function renderJournal() {
   const tabCodex = document.getElementById('tab-journal-codex');
   const tabRunes = document.getElementById('tab-journal-runes');
   const tabEquip = document.getElementById('tab-journal-equip');
-  tabEquip.textContent = `Equipment (${state.equippedRunes.length}/5)`;
+  const equipCount = state.equippedRunes.filter(Boolean).length;
+  tabEquip.textContent = `Equipment (${equipCount}/5)`;
 
   [
     [tabCodex, mode === 'codex'],
@@ -453,12 +645,12 @@ function renderJournal() {
   document.getElementById('journal-view-equip').classList.toggle('flex', mode === 'equip');
 
   if (mode === 'runes') {
-    document.getElementById('journal-tier-sub').textContent = 'Hover any spinning domino for its English translation — tap to hear it.';
+    document.getElementById('journal-tier-sub').textContent = 'Drag runes anywhere on the open book — they stay where you drop them.';
     renderJournalWorldRunes();
     return;
   }
   if (mode === 'equip') {
-    document.getElementById('journal-tier-sub').textContent = 'Choose up to 5 spinning domino runes from your collection to equip.';
+    document.getElementById('journal-tier-sub').textContent = 'Equip 5 runes of the same radical to activate its magic & unlock hidden barriers.';
     renderJournalEquipment();
     return;
   }
@@ -496,6 +688,7 @@ function renderJournal() {
         <div class="mb-1.5" title="${escapeHTML(targetWord.meaning)}">${renderConceptSVG(targetWord)}</div>
         <div id="journal-slot-${slotIdx}"
           title="${escapeHTML(slotTooltip)}"
+          ${(!isSealed && assignedWord) ? `draggable="true" ondragstart="onSlotDragStart(event, ${slotIdx}, '${assignedWord.id}')"` : ''}
           onclick="handleJournalCardClick(${slotIdx})"
           ondragover="onSlotDragOver(event)"
           ondragleave="onSlotDragLeave(event)"

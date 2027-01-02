@@ -1,5 +1,5 @@
 /* =========================================================================
-   STATE, PERSISTENCE, MAGIC HELPERS & UTILITIES
+   STATE, PERSISTENCE, SINGLE ACTIVE MAGIC SLOT & UTILITIES
    ========================================================================= */
 const STORAGE_KEY = 'tower_of_hanzi_3d_complete_v2';
 
@@ -27,6 +27,7 @@ const state = {
   ownedOutfits: ['jade'],
   equippedOutfit: 'jade',
   equippedRunes: [],
+  worldRunePositions: {},
   seenIntroPopup: false,
   seenRadicalPopup: false,
   levels: {}
@@ -46,6 +47,7 @@ function loadState() {
       state.ownedOutfits = Array.isArray(parsed.ownedOutfits) && parsed.ownedOutfits.length ? parsed.ownedOutfits : ['jade'];
       state.equippedOutfit = parsed.equippedOutfit || 'jade';
       state.equippedRunes = Array.isArray(parsed.equippedRunes) ? parsed.equippedRunes.slice(0, 5) : [];
+      state.worldRunePositions = parsed.worldRunePositions || {};
       state.seenIntroPopup = Boolean(parsed.seenIntroPopup);
       state.seenRadicalPopup = Boolean(parsed.seenRadicalPopup);
     }
@@ -67,6 +69,7 @@ function saveState() {
       ownedOutfits: state.ownedOutfits,
       equippedOutfit: state.equippedOutfit,
       equippedRunes: state.equippedRunes,
+      worldRunePositions: state.worldRunePositions,
       seenIntroPopup: state.seenIntroPopup,
       seenRadicalPopup: state.seenRadicalPopup
     }));
@@ -85,25 +88,25 @@ function isWordValidated(lv, wordId) {
   return partIdx !== -1 && ls.validatedParts.includes(partIdx);
 }
 
-function getUnlockedMagics() {
-  const unlocked = new Set();
-  LEVELS.forEach(lv => {
-    const ls = state.levels[lv.num];
-    if (!ls) return;
-    const allW = getAllLevelWords(lv);
-    ls.discovered.forEach(wId => {
-      const w = allW.find(x => x.id === wId);
-      if (w) {
-        const mag = getWordMagic(w);
-        if (mag.id) unlocked.add(mag.id);
-      }
-    });
-  });
-  return unlocked;
+function getEquippedSetMagic() {
+  const filled = (state.equippedRunes || []).filter(Boolean);
+  if (filled.length < 5) return null;
+
+  const allWords = LEVELS.flatMap(lv => getAllLevelWords(lv));
+  let sharedMagic = null;
+  for (const wId of filled) {
+    const w = allWords.find(x => x.id === wId);
+    if (!w) return null;
+    const mag = getWordMagic(w);
+    if (!mag || !mag.id) return null;
+    if (sharedMagic === null) sharedMagic = mag.id;
+    else if (sharedMagic !== mag.id) return null;
+  }
+  return sharedMagic;
 }
 
 function hasActiveMagic(magicId) {
-  return getUnlockedMagics().has(magicId) && !state.disabledMagics[magicId];
+  return getEquippedSetMagic() === magicId && !state.disabledMagics[magicId];
 }
 
 function addGold(amount) {
@@ -120,9 +123,7 @@ function updateGoldHUD() {
 }
 
 window.toggleMagicPower = function(magicId) {
-  const m = RADICAL_MAGICS[magicId];
-  if (!m) return;
-  if (!getUnlockedMagics().has(magicId)) {
+  if (getEquippedSetMagic() !== magicId) {
     SoundFX.error();
     return;
   }
@@ -140,18 +141,28 @@ window.toggleMagicPower = function(magicId) {
 function renderMagicBar() {
   const bar = document.getElementById('magic-hud-bar');
   if (!bar) return;
-  const unlocked = getUnlockedMagics();
-  bar.innerHTML = Object.values(RADICAL_MAGICS).map(m => {
-    const isUnl = unlocked.has(m.id);
-    const isAct = isUnl && !state.disabledMagics[m.id];
-    return `
-      <button onclick="toggleMagicPower('${m.id}')" title="${m.char}"
-        style="--magic-glow:${m.glow}; border-color:${isAct ? m.color : '#473a2f'}; background-color:${isAct ? m.color + '33' : '#241d18'};"
-        class="magic-pill ${isUnl ? 'unlocked' : 'opacity-40'} ${isAct ? 'active-magic' : ''} w-9 h-9 rounded-xl border-2 flex items-center justify-center shrink-0">
-        <span class="font-rune text-base font-bold" style="color:${isAct ? '#f6d57a' : '#a89882'}">${m.char}</span>
+
+  const activeId = getEquippedSetMagic();
+  if (!activeId || !RADICAL_MAGICS[activeId]) {
+    bar.innerHTML = `
+      <button onclick="openJournal(); switchJournalMode('equip');"
+        title="Equip 5 runes of the same radical in Equipment to activate magic"
+        class="w-11 h-11 rounded-xl border-2 border-dashed border-[#5c4d3e] bg-[#1b1714]/60 flex items-center justify-center shrink-0 hover:border-[#d49b27] transition-colors">
+        <span class="text-xs font-display text-[#7a6855]">—</span>
       </button>
     `;
-  }).join('');
+    return;
+  }
+
+  const m = RADICAL_MAGICS[activeId];
+  const isAct = !state.disabledMagics[m.id];
+  bar.innerHTML = `
+    <button onclick="toggleMagicPower('${m.id}')" title="Active Magic: ${m.char} (Click to toggle)"
+      style="--magic-glow:${m.glow}; border-color:${isAct ? m.color : '#473a2f'}; background-color:${isAct ? m.color + '33' : '#241d18'};"
+      class="magic-pill unlocked ${isAct ? 'active-magic' : 'opacity-50'} w-11 h-11 rounded-xl border-2 flex items-center justify-center shrink-0">
+      <span class="font-rune text-xl font-bold" style="color:${isAct ? '#f6d57a' : '#a89882'}">${m.char}</span>
+    </button>
+  `;
 }
 
 let toastTimer = null;

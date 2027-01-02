@@ -1,5 +1,5 @@
 /* =========================================================================
-   THREE.JS 3D WORLD ENGINE (MAGE PLAYER, CLASS NPCS, STAIRS & THICK RUNES)
+   THREE.JS 3D WORLD ENGINE (TURTLE LEGS, TOPIC LANDSCAPES & HIDDEN LEVELS)
    ========================================================================= */
 let scene, camera, renderer, clock;
 let worldGroup = null;
@@ -55,10 +55,26 @@ let highlightTimer = 0;
 let groundPlane = null;
 let walkMarkerGroup = null;
 
+let hiddenBarrierMesh = null;
+let hiddenPortalPos = null;
+let hiddenReqMagic = null;
+let inHiddenLevel = false;
+let activeHiddenDef = null;
+let hiddenExitPos = null;
+let hiddenTreasureMesh = null;
+let hiddenTreasureCollected = false;
+
 const keys = {};
 const joyVec = { x: 0, y: 0 };
 const raycaster = new THREE.Raycaster();
 const pointerNDC = new THREE.Vector2();
+
+const _camGoal = new THREE.Vector3();
+const _runeWorldPos = new THREE.Vector3();
+const _flyTarget = new THREE.Vector3();
+let _interactBtnEl = null;
+let _interactLabelEl = null;
+let _lastInteractText = '';
 
 function flatMat(color, extra = {}) {
   return new THREE.MeshStandardMaterial({
@@ -78,9 +94,9 @@ function initThree() {
   camera = new THREE.PerspectiveCamera(46, container.clientWidth / container.clientHeight, 0.1, 140);
   renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
   renderer.setSize(container.clientWidth, container.clientHeight);
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  renderer.shadowMap.type = THREE.BasicShadowMap;
   container.appendChild(renderer.domElement);
 
   const hemi = new THREE.HemisphereLight(0xfff5e4, 0x4a3b2c, 0.74);
@@ -89,8 +105,8 @@ function initThree() {
   const dirLight = new THREE.DirectionalLight(0xfff1d6, 0.96);
   dirLight.position.set(16, 26, 14);
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.width = 1024;
-  dirLight.shadow.mapSize.height = 1024;
+  dirLight.shadow.mapSize.width = 512;
+  dirLight.shadow.mapSize.height = 512;
   dirLight.shadow.camera.near = 2;
   dirLight.shadow.camera.far = 75;
   dirLight.shadow.camera.left = -22;
@@ -247,15 +263,38 @@ function syncPlayerPet() {
   if (!pet) return;
 
   const g = new THREE.Group();
+  g.userData.turtleLegs = [];
+
   if (pet.id === 'turtle') {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(0.46, 8, 6), flatMat(pet.body));
     shell.scale.set(1.0, 0.65, 1.25);
     shell.position.y = 0.34;
     shell.castShadow = true;
     g.add(shell);
+
     const head = new THREE.Mesh(new THREE.SphereGeometry(0.18, 6, 5), flatMat(pet.accent));
     head.position.set(0, 0.32, 0.56);
     g.add(head);
+
+    const legGeo = new THREE.BoxGeometry(0.18, 0.14, 0.24);
+    const legMat = flatMat(pet.ears || pet.accent);
+    [
+      [-0.36, 0.12, 0.32],
+      [0.36, 0.12, 0.32],
+      [-0.36, 0.12, -0.32],
+      [0.36, 0.12, -0.32]
+    ].forEach(([lx, ly, lz]) => {
+      const leg = new THREE.Mesh(legGeo, legMat);
+      leg.position.set(lx, ly, lz);
+      leg.castShadow = true;
+      g.add(leg);
+      g.userData.turtleLegs.push(leg);
+    });
+
+    const tail = new THREE.Mesh(new THREE.ConeGeometry(0.07, 0.22, 4), legMat);
+    tail.position.set(0, 0.18, -0.62);
+    tail.rotation.x = -Math.PI / 2.4;
+    g.add(tail);
   } else {
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.38, 0.72), flatMat(pet.body));
     body.position.y = 0.34;
@@ -283,9 +322,8 @@ function syncPlayerPet() {
 
 function updatePlayerAura() {
   if (!playerAuraRing) return;
-  const priority = ['gold', 'spirit', 'wind', 'rain', 'stone', 'heart', 'person', 'fire', 'water', 'sky', 'wood', 'earth'];
-  const activeId = priority.find(id => hasActiveMagic(id));
-  if (activeId) {
+  const activeId = getEquippedSetMagic();
+  if (activeId && !state.disabledMagics[activeId] && RADICAL_MAGICS[activeId]) {
     playerAuraRing.material.color.setHex(RADICAL_MAGICS[activeId].hex);
     playerAuraRing.material.opacity = 0.72;
   } else {
@@ -494,11 +532,8 @@ function create3DFloatingRune(glyph, colorHex, isCollected = false) {
     metalness: 0.12
   });
 
-  // Chunkier domino cuboid with noticeable 3D thickness (0.76 x 1.10 x 0.36)
-  const geo = new THREE.BoxGeometry(0.76, 1.10, 0.36);
-  const mesh = new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]);
-  mesh.castShadow = true;
-  return mesh;
+  const geo = new THREE.BoxGeometry(0.76, 1.10, 0.22);
+  return new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]);
 }
 
 function collect3DRune(runeObj) {
@@ -543,8 +578,142 @@ function isPointBlockedByHazard(x, z, y = 0) {
   return false;
 }
 
+function createZodiacSignMesh(glyph, colorHex) {
+  const c = document.createElement('canvas');
+  c.width = 128; c.height = 128;
+  const ctx = c.getContext('2d');
+  ctx.fillStyle = '#231d19';
+  ctx.fillRect(0, 0, 128, 128);
+  ctx.strokeStyle = colorHex;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(8, 8, 112, 112);
+  ctx.fillStyle = '#f6d57a';
+  ctx.font = '900 76px "Noto Serif TC", serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(glyph, 64, 68);
+  const tex = new THREE.CanvasTexture(c);
+  return new THREE.Mesh(
+    new THREE.BoxGeometry(0.75, 0.75, 0.12),
+    new THREE.MeshBasicMaterial({ map: tex })
+  );
+}
+
+function buildTopicLandscape(lv) {
+  const pal = lv.palette;
+  const title = lv.title.toLowerCase();
+
+  if (lv.num === 5) {
+    const zodiacs = [
+      { g: '子', col: 0x64748b, hex: '#94a3b8' },
+      { g: '丑', col: 0x5c4033, hex: '#a87c5a' },
+      { g: '寅', col: 0xd97706, hex: '#f59e0b' },
+      { g: '卯', col: 0xf1f5f9, hex: '#e2e8f0' },
+      { g: '辰', col: 0x0f766e, hex: '#2dd4bf' },
+      { g: '巳', col: 0x15803d, hex: '#4ade80' },
+      { g: '午', col: 0x9a3412, hex: '#fb923c' },
+      { g: '未', col: 0xd6d3d1, hex: '#f5f5f4' },
+      { g: '申', col: 0x92400e, hex: '#d97706' },
+      { g: '酉', col: 0xb91c1c, hex: '#f87171' },
+      { g: '戌', col: 0xb45309, hex: '#fbbf24' },
+      { g: '亥', col: 0xf472b6, hex: '#f9a8d4' }
+    ];
+    const clockRing = new THREE.Mesh(
+      new THREE.RingGeometry(10.6, 11.4, 36),
+      new THREE.MeshBasicMaterial({ color: 0xd49b27, side: THREE.DoubleSide })
+    );
+    clockRing.rotation.x = -Math.PI / 2;
+    clockRing.position.set(0, 0.04, -1.5);
+    worldGroup.add(clockRing);
+
+    zodiacs.forEach((z, idx) => {
+      const a = (idx / 12) * Math.PI * 2 - Math.PI / 2;
+      const zx = Math.cos(a) * 11.0;
+      const zz = -1.5 + Math.sin(a) * 11.0;
+      const zg = new THREE.Group();
+      zg.position.set(zx, 0, zz);
+      zg.lookAt(0, 0, -1.5);
+
+      const ped = new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.72, 0.35, 8), flatMat(pal.dark));
+      ped.position.y = 0.17;
+      zg.add(ped);
+
+      const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.76), flatMat(z.col));
+      body.position.y = 0.62;
+      zg.add(body);
+
+      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 7, 6), flatMat(z.col));
+      head.position.set(0, 0.96, 0.32);
+      zg.add(head);
+
+      const sign = createZodiacSignMesh(z.g, z.hex);
+      sign.position.set(0, 1.72, 0);
+      zg.add(sign);
+
+      worldGroup.add(zg);
+    });
+    return;
+  }
+
+  if (title.includes('wood') || title.includes('flower') || title.includes('gentlemen')) {
+    [[-12, 8], [12, 8], [-12, -10], [12, -10], [-5.5, -10.5], [5.5, -10.5]].forEach(([tx, tz]) => {
+      const trunk = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 2.2, 6), flatMat(0x6b4423));
+      trunk.position.set(tx, 1.1, tz);
+      const canopy = new THREE.Mesh(new THREE.ConeGeometry(1.35, 2.6, 7), flatMat(title.includes('flower') ? 0xd96b7a : 0x3b7a4a));
+      canopy.position.set(tx, 3.0, tz);
+      worldGroup.add(trunk, canopy);
+    });
+  } else if (title.includes('water') || title.includes('fish')) {
+    [[-11.5, -10.5], [11.5, -10.5]].forEach(([px, pz]) => {
+      const pond = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.1, 18), flatMat(0x2d8bb8));
+      pond.position.set(px, 0.05, pz);
+      worldGroup.add(pond);
+    });
+  } else if (title.includes('fire')) {
+    [[-11.5, 9], [11.5, 9], [-11.5, -10.5], [11.5, -10.5]].forEach(([fx, fz]) => {
+      const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.45, 0.9, 7), flatMat(0x2c2520));
+      bowl.position.set(fx, 0.45, fz);
+      const flame = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.25, 6), flatMat(0xff5a14, { emissive: 0xd9381e, emissiveIntensity: 0.7 }));
+      flame.position.set(fx, 1.35, fz);
+      worldGroup.add(bowl, flame);
+    });
+  } else if (title.includes('color')) {
+    const hexes = [0x1f1f24, 0xf5f2eb, 0xc83b2b, 0xe07a24, 0xe8b923, 0x3b8c52, 0x26807c, 0x2c5da8, 0x7d3c98];
+    hexes.forEach((c, i) => {
+      const bx = -10 + i * 2.5;
+      const pole = new THREE.Mesh(new THREE.CylinderGeometry(0.06, 0.06, 3.6, 5), flatMat(0x4a3b2c));
+      pole.position.set(bx, 1.8, -11.5);
+      const flag = new THREE.Mesh(new THREE.BoxGeometry(0.9, 1.5, 0.08), flatMat(c));
+      flag.position.set(bx, 2.7, -11.5);
+      worldGroup.add(pole, flag);
+    });
+  } else if (title.includes('direction')) {
+    const compass = new THREE.Mesh(new THREE.RingGeometry(2.6, 3.1, 24), new THREE.MeshBasicMaterial({ color: 0xd49b27, side: THREE.DoubleSide }));
+    compass.rotation.x = -Math.PI / 2;
+    compass.position.set(0, 0.05, -2.5);
+    worldGroup.add(compass);
+  } else if (title.includes('season')) {
+    [[-11.5, 8.5, 0xf472b6], [11.5, 8.5, 0x22c55e], [-11.5, -10.5, 0xd97706], [11.5, -10.5, 0xe2e8f0]].forEach(([sx, sz, col]) => {
+      const tr = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.3, 2.0, 6), flatMat(0x5c3b2e));
+      tr.position.set(sx, 1.0, sz);
+      const top = new THREE.Mesh(new THREE.DodecahedronGeometry(1.3, 0), flatMat(col));
+      top.position.set(sx, 2.8, sz);
+      worldGroup.add(tr, top);
+    });
+  }
+}
+
 function buildFloor3D(lv) {
-  if (worldGroup) scene.remove(worldGroup);
+  if (worldGroup) {
+    worldGroup.traverse(obj => {
+      if (obj.geometry) obj.geometry.dispose();
+      if (obj.material) {
+        if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+        else obj.material.dispose();
+      }
+    });
+    scene.remove(worldGroup);
+  }
   flyingRunes.forEach(fr => scene.remove(fr.mesh));
   flyingRunes = [];
 
@@ -710,7 +879,6 @@ function buildFloor3D(lv) {
   towerGateRightPivot.rotation.y = allValidated ? 1.35 : 0;
   worldGroup.add(towerGateRightPivot);
 
-  // Ascending Stone Stairs Behind the North Gate
   const stairSteps = 8;
   for (let i = 0; i < stairSteps; i++) {
     const stepH = 0.32;
@@ -738,6 +906,35 @@ function buildFloor3D(lv) {
   );
   portalGlow.position.set(0, 4.4, -19.2);
   worldGroup.add(portalGlow);
+
+  buildTopicLandscape(lv);
+
+  hiddenBarrierMesh = null;
+  hiddenPortalPos = null;
+  hiddenReqMagic = null;
+  inHiddenLevel = false;
+
+  if (lv.num % 3 === 0) {
+    const magicOrder = ['water', 'fire', 'wood', 'earth'];
+    hiddenReqMagic = magicOrder[(Math.floor(lv.num / 3) - 1) % magicOrder.length];
+    const mInfo = RADICAL_MAGICS[hiddenReqMagic];
+    hiddenPortalPos = new THREE.Vector3(13.0, 0, -3.8);
+
+    const secretPortal = new THREE.Mesh(
+      new THREE.PlaneGeometry(3.2, 4.0),
+      new THREE.MeshBasicMaterial({ color: 0xf6d57a, side: THREE.DoubleSide })
+    );
+    secretPortal.rotation.y = -Math.PI / 2;
+    secretPortal.position.set(13.9, 2.0, -3.8);
+    worldGroup.add(secretPortal);
+
+    hiddenBarrierMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(0.65, 3.8, 3.6),
+      flatMat(mInfo.hex, { emissive: mInfo.hex, emissiveIntensity: 0.45, transparent: true, opacity: 0.88 })
+    );
+    hiddenBarrierMesh.position.set(12.2, 1.9, -3.8);
+    worldGroup.add(hiddenBarrierMesh);
+  }
 
   if (lv.num === 24) {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), flatMat(0x2a7b76));
@@ -873,6 +1070,52 @@ function buildFloor3D(lv) {
   closeDialogue();
   updatePlayerAura();
   updateSpiritVisibility();
+}
+
+function enterHiddenLevel(magicId) {
+  const def = HIDDEN_LEVELS[magicId] || HIDDEN_LEVELS.water;
+  inHiddenLevel = true;
+  activeHiddenDef = def;
+  hiddenTreasureCollected = false;
+
+  if (worldGroup) scene.remove(worldGroup);
+  worldGroup = new THREE.Group();
+  npcs = []; machines = []; floatingRunes = []; hazards = [];
+
+  const pal = def.palette;
+  scene.background = new THREE.Color(pal.sky);
+  scene.fog = new THREE.FogExp2(pal.fog, 0.022);
+
+  groundPlane = new THREE.Mesh(new THREE.BoxGeometry(20, 0.5, 20), flatMat(pal.floor));
+  groundPlane.position.y = -0.25;
+  worldGroup.add(groundPlane);
+
+  hiddenTreasureMesh = new THREE.Mesh(
+    new THREE.OctahedronGeometry(0.85, 0),
+    flatMat(0xf6d57a, { emissive: 0xd49b27, emissiveIntensity: 0.7 })
+  );
+  hiddenTreasureMesh.position.set(0, 1.6, -2.0);
+  worldGroup.add(hiddenTreasureMesh);
+
+  hiddenExitPos = new THREE.Vector3(0, 0, 8.2);
+  const exitGlow = new THREE.Mesh(
+    new THREE.PlaneGeometry(3.6, 3.8),
+    new THREE.MeshBasicMaterial({ color: 0x4fd1c5, side: THREE.DoubleSide })
+  );
+  exitGlow.position.set(0, 1.9, 9.2);
+  worldGroup.add(exitGlow);
+
+  scene.add(worldGroup);
+  playerPos.set(0, 0, 5.8);
+  playerTargetPos = null;
+  showToast(`Entered ${def.title}! Touch the relic for +${def.reward} Gold.`);
+}
+
+function exitHiddenLevel() {
+  inHiddenLevel = false;
+  activeHiddenDef = null;
+  buildFloor3D(getLevel());
+  showToast('Returned to the Tower.');
 }
 
 function onWindowResize() {
@@ -1138,9 +1381,42 @@ function animate() {
   const lv = getLevel();
   const ls = getLevelState(lv.num);
   const allValidated = ls.validatedParts.length >= lv.parts.length;
-  const inGateCorridor = allValidated && Math.abs(playerPos.x) < 2.4;
-  playerPos.x = Math.max(-13.2, Math.min(13.2, playerPos.x));
-  playerPos.z = Math.max(inGateCorridor ? -18.2 : -11.8, Math.min(12.2, playerPos.z));
+  const inGateCorridor = !inHiddenLevel && allValidated && Math.abs(playerPos.x) < 2.4;
+
+  if (inHiddenLevel) {
+    playerPos.x = Math.max(-9.0, Math.min(9.0, playerPos.x));
+    playerPos.z = Math.max(-9.0, Math.min(9.0, playerPos.z));
+  } else {
+    playerPos.x = Math.max(-13.2, Math.min(13.2, playerPos.x));
+    playerPos.z = Math.max(inGateCorridor ? -18.2 : -11.8, Math.min(12.2, playerPos.z));
+  }
+
+  if (!inHiddenLevel && hiddenBarrierMesh && hiddenPortalPos) {
+    const canPass = getEquippedSetMagic() === hiddenReqMagic;
+    hiddenBarrierMesh.material.opacity = canPass ? 0.18 : 0.88;
+    if (!canPass && playerPos.x > 11.4 && Math.abs(playerPos.z - hiddenPortalPos.z) < 2.2) {
+      playerPos.x = 11.4;
+      playerTargetPos = null;
+    } else if (canPass && playerPos.x > 12.6 && Math.abs(playerPos.z - hiddenPortalPos.z) < 2.0) {
+      enterHiddenLevel(hiddenReqMagic);
+      return;
+    }
+  } else if (inHiddenLevel) {
+    if (hiddenTreasureMesh && !hiddenTreasureCollected) {
+      hiddenTreasureMesh.rotation.y = elapsed * 2.2;
+      if (Math.hypot(playerPos.x, playerPos.z + 2.0) < 2.0) {
+        hiddenTreasureCollected = true;
+        hiddenTreasureMesh.visible = false;
+        addGold(activeHiddenDef.reward);
+        SoundFX.sparkle();
+        showToast(`Claimed +${activeHiddenDef.reward} Gold! Walk south to exit.`);
+      }
+    }
+    if (hiddenExitPos && Math.hypot(playerPos.x - hiddenExitPos.x, playerPos.z - hiddenExitPos.z) < 1.8) {
+      exitHiddenLevel();
+      return;
+    }
+  }
 
   const groundY = (inGateCorridor && playerPos.z < -13.6)
     ? Math.min(2.56, Math.max(0, (-13.6 - playerPos.z) * 0.47))
@@ -1247,12 +1523,14 @@ function animate() {
     const pdz = behindZ - petPos.z;
     const pdist = Math.hypot(pdx, pdz);
     const petSpeedMult = hasActiveMagic('person') ? 1.2 : 0.95;
+    let petMoving = false;
     if (pdist > 0.35) {
       const pstep = Math.min(pdist, (speed * petSpeedMult) * dt);
       petPos.x += (pdx / pdist) * pstep;
       petPos.z += (pdz / pdist) * pstep;
       petYaw = Math.atan2(pdx, pdz);
       petBobTime += dt * (hasActiveMagic('person') ? 15 : 12);
+      petMoving = true;
     } else {
       petBobTime = 0;
     }
@@ -1265,12 +1543,22 @@ function animate() {
     while (pyDiff > Math.PI) pyDiff -= Math.PI * 2;
     while (pyDiff < -Math.PI) pyDiff += Math.PI * 2;
     petGroup.rotation.y += pyDiff * Math.min(1, dt * 10);
+
+    const turtleLegs = petGroup.userData.turtleLegs;
+    if (turtleLegs && turtleLegs.length === 4) {
+      const swing = petMoving ? Math.sin(petBobTime * 1.4) * 0.42 : 0;
+      turtleLegs[0].rotation.x = swing;
+      turtleLegs[1].rotation.x = -swing;
+      turtleLegs[2].rotation.x = -swing;
+      turtleLegs[3].rotation.x = swing;
+    }
   }
 
   const camX = playerPos.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
   const camY = playerPos.y + 1.6 + Math.sin(camPitch) * camDist;
   const camZ = playerPos.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-  camera.position.lerp(new THREE.Vector3(camX, camY, camZ), Math.min(1, dt * 8));
+  _camGoal.set(camX, camY, camZ);
+  camera.position.lerp(_camGoal, Math.min(1, dt * 8));
   camera.lookAt(playerPos.x, playerPos.y + 1.35, playerPos.z);
 
   lanterns.forEach(l => {
@@ -1294,8 +1582,8 @@ function animate() {
     fr.t += dt * 1.9;
     const t = Math.min(1, fr.t);
     const ease = t * t * (3 - 2 * t);
-    const target = new THREE.Vector3(playerPos.x, playerPos.y + 1.05, playerPos.z);
-    fr.mesh.position.lerpVectors(fr.start, target, ease);
+    _flyTarget.set(playerPos.x, playerPos.y + 1.05, playerPos.z);
+    fr.mesh.position.lerpVectors(fr.start, _flyTarget, ease);
     fr.mesh.position.y += Math.sin(t * Math.PI) * 1.4;
     fr.mesh.rotation.y += dt * 14;
     const sc = (1 - ease * 0.85) * (1 + Math.sin(t * Math.PI) * 0.35);
@@ -1339,11 +1627,10 @@ function animate() {
   let closestTarget = null;
   let closestDist = reach;
 
-  const runeWorldPos = new THREE.Vector3();
   floatingRunes.forEach(r => {
     if (!r.visible) return;
-    r.getWorldPosition(runeWorldPos);
-    const dist = Math.hypot(playerPos.x - runeWorldPos.x, playerPos.z - runeWorldPos.z);
+    r.getWorldPosition(_runeWorldPos);
+    const dist = Math.hypot(playerPos.x - _runeWorldPos.x, playerPos.z - _runeWorldPos.z);
     if (dist < closestDist) {
       closestDist = dist;
       closestTarget = { type: 'rune', rune: r, label: `Pick Up Rune (E)` };
@@ -1396,12 +1683,19 @@ function animate() {
   });
 
   state.nearbyTarget = closestTarget;
-  const interactBtn = document.getElementById('btn-interact');
-  if (closestTarget && !state.activeNpcId) {
-    interactBtn.classList.remove('hidden');
-    document.getElementById('btn-interact-label').textContent = closestTarget.label;
-  } else {
-    interactBtn.classList.add('hidden');
+  if (!_interactBtnEl) {
+    _interactBtnEl = document.getElementById('btn-interact');
+    _interactLabelEl = document.getElementById('btn-interact-label');
+  }
+  const nextLabel = (closestTarget && !state.activeNpcId) ? closestTarget.label : '';
+  if (nextLabel !== _lastInteractText) {
+    _lastInteractText = nextLabel;
+    if (nextLabel) {
+      _interactLabelEl.textContent = nextLabel;
+      _interactBtnEl.classList.remove('hidden');
+    } else {
+      _interactBtnEl.classList.add('hidden');
+    }
   }
 
   if (state.activeNpcId) {

@@ -87,6 +87,12 @@ const SoundFX = (() => {
       tone(523.25, 'triangle', 0.12, 0.08, 0);
       tone(783.99, 'sine', 0.18, 0.08, 0.06);
     },
+    chimeStep(idx) {
+      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
+      const freq = scale[idx % scale.length];
+      tone(freq, 'sine', 0.45, 0.11, 0);
+      tone(freq * 1.5, 'triangle', 0.25, 0.04, 0.04);
+    },
     slot() { tone(480, 'triangle', 0.09, 0.08); },
     coin() {
       tone(987.77, 'sine', 0.1, 0.06, 0);

@@ -76,29 +76,12 @@ html, body {
   background-size: 16px 16px;
 }
 
-/* Carved Rune Stone Tile */
+/* Carved Rune Stone Tile (for Note Modal) */
 .rune-stone {
   background: linear-gradient(145deg, #2d251f, #1c1612);
   color: #f6d57a;
   border: 2px solid #8a6d3b;
   box-shadow: inset 0 1px 0 rgba(255,255,255,0.12), 2px 2px 0px #0f0c0a;
-  transition: transform 0.12s ease, border-color 0.15s ease, box-shadow 0.15s ease;
-  cursor: pointer;
-}
-.rune-stone:hover:not(:disabled) {
-  transform: translateY(-2px);
-  border-color: #f6d57a;
-}
-.rune-stone.selected-rune {
-  border-color: #4fd1c5;
-  box-shadow: 0 0 0 3px rgba(79, 209, 197, 0.55), 3px 3px 0px #0f0c0a;
-}
-
-/* Brass Rune Machine Console */
-.machine-chassis {
-  background: linear-gradient(160deg, #3a2e25, #221a14);
-  border: 3px solid #120d0a;
-  box-shadow: 0 14px 40px rgba(0,0,0,0.65), inset 0 1px 0 rgba(246,213,122,0.28);
 }
 
 /* Leather-Bound Journal Book */
@@ -118,7 +101,7 @@ html, body {
   box-shadow: 0 4px 14px rgba(181, 43, 39, 0.55), inset 0 2px 4px rgba(255,255,255,0.25);
 }
 
-/* Open-Book Ratio & Floating Journal Runes */
+/* Open-Book Ratio */
 .journal-book-shell {
   width: min(94vw, 960px);
   aspect-ratio: 3 / 2;
@@ -131,28 +114,98 @@ html, body {
   }
 }
 
-@keyframes runeFloat {
-  0%, 100% { transform: translateY(0px) rotate(-1.5deg); }
-  50% { transform: translateY(-7px) rotate(1.5deg); }
+/* Uniform Domino Size for All Runes & Slots */
+.domino-tile,
+.domino-slot,
+.equip-slot {
+  width: 58px;
+  height: 76px;
+  border-radius: 10px;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+}
+
+.domino-tile {
+  background: linear-gradient(155deg, #2f2620, #1a1410);
+  color: #f6d57a;
+  border: 2.5px solid #8a6d3b;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,0.14), 2px 3px 0px #0f0c0a;
+  cursor: grab;
+  transition: transform 0.14s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+}
+.domino-tile:active { cursor: grabbing; }
+.domino-tile:hover { transform: translateY(-2px); border-color: #f6d57a; }
+.domino-tile.selected-rune {
+  border-color: #4fd1c5;
+  box-shadow: 0 0 0 3px rgba(79, 209, 197, 0.55), 2px 3px 0px #0f0c0a;
+}
+
+.domino-slot {
+  border: 2.5px dashed #9e8a70;
+  background: rgba(232, 220, 198, 0.65);
+  box-shadow: inset 0 2px 6px rgba(27, 23, 20, 0.12);
+  transition: transform 0.18s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+}
+.domino-slot.drag-over {
+  border-color: #2a7b76;
+  background: rgba(79, 209, 197, 0.2);
+  transform: scale(1.06);
+}
+.domino-slot.filled {
+  border-style: solid;
+  border-color: #1b1714;
+  background: linear-gradient(155deg, #2f2620, #1a1410);
+  box-shadow: 2px 3px 0px #0f0c0a;
+}
+
+/* Y-Axis Spinning & Floating Spellbook Runes */
+.rune-spin-stage {
+  perspective: 700px;
+}
+@keyframes runeSpinY {
+  0%   { transform: translate(var(--rx, 0px), var(--ry, 0px)) rotateY(0deg); }
+  50%  { transform: translate(var(--rx, 0px), calc(var(--ry, 0px) - 6px)) rotateY(180deg); }
+  100% { transform: translate(var(--rx, 0px), var(--ry, 0px)) rotateY(360deg); }
 }
 .floating-rune-chip {
-  animation: runeFloat var(--float-dur, 3.2s) ease-in-out infinite;
+  transform-style: preserve-3d;
+  animation: runeSpinY var(--float-dur, 4.5s) linear infinite;
   animation-delay: var(--float-delay, 0s);
 }
 .floating-rune-chip:hover {
   animation-play-state: paused;
-  transform: translateY(-4px) scale(1.06);
 }
 
 .equip-slot {
   background: radial-gradient(circle at 50% 35%, rgba(246, 213, 122, 0.18), rgba(45, 37, 31, 0.08));
-  border: 2px dashed #8c704c;
-  transition: transform 0.15s ease, border-color 0.15s ease, box-shadow 0.15s ease;
+  border: 2.5px dashed #8c704c;
+  margin: 0 auto;
 }
 .equip-slot.filled {
   border-style: solid;
   border-color: #d49b27;
   box-shadow: 0 0 14px rgba(212, 155, 39, 0.35);
+}
+
+/* Sequential Shine & Fixed State */
+@keyframes dominoShinePop {
+  0% { transform: scale(1); box-shadow: 0 0 0 0 rgba(246, 213, 122, 0.9); }
+  45% { transform: scale(1.14); box-shadow: 0 0 26px 10px rgba(246, 213, 122, 0.95); }
+  100% { transform: scale(1); box-shadow: 0 0 12px 2px rgba(212, 155, 39, 0.55), 2px 3px 0px #1b1714; }
+}
+.domino-slot.domino-sealed {
+  border-style: solid;
+  border-color: #d49b27;
+  background: linear-gradient(155deg, #f9e39b, #e6b84c);
+  color: #1b1714;
+  cursor: default;
+}
+.domino-slot.domino-shine-anim {
+  animation: dominoShinePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
 @keyframes sealSlam {
@@ -217,13 +270,6 @@ html, body {
   border-color: var(--parchment) transparent transparent transparent;
   z-index: 1;
 }
-
-@keyframes goldStamp {
-  0% { transform: scale(0.92); box-shadow: 0 0 0 0 rgba(212, 155, 39, 0.9); }
-  50% { transform: scale(1.05); box-shadow: 0 0 24px 8px rgba(246, 213, 122, 0.85); }
-  100% { transform: scale(1); box-shadow: 3px 3px 0px var(--ink); }
-}
-.validated-flash { animation: goldStamp 0.8s ease-out; }
 
 @keyframes gentleShake {
   0%, 100% { transform: translateX(0); }

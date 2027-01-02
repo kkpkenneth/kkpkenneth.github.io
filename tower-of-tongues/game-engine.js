@@ -19,7 +19,6 @@ const state = {
   journalMode: 'codex',
   selectedTrayWordId: null,
   activeNpcId: null,
-  activeMachinePartIdx: null,
   nearbyTarget: null,
   disabledMagics: {},
   gold: 0,
@@ -28,6 +27,8 @@ const state = {
   ownedOutfits: ['jade'],
   equippedOutfit: 'jade',
   equippedRunes: [],
+  seenIntroPopup: false,
+  seenRadicalPopup: false,
   levels: {}
 };
 
@@ -45,6 +46,8 @@ function loadState() {
       state.ownedOutfits = Array.isArray(parsed.ownedOutfits) && parsed.ownedOutfits.length ? parsed.ownedOutfits : ['jade'];
       state.equippedOutfit = parsed.equippedOutfit || 'jade';
       state.equippedRunes = Array.isArray(parsed.equippedRunes) ? parsed.equippedRunes.slice(0, 5) : [];
+      state.seenIntroPopup = Boolean(parsed.seenIntroPopup);
+      state.seenRadicalPopup = Boolean(parsed.seenRadicalPopup);
     }
   } catch (e) {}
   LEVELS.forEach(lv => {
@@ -63,7 +66,9 @@ function saveState() {
       equippedPet: state.equippedPet,
       ownedOutfits: state.ownedOutfits,
       equippedOutfit: state.equippedOutfit,
-      equippedRunes: state.equippedRunes
+      equippedRunes: state.equippedRunes,
+      seenIntroPopup: state.seenIntroPopup,
+      seenRadicalPopup: state.seenRadicalPopup
     }));
   } catch (e) {}
 }
@@ -150,15 +155,19 @@ function renderMagicBar() {
 }
 
 /* =========================================================================
-   7. THREE.JS 3D WORLD ENGINE
+   7. THREE.JS 3D WORLD ENGINE (MAGE PLAYER, CLASS NPCS, STAIRS & RUNES)
    ========================================================================= */
 let scene, camera, renderer, clock;
 let worldGroup = null;
 let playerGroup = null;
 let playerCloakMesh = null;
-let playerHoodMesh = null;
-let playerScarfMesh = null;
+let playerCapeMesh = null;
+let playerHatConeMesh = null;
+let playerHatBrimMesh = null;
+let playerNeckOrnaments = null;
+let playerLimbs = null;
 let playerAuraRing = null;
+
 let petGroup = null;
 let petPos = new THREE.Vector3(0, 0, 10.5);
 let petYaw = Math.PI;
@@ -172,10 +181,12 @@ let isGrounded = true;
 let airJumpsLeft = 0;
 let jumpSquash = 0;
 let walkBobTime = 0;
+let walkBlend = 0;
 let stepTimer = 0;
 let goldGenTimer = 0;
 let stoneShockwave = null;
 let stoneShockTimer = 0;
+let isTransitioning = false;
 
 let camYaw = 0;
 let camPitch = 0.60;
@@ -187,6 +198,7 @@ let prevPointer = { x: 0, y: 0 };
 let npcs = [];
 let machines = [];
 let floatingRunes = [];
+let flyingRunes = [];
 let hazards = [];
 let quicksandRings = [];
 let rainDrops = [];
@@ -253,6 +265,7 @@ function initThree() {
 }
 
 function triggerJump() {
+  if (isTransitioning) return;
   const jumpPower = hasActiveMagic('sky') ? 12.6 : 8.8;
   if (isGrounded) {
     playerVelY = jumpPower;
@@ -271,26 +284,87 @@ function triggerJump() {
 function buildPlayer() {
   playerGroup = new THREE.Group();
 
-  playerCloakMesh = new THREE.Mesh(new THREE.ConeGeometry(0.58, 1.45, 7), flatMat(0x2a7b76));
-  playerCloakMesh.position.y = 0.75;
+  const outfitMat = new THREE.MeshStandardMaterial({ color: 0x6d28d9, roughness: 0.55 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: 0xf5c29b, roughness: 0.65 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+  const capeMat = new THREE.MeshStandardMaterial({ color: 0x4c1d95, roughness: 0.7 });
+  const glowMat = new THREE.MeshStandardMaterial({
+    color: 0xc084fc,
+    emissive: 0xc084fc,
+    emissiveIntensity: 0.75,
+    roughness: 0.2,
+    metalness: 0.4
+  });
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.78, 0.42), outfitMat);
+  torso.position.y = 1.05;
+  torso.castShadow = true;
+  playerGroup.add(torso);
+
+  playerCloakMesh = new THREE.Mesh(new THREE.ConeGeometry(0.56, 0.72, 10), outfitMat);
+  playerCloakMesh.position.y = 1.04;
   playerCloakMesh.castShadow = true;
   playerGroup.add(playerCloakMesh);
 
-  playerScarfMesh = new THREE.Mesh(new THREE.TorusGeometry(0.32, 0.09, 5, 8), flatMat(0xf6d57a, { emissive: 0x5c3e08, emissiveIntensity: 0.35 }));
-  playerScarfMesh.rotation.x = Math.PI / 2;
-  playerScarfMesh.position.y = 1.38;
-  playerGroup.add(playerScarfMesh);
-
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.28, 0), flatMat(0x1b1714));
-  head.position.y = 1.62;
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 16, 14), skinMat);
+  head.position.y = 1.72;
   head.castShadow = true;
   playerGroup.add(head);
 
-  playerHoodMesh = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.52, 6), flatMat(0x22635f));
-  playerHoodMesh.position.set(0, 1.78, -0.04);
-  playerHoodMesh.rotation.x = -0.18;
-  playerHoodMesh.castShadow = true;
-  playerGroup.add(playerHoodMesh);
+  playerHatBrimMesh = new THREE.Mesh(new THREE.CylinderGeometry(0.44, 0.44, 0.05, 12), new THREE.MeshStandardMaterial({ color: 0x581c87 }));
+  playerHatBrimMesh.position.y = 1.98;
+  playerHatConeMesh = new THREE.Mesh(new THREE.ConeGeometry(0.28, 0.65, 10), new THREE.MeshStandardMaterial({ color: 0x7e22ce }));
+  playerHatConeMesh.position.y = 2.3;
+  playerHatConeMesh.castShadow = true;
+  playerGroup.add(playerHatBrimMesh, playerHatConeMesh);
+
+  playerCapeMesh = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.06), capeMat);
+  playerCapeMesh.position.set(0, 0.92, -0.26);
+  playerCapeMesh.rotation.x = 0.14;
+  playerCapeMesh.castShadow = true;
+  playerGroup.add(playerCapeMesh);
+
+  playerNeckOrnaments = new THREE.Group();
+  playerNeckOrnaments.position.y = 1.48;
+  for (let i = 0; i < 6; i++) {
+    const a = (i / 6) * Math.PI * 2;
+    const diamond = new THREE.Mesh(new THREE.OctahedronGeometry(0.075, 0), glowMat);
+    diamond.scale.set(0.75, 1.35, 0.75);
+    diamond.position.set(Math.cos(a) * 0.42, 0, Math.sin(a) * 0.42);
+    playerNeckOrnaments.add(diamond);
+  }
+  playerGroup.add(playerNeckOrnaments);
+
+  const leftLeg = new THREE.Group();
+  leftLeg.position.set(-0.18, 0.66, 0);
+  const llMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.66, 0.26), darkMat);
+  llMesh.position.y = -0.33;
+  llMesh.castShadow = true;
+  leftLeg.add(llMesh);
+
+  const rightLeg = new THREE.Group();
+  rightLeg.position.set(0.18, 0.66, 0);
+  const rlMesh = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.66, 0.26), darkMat);
+  rlMesh.position.y = -0.33;
+  rlMesh.castShadow = true;
+  rightLeg.add(rlMesh);
+
+  const leftArm = new THREE.Group();
+  leftArm.position.set(-0.46, 1.35, 0);
+  const laMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.64, 0.22), outfitMat);
+  laMesh.position.y = -0.26;
+  laMesh.castShadow = true;
+  leftArm.add(laMesh);
+
+  const rightArm = new THREE.Group();
+  rightArm.position.set(0.46, 1.35, 0);
+  const raMesh = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.64, 0.22), outfitMat);
+  raMesh.position.y = -0.26;
+  raMesh.castShadow = true;
+  rightArm.add(raMesh);
+
+  playerGroup.add(leftLeg, rightLeg, leftArm, rightArm);
+  playerLimbs = { leftLeg, rightLeg, leftArm, rightArm };
 
   playerAuraRing = new THREE.Mesh(
     new THREE.RingGeometry(0.7, 0.92, 24),
@@ -308,8 +382,15 @@ function applyPlayerOutfit() {
   if (!playerCloakMesh) return;
   const outfit = SHOP_OUTFITS.find(o => o.id === state.equippedOutfit) || SHOP_OUTFITS[0];
   playerCloakMesh.material.color.setHex(outfit.cloak);
-  playerHoodMesh.material.color.setHex(outfit.hood);
-  playerScarfMesh.material.color.setHex(outfit.scarf);
+  if (playerCapeMesh) playerCapeMesh.material.color.setHex(outfit.hood);
+  if (playerHatConeMesh) playerHatConeMesh.material.color.setHex(outfit.cloak);
+  if (playerHatBrimMesh) playerHatBrimMesh.material.color.setHex(outfit.hood);
+  if (playerNeckOrnaments) {
+    playerNeckOrnaments.children.forEach(d => {
+      d.material.color.setHex(outfit.scarf);
+      d.material.emissive.setHex(outfit.scarf);
+    });
+  }
 }
 
 function syncPlayerPet() {
@@ -376,30 +457,136 @@ function updateSpiritVisibility() {
   });
 }
 
-function buildNPCMesh(cloakColor, hatColor) {
-  const g = new THREE.Group();
-  const body = new THREE.Mesh(new THREE.ConeGeometry(0.55, 1.45, 7), flatMat(cloakColor));
-  body.position.y = 0.74;
-  body.castShadow = true;
-  g.add(body);
+const NPC_COLOR_PALETTES = [
+  { armor: 0xb91c1c, trim: 0xfacc15, cape: 0x7f1d1d, skin: 0xf5c29b },
+  { armor: 0x15803d, trim: 0xa3e635, cape: 0x14532d, skin: 0xe8b48a },
+  { armor: 0x1d4ed8, trim: 0x7dd3fc, cape: 0x1e3a8a, skin: 0xf5c29b },
+  { armor: 0xd97706, trim: 0xfef08a, cape: 0x92400e, skin: 0xd99b6c },
+  { armor: 0x0f766e, trim: 0x5eead4, cape: 0x134e4a, skin: 0xf2c9a5 },
+  { armor: 0x7e22ce, trim: 0xe879f9, cape: 0x581c87, skin: 0xe8b48a },
+  { armor: 0xbe185d, trim: 0xfda4af, cape: 0x831843, skin: 0xf5c29b },
+  { armor: 0xf8fafc, trim: 0xfde047, cape: 0xcbd5e1, skin: 0xd99b6c }
+];
 
-  const head = new THREE.Mesh(new THREE.IcosahedronGeometry(0.27, 0), flatMat(0xe8c39e));
-  head.position.y = 1.6;
+function buildNPCMesh(npcClass = 'warrior', customPalette = null) {
+  const defaultStyles = {
+    warrior: NPC_COLOR_PALETTES[0],
+    archer:  NPC_COLOR_PALETTES[1],
+    priest:  NPC_COLOR_PALETTES[7]
+  };
+  const st = customPalette || defaultStyles[npcClass] || NPC_COLOR_PALETTES[0];
+
+  const g = new THREE.Group();
+  const armorMat = new THREE.MeshStandardMaterial({ color: st.armor, roughness: 0.5, metalness: 0.25 });
+  const trimMat = new THREE.MeshStandardMaterial({ color: st.trim, roughness: 0.35, metalness: 0.5 });
+  const glowMat = new THREE.MeshStandardMaterial({ color: st.trim, emissive: st.trim, emissiveIntensity: 0.65, roughness: 0.2 });
+  const skinMat = new THREE.MeshStandardMaterial({ color: st.skin || 0xf5c29b, roughness: 0.65 });
+  const darkMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
+  const capeMat = new THREE.MeshStandardMaterial({ color: st.cape, roughness: 0.7 });
+
+  const torso = new THREE.Mesh(new THREE.BoxGeometry(0.68, 0.78, 0.42), armorMat);
+  torso.position.y = 1.05;
+  torso.castShadow = true;
+  g.add(torso);
+
+  const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 14, 12), skinMat);
+  head.position.y = 1.72;
   head.castShadow = true;
   g.add(head);
 
-  const hat = new THREE.Mesh(new THREE.CylinderGeometry(0.18, 0.36, 0.32, 6), flatMat(hatColor));
-  hat.position.y = 1.88;
-  hat.castShadow = true;
-  g.add(hat);
+  const cape = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.92, 0.06), capeMat);
+  cape.position.set(0, 0.92, -0.26);
+  cape.rotation.x = 0.14;
+  cape.castShadow = true;
+  g.add(cape);
+
+  [-0.18, 0.18].forEach(lx => {
+    const leg = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.66, 0.26), darkMat);
+    leg.position.set(lx, 0.33, 0);
+    leg.castShadow = true;
+    g.add(leg);
+  });
+
+  const leftArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.64, 0.22), armorMat);
+  leftArm.position.set(-0.46, 1.09, 0);
+  leftArm.castShadow = true;
+  g.add(leftArm);
 
   const armPivot = new THREE.Group();
-  armPivot.position.set(0.36, 1.22, 0);
-  const arm = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.1, 0.55, 5), flatMat(cloakColor));
-  arm.position.y = -0.22;
-  armPivot.add(arm);
+  armPivot.position.set(0.46, 1.35, 0);
+  const rightArm = new THREE.Mesh(new THREE.BoxGeometry(0.2, 0.64, 0.22), armorMat);
+  rightArm.position.y = -0.26;
+  rightArm.castShadow = true;
+  armPivot.add(rightArm);
   g.add(armPivot);
   g.userData.armPivot = armPivot;
+
+  const orn = new THREE.Group();
+  if (npcClass === 'warrior') {
+    const chestPlate = new THREE.Mesh(new THREE.BoxGeometry(0.74, 0.58, 0.48), armorMat);
+    chestPlate.position.y = 1.13;
+    const belt = new THREE.Mesh(new THREE.BoxGeometry(0.72, 0.12, 0.46), trimMat);
+    belt.position.y = 0.76;
+    const pauldronL = new THREE.Mesh(new THREE.SphereGeometry(0.21, 10, 8), trimMat);
+    pauldronL.position.set(-0.46, 1.37, 0);
+    const pauldronR = pauldronL.clone();
+    pauldronR.position.x = 0.46;
+    const helm = new THREE.Mesh(new THREE.SphereGeometry(0.29, 10, 8, 0, Math.PI * 2, 0, Math.PI * 0.55), new THREE.MeshStandardMaterial({ color: 0x64748b, metalness: 0.5 }));
+    helm.position.y = 1.92;
+    g.add(chestPlate, belt, pauldronL, pauldronR, helm);
+
+    orn.position.y = 1.12;
+    orn.userData = { spinSpeed: 1.6, baseY: 1.12, bobAmp: 0.04 };
+    for (let i = 0; i < 3; i++) {
+      const a = (i / 3) * Math.PI * 2;
+      const shield = new THREE.Mesh(new THREE.BoxGeometry(0.18, 0.24, 0.05), trimMat);
+      shield.position.set(Math.cos(a) * 0.62, 0, Math.sin(a) * 0.62);
+      shield.rotation.y = -a + Math.PI / 2;
+      orn.add(shield);
+    }
+  } else if (npcClass === 'archer') {
+    const harness = new THREE.Mesh(new THREE.BoxGeometry(0.71, 0.14, 0.45), darkMat);
+    harness.position.y = 1.06;
+    const quiver = new THREE.Mesh(new THREE.CylinderGeometry(0.09, 0.08, 0.62, 8), trimMat);
+    quiver.position.set(-0.22, 1.18, -0.28);
+    quiver.rotation.z = -0.25;
+    const hood = new THREE.Mesh(new THREE.ConeGeometry(0.36, 0.42, 6), capeMat);
+    hood.position.set(0, 2.08, -0.04);
+    g.add(harness, quiver, hood);
+
+    orn.position.y = 1.36;
+    orn.userData = { spinSpeed: 2.4, baseY: 1.36, bobAmp: 0.035 };
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const arrow = new THREE.Mesh(new THREE.ConeGeometry(0.055, 0.24, 5), glowMat);
+      arrow.position.set(Math.cos(a) * 0.56, 0, Math.sin(a) * 0.56);
+      arrow.rotation.z = Math.PI / 2;
+      arrow.rotation.y = -a;
+      orn.add(arrow);
+    }
+  } else {
+    const stoleL = new THREE.Mesh(new THREE.BoxGeometry(0.14, 0.78, 0.46), trimMat);
+    stoleL.position.set(-0.18, 1.02, 0);
+    const stoleR = stoleL.clone();
+    stoleR.position.x = 0.18;
+    const crown = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.24, 0.18, 8), trimMat);
+    crown.position.y = 2.04;
+    const halo = new THREE.Mesh(new THREE.TorusGeometry(0.34, 0.04, 8, 24), glowMat);
+    halo.rotation.x = Math.PI / 2;
+    halo.position.y = 2.22;
+    g.add(stoleL, stoleR, crown, halo);
+
+    orn.position.y = 2.22;
+    orn.userData = { spinSpeed: 2.0, baseY: 2.22, bobAmp: 0.04 };
+    for (let i = 0; i < 4; i++) {
+      const a = (i / 4) * Math.PI * 2;
+      const orb = new THREE.Mesh(new THREE.SphereGeometry(0.06, 8, 8), glowMat);
+      orb.position.set(Math.cos(a) * 0.46, 0, Math.sin(a) * 0.46);
+      orn.add(orb);
+    }
+  }
+  g.add(orn);
+  g.userData.classOrnament = orn;
 
   const ring = new THREE.Mesh(
     new THREE.RingGeometry(0.85, 1.05, 24),
@@ -411,7 +598,7 @@ function buildNPCMesh(cloakColor, hatColor) {
   g.userData.ring = ring;
 
   const exclaimGroup = new THREE.Group();
-  exclaimGroup.position.set(0, 2.48, 0);
+  exclaimGroup.position.set(0, 2.75, 0);
   const exBar = new THREE.Mesh(
     new THREE.CylinderGeometry(0.085, 0.055, 0.44, 6),
     flatMat(0xf6d57a, { emissive: 0xd49b27, emissiveIntensity: 0.55 })
@@ -431,47 +618,72 @@ function buildNPCMesh(cloakColor, hatColor) {
   return g;
 }
 
-function create3DFloatingRune(glyph, colorHex, isSolved = false) {
+function create3DFloatingRune(glyph, colorHex, isCollected = false) {
   const canvas = document.createElement('canvas');
-  canvas.width = 256;
+  canvas.width = 180;
   canvas.height = 256;
   const ctx = canvas.getContext('2d');
-  ctx.clearRect(0, 0, 256, 256);
 
-  const fontSize = glyph.length > 1 ? 104 : 168;
+  ctx.fillStyle = isCollected ? '#1d4f4b' : '#261e18';
+  ctx.fillRect(0, 0, 180, 256);
+
+  ctx.strokeStyle = isCollected ? '#4fd1c5' : colorHex;
+  ctx.lineWidth = 8;
+  ctx.strokeRect(12, 12, 156, 232);
+
+  const fontSize = glyph.length > 1 ? 70 : 118;
   ctx.font = `900 ${fontSize}px "Noto Serif TC", "Songti TC", serif`;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-
-  ctx.shadowColor = isSolved ? '#4fd1c5' : colorHex;
-  ctx.shadowBlur = 22;
-  ctx.lineWidth = 10;
-  ctx.strokeStyle = '#1b1714';
-  ctx.strokeText(glyph, 128, 134);
-
-  ctx.fillStyle = isSolved ? '#4fd1c5' : '#f6d57a';
-  ctx.fillText(glyph, 128, 134);
+  ctx.shadowColor = isCollected ? '#4fd1c5' : colorHex;
+  ctx.shadowBlur = 16;
+  ctx.fillStyle = isCollected ? '#f6efe2' : '#f6d57a';
+  ctx.fillText(glyph, 90, 132);
 
   const tex = new THREE.CanvasTexture(canvas);
   tex.needsUpdate = true;
 
-  const mat = new THREE.MeshBasicMaterial({
+  const sideMat = flatMat(isCollected ? 0x163b38 : 0x1a1410);
+  const faceMat = new THREE.MeshStandardMaterial({
     map: tex,
-    transparent: true,
-    side: THREE.DoubleSide,
-    alphaTest: 0.08,
-    depthWrite: false
+    roughness: 0.55,
+    metalness: 0.12
   });
 
-  const runeGroup = new THREE.Group();
-  const geo = new THREE.PlaneGeometry(1.35, 1.35);
-  [-0.04, 0, 0.04].forEach(zOff => {
-    const plane = new THREE.Mesh(geo, mat);
-    plane.position.z = zOff;
-    runeGroup.add(plane);
+  const geo = new THREE.BoxGeometry(0.76, 1.10, 0.22);
+  const mesh = new THREE.Mesh(geo, [sideMat, sideMat, sideMat, sideMat, faceMat, faceMat]);
+  mesh.castShadow = true;
+  return mesh;
+}
+
+function collect3DRune(runeObj) {
+  if (!runeObj || !runeObj.visible) return;
+  const w = runeObj.userData.word;
+  if (!w) return;
+  const ls = getLevelState();
+
+  runeObj.visible = false;
+
+  if (!ls.discovered.includes(w.id)) {
+    ls.discovered.push(w.id);
+    saveState();
+    updateHUD();
+    showToast(`Collected rune: ${w.glyph}`);
+  }
+
+  const worldPos = new THREE.Vector3();
+  runeObj.getWorldPosition(worldPos);
+  const flyMesh = create3DFloatingRune(w.glyph, '#f6d57a', true);
+  flyMesh.position.copy(worldPos);
+  scene.add(flyMesh);
+  flyingRunes.push({
+    mesh: flyMesh,
+    start: worldPos.clone(),
+    t: 0
   });
 
-  return runeGroup;
+  SoundFX.collectRune();
+  speakChinese(w.glyph);
 }
 
 function isPointBlockedByHazard(x, z, y = 0) {
@@ -488,6 +700,9 @@ function isPointBlockedByHazard(x, z, y = 0) {
 
 function buildFloor3D(lv) {
   if (worldGroup) scene.remove(worldGroup);
+  flyingRunes.forEach(fr => scene.remove(fr.mesh));
+  flyingRunes = [];
+
   worldGroup = new THREE.Group();
   npcs = [];
   machines = [];
@@ -650,14 +865,39 @@ function buildFloor3D(lv) {
   towerGateRightPivot.rotation.y = allValidated ? 1.35 : 0;
   worldGroup.add(towerGateRightPivot);
 
+  // Ascending Stone Stairs Behind the North Gate
+  const stairSteps = 8;
+  for (let i = 0; i < stairSteps; i++) {
+    const stepH = 0.32;
+    const stepD = 0.68;
+    const stepMesh = new THREE.Mesh(
+      new THREE.BoxGeometry(5.4, stepH * (i + 1), stepD),
+      flatMat(i % 2 === 0 ? pal.tile : pal.floor)
+    );
+    stepMesh.position.set(0, (stepH * (i + 1)) / 2, -14.0 - i * stepD);
+    stepMesh.castShadow = true;
+    stepMesh.receiveShadow = true;
+    worldGroup.add(stepMesh);
+  }
+
+  // Flanking Stone Balustrades along the Stairs
+  [-2.9, 2.9].forEach(sx => {
+    const rail = new THREE.Mesh(new THREE.BoxGeometry(0.45, 3.2, 5.8), wallMat);
+    rail.position.set(sx, 1.6, -16.4);
+    rail.castShadow = true;
+    worldGroup.add(rail);
+  });
+
+  // Glowing Summit Portal at the Top of the Stairs
   const portalGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.8, 4.8),
+    new THREE.PlaneGeometry(5.4, 4.6),
     new THREE.MeshBasicMaterial({ color: 0xf6d57a, side: THREE.DoubleSide })
   );
-  portalGlow.position.set(0, 2.4, -14.1);
+  portalGlow.position.set(0, 4.4, -19.2);
   worldGroup.add(portalGlow);
 
-  if (lv.num === 20) {
+  // Oracle Turtle Summit Statue (Lv. 24)
+  if (lv.num === 24) {
     const shell = new THREE.Mesh(new THREE.SphereGeometry(2.2, 8, 6), flatMat(0x2a7b76));
     shell.scale.set(1.1, 0.65, 1.3);
     shell.position.set(0, 1.1, -2.8);
@@ -716,7 +956,7 @@ function buildFloor3D(lv) {
     [-8.2, -7.8],
     [8.2, -7.8]
   ];
-  const npcCloaks = [0x3a98b9, 0xc85a3b, 0x2e3b5e, 0xd49b27];
+  const npcClasses = ['warrior', 'archer', 'priest'];
 
   lv.parts.forEach((part, idx) => {
     const [mx, mz] = partCoords[idx % partCoords.length];
@@ -726,25 +966,24 @@ function buildFloor3D(lv) {
     plaza.receiveShadow = true;
     worldGroup.add(plaza);
 
-    // 3D Floating, Spinning Runes (No boxes)
     const mGroup = new THREE.Group();
     mGroup.position.set(mx, 0, mz);
-    const isSolved = ls.solvedMachines.includes(idx);
     const partRunes = [];
     const count = part.words.length;
     const radius = count === 1 ? 0 : Math.min(1.65, 0.75 + count * 0.16);
 
     part.words.forEach((w, wIdx) => {
       const mag = getWordMagic(w);
-      const runeMesh = create3DFloatingRune(w.glyph, mag.color, isSolved);
+      const isCollected = ls.discovered.includes(w.id);
+      const runeMesh = create3DFloatingRune(w.glyph, mag.color, false);
+      runeMesh.visible = !isCollected;
       const angle = (wIdx / count) * Math.PI * 2;
-      const baseY = 1.65 + (wIdx % 2) * 0.25;
+      const baseY = 1.5 + (wIdx % 2) * 0.22;
       runeMesh.position.set(Math.cos(angle) * radius, baseY, Math.sin(angle) * radius);
       runeMesh.userData = {
         baseY,
         phase: wIdx * 1.15 + idx * 0.7,
         spinSpeed: 1.15 + (wIdx % 3) * 0.25,
-        collectAnim: 0,
         word: w
       };
       mGroup.add(runeMesh);
@@ -768,7 +1007,8 @@ function buildFloor3D(lv) {
       pos: npcPos,
       landmarkPos: new THREE.Vector3(mx, 0, mz)
     };
-    const mesh = buildNPCMesh(lv.spiritLevel ? 0x7c3aed : npcCloaks[idx % npcCloaks.length], 0xf6efe2);
+    const npcPalette = NPC_COLOR_PALETTES[(lv.num * 3 + idx) % NPC_COLOR_PALETTES.length];
+    const mesh = buildNPCMesh(npcClasses[(lv.num + idx) % npcClasses.length], npcPalette);
     mesh.position.copy(npcPos);
     mesh.userData.npcDef = def;
     mesh.userData.gestureTimer = 0;
@@ -782,6 +1022,7 @@ function buildFloor3D(lv) {
   playerTargetPos = null;
   playerVelY = 0;
   isGrounded = true;
+  walkBlend = 0;
   playerGroup.position.copy(playerPos);
   if (petGroup) {
     petPos.set(0, 0, 11.2);
@@ -831,9 +1072,11 @@ function setupPointerAndKeyboard() {
       else closeShopModal();
     } else if (e.code === 'Escape') {
       closeDialogue();
-      closeMachineModal();
       closeNoteModal();
       closeShopModal();
+      closeJournal();
+      closeSettingsModal();
+      closeLorePopup();
     }
   });
   window.addEventListener('keyup', e => { keys[e.code] = false; });
@@ -842,6 +1085,7 @@ function setupPointerAndKeyboard() {
   dom.addEventListener('contextmenu', e => e.preventDefault());
 
   dom.addEventListener('pointerdown', e => {
+    if (isTransitioning) return;
     if (e.pointerType === 'mouse') {
       if (e.button === 2) {
         isDraggingCam = true;
@@ -885,6 +1129,7 @@ function setupPointerAndKeyboard() {
 }
 
 function handleCanvasTap(clientX, clientY) {
+  if (isTransitioning) return;
   const rect = renderer.domElement.getBoundingClientRect();
   pointerNDC.x = ((clientX - rect.left) / rect.width) * 2 - 1;
   pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
@@ -892,42 +1137,22 @@ function handleCanvasTap(clientX, clientY) {
 
   const reach = (hasActiveMagic('earth') ? 8.0 : 6.2) + (hasActiveMagic('heart') ? 1.5 : 0);
 
-  const machHits = raycaster.intersectObjects(machines.map(m => m.group), true);
-  if (machHits.length > 0) {
-    let runeObj = machHits[0].object;
+  const visibleRunes = floatingRunes.filter(r => r.visible);
+  const runeHits = raycaster.intersectObjects(visibleRunes, true);
+  if (runeHits.length > 0) {
+    let runeObj = runeHits[0].object;
     while (runeObj && !runeObj.userData.word) runeObj = runeObj.parent;
-
-    let groupObj = machHits[0].object;
-    while (groupObj && groupObj.userData.interactType !== 'machine') groupObj = groupObj.parent;
-
-    if (groupObj) {
-      const m = machines.find(x => x.partIdx === groupObj.userData.partIdx);
-      if (m) {
-        if (playerPos.distanceTo(m.pos) < reach) {
-          if (runeObj && runeObj.userData.word) {
-            const w = runeObj.userData.word;
-            const ls = getLevelState();
-            const isNew = !ls.discovered.includes(w.id);
-            if (isNew) {
-              ls.discovered.push(w.id);
-              saveState();
-              updateHUD();
-              showToast(`Collected rune: ${w.glyph}`);
-            }
-            runeObj.userData.collectAnim = 1.0;
-            SoundFX.collectRune();
-            speakChinese(w.glyph);
-            setTimeout(() => openMachineModal(m.partIdx), 420);
-          } else {
-            openMachineModal(m.partIdx);
-          }
-        } else {
-          const dir = new THREE.Vector3().subVectors(playerPos, m.pos).normalize();
-          playerTargetPos = m.pos.clone().addScaledVector(dir, 2.2);
-          playerTargetPos.y = 0;
-        }
-        return;
+    if (runeObj && runeObj.visible) {
+      const rPos = new THREE.Vector3();
+      runeObj.getWorldPosition(rPos);
+      if (playerPos.distanceTo(rPos) < reach) {
+        collect3DRune(runeObj);
+      } else {
+        const dir = new THREE.Vector3().subVectors(playerPos, rPos).normalize();
+        playerTargetPos = rPos.clone().addScaledVector(dir, 2.0);
+        playerTargetPos.y = 0;
       }
+      return;
     }
   }
 
@@ -1007,6 +1232,11 @@ function animate() {
   const dt = Math.min(clock.getDelta(), 0.05);
   const elapsed = clock.getElapsedTime();
 
+  if (isTransitioning) {
+    renderer.render(scene, camera);
+    return;
+  }
+
   if (hasActiveMagic('gold')) {
     goldGenTimer += dt;
     if (goldGenTimer >= 4.0) {
@@ -1072,25 +1302,32 @@ function animate() {
   const lv = getLevel();
   const ls = getLevelState(lv.num);
   const allValidated = ls.validatedParts.length >= lv.parts.length;
-  const inGateCorridor = allValidated && Math.abs(playerPos.x) < 2.5;
+  const inGateCorridor = allValidated && Math.abs(playerPos.x) < 2.4;
   playerPos.x = Math.max(-13.2, Math.min(13.2, playerPos.x));
-  playerPos.z = Math.max(inGateCorridor ? -14.5 : -11.8, Math.min(12.2, playerPos.z));
+  playerPos.z = Math.max(inGateCorridor ? -18.2 : -11.8, Math.min(12.2, playerPos.z));
 
-  if (inGateCorridor && playerPos.z < -13.6) {
+  // Staircase elevation behind the open North Gate
+  const groundY = (inGateCorridor && playerPos.z < -13.6)
+    ? Math.min(2.56, Math.max(0, (-13.6 - playerPos.z) * 0.47))
+    : 0;
+
+  // Reaching the top of the stairs triggers fade-to-black into the next tier
+  if (inGateCorridor && playerPos.z < -17.4) {
     if (state.levelIdx < LEVELS.length - 1) {
-      selectLevel(state.levelIdx + 1);
+      transitionToLevel(state.levelIdx + 1);
       return;
     } else {
       playerPos.z = -11.2;
-      showToast('You have mastered all 25 Tiers of Hanzi!');
+      playerPos.y = 0;
+      showToast('You have mastered all 29 Tiers of Hanzi!');
     }
   }
 
   if (!isGrounded || playerVelY !== 0) {
     playerVelY -= 24.0 * dt;
     playerPos.y += playerVelY * dt;
-    if (playerPos.y <= 0) {
-      playerPos.y = 0;
+    if (playerPos.y <= groundY) {
+      playerPos.y = groundY;
       playerVelY = 0;
       isGrounded = true;
       airJumpsLeft = 0;
@@ -1098,14 +1335,16 @@ function animate() {
       SoundFX.land();
       if (hasActiveMagic('stone') && stoneShockwave) {
         stoneShockTimer = 0.65;
-        stoneShockwave.position.set(playerPos.x, 0.08, playerPos.z);
-        const unsolved = machines.find(m => !ls.solvedMachines.includes(m.partIdx));
+        stoneShockwave.position.set(playerPos.x, groundY + 0.08, playerPos.z);
+        const unsolved = machines.find(m => !ls.validatedParts.includes(m.partIdx));
         if (unsolved) {
           highlightTargetPos = unsolved.pos.clone();
           highlightTimer = 3.2;
         }
       }
     }
+  } else {
+    playerPos.y = groundY;
   }
   jumpSquash += (0 - jumpSquash) * Math.min(1, dt * 12);
 
@@ -1131,15 +1370,18 @@ function animate() {
     }
   }
 
-  if (isMoving && isGrounded) {
-    walkBobTime += dt * 11;
-    stepTimer -= dt;
-    if (stepTimer <= 0) { SoundFX.step(); stepTimer = 0.34; }
-  } else {
-    walkBobTime = 0;
+  const targetBlend = (isMoving && isGrounded) ? 1 : 0;
+  walkBlend += (targetBlend - walkBlend) * Math.min(1, dt * 10);
+
+  if (walkBlend > 0.01) {
+    walkBobTime += dt * 8.5 * (speed / 6.2);
+    if (isMoving && isGrounded) {
+      stepTimer -= dt;
+      if (stepTimer <= 0) { SoundFX.step(); stepTimer = 0.36; }
+    }
   }
 
-  const bobY = isGrounded ? Math.abs(Math.sin(walkBobTime)) * 0.14 : 0;
+  const bobY = isGrounded ? (0.5 - 0.5 * Math.cos(walkBobTime * 2)) * 0.09 * walkBlend : 0;
   playerGroup.position.set(playerPos.x, playerPos.y + bobY, playerPos.z);
 
   let yawDiff = playerYaw - playerGroup.rotation.y;
@@ -1150,6 +1392,19 @@ function animate() {
   const scaleY = 1 + jumpSquash;
   const scaleXZ = 1 - jumpSquash * 0.45;
   playerGroup.scale.set(scaleXZ, scaleY, scaleXZ);
+
+  if (playerLimbs) {
+    const targetSwing = Math.sin(walkBobTime) * 0.62 * walkBlend;
+    const limbLerp = Math.min(1, dt * 14);
+    playerLimbs.leftLeg.rotation.x += (targetSwing - playerLimbs.leftLeg.rotation.x) * limbLerp;
+    playerLimbs.rightLeg.rotation.x += (-targetSwing - playerLimbs.rightLeg.rotation.x) * limbLerp;
+    playerLimbs.leftArm.rotation.x += (-targetSwing * 0.75 - playerLimbs.leftArm.rotation.x) * limbLerp;
+    playerLimbs.rightArm.rotation.x += (targetSwing * 0.75 - playerLimbs.rightArm.rotation.x) * limbLerp;
+  }
+  if (playerNeckOrnaments) {
+    playerNeckOrnaments.rotation.y = elapsed * 2.4;
+    playerNeckOrnaments.position.y = 1.48 + Math.sin(elapsed * 3.0) * 0.03;
+  }
 
   if (petGroup) {
     const behindX = playerPos.x - Math.sin(playerYaw) * 1.65;
@@ -1167,8 +1422,11 @@ function animate() {
     } else {
       petBobTime = 0;
     }
+    const petGroundY = (inGateCorridor && petPos.z < -13.6)
+      ? Math.min(2.56, Math.max(0, (-13.6 - petPos.z) * 0.47))
+      : 0;
     const pbob = Math.abs(Math.sin(petBobTime)) * 0.12;
-    petGroup.position.set(petPos.x, pbob, petPos.z);
+    petGroup.position.set(petPos.x, petGroundY + pbob, petPos.z);
     let pyDiff = petYaw - petGroup.rotation.y;
     while (pyDiff > Math.PI) pyDiff -= Math.PI * 2;
     while (pyDiff < -Math.PI) pyDiff += Math.PI * 2;
@@ -1188,21 +1446,31 @@ function animate() {
     qr.rotation.z = elapsed * qr.userData.speed;
   });
 
-  floatingRunes.forEach(r => {
-    if (r.userData.collectAnim > 0) {
-      r.userData.collectAnim = Math.max(0, r.userData.collectAnim - dt * 2.2);
-      const t = 1 - r.userData.collectAnim;
-      const bounce = Math.sin(t * Math.PI);
-      r.rotation.y += dt * 14;
-      r.position.y = r.userData.baseY + bounce * 1.15;
-      const sc = 1 + bounce * 0.45;
-      r.scale.set(sc, sc, sc);
-    } else {
-      r.scale.set(1, 1, 1);
-      r.rotation.y = elapsed * r.userData.spinSpeed + r.userData.phase;
-      r.position.y = r.userData.baseY + Math.sin(elapsed * 2.4 + r.userData.phase) * 0.22;
-    }
+  machines.forEach(m => {
+    if (m.group) m.group.rotation.y = elapsed * 0.65 + m.partIdx * 0.9;
   });
+  floatingRunes.forEach(r => {
+    if (!r.visible) return;
+    r.rotation.y = elapsed * r.userData.spinSpeed + r.userData.phase;
+    r.position.y = r.userData.baseY + Math.sin(elapsed * 2.4 + r.userData.phase) * 0.2;
+  });
+
+  for (let i = flyingRunes.length - 1; i >= 0; i--) {
+    const fr = flyingRunes[i];
+    fr.t += dt * 1.9;
+    const t = Math.min(1, fr.t);
+    const ease = t * t * (3 - 2 * t);
+    const target = new THREE.Vector3(playerPos.x, playerPos.y + 1.05, playerPos.z);
+    fr.mesh.position.lerpVectors(fr.start, target, ease);
+    fr.mesh.position.y += Math.sin(t * Math.PI) * 1.4;
+    fr.mesh.rotation.y += dt * 14;
+    const sc = (1 - ease * 0.85) * (1 + Math.sin(t * Math.PI) * 0.35);
+    fr.mesh.scale.set(sc, sc, sc);
+    if (t >= 1) {
+      scene.remove(fr.mesh);
+      flyingRunes.splice(i, 1);
+    }
+  }
 
   if (walkMarkerGroup) {
     if (playerTargetPos) {
@@ -1237,11 +1505,14 @@ function animate() {
   let closestTarget = null;
   let closestDist = reach;
 
-  machines.forEach(m => {
-    const dist = Math.hypot(playerPos.x - m.pos.x, playerPos.z - m.pos.z);
+  const runeWorldPos = new THREE.Vector3();
+  floatingRunes.forEach(r => {
+    if (!r.visible) return;
+    r.getWorldPosition(runeWorldPos);
+    const dist = Math.hypot(playerPos.x - runeWorldPos.x, playerPos.z - runeWorldPos.z);
     if (dist < closestDist) {
       closestDist = dist;
-      closestTarget = { type: 'machine', partIdx: m.partIdx, label: `Inspect ${lv.parts[m.partIdx].title} (E)` };
+      closestTarget = { type: 'rune', rune: r, label: `Pick Up Rune (E)` };
     }
   });
 
@@ -1255,12 +1526,18 @@ function animate() {
     const isActive = state.activeNpcId === npc.def.id;
     npc.mesh.userData.ring.material.opacity = (dist < 4.2 || isActive) ? (0.45 + 0.25 * Math.sin(elapsed * 4)) : 0;
 
+    const orn = npc.mesh.userData.classOrnament;
+    if (orn) {
+      orn.rotation.y = elapsed * (orn.userData.spinSpeed || 2.0);
+      orn.position.y = orn.userData.baseY + Math.sin(elapsed * 3.0) * (orn.userData.bobAmp || 0.03);
+    }
+
     const ex = npc.mesh.userData.exclaim;
     if (ex) {
       const showEx = dist < reach && !isActive;
       ex.visible = showEx;
       if (showEx) {
-        ex.position.y = 2.48 + Math.sin(elapsed * 7.5) * 0.12;
+        ex.position.y = 2.75 + Math.sin(elapsed * 7.5) * 0.12;
         ex.rotation.y = elapsed * 2.4;
       }
     }
@@ -1286,7 +1563,7 @@ function animate() {
 
   state.nearbyTarget = closestTarget;
   const interactBtn = document.getElementById('btn-interact');
-  if (closestTarget && !state.activeNpcId && state.activeMachinePartIdx === null) {
+  if (closestTarget && !state.activeNpcId) {
     interactBtn.classList.remove('hidden');
     document.getElementById('btn-interact-label').textContent = closestTarget.label;
   } else {
@@ -1308,15 +1585,18 @@ function animate() {
 }
 
 function triggerNearbyInteraction() {
-  if (!state.nearbyTarget) return;
-  if (state.nearbyTarget.type === 'npc') interactWithNPC(state.nearbyTarget.npc);
-  else if (state.nearbyTarget.type === 'machine') openMachineModal(state.nearbyTarget.partIdx);
+  if (!state.nearbyTarget || isTransitioning) return;
+  if (state.nearbyTarget.type === 'npc') {
+    interactWithNPC(state.nearbyTarget.npc);
+  } else if (state.nearbyTarget.type === 'rune') {
+    collect3DRune(state.nearbyTarget.rune);
+  }
 }
 
 function updateSpeechBubblePosition(npc) {
   const bubble = document.getElementById('speech-bubble-3d');
   const headPos = npc.def.pos.clone();
-  headPos.y += 2.45;
+  headPos.y += 2.6;
   headPos.project(camera);
   if (headPos.z > 1) { bubble.classList.add('hidden'); return; }
   const x = (headPos.x * 0.5 + 0.5) * window.innerWidth;
@@ -1327,7 +1607,7 @@ function updateSpeechBubblePosition(npc) {
 }
 
 /* =========================================================================
-   10. NPC DIALOGUE & INTERACTIVE RUNE PUZZLE
+   10. NPC DIALOGUE (RIDDLE ONLY — NO RUNES, NO HOLY LIGHT)
    ========================================================================= */
 let typewriterTimer = null;
 
@@ -1359,71 +1639,25 @@ function startTypewriter(el, fullText) {
 
 function interactWithNPC(npc) {
   if (!npc.mesh.visible) return;
-  const lv = getLevel();
-  const ls = getLevelState(lv.num);
   const def = npc.def;
 
   state.activeNpcId = def.id;
   npc.mesh.userData.gestureTimer = 2.6;
-  highlightTargetPos = def.landmarkPos.clone();
-  highlightTimer = hasActiveMagic('heart') ? 7.5 : 4.2;
 
-  let newlyFound = 0;
-  def.wordIds.forEach(wId => {
-    if (!ls.discovered.includes(wId)) {
-      ls.discovered.push(wId);
-      newlyFound++;
-    }
-  });
-
-  if (newlyFound > 0) {
-    SoundFX.discover();
-    showToast(`Discovered ${newlyFound} new Hanzi rune${newlyFound > 1 ? 's' : ''}!`);
-    saveState();
-    updateHUD();
-  } else {
-    SoundFX.click();
-  }
-
+  SoundFX.click();
   renderActiveDialogue(true);
-}
-
-function renderGlyphChipHTML(lv, wordId, compact = false) {
-  const ls = getLevelState(lv.num);
-  const word = getAllLevelWords(lv).find(w => w.id === wordId);
-  if (!word) return '';
-  const validated = isWordValidated(lv, wordId);
-  const note = ls.notes[wordId];
-  const mag = getWordMagic(word);
-
-  let topLabel = `<span class="font-rune text-[10px] font-bold px-1.5 rounded-full" style="background:${mag.color}25;color:${mag.color}">${mag.glyphRadical}</span>`;
-  if (validated) {
-    topLabel = `<span class="text-[10px] font-bold uppercase tracking-wider text-[#2a7b76]">${word.meaning}</span>`;
-  } else if (note) {
-    topLabel = `<span class="text-[10px] italic font-semibold text-[#b86b14]">${escapeHTML(note)}</span>`;
-  }
-
-  return `
-    <button onclick="openNoteModal('${wordId}')"
-      class="cel-btn ${compact ? 'px-2 py-1' : 'px-3 py-1.5'} rounded-xl flex flex-col items-center justify-center ${
-        validated ? 'bg-[#f6d57a]/55 border-[#d49b27]' : 'bg-white'
-      }">
-      ${topLabel}
-      <span class="font-rune ${compact ? 'text-lg' : 'text-xl sm:text-2xl'} font-bold text-[#1b1714]">${word.glyph}</span>
-      ${validated && !compact ? `<span class="text-[10px] text-[#5c4d3e] italic">${word.roman}</span>` : ''}
-    </button>
-  `;
 }
 
 function renderActiveDialogue(animateText = false) {
   if (!state.activeNpcId) return;
   const npc = npcs.find(n => n.def.id === state.activeNpcId);
   if (!npc || !npc.mesh.visible) return;
-  const lv = getLevel();
   const def = npc.def;
 
   document.getElementById('bubble-speaker').textContent = def.name;
-  document.getElementById('bubble-glyphs').innerHTML = def.wordIds.map(id => renderGlyphChipHTML(lv, id, true)).join('');
+  const bubbleGlyphs = document.getElementById('bubble-glyphs');
+  bubbleGlyphs.innerHTML = '';
+  bubbleGlyphs.classList.add('hidden');
   updateSpeechBubblePosition(npc);
 
   document.getElementById('dlg-speaker').textContent = def.name;
@@ -1434,14 +1668,15 @@ function renderActiveDialogue(animateText = false) {
     stopTypewriter();
     gestureEl.textContent = def.gestureCaption;
   }
-  document.getElementById('dlg-glyphs').innerHTML = def.wordIds.map(id => renderGlyphChipHTML(lv, id, false)).join('');
+  const dlgGlyphs = document.getElementById('dlg-glyphs');
+  dlgGlyphs.innerHTML = '';
+  dlgGlyphs.classList.add('hidden');
   document.getElementById('dialogue-bar').classList.remove('hidden');
 }
 
 function closeDialogue() {
   stopTypewriter();
   state.activeNpcId = null;
-  highlightTimer = 0;
   document.getElementById('dialogue-bar').classList.add('hidden');
   document.getElementById('speech-bubble-3d').classList.add('hidden');
 }
@@ -1453,123 +1688,6 @@ function replayActiveNpcVoice() {
   const allW = getAllLevelWords();
   speakChinese(npc.def.wordIds.map(id => allW.find(w => w.id === id)?.glyph || '').join(' '));
 }
-
-let machineStep = 0;
-let machineOrder = [];
-
-function openMachineModal(partIdx) {
-  closeDialogue();
-  const lv = getLevel();
-  const part = lv.parts[partIdx];
-  if (!part) return;
-  SoundFX.click();
-  state.activeMachinePartIdx = partIdx;
-  machineStep = 0;
-  machineOrder = [...part.words].sort(() => Math.random() - 0.5);
-  const modal = document.getElementById('machine-modal');
-  modal.classList.remove('hidden');
-  modal.classList.add('flex');
-  renderMachineModal();
-}
-
-function closeMachineModal() {
-  state.activeMachinePartIdx = null;
-  const modal = document.getElementById('machine-modal');
-  modal.classList.add('hidden');
-  modal.classList.remove('flex');
-}
-
-function renderMachineModal() {
-  if (state.activeMachinePartIdx === null) return;
-  const lv = getLevel();
-  const ls = getLevelState(lv.num);
-  const part = lv.parts[state.activeMachinePartIdx];
-  const solved = ls.solvedMachines.includes(state.activeMachinePartIdx);
-
-  document.getElementById('machine-subtitle').textContent = `Lv. ${lv.num} • ${lv.title}`;
-  document.getElementById('machine-title').textContent = part.title;
-  document.getElementById('machine-desc').textContent = part.desc;
-  document.getElementById('machine-feedback').textContent = solved
-    ? 'Runes aligned! Open your Journal (J) to stamp the Imperial Seal.'
-    : '';
-
-  document.getElementById('machine-progress').innerHTML = part.words.map((w, i) => {
-    const done = solved || i < machineStep;
-    const active = !solved && i === machineStep;
-    return `
-      <div class="p-2 rounded-xl border-2 text-center ${
-        done ? 'border-[#4fd1c5] bg-[#4fd1c5]/15' : active ? 'border-[#f6d57a] bg-[#f6d57a]/15' : 'border-[#4a3d33] bg-[#1a1512]/60'
-      }">
-        <div class="mb-1">${renderConceptSVG(w)}</div>
-        <div class="font-rune text-sm font-bold ${done ? 'text-[#4fd1c5]' : 'text-[#d6c7b2]'}">${done ? w.glyph : (active ? 'NEXT' : '...')}</div>
-      </div>
-    `;
-  }).join('');
-
-  document.getElementById('machine-buttons').innerHTML = machineOrder.map(w => {
-    const mag = getWordMagic(w);
-    const idxInPart = part.words.findIndex(x => x.id === w.id);
-    const pressed = solved || idxInPart < machineStep;
-    return `
-      <button onclick="pressMachineButton('${w.id}')" ${pressed ? 'disabled' : ''}
-        class="rune-stone px-4 py-2.5 rounded-xl flex flex-col items-center ${pressed ? 'opacity-40' : ''}">
-        <span class="font-rune text-[11px] font-bold px-2 rounded-full mb-0.5" style="background:${mag.color}33;color:${mag.color}">${mag.glyphRadical}</span>
-        <span class="font-rune text-2xl font-bold text-[#f6efe2]">${w.glyph}</span>
-      </button>
-    `;
-  }).join('');
-}
-
-window.pressMachineButton = function(wordId) {
-  if (state.activeMachinePartIdx === null) return;
-  const lv = getLevel();
-  const ls = getLevelState(lv.num);
-  const part = lv.parts[state.activeMachinePartIdx];
-  const expected = part.words[machineStep];
-  if (!expected) return;
-
-  if (!ls.discovered.includes(wordId)) {
-    ls.discovered.push(wordId);
-    saveState();
-    updateHUD();
-  }
-
-  if (wordId === expected.id) {
-    SoundFX.slot();
-    speakChinese(expected.glyph);
-    machineStep++;
-    if (machineStep >= part.words.length) {
-      const alreadySolved = ls.solvedMachines.includes(state.activeMachinePartIdx);
-      if (!alreadySolved) {
-        ls.solvedMachines.push(state.activeMachinePartIdx);
-        const reward = hasActiveMagic('gold') ? 30 : 15;
-        addGold(reward);
-        SoundFX.coin();
-        showToast(`${part.title} aligned! +${reward} Gold!`);
-      } else {
-        showToast(`${part.title} aligned!`);
-      }
-      part.words.forEach(w => { if (!ls.discovered.includes(w.id)) ls.discovered.push(w.id); });
-      saveState();
-      SoundFX.validate();
-      const mObj = machines.find(m => m.partIdx === state.activeMachinePartIdx);
-      if (mObj && mObj.runes) {
-        mObj.runes.forEach(r => {
-          const w = r.userData.word;
-          const fresh = create3DFloatingRune(w.glyph, '#4fd1c5', true);
-          r.children.forEach((child, ci) => {
-            child.material = fresh.children[ci].material;
-          });
-        });
-      }
-      updateHUD();
-    }
-    renderMachineModal();
-  } else {
-    SoundFX.error();
-    document.getElementById('machine-feedback').textContent = 'Not that label — match the highlighted clue in order!';
-  }
-};
 
 /* =========================================================================
    11. RUNE INSPECTION & PROVISIONAL NOTE MODAL
@@ -1631,8 +1749,19 @@ function closeNoteModal() {
 }
 
 /* =========================================================================
-   12. LEATHER-BOUND JOURNAL (CODEX, FLOATING WORLD RUNES & 5-SLOT EQUIPMENT)
+   12. LEATHER-BOUND JOURNAL (UNIFORM DOMINOES, AUTO CHECK, RANDOM SPIN)
    ========================================================================= */
+let isValidatingPage = false;
+
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
 function openJournal() {
   SoundFX.click();
   state.selectedTrayWordId = null;
@@ -1646,6 +1775,7 @@ function openJournal() {
 }
 
 function closeJournal() {
+  if (isValidatingPage) return;
   SoundFX.click();
   const modal = document.getElementById('journal-modal');
   modal.classList.add('hidden');
@@ -1690,6 +1820,7 @@ function getAllCollectedWords() {
 }
 
 window.switchJournalMode = function(mode) {
+  if (isValidatingPage) return;
   SoundFX.click();
   state.journalMode = mode;
   renderJournal();
@@ -1713,27 +1844,134 @@ window.toggleEquipRune = function(wordId) {
   renderJournal();
 };
 
-function renderJournalWorldRunes() {
-  const collected = getAllCollectedWords();
-  document.getElementById('world-runes-count').textContent = `${collected.length} Collected`;
-  const grid = document.getElementById('journal-world-runes-grid');
+window.onRuneDragStart = function(e, wordId) {
+  if (isValidatingPage) return;
+  e.dataTransfer.setData('text/plain', wordId);
+  e.dataTransfer.effectAllowed = 'move';
+};
 
-  if (collected.length === 0) {
-    grid.innerHTML = `<span class="text-xs text-[#7a6855] italic">Explore the Tower and click floating 3D runes to fill your Codex.</span>`;
+window.onSlotDragOver = function(e) {
+  if (isValidatingPage) return;
+  e.preventDefault();
+  e.currentTarget.classList.add('drag-over');
+};
+
+window.onSlotDragLeave = function(e) {
+  e.currentTarget.classList.remove('drag-over');
+};
+
+window.onSlotDrop = function(e, slotIdx) {
+  e.preventDefault();
+  e.currentTarget.classList.remove('drag-over');
+  if (isValidatingPage) return;
+  const wordId = e.dataTransfer.getData('text/plain');
+  if (!wordId) return;
+  placeRuneInSlot(slotIdx, wordId);
+};
+
+function placeRuneInSlot(slotIdx, wordId) {
+  const lv = getLevel();
+  const ls = getLevelState(lv.num);
+  const partIdx = state.journalPartIdx;
+  if (ls.validatedParts.includes(partIdx) || isValidatingPage) return;
+  if (!ls.slots[partIdx]) ls.slots[partIdx] = {};
+
+  Object.keys(ls.slots[partIdx]).forEach(k => {
+    if (ls.slots[partIdx][k] === wordId) delete ls.slots[partIdx][k];
+  });
+
+  ls.slots[partIdx][slotIdx] = wordId;
+  state.selectedTrayWordId = null;
+  SoundFX.slot();
+  saveState();
+  renderJournal();
+  checkAutoValidateJournal();
+}
+
+function checkAutoValidateJournal() {
+  const lv = getLevel();
+  const ls = getLevelState(lv.num);
+  const partIdx = state.journalPartIdx;
+  if (ls.validatedParts.includes(partIdx) || isValidatingPage) return;
+
+  const part = lv.parts[partIdx];
+  const partSlots = ls.slots[partIdx] || {};
+  if (Object.keys(partSlots).length < part.words.length) return;
+
+  let wrong = 0;
+  part.words.forEach((w, idx) => { if (partSlots[idx] !== w.id) wrong++; });
+
+  const fb = document.getElementById('journal-feedback');
+  if (wrong > 0) {
+    SoundFX.error();
+    fb.textContent = `${wrong} domino${wrong > 1 ? 'es' : ''} misplaced — drag or tap to swap.`;
+    fb.className = 'text-xs sm:text-sm font-bold text-[#c85a3b]';
+    const grid = document.getElementById('journal-cards-grid');
+    grid.classList.remove('shake-error');
+    void grid.offsetWidth;
+    grid.classList.add('shake-error');
     return;
   }
 
-  grid.innerHTML = collected.map(({ word, validated }, i) => {
+  isValidatingPage = true;
+  fb.textContent = 'Resonating...';
+  fb.className = 'text-xs sm:text-sm font-bold text-[#2a7b76]';
+
+  part.words.forEach((w, idx) => {
+    setTimeout(() => {
+      SoundFX.chimeStep(idx);
+      const slotEl = document.getElementById(`journal-slot-${idx}`);
+      if (slotEl) {
+        slotEl.classList.remove('filled');
+        slotEl.classList.add('domino-sealed', 'domino-shine-anim');
+        slotEl.title = `${w.meaning} (${w.roman})`;
+        slotEl.innerHTML = `<span class="font-rune text-2xl font-bold text-[#1b1714]">${w.glyph}</span>`;
+      }
+    }, idx * 420);
+  });
+
+  setTimeout(() => {
+    ls.validatedParts.push(partIdx);
+    const goldReward = hasActiveMagic('gold') ? 100 : 50;
+    addGold(goldReward);
+    saveState();
+    isValidatingPage = false;
+    fb.textContent = `Page Complete! +${goldReward} Gold!`;
+    renderJournal(true);
+    updateHUD();
+    renderActiveDialogue();
+    if (ls.validatedParts.length >= lv.parts.length) {
+      SoundFX.gateOpen();
+      showToast('All pages complete! The North Pagoda Gate opens — climb the stairs to ascend!');
+    }
+  }, part.words.length * 420 + 300);
+}
+
+function renderJournalWorldRunes() {
+  const collected = shuffleArray(getAllCollectedWords());
+  document.getElementById('world-runes-count').textContent = `${collected.length} Collected`;
+  const grid = document.getElementById('journal-world-runes-grid');
+  grid.classList.add('rune-spin-stage');
+
+  if (collected.length === 0) {
+    grid.innerHTML = `<span class="text-xs text-[#7a6855] italic">Explore the Tower and click floating 3D domino runes to fill your Codex.</span>`;
+    return;
+  }
+
+  grid.innerHTML = collected.map(({ word, validated }) => {
     const mag = getWordMagic(word);
-    const dur = (2.6 + (i % 5) * 0.35).toFixed(2);
-    const delay = (-(i % 7) * 0.4).toFixed(2);
+    const dur = (3.4 + Math.random() * 2.2).toFixed(2);
+    const delay = (-(Math.random() * 4)).toFixed(2);
+    const rx = Math.round((Math.random() - 0.5) * 14);
+    const ry = Math.round((Math.random() - 0.5) * 14);
+    const tooltip = validated ? `${word.meaning} (${word.roman})` : 'Undeciphered Rune';
     return `
       <button onclick="speakChinese('${word.glyph}'); SoundFX.click();"
-        style="--float-dur:${dur}s; --float-delay:${delay}s; border-color:${mag.color};"
-        class="floating-rune-chip rune-stone px-3.5 py-2 rounded-2xl flex flex-col items-center min-w-[68px]">
+        title="${escapeHTML(tooltip)}"
+        style="--float-dur:${dur}s; --float-delay:${delay}s; --rx:${rx}px; --ry:${ry}px; border-color:${mag.color};"
+        class="floating-rune-chip domino-tile">
         <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
         <span class="font-rune text-2xl font-bold leading-tight text-[#f6d57a]">${word.glyph}</span>
-        ${validated ? `<span class="text-[9px] text-[#4fd1c5] font-semibold mt-0.5">${word.meaning}</span>` : ''}
       </button>
     `;
   }).join('');
@@ -1744,43 +1982,51 @@ function renderJournalEquipment() {
   const byId = new Map(collected.map(item => [item.word.id, item]));
 
   const slotsEl = document.getElementById('journal-equip-slots');
+  slotsEl.classList.add('rune-spin-stage');
   slotsEl.innerHTML = [0, 1, 2, 3, 4].map(slotIdx => {
     const wId = state.equippedRunes[slotIdx];
     const entry = wId ? byId.get(wId) : null;
     if (!entry) {
       return `
-        <div class="equip-slot rounded-xl min-h-[82px] flex flex-col items-center justify-center p-2 text-center">
+        <div class="equip-slot text-center">
           <span class="text-[10px] font-display font-bold text-[#8f7f6d]">SLOT ${slotIdx + 1}</span>
         </div>
       `;
     }
-    const { word } = entry;
+    const { word, validated } = entry;
     const mag = getWordMagic(word);
+    const tooltip = validated ? `${word.meaning} (${word.roman})` : 'Equipped Rune';
     return `
       <button onclick="toggleEquipRune('${word.id}')"
-        style="--float-dur:3.0s; --float-delay:-${slotIdx * 0.45}s; border-color:${mag.color};"
-        class="equip-slot filled floating-rune-chip rune-stone rounded-xl min-h-[82px] flex flex-col items-center justify-center p-2">
-        <span class="font-rune text-[10px] font-bold px-1.5 rounded-full" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
+        title="${escapeHTML(tooltip)}"
+        style="--float-dur:4.2s; --float-delay:-${slotIdx * 0.6}s; border-color:${mag.color};"
+        class="equip-slot filled floating-rune-chip domino-tile">
+        <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
         <span class="font-rune text-2xl font-bold text-[#f6d57a]">${word.glyph}</span>
       </button>
     `;
   }).join('');
 
   const poolEl = document.getElementById('journal-equip-pool');
-  const available = collected.filter(c => !state.equippedRunes.includes(c.word.id));
+  poolEl.classList.add('rune-spin-stage');
+  const available = shuffleArray(collected.filter(c => !state.equippedRunes.includes(c.word.id)));
   if (available.length === 0) {
     poolEl.innerHTML = `<span class="text-xs text-[#7a6855] italic">Collect more runes across the Tower to equip them here.</span>`;
     return;
   }
 
-  poolEl.innerHTML = available.map(({ word }, i) => {
+  poolEl.innerHTML = available.map(({ word, validated }) => {
     const mag = getWordMagic(word);
-    const dur = (2.7 + (i % 4) * 0.35).toFixed(2);
-    const delay = (-(i % 6) * 0.35).toFixed(2);
+    const dur = (3.4 + Math.random() * 2.2).toFixed(2);
+    const delay = (-(Math.random() * 4)).toFixed(2);
+    const rx = Math.round((Math.random() - 0.5) * 12);
+    const ry = Math.round((Math.random() - 0.5) * 12);
+    const tooltip = validated ? `${word.meaning} (${word.roman})` : 'Tap to Equip';
     return `
       <button onclick="toggleEquipRune('${word.id}')"
-        style="--float-dur:${dur}s; --float-delay:${delay}s; border-color:${mag.color};"
-        class="floating-rune-chip rune-stone px-3 py-1.5 rounded-xl flex flex-col items-center min-w-[60px]">
+        title="${escapeHTML(tooltip)}"
+        style="--float-dur:${dur}s; --float-delay:${delay}s; --rx:${rx}px; --ry:${ry}px; border-color:${mag.color};"
+        class="floating-rune-chip domino-tile">
         <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
         <span class="font-rune text-2xl font-bold text-[#f6efe2]">${word.glyph}</span>
       </button>
@@ -1812,12 +2058,12 @@ function renderJournal(flashValidated = false) {
   document.getElementById('journal-view-equip').classList.toggle('flex', mode === 'equip');
 
   if (mode === 'runes') {
-    document.getElementById('journal-tier-sub').textContent = 'Every Hanzi rune you have discovered across all 25 tiers — tap any floating rune to hear it.';
+    document.getElementById('journal-tier-sub').textContent = 'Hover any spinning domino for its English translation — tap to hear it.';
     renderJournalWorldRunes();
     return;
   }
   if (mode === 'equip') {
-    document.getElementById('journal-tier-sub').textContent = 'Choose up to 5 floating runes from your collection to equip.';
+    document.getElementById('journal-tier-sub').textContent = 'Choose up to 5 spinning domino runes from your collection to equip.';
     renderJournalEquipment();
     return;
   }
@@ -1828,7 +2074,7 @@ function renderJournal(flashValidated = false) {
   const part = lv.parts[partIdx];
   const isSealed = ls.validatedParts.includes(partIdx);
 
-  document.getElementById('journal-tier-sub').textContent = `Lv. ${lv.num} • ${lv.title} (${lv.subtitle})`;
+  document.getElementById('journal-tier-sub').textContent = `Lv. ${lv.num} • ${lv.title}`;
 
   document.getElementById('journal-page-tabs').innerHTML = lv.parts.map((p, idx) => {
     const active = idx === partIdx;
@@ -1847,20 +2093,22 @@ function renderJournal(flashValidated = false) {
   document.getElementById('journal-cards-grid').innerHTML = part.words.map((targetWord, slotIdx) => {
     const assignedWordId = isSealed ? targetWord.id : partSlots[slotIdx];
     const assignedWord = assignedWordId ? allWords.find(w => w.id === assignedWordId) : null;
+    const slotTooltip = isSealed ? `${targetWord.meaning} (${targetWord.roman})` : targetWord.meaning;
     return `
-      <div onclick="handleJournalCardClick(${slotIdx})"
-        class="cel-card rounded-xl p-2.5 flex flex-col items-center justify-between text-center cursor-pointer transition ${
-          isSealed ? 'bg-[#f6d57a]/35 border-[#d49b27]' : state.selectedTrayWordId ? 'hover:bg-[#f6d57a]/25 border-[#2a7b76]' : 'bg-white'
-        } ${flashValidated ? 'validated-flash' : ''}">
-        <div class="mb-1.5">${renderConceptSVG(targetWord)}</div>
-        <div class="text-[11px] font-bold text-[#5c4328] mb-1.5">${targetWord.meaning}</div>
-        <div class="w-full min-h-[52px] rounded-lg border-2 ${
-          assignedWord ? (isSealed ? 'border-[#d49b27] bg-[#f6efe2]' : 'border-[#1b1714] bg-[#2a211b]') : 'border-dashed border-[#b5a48e] bg-[#f6efe2]/70'
-        } flex flex-col items-center justify-center p-1">
+      <div class="cel-card rounded-xl p-2.5 flex flex-col items-center justify-between text-center ${
+        isSealed ? 'bg-[#f6d57a]/30 border-[#d49b27]' : 'bg-white'
+      }">
+        <div class="mb-2" title="${escapeHTML(targetWord.meaning)}">${renderConceptSVG(targetWord)}</div>
+        <div id="journal-slot-${slotIdx}"
+          title="${escapeHTML(slotTooltip)}"
+          onclick="handleJournalCardClick(${slotIdx})"
+          ondragover="onSlotDragOver(event)"
+          ondragleave="onSlotDragLeave(event)"
+          ondrop="onSlotDrop(event, ${slotIdx})"
+          class="domino-slot ${isSealed ? 'domino-sealed' : assignedWord ? 'filled cursor-pointer' : 'cursor-pointer'}">
           ${assignedWord
-            ? `<span class="font-rune text-2xl font-bold ${isSealed ? 'text-[#1b1714]' : 'text-[#f6d57a]'}">${assignedWord.glyph}</span>
-               ${isSealed ? `<span class="text-[10px] italic text-[#2a7b76] font-semibold">${assignedWord.roman}</span>` : ''}`
-            : `<span class="text-[10px] text-[#8f7f6d] font-medium">Tap to place</span>`}
+            ? `<span class="font-rune text-2xl font-bold ${isSealed ? 'text-[#1b1714]' : 'text-[#f6d57a]'}">${assignedWord.glyph}</span>`
+            : `<span class="text-[9px] text-[#8f7f6d] font-semibold text-center px-1">Drop<br/>Rune</span>`}
         </div>
       </div>
     `;
@@ -1879,21 +2127,11 @@ function renderJournal(flashValidated = false) {
     sealEl.classList.add('hidden');
   }
 
-  const valBtn = document.getElementById('btn-validate-page');
-  const filledCount = Object.keys(partSlots).length;
-  if (isSealed) {
-    valBtn.disabled = true;
-    valBtn.innerHTML = `<span>PAGE SEALED (証)</span>`;
-  } else {
-    valBtn.disabled = filledCount < part.words.length;
-    valBtn.innerHTML = `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"></polyline></svg><span>STAMP IMPERIAL SEAL (${filledCount}/${part.words.length})</span>`;
-  }
-
   const slottedIds = new Set(Object.values(partSlots));
   const trayIds = ls.discovered.filter(id => !isWordValidated(lv, id) && !slottedIds.has(id));
   const tray = document.getElementById('journal-tray');
   if (trayIds.length === 0) {
-    tray.innerHTML = `<span class="text-xs text-[#7a6855] italic">Click floating 3D runes or talk to NPCs to collect runes for this tier.</span>`;
+    tray.innerHTML = `<span class="text-xs text-[#7a6855] italic">Click floating 3D domino runes in the courtyard to collect them.</span>`;
   } else {
     tray.innerHTML = trayIds.map(id => {
       const w = allWords.find(x => x.id === id);
@@ -1901,11 +2139,14 @@ function renderJournal(flashValidated = false) {
       const note = ls.notes[id];
       const sel = state.selectedTrayWordId === id;
       const mag = getWordMagic(w);
+      const tooltip = note ? `Note: ${note}` : 'Drag or tap to place';
       return `
-        <button onclick="selectTrayWord('${id}')"
-          class="rune-stone ${sel ? 'selected-rune' : ''} px-3 py-1.5 rounded-xl flex flex-col items-center">
+        <button draggable="true"
+          title="${escapeHTML(tooltip)}"
+          ondragstart="onRuneDragStart(event, '${id}')"
+          onclick="selectTrayWord('${id}')"
+          class="domino-tile ${sel ? 'selected-rune' : ''}">
           <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
-          ${note ? `<span class="text-[10px] italic text-[#f6d57a]/85">${escapeHTML(note)}</span>` : ''}
           <span class="font-rune text-2xl font-bold leading-tight">${w.glyph}</span>
         </button>
       `;
@@ -1914,6 +2155,7 @@ function renderJournal(flashValidated = false) {
 }
 
 window.switchJournalPart = function(idx) {
+  if (isValidatingPage) return;
   SoundFX.click();
   state.journalPartIdx = idx;
   state.selectedTrayWordId = null;
@@ -1922,6 +2164,7 @@ window.switchJournalPart = function(idx) {
 };
 
 window.selectTrayWord = function(wordId) {
+  if (isValidatingPage) return;
   SoundFX.click();
   state.selectedTrayWordId = state.selectedTrayWordId === wordId ? null : wordId;
   renderJournal();
@@ -1931,15 +2174,11 @@ window.handleJournalCardClick = function(slotIdx) {
   const lv = getLevel();
   const ls = getLevelState(lv.num);
   const partIdx = state.journalPartIdx;
-  if (ls.validatedParts.includes(partIdx)) return;
+  if (ls.validatedParts.includes(partIdx) || isValidatingPage) return;
   if (!ls.slots[partIdx]) ls.slots[partIdx] = {};
 
   if (state.selectedTrayWordId) {
-    ls.slots[partIdx][slotIdx] = state.selectedTrayWordId;
-    state.selectedTrayWordId = null;
-    SoundFX.slot();
-    saveState();
-    renderJournal();
+    placeRuneInSlot(slotIdx, state.selectedTrayWordId);
   } else if (ls.slots[partIdx][slotIdx]) {
     delete ls.slots[partIdx][slotIdx];
     SoundFX.click();
@@ -1949,7 +2188,7 @@ window.handleJournalCardClick = function(slotIdx) {
 };
 
 /* =========================================================================
-   13. TOWER BAZAAR (GOLD SHOP FOR 3D PETS & OUTFITS)
+   13. TOWER BAZAAR (GOLD SHOP FOR 3D PETS & MAGE ROBES)
    ========================================================================= */
 function openShopModal() {
   SoundFX.click();
@@ -2072,8 +2311,55 @@ window.buyOrEquipOutfit = function(outfitId) {
 };
 
 /* =========================================================================
-   14. 25-TIER TOWER MAP & HUD
+   14. 29-TIER LOCKED TOWER MAP, FADE TRANSITIONS, LORE POP-UPS & SETTINGS
    ========================================================================= */
+function isLevelUnlocked(idx) {
+  if (idx <= 0) return true;
+  const prevLv = LEVELS[idx - 1];
+  if (!prevLv) return false;
+  const prevLs = getLevelState(prevLv.num);
+  return prevLs.validatedParts.length >= prevLv.parts.length;
+}
+
+function transitionToLevel(idx) {
+  if (isTransitioning) return;
+  const nextLv = LEVELS[idx];
+  if (!nextLv) return;
+
+  isTransitioning = true;
+  playerTargetPos = null;
+  closeDialogue();
+  closeMapModal();
+
+  const overlay = document.getElementById('fade-overlay');
+  const numEl = document.getElementById('fade-tier-num');
+  const titleEl = document.getElementById('fade-tier-title');
+  if (numEl) numEl.textContent = `TIER ${nextLv.num}`;
+  if (titleEl) titleEl.textContent = nextLv.title;
+
+  if (overlay) {
+    overlay.classList.remove('opacity-0');
+    overlay.classList.add('opacity-100');
+  }
+
+  setTimeout(() => {
+    state.levelIdx = idx;
+    state.journalPartIdx = 0;
+    saveState();
+    buildFloor3D(getLevel());
+    updateHUD();
+
+    setTimeout(() => {
+      if (overlay) {
+        overlay.classList.remove('opacity-100');
+        overlay.classList.add('opacity-0');
+      }
+      isTransitioning = false;
+      checkLevelPopups();
+    }, 550);
+  }, 550);
+}
+
 function openMapModal() {
   SoundFX.click();
   const list = document.getElementById('tower-map-list');
@@ -2082,23 +2368,32 @@ function openMapModal() {
     const sealedCount = ls.validatedParts.length;
     const totalParts = lv.parts.length;
     const active = idx === state.levelIdx;
+    const unlocked = isLevelUnlocked(idx);
     const hexColor = '#' + lv.palette.wall.toString(16).padStart(6, '0');
     return `
       <button onclick="selectLevel(${idx})"
         class="cel-btn text-left p-3 rounded-xl flex items-center justify-between gap-2.5 ${
-          active ? 'bg-[#f6d57a]/50 border-[#d49b27]' : 'bg-white hover:bg-[#f8f2e4]'
+          !unlocked
+            ? 'bg-[#e8dcc6]/70 opacity-60'
+            : active
+              ? 'bg-[#f6d57a]/50 border-[#d49b27]'
+              : 'bg-white hover:bg-[#f8f2e4]'
         }">
         <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-lg border-2 border-[#1b1714] flex items-center justify-center font-display font-bold text-sm text-[#f6efe2] shrink-0" style="background-color:${hexColor}">
-            ${lv.num}
+          <div class="w-9 h-9 rounded-lg border-2 border-[#1b1714] flex items-center justify-center font-display font-bold text-sm text-[#f6efe2] shrink-0" style="background-color:${unlocked ? hexColor : '#5c534a'}">
+            ${unlocked
+              ? lv.num
+              : `<svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>`}
           </div>
           <div class="min-w-0">
             <div class="font-display font-bold text-xs sm:text-sm text-[#1b1714] truncate">${lv.title}</div>
-            <div class="font-rune text-xs text-[#5c4d3e] truncate">${lv.subtitle}</div>
+            <div class="text-xs text-[#5c4d3e] truncate">${unlocked ? `${totalParts} Page${totalParts > 1 ? 's' : ''}` : `Complete Lv. ${lv.num - 1} to unlock`}</div>
           </div>
         </div>
         <div class="text-right shrink-0">
-          <div class="text-[11px] font-bold ${sealedCount === totalParts ? 'text-[#2a7b76]' : 'text-[#b86b14]'}">${sealedCount}/${totalParts} Sealed</div>
+          <div class="text-[11px] font-bold ${!unlocked ? 'text-[#7a6855]' : sealedCount === totalParts ? 'text-[#2a7b76]' : 'text-[#b86b14]'}">
+            ${!unlocked ? 'Locked' : `${sealedCount}/${totalParts} Sealed`}
+          </div>
         </div>
       </button>
     `;
@@ -2115,26 +2410,125 @@ function closeMapModal() {
   modal.classList.remove('flex');
 }
 
-window.selectLevel = function(idx) {
+function openSettingsModal() {
   SoundFX.click();
-  state.levelIdx = idx;
+  const modal = document.getElementById('settings-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeSettingsModal() {
+  const modal = document.getElementById('settings-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function showLorePopup({ kicker, title, glyphs, body, buttonText }) {
+  document.getElementById('lore-kicker').textContent = kicker;
+  document.getElementById('lore-title').textContent = title;
+  document.getElementById('lore-glyphs').innerHTML = glyphs.map(g =>
+    `<div class="domino-tile" style="cursor:default; pointer-events:none;">
+       <span class="font-rune text-2xl font-bold text-[#f6d57a]">${g}</span>
+     </div>`
+  ).join('');
+  document.getElementById('lore-body').textContent = body;
+  document.getElementById('btn-lore-continue').textContent = buttonText || 'CONTINUE';
+
+  const modal = document.getElementById('lore-modal');
+  modal.classList.remove('hidden');
+  modal.classList.add('flex');
+}
+
+function closeLorePopup() {
+  SoundFX.click();
+  const modal = document.getElementById('lore-modal');
+  modal.classList.add('hidden');
+  modal.classList.remove('flex');
+}
+
+function checkLevelPopups() {
+  const lv = getLevel();
+  if (lv.num === 1 && !state.seenIntroPopup) {
+    state.seenIntroPopup = true;
+    saveState();
+    showLorePopup({
+      kicker: 'SCROLL I • HOW HANZI WORK',
+      title: 'Pictures Turned Into Words',
+      glyphs: ['一', '二', '三'],
+      body: 'Chinese characters began as pictographs and ideographs—stylized drawings of objects and ideas. Over thousands of years, some shapes became more abstract and take a little detective work to recognize, while others like 一, 二, and 三 are immediately intuitive. Listen to the riddles, collect the floating runes, and match them in your Journal.',
+      buttonText: 'ENTER THE TOWER'
+    });
+  } else if (lv.num === 6 && !state.seenRadicalPopup) {
+    state.seenRadicalPopup = true;
+    saveState();
+    showLorePopup({
+      kicker: 'SCROLL II • RADICALS (部首)',
+      title: 'The Building Blocks of Meaning',
+      glyphs: ['人', '亻', '休'],
+      body: 'You have reached the first Radical tier. A radical is a reusable root component built into a character to hint at its meaning. When 人 (person) moves to the left side of a character, it slims into 亻—for example, 亻 leaning against 木 (tree) forms 休 (rest). Watch for radicals as you climb higher!',
+      buttonText: 'GOT IT'
+    });
+  }
+}
+
+function resetWholeGame() {
+  const ok = window.confirm('Reset the whole game? All 29 tiers, Gold, pets, robes, and collected runes will be cleared.');
+  if (!ok) return;
+
+  try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
+
+  state.levelIdx = 0;
   state.journalPartIdx = 0;
+  state.journalMode = 'codex';
+  state.selectedTrayWordId = null;
+  state.activeNpcId = null;
+  state.disabledMagics = {};
+  state.gold = 0;
+  state.ownedPets = [];
+  state.equippedPet = null;
+  state.ownedOutfits = ['jade'];
+  state.equippedOutfit = 'jade';
+  state.equippedRunes = [];
+  state.seenIntroPopup = false;
+  state.seenRadicalPopup = false;
+  state.levels = {};
+  LEVELS.forEach(lv => { state.levels[lv.num] = createEmptyLevelState(); });
+
   saveState();
+  applyPlayerOutfit();
+  syncPlayerPet();
+  closeSettingsModal();
+  closeJournal();
   closeMapModal();
+  closeShopModal();
   buildFloor3D(getLevel());
   updateHUD();
-  showToast(`Arrived at Lv. ${LEVELS[idx].num}: ${LEVELS[idx].title}`);
+  SoundFX.click();
+  showToast('Whole game reset! Starting fresh at Lv. 1.');
+  checkLevelPopups();
+}
+
+window.selectLevel = function(idx) {
+  if (!isLevelUnlocked(idx)) {
+    SoundFX.error();
+    showToast(`Seal all pages in Lv. ${LEVELS[idx - 1].num} to unlock Lv. ${LEVELS[idx].num}!`);
+    return;
+  }
+  SoundFX.click();
+  transitionToLevel(idx);
 };
 
 function updateHUD() {
   const lv = getLevel();
   const ls = getLevelState(lv.num);
-  document.getElementById('hud-floor-label').textContent = `Lv. ${lv.num} • ${lv.title} (${lv.subtitle})`;
+  document.getElementById('hud-floor-label').textContent = `Lv. ${lv.num} • ${lv.title}`;
   document.getElementById('hud-progress').textContent = `${ls.validatedParts.length} / ${lv.parts.length}`;
 
   const badge = document.getElementById('journal-badge');
-  const unsealedSolved = ls.solvedMachines.some(pi => !ls.validatedParts.includes(pi));
-  badge.classList.toggle('hidden', !unsealedSolved);
+  const hasReadyPage = lv.parts.some((p, pi) =>
+    !ls.validatedParts.includes(pi) && p.words.every(w => ls.discovered.includes(w.id))
+  );
+  badge.classList.toggle('hidden', !hasReadyPage);
   updateGoldHUD();
   renderMagicBar();
   updatePlayerAura();
@@ -2168,7 +2562,11 @@ function bindUIEvents() {
   document.getElementById('btn-close-shop').addEventListener('click', closeShopModal);
   document.getElementById('btn-open-journal').addEventListener('click', openJournal);
   document.getElementById('btn-close-journal').addEventListener('click', closeJournal);
-  document.getElementById('btn-close-machine').addEventListener('click', closeMachineModal);
+  document.getElementById('btn-open-settings').addEventListener('click', openSettingsModal);
+  document.getElementById('btn-close-settings').addEventListener('click', closeSettingsModal);
+  document.getElementById('btn-reset-all').addEventListener('click', resetWholeGame);
+  document.getElementById('btn-close-lore').addEventListener('click', closeLorePopup);
+  document.getElementById('btn-lore-continue').addEventListener('click', closeLorePopup);
 
   document.getElementById('btn-toggle-audio').addEventListener('click', () => {
     const muted = SoundFX.toggleMute();
@@ -2187,9 +2585,9 @@ function bindUIEvents() {
   document.getElementById('btn-bubble-close').addEventListener('click', () => { SoundFX.click(); closeDialogue(); });
   document.getElementById('btn-dlg-speak').addEventListener('click', replayActiveNpcVoice);
   document.getElementById('btn-bubble-speak').addEventListener('click', replayActiveNpcVoice);
-  document.getElementById('btn-dlg-open-machine').addEventListener('click', () => {
-    const npc = npcs.find(n => n.def.id === state.activeNpcId);
-    if (npc) openMachineModal(npc.def.partIdx);
+  document.getElementById('btn-dlg-open-journal').addEventListener('click', () => {
+    closeDialogue();
+    openJournal();
   });
 
   document.getElementById('btn-close-note').addEventListener('click', closeNoteModal);
@@ -2224,43 +2622,6 @@ function bindUIEvents() {
     if (e.key === 'Enter') document.getElementById('btn-save-note').click();
   });
 
-  document.getElementById('btn-validate-page').addEventListener('click', () => {
-    const lv = getLevel();
-    const ls = getLevelState(lv.num);
-    const partIdx = state.journalPartIdx;
-    const part = lv.parts[partIdx];
-    const partSlots = ls.slots[partIdx] || {};
-
-    let wrong = 0;
-    part.words.forEach((w, idx) => { if (partSlots[idx] !== w.id) wrong++; });
-
-    const fb = document.getElementById('journal-feedback');
-    if (wrong === 0) {
-      SoundFX.validate();
-      ls.validatedParts.push(partIdx);
-      const goldReward = hasActiveMagic('gold') ? 100 : 50;
-      addGold(goldReward);
-      saveState();
-      fb.textContent = `Imperial Seal Stamped! +${goldReward} Gold!`;
-      fb.className = 'text-xs sm:text-sm font-bold text-[#2a7b76]';
-      renderJournal(true);
-      updateHUD();
-      renderActiveDialogue();
-      if (ls.validatedParts.length >= lv.parts.length) {
-        SoundFX.gateOpen();
-        showToast('All pages sealed! The North Pagoda Gate opens — walk through to ascend!');
-      }
-    } else {
-      SoundFX.error();
-      fb.textContent = `${wrong} rune${wrong > 1 ? 's' : ''} seem misplaced...`;
-      fb.className = 'text-xs sm:text-sm font-bold text-[#c85a3b]';
-      const grid = document.getElementById('journal-cards-grid');
-      grid.classList.remove('shake-error');
-      void grid.offsetWidth;
-      grid.classList.add('shake-error');
-    }
-  });
-
   document.getElementById('btn-reset-floor').addEventListener('click', () => {
     const lv = getLevel();
     state.levels[lv.num] = createEmptyLevelState();
@@ -2278,4 +2639,5 @@ window.onload = function() {
   bindUIEvents();
   updateHUD();
   animate();
+  checkLevelPopups();
 };

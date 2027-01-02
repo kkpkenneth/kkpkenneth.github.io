@@ -16,6 +16,7 @@ function createEmptyLevelState() {
 const state = {
   levelIdx: 0,
   journalPartIdx: 0,
+  journalMode: 'codex',
   selectedTrayWordId: null,
   activeNpcId: null,
   activeMachinePartIdx: null,
@@ -26,6 +27,7 @@ const state = {
   equippedPet: null,
   ownedOutfits: ['jade'],
   equippedOutfit: 'jade',
+  equippedRunes: [],
   levels: {}
 };
 
@@ -42,6 +44,7 @@ function loadState() {
       state.equippedPet = parsed.equippedPet || null;
       state.ownedOutfits = Array.isArray(parsed.ownedOutfits) && parsed.ownedOutfits.length ? parsed.ownedOutfits : ['jade'];
       state.equippedOutfit = parsed.equippedOutfit || 'jade';
+      state.equippedRunes = Array.isArray(parsed.equippedRunes) ? parsed.equippedRunes.slice(0, 5) : [];
     }
   } catch (e) {}
   LEVELS.forEach(lv => {
@@ -59,7 +62,8 @@ function saveState() {
       ownedPets: state.ownedPets,
       equippedPet: state.equippedPet,
       ownedOutfits: state.ownedOutfits,
-      equippedOutfit: state.equippedOutfit
+      equippedOutfit: state.equippedOutfit,
+      equippedRunes: state.equippedRunes
     }));
   } catch (e) {}
 }
@@ -182,6 +186,7 @@ let prevPointer = { x: 0, y: 0 };
 
 let npcs = [];
 let machines = [];
+let floatingRunes = [];
 let hazards = [];
 let quicksandRings = [];
 let rainDrops = [];
@@ -426,6 +431,49 @@ function buildNPCMesh(cloakColor, hatColor) {
   return g;
 }
 
+function create3DFloatingRune(glyph, colorHex, isSolved = false) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 256;
+  canvas.height = 256;
+  const ctx = canvas.getContext('2d');
+  ctx.clearRect(0, 0, 256, 256);
+
+  const fontSize = glyph.length > 1 ? 104 : 168;
+  ctx.font = `900 ${fontSize}px "Noto Serif TC", "Songti TC", serif`;
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+
+  ctx.shadowColor = isSolved ? '#4fd1c5' : colorHex;
+  ctx.shadowBlur = 22;
+  ctx.lineWidth = 10;
+  ctx.strokeStyle = '#1b1714';
+  ctx.strokeText(glyph, 128, 134);
+
+  ctx.fillStyle = isSolved ? '#4fd1c5' : '#f6d57a';
+  ctx.fillText(glyph, 128, 134);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.needsUpdate = true;
+
+  const mat = new THREE.MeshBasicMaterial({
+    map: tex,
+    transparent: true,
+    side: THREE.DoubleSide,
+    alphaTest: 0.08,
+    depthWrite: false
+  });
+
+  const runeGroup = new THREE.Group();
+  const geo = new THREE.PlaneGeometry(1.35, 1.35);
+  [-0.04, 0, 0.04].forEach(zOff => {
+    const plane = new THREE.Mesh(geo, mat);
+    plane.position.z = zOff;
+    runeGroup.add(plane);
+  });
+
+  return runeGroup;
+}
+
 function isPointBlockedByHazard(x, z, y = 0) {
   if (y >= 0.45) return false;
   for (const hz of hazards) {
@@ -443,6 +491,7 @@ function buildFloor3D(lv) {
   worldGroup = new THREE.Group();
   npcs = [];
   machines = [];
+  floatingRunes = [];
   hazards = [];
   quicksandRings = [];
   rainDrops = [];
@@ -677,26 +726,35 @@ function buildFloor3D(lv) {
     plaza.receiveShadow = true;
     worldGroup.add(plaza);
 
+    // 3D Floating, Spinning Runes (No boxes)
     const mGroup = new THREE.Group();
     mGroup.position.set(mx, 0, mz);
-
-    const base = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.35, 1.4), flatMat(0x4a3d33));
-    base.position.y = 0.67;
-    base.castShadow = true;
-    mGroup.add(base);
-
     const isSolved = ls.solvedMachines.includes(idx);
-    const panel = new THREE.Mesh(
-      new THREE.BoxGeometry(1.75, 0.35, 1.05),
-      flatMat(isSolved ? 0x2a7b76 : 0xd49b27, { emissive: isSolved ? 0x1a5c56 : 0x8c5e10, emissiveIntensity: 0.4 })
-    );
-    panel.position.y = 1.45;
-    panel.rotation.x = 0.25;
-    mGroup.add(panel);
+    const partRunes = [];
+    const count = part.words.length;
+    const radius = count === 1 ? 0 : Math.min(1.65, 0.75 + count * 0.16);
+
+    part.words.forEach((w, wIdx) => {
+      const mag = getWordMagic(w);
+      const runeMesh = create3DFloatingRune(w.glyph, mag.color, isSolved);
+      const angle = (wIdx / count) * Math.PI * 2;
+      const baseY = 1.65 + (wIdx % 2) * 0.25;
+      runeMesh.position.set(Math.cos(angle) * radius, baseY, Math.sin(angle) * radius);
+      runeMesh.userData = {
+        baseY,
+        phase: wIdx * 1.15 + idx * 0.7,
+        spinSpeed: 1.15 + (wIdx % 3) * 0.25,
+        collectAnim: 0,
+        word: w
+      };
+      mGroup.add(runeMesh);
+      partRunes.push(runeMesh);
+      floatingRunes.push(runeMesh);
+    });
 
     mGroup.userData = { interactType: 'machine', partIdx: idx };
     worldGroup.add(mGroup);
-    machines.push({ group: mGroup, panel, partIdx: idx, pos: new THREE.Vector3(mx, 0, mz) });
+    machines.push({ group: mGroup, runes: partRunes, partIdx: idx, pos: new THREE.Vector3(mx, 0, mz) });
 
     const nx = mx + (mx < 0 ? 2.5 : -2.5);
     const nz = mz + 1.3;
@@ -742,7 +800,7 @@ function onWindowResize() {
 }
 
 /* =========================================================================
-   8. INPUT CONTROLS (Left-Click Walk, Right-Click Rotate, WASD, Joystick)
+   8. INPUT CONTROLS (Left-Click Walk/Collect, Right-Click Rotate, WASD)
    ========================================================================= */
 function setupPointerAndKeyboard() {
   window.addEventListener('keydown', e => {
@@ -836,13 +894,34 @@ function handleCanvasTap(clientX, clientY) {
 
   const machHits = raycaster.intersectObjects(machines.map(m => m.group), true);
   if (machHits.length > 0) {
-    let obj = machHits[0].object;
-    while (obj && obj.userData.interactType !== 'machine') obj = obj.parent;
-    if (obj) {
-      const m = machines.find(x => x.partIdx === obj.userData.partIdx);
+    let runeObj = machHits[0].object;
+    while (runeObj && !runeObj.userData.word) runeObj = runeObj.parent;
+
+    let groupObj = machHits[0].object;
+    while (groupObj && groupObj.userData.interactType !== 'machine') groupObj = groupObj.parent;
+
+    if (groupObj) {
+      const m = machines.find(x => x.partIdx === groupObj.userData.partIdx);
       if (m) {
-        if (playerPos.distanceTo(m.pos) < reach) openMachineModal(m.partIdx);
-        else {
+        if (playerPos.distanceTo(m.pos) < reach) {
+          if (runeObj && runeObj.userData.word) {
+            const w = runeObj.userData.word;
+            const ls = getLevelState();
+            const isNew = !ls.discovered.includes(w.id);
+            if (isNew) {
+              ls.discovered.push(w.id);
+              saveState();
+              updateHUD();
+              showToast(`Collected rune: ${w.glyph}`);
+            }
+            runeObj.userData.collectAnim = 1.0;
+            SoundFX.collectRune();
+            speakChinese(w.glyph);
+            setTimeout(() => openMachineModal(m.partIdx), 420);
+          } else {
+            openMachineModal(m.partIdx);
+          }
+        } else {
           const dir = new THREE.Vector3().subVectors(playerPos, m.pos).normalize();
           playerTargetPos = m.pos.clone().addScaledVector(dir, 2.2);
           playerTargetPos.y = 0;
@@ -1109,6 +1188,22 @@ function animate() {
     qr.rotation.z = elapsed * qr.userData.speed;
   });
 
+  floatingRunes.forEach(r => {
+    if (r.userData.collectAnim > 0) {
+      r.userData.collectAnim = Math.max(0, r.userData.collectAnim - dt * 2.2);
+      const t = 1 - r.userData.collectAnim;
+      const bounce = Math.sin(t * Math.PI);
+      r.rotation.y += dt * 14;
+      r.position.y = r.userData.baseY + bounce * 1.15;
+      const sc = 1 + bounce * 0.45;
+      r.scale.set(sc, sc, sc);
+    } else {
+      r.scale.set(1, 1, 1);
+      r.rotation.y = elapsed * r.userData.spinSpeed + r.userData.phase;
+      r.position.y = r.userData.baseY + Math.sin(elapsed * 2.4 + r.userData.phase) * 0.22;
+    }
+  });
+
   if (walkMarkerGroup) {
     if (playerTargetPos) {
       walkMarkerGroup.visible = true;
@@ -1232,7 +1327,7 @@ function updateSpeechBubblePosition(npc) {
 }
 
 /* =========================================================================
-   10. NPC DIALOGUE & INTERACTIVE RUNE MACHINE PUZZLE
+   10. NPC DIALOGUE & INTERACTIVE RUNE PUZZLE
    ========================================================================= */
 let typewriterTimer = null;
 
@@ -1395,7 +1490,7 @@ function renderMachineModal() {
   document.getElementById('machine-title').textContent = part.title;
   document.getElementById('machine-desc').textContent = part.desc;
   document.getElementById('machine-feedback').textContent = solved
-    ? 'Console calibrated! Open your Journal (J) to stamp the Imperial Seal.'
+    ? 'Runes aligned! Open your Journal (J) to stamp the Imperial Seal.'
     : '';
 
   document.getElementById('machine-progress').innerHTML = part.words.map((w, i) => {
@@ -1450,15 +1545,23 @@ window.pressMachineButton = function(wordId) {
         const reward = hasActiveMagic('gold') ? 30 : 15;
         addGold(reward);
         SoundFX.coin();
-        showToast(`${part.title} calibrated! +${reward} Gold!`);
+        showToast(`${part.title} aligned! +${reward} Gold!`);
       } else {
-        showToast(`${part.title} calibrated!`);
+        showToast(`${part.title} aligned!`);
       }
       part.words.forEach(w => { if (!ls.discovered.includes(w.id)) ls.discovered.push(w.id); });
       saveState();
       SoundFX.validate();
       const mObj = machines.find(m => m.partIdx === state.activeMachinePartIdx);
-      if (mObj) mObj.panel.material.color.setHex(0x2a7b76);
+      if (mObj && mObj.runes) {
+        mObj.runes.forEach(r => {
+          const w = r.userData.word;
+          const fresh = create3DFloatingRune(w.glyph, '#4fd1c5', true);
+          r.children.forEach((child, ci) => {
+            child.material = fresh.children[ci].material;
+          });
+        });
+      }
       updateHUD();
     }
     renderMachineModal();
@@ -1528,7 +1631,7 @@ function closeNoteModal() {
 }
 
 /* =========================================================================
-   12. LEATHER-BOUND JOURNAL (BOOK & WAX SEAL ANIMATION)
+   12. LEATHER-BOUND JOURNAL (CODEX, FLOATING WORLD RUNES & 5-SLOT EQUIPMENT)
    ========================================================================= */
 function openJournal() {
   SoundFX.click();
@@ -1567,7 +1670,158 @@ function spawnJournalSparks() {
   setTimeout(() => { layer.innerHTML = ''; }, 950);
 }
 
+function getAllCollectedWords() {
+  const result = [];
+  const seen = new Set();
+  LEVELS.forEach(lv => {
+    const ls = state.levels[lv.num];
+    if (!ls) return;
+    const allW = getAllLevelWords(lv);
+    ls.discovered.forEach(wId => {
+      if (seen.has(wId)) return;
+      const w = allW.find(x => x.id === wId);
+      if (w) {
+        seen.add(wId);
+        result.push({ word: w, level: lv, validated: isWordValidated(lv, wId) });
+      }
+    });
+  });
+  return result;
+}
+
+window.switchJournalMode = function(mode) {
+  SoundFX.click();
+  state.journalMode = mode;
+  renderJournal();
+};
+
+window.toggleEquipRune = function(wordId) {
+  const idx = state.equippedRunes.indexOf(wordId);
+  if (idx !== -1) {
+    state.equippedRunes.splice(idx, 1);
+    SoundFX.click();
+  } else {
+    if (state.equippedRunes.length >= 5) {
+      SoundFX.error();
+      showToast('All 5 equipment slots are full! Tap an equipped rune to unequip it first.');
+      return;
+    }
+    state.equippedRunes.push(wordId);
+    SoundFX.equip();
+  }
+  saveState();
+  renderJournal();
+};
+
+function renderJournalWorldRunes() {
+  const collected = getAllCollectedWords();
+  document.getElementById('world-runes-count').textContent = `${collected.length} Collected`;
+  const grid = document.getElementById('journal-world-runes-grid');
+
+  if (collected.length === 0) {
+    grid.innerHTML = `<span class="text-xs text-[#7a6855] italic">Explore the Tower and click floating 3D runes to fill your Codex.</span>`;
+    return;
+  }
+
+  grid.innerHTML = collected.map(({ word, validated }, i) => {
+    const mag = getWordMagic(word);
+    const dur = (2.6 + (i % 5) * 0.35).toFixed(2);
+    const delay = (-(i % 7) * 0.4).toFixed(2);
+    return `
+      <button onclick="speakChinese('${word.glyph}'); SoundFX.click();"
+        style="--float-dur:${dur}s; --float-delay:${delay}s; border-color:${mag.color};"
+        class="floating-rune-chip rune-stone px-3.5 py-2 rounded-2xl flex flex-col items-center min-w-[68px]">
+        <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
+        <span class="font-rune text-2xl font-bold leading-tight text-[#f6d57a]">${word.glyph}</span>
+        ${validated ? `<span class="text-[9px] text-[#4fd1c5] font-semibold mt-0.5">${word.meaning}</span>` : ''}
+      </button>
+    `;
+  }).join('');
+}
+
+function renderJournalEquipment() {
+  const collected = getAllCollectedWords();
+  const byId = new Map(collected.map(item => [item.word.id, item]));
+
+  const slotsEl = document.getElementById('journal-equip-slots');
+  slotsEl.innerHTML = [0, 1, 2, 3, 4].map(slotIdx => {
+    const wId = state.equippedRunes[slotIdx];
+    const entry = wId ? byId.get(wId) : null;
+    if (!entry) {
+      return `
+        <div class="equip-slot rounded-xl min-h-[82px] flex flex-col items-center justify-center p-2 text-center">
+          <span class="text-[10px] font-display font-bold text-[#8f7f6d]">SLOT ${slotIdx + 1}</span>
+        </div>
+      `;
+    }
+    const { word } = entry;
+    const mag = getWordMagic(word);
+    return `
+      <button onclick="toggleEquipRune('${word.id}')"
+        style="--float-dur:3.0s; --float-delay:-${slotIdx * 0.45}s; border-color:${mag.color};"
+        class="equip-slot filled floating-rune-chip rune-stone rounded-xl min-h-[82px] flex flex-col items-center justify-center p-2">
+        <span class="font-rune text-[10px] font-bold px-1.5 rounded-full" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
+        <span class="font-rune text-2xl font-bold text-[#f6d57a]">${word.glyph}</span>
+      </button>
+    `;
+  }).join('');
+
+  const poolEl = document.getElementById('journal-equip-pool');
+  const available = collected.filter(c => !state.equippedRunes.includes(c.word.id));
+  if (available.length === 0) {
+    poolEl.innerHTML = `<span class="text-xs text-[#7a6855] italic">Collect more runes across the Tower to equip them here.</span>`;
+    return;
+  }
+
+  poolEl.innerHTML = available.map(({ word }, i) => {
+    const mag = getWordMagic(word);
+    const dur = (2.7 + (i % 4) * 0.35).toFixed(2);
+    const delay = (-(i % 6) * 0.35).toFixed(2);
+    return `
+      <button onclick="toggleEquipRune('${word.id}')"
+        style="--float-dur:${dur}s; --float-delay:${delay}s; border-color:${mag.color};"
+        class="floating-rune-chip rune-stone px-3 py-1.5 rounded-xl flex flex-col items-center min-w-[60px]">
+        <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
+        <span class="font-rune text-2xl font-bold text-[#f6efe2]">${word.glyph}</span>
+      </button>
+    `;
+  }).join('');
+}
+
 function renderJournal(flashValidated = false) {
+  const mode = state.journalMode || 'codex';
+  const tabCodex = document.getElementById('tab-journal-codex');
+  const tabRunes = document.getElementById('tab-journal-runes');
+  const tabEquip = document.getElementById('tab-journal-equip');
+  tabEquip.textContent = `Equipment (${state.equippedRunes.length}/5)`;
+
+  [
+    [tabCodex, mode === 'codex'],
+    [tabRunes, mode === 'runes'],
+    [tabEquip, mode === 'equip']
+  ].forEach(([btn, active]) => {
+    btn.className = `cel-btn px-2.5 py-1 rounded-lg text-[11px] font-bold ${
+      active ? 'bg-[#f6d57a] text-[#1b1714]' : 'bg-[#2c2520] text-[#f6efe2]'
+    }`;
+  });
+
+  document.getElementById('journal-view-codex').classList.toggle('hidden', mode !== 'codex');
+  document.getElementById('journal-view-runes').classList.toggle('hidden', mode !== 'runes');
+  document.getElementById('journal-view-runes').classList.toggle('flex', mode === 'runes');
+  document.getElementById('journal-view-equip').classList.toggle('hidden', mode !== 'equip');
+  document.getElementById('journal-view-equip').classList.toggle('flex', mode === 'equip');
+
+  if (mode === 'runes') {
+    document.getElementById('journal-tier-sub').textContent = 'Every Hanzi rune you have discovered across all 25 tiers — tap any floating rune to hear it.';
+    renderJournalWorldRunes();
+    return;
+  }
+  if (mode === 'equip') {
+    document.getElementById('journal-tier-sub').textContent = 'Choose up to 5 floating runes from your collection to equip.';
+    renderJournalEquipment();
+    return;
+  }
+
   const lv = getLevel();
   const ls = getLevelState(lv.num);
   const partIdx = Math.min(state.journalPartIdx, lv.parts.length - 1);
@@ -1639,7 +1893,7 @@ function renderJournal(flashValidated = false) {
   const trayIds = ls.discovered.filter(id => !isWordValidated(lv, id) && !slottedIds.has(id));
   const tray = document.getElementById('journal-tray');
   if (trayIds.length === 0) {
-    tray.innerHTML = `<span class="text-xs text-[#7a6855] italic">Inspect 3D Rune Consoles or talk to NPCs to collect runes for this tier.</span>`;
+    tray.innerHTML = `<span class="text-xs text-[#7a6855] italic">Click floating 3D runes or talk to NPCs to collect runes for this tier.</span>`;
   } else {
     tray.innerHTML = trayIds.map(id => {
       const w = allWords.find(x => x.id === id);

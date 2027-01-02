@@ -1,11 +1,15 @@
 /********************************************************************
  * game.js
- * Bombermon Core Engine, Enemy AI, Physics & Renderer
+ * Bombermon Core Engine, Enemy AI, Physics, Mobile Scrolling Camera
+ * & Renderer (uses stages.js, storage.js, input.js)
  ********************************************************************/
 
 (() => {
   const { COLS, ROWS, TILE, MAX_RANGE, MAX_BOMBS, MAX_SPEED, EMPTY, SOLID, SOFT } = GAME_CONST;
   const keys = InputManager.keys;
+  const WORLD_W = COLS * TILE;
+  const WORLD_H = ROWS * TILE;
+  const camera = { x: 0, y: 0 };
 
   // DOM Elements
   const appRoot = document.getElementById('app-root');
@@ -55,6 +59,52 @@
   let player = null;
   let lastTime = 0;
   let elapsed = 0;
+
+  function isMobileScrollMode() {
+    return window.matchMedia('(pointer: coarse) and (orientation: landscape), (max-height: 520px)').matches;
+  }
+
+  function resizeViewport() {
+    if (!isMobileScrollMode()) {
+      canvas.width = WORLD_W;
+      canvas.height = WORLD_H;
+      camera.x = 0;
+      camera.y = 0;
+      return;
+    }
+
+    const wrap = canvas.parentElement;
+    if (!wrap) return;
+    const rect = wrap.getBoundingClientRect();
+    if (rect.width <= 0 || rect.height <= 0) return;
+
+    const viewH = Math.min(WORLD_H, 312);
+    const viewW = Math.min(WORLD_W, Math.round(viewH * (rect.width / rect.height)));
+    canvas.width = viewW;
+    canvas.height = viewH;
+  }
+
+  function updateCamera(dt, snap = false) {
+    if (!isMobileScrollMode() || !player) {
+      camera.x = 0;
+      camera.y = 0;
+      return;
+    }
+
+    const maxX = Math.max(0, WORLD_W - canvas.width);
+    const maxY = Math.max(0, WORLD_H - canvas.height);
+    const targetX = Math.max(0, Math.min(maxX, player.x - canvas.width / 2));
+    const targetY = Math.max(0, Math.min(maxY, player.y - canvas.height / 2));
+
+    if (snap) {
+      camera.x = targetX;
+      camera.y = targetY;
+    } else {
+      const follow = Math.min(1, dt * 10);
+      camera.x += (targetX - camera.x) * follow;
+      camera.y += (targetY - camera.y) * follow;
+    }
+  }
 
   function getSpecialTile(c, r) {
     return specialTiles.find((t) => t.c === c && t.r === r) || null;
@@ -472,6 +522,8 @@
       }
     }
 
+    resizeViewport();
+    updateCamera(0, true);
     running = true;
     updateHud();
     if (player) SaveManager.save(player, stageIndex, score);
@@ -1434,6 +1486,8 @@
       dyingEntities[i].timer -= dt;
       if (dyingEntities[i].timer <= 0) dyingEntities.splice(i, 1);
     }
+
+    updateCamera(dt, false);
   }
 
   // --- RENDER ---
@@ -1451,6 +1505,10 @@
 
   function render() {
     const cfg = STAGES[stageIndex % STAGES.length];
+
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    ctx.save();
+    ctx.translate(-Math.round(camera.x), -Math.round(camera.y));
 
     for (let r = 0; r < ROWS; r++) {
       for (let c = 0; c < COLS; c++) {
@@ -1819,6 +1877,8 @@
       }
     }
 
+    ctx.restore();
+
     if (cfg.survival && running) {
       const secs = Math.max(0, Math.ceil(survivalTimer));
       const m = Math.floor(secs / 60);
@@ -1931,6 +1991,18 @@
       }
     });
   }
+
+  window.addEventListener('resize', () => {
+    resizeViewport();
+    updateCamera(0, true);
+  });
+
+  document.addEventListener('fullscreenchange', () => {
+    setTimeout(() => {
+      resizeViewport();
+      updateCamera(0, true);
+    }, 60);
+  });
 
   // Boot
   buildStarterMenu();

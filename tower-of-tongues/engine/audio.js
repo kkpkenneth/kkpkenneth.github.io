@@ -80,6 +80,13 @@ const SoundFX = (() => {
       tone(523.25, 'sine', 0.22, 0.09, 0);
       tone(659.25, 'sine', 0.28, 0.09, 0.08);
     },
+    collectRune() {
+      [587.33, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 'sine', 0.28, 0.09, i * 0.055));
+    },
+    equip() {
+      tone(523.25, 'triangle', 0.12, 0.08, 0);
+      tone(783.99, 'sine', 0.18, 0.08, 0.06);
+    },
     slot() { tone(480, 'triangle', 0.09, 0.08); },
     coin() {
       tone(987.77, 'sine', 0.1, 0.06, 0);

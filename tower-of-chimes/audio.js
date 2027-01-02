@@ -1,5 +1,5 @@
 /* =========================================================================
-   1. SYNTHESIZED WEB AUDIO ENGINE, language.mp3 BGM & CHINESE SPEECH
+   WEB AUDIO SYNTHESIZED SFX, BGM (language.mp3) & SPEECH SYNTHESIS
    ========================================================================= */
 const SoundFX = (() => {
   let ctx = null;
@@ -7,125 +7,152 @@ const SoundFX = (() => {
   let bgm = null;
   let bgmStarted = false;
 
-  function initBgm() {
-    if (bgm) return;
-    try {
-      bgm = new Audio('language.mp3');
-      bgm.loop = true;
-      bgm.volume = 0.35;
-    } catch (e) {}
-  }
-
-  function tryStartBgm() {
-    if (muted || bgmStarted) return;
-    initBgm();
-    if (!bgm) return;
-    const p = bgm.play();
-    if (p && typeof p.then === 'function') {
-      p.then(() => { bgmStarted = true; }).catch(() => {});
-    }
-  }
-
-  ['pointerdown', 'click', 'touchstart', 'keydown'].forEach(evt => {
-    window.addEventListener(evt, tryStartBgm, { passive: true });
-  });
-
-  function getCtx() {
+  function ensureCtx() {
     if (!ctx) {
-      const AudioCtx = window.AudioContext || window.webkitAudioContext;
-      if (AudioCtx) ctx = new AudioCtx();
+      const AC = window.AudioContext || window.webkitAudioContext;
+      if (AC) ctx = new AC();
     }
-    if (ctx && ctx.state === 'suspended') ctx.resume();
+    if (ctx && ctx.state === 'suspended') {
+      ctx.resume().catch(() => {});
+    }
+    if (!bgmStarted) {
+      bgmStarted = true;
+      try {
+        bgm = new Audio('language.mp3');
+        bgm.loop = true;
+        bgm.volume = 0.25;
+        bgm.muted = muted;
+        bgm.play().catch(() => {});
+      } catch (e) {}
+    }
     return ctx;
   }
 
-  function tone(freq, type = 'sine', dur = 0.16, vol = 0.1, delay = 0) {
+  function tone(freq, type = 'sine', duration = 0.12, volume = 0.08, delay = 0) {
     if (muted) return;
-    const c = getCtx();
-    if (!c) return;
-    const osc = c.createOscillator();
-    const gain = c.createGain();
+    const ac = ensureCtx();
+    if (!ac) return;
+    const now = ac.currentTime + delay;
+    const osc = ac.createOscillator();
+    const gain = ac.createGain();
     osc.type = type;
-    osc.frequency.setValueAtTime(freq, c.currentTime + delay);
-    gain.gain.setValueAtTime(0.001, c.currentTime + delay);
-    gain.gain.exponentialRampToValueAtTime(vol, c.currentTime + delay + 0.015);
-    gain.gain.exponentialRampToValueAtTime(0.001, c.currentTime + delay + dur);
+    osc.frequency.setValueAtTime(freq, now);
+    gain.gain.setValueAtTime(0.0001, now);
+    gain.gain.linearRampToValueAtTime(volume, now + 0.012);
+    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
     osc.connect(gain);
-    gain.connect(c.destination);
-    osc.start(c.currentTime + delay);
-    osc.stop(c.currentTime + delay + dur + 0.02);
+    gain.connect(ac.destination);
+    osc.start(now);
+    osc.stop(now + duration + 0.02);
   }
 
   return {
+    isMuted() { return muted; },
+
     toggleMute() {
       muted = !muted;
-      if (bgm) {
-        if (muted) bgm.pause();
-        else bgm.play().catch(() => {});
-      } else if (!muted) {
-        tryStartBgm();
+      if (bgm) bgm.muted = muted;
+      if (muted && window.speechSynthesis) {
+        try { window.speechSynthesis.cancel(); } catch (e) {}
       }
       return muted;
     },
-    isMuted: () => muted,
-    startBgm: tryStartBgm,
-    click() { tone(420, 'triangle', 0.06, 0.07); },
-    step() { tone(120 + Math.random() * 25, 'triangle', 0.05, 0.03); },
-    jump() {
-      tone(220, 'sine', 0.12, 0.08, 0);
-      tone(360, 'sine', 0.14, 0.06, 0.04);
+
+    click() {
+      tone(520, 'triangle', 0.06, 0.06);
+      tone(740, 'sine', 0.05, 0.04, 0.02);
     },
-    land() { tone(105, 'triangle', 0.08, 0.07, 0); },
-    discover() {
-      tone(523.25, 'sine', 0.22, 0.09, 0);
-      tone(659.25, 'sine', 0.28, 0.09, 0.08);
-    },
-    collectRune() {
-      [587.33, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, 'sine', 0.28, 0.09, i * 0.055));
-    },
-    equip() {
-      tone(523.25, 'triangle', 0.12, 0.08, 0);
-      tone(783.99, 'sine', 0.18, 0.08, 0.06);
-    },
-    chimeStep(idx) {
-      const scale = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5, 1174.66];
-      const freq = scale[idx % scale.length];
-      tone(freq, 'sine', 0.45, 0.11, 0);
-      tone(freq * 1.5, 'triangle', 0.25, 0.04, 0.04);
-    },
-    slot() { tone(480, 'triangle', 0.09, 0.08); },
-    coin() {
-      tone(987.77, 'sine', 0.1, 0.06, 0);
-      tone(1318.5, 'sine', 0.16, 0.06, 0.06);
-    },
-    mumble() {
-      const base = 185 + Math.random() * 145;
-      tone(base, 'triangle', 0.055, 0.055, 0);
-      tone(base * (0.9 + Math.random() * 0.2), 'sine', 0.045, 0.035, 0.02);
-    },
+
     error() {
-      tone(210, 'sawtooth', 0.16, 0.06, 0);
-      tone(175, 'sawtooth', 0.22, 0.06, 0.12);
+      tone(210, 'sawtooth', 0.14, 0.06, 0);
+      tone(165, 'sawtooth', 0.18, 0.06, 0.1);
     },
+
+    jump() {
+      if (muted) return;
+      const ac = ensureCtx();
+      if (!ac) return;
+      const now = ac.currentTime;
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(240, now);
+      osc.frequency.exponentialRampToValueAtTime(520, now + 0.14);
+      gain.gain.setValueAtTime(0.07, now);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.15);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(now);
+      osc.stop(now + 0.16);
+    },
+
+    land() {
+      tone(110, 'triangle', 0.08, 0.07);
+    },
+
+    step() {
+      tone(140 + Math.random() * 35, 'triangle', 0.04, 0.03);
+    },
+
+    collectRune() {
+      tone(587.33, 'sine', 0.14, 0.08, 0);
+      tone(880.0, 'sine', 0.18, 0.08, 0.07);
+      tone(1174.66, 'triangle', 0.24, 0.06, 0.14);
+    },
+
+    mumble() {
+      tone(240 + Math.random() * 140, 'triangle', 0.045, 0.03);
+    },
+
+    slot() {
+      tone(420, 'triangle', 0.07, 0.07, 0);
+      tone(630, 'sine', 0.08, 0.05, 0.03);
+    },
+
+    equip() {
+      tone(523.25, 'triangle', 0.1, 0.07, 0);
+      tone(783.99, 'sine', 0.16, 0.07, 0.06);
+    },
+
+    chimeStep(idx = 0) {
+      const pentatonic = [523.25, 587.33, 659.25, 783.99, 880.0, 1046.5];
+      const f = pentatonic[idx % pentatonic.length];
+      tone(f, 'sine', 0.26, 0.08, 0);
+      tone(f * 1.5, 'triangle', 0.16, 0.035, 0.02);
+    },
+
     validate() {
-      [523.25, 587.33, 659.25, 783.99, 1046.5].forEach((f, i) => tone(f, 'sine', 0.65, 0.1, i * 0.08));
+      [523.25, 659.25, 783.99, 1046.5].forEach((f, i) => {
+        tone(f, 'sine', 0.24, 0.07, i * 0.06);
+      });
     },
+
+    sparkle() {
+      const notes = [1046.5, 1318.5, 1567.98, 1975.53, 2093.0, 2637.02];
+      notes.forEach((freq, i) => {
+        const delay = i * 0.06;
+        tone(freq, 'sine', 0.42, 0.09, delay);
+        tone(freq * 2, 'triangle', 0.22, 0.035, delay + 0.02);
+      });
+    },
+
     gateOpen() {
-      tone(95, 'sawtooth', 1.4, 0.07, 0);
-      [261.63, 329.63, 392.0, 523.25, 659.25].forEach((f, i) => tone(f, 'triangle', 0.85, 0.09, 0.15 + i * 0.1));
+      tone(92, 'sawtooth', 1.15, 0.07, 0);
+      tone(68, 'triangle', 1.35, 0.11, 0.05);
+      tone(138, 'sine', 0.9, 0.08, 0.12);
+      tone(55, 'triangle', 0.5, 0.12, 0.95);
+      tone(220, 'sine', 0.75, 0.06, 0.98);
     }
   };
 })();
 
 function speakChinese(text) {
-  if (SoundFX.isMuted() || !text) return;
-  if ('speechSynthesis' in window) {
-    try {
-      window.speechSynthesis.cancel();
-      const u = new SpeechSynthesisUtterance(text);
-      u.lang = 'zh-TW';
-      u.rate = 0.85;
-      window.speechSynthesis.speak(u);
-    } catch (e) {}
-  }
+  if (!text || SoundFX.isMuted() || !window.speechSynthesis) return;
+  try {
+    window.speechSynthesis.cancel();
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = 'zh-TW';
+    utter.rate = 0.88;
+    window.speechSynthesis.speak(utter);
+  } catch (e) {}
 }

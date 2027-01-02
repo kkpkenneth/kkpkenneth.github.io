@@ -95,11 +95,6 @@ html, body {
   border: 2px solid #5c4328;
   box-shadow: inset 0 0 24px rgba(92, 67, 40, 0.22);
 }
-.wax-seal {
-  background: radial-gradient(circle at 35% 35%, #d9413b, var(--seal-red) 65%, #7a1714 100%);
-  border: 2.5px solid #5e110e;
-  box-shadow: 0 4px 14px rgba(181, 43, 39, 0.55), inset 0 2px 4px rgba(255,255,255,0.25);
-}
 
 /* Open-Book Ratio */
 .journal-book-shell {
@@ -150,6 +145,8 @@ html, body {
   box-shadow: inset 0 2px 6px rgba(27, 23, 20, 0.12);
   transition: transform 0.18s ease, background-color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
 }
+.domino-slot[draggable="true"] { cursor: grab; }
+.domino-slot[draggable="true"]:active { cursor: grabbing; }
 .domino-slot.drag-over {
   border-color: #2a7b76;
   background: rgba(79, 209, 197, 0.2);
@@ -162,33 +159,77 @@ html, body {
   box-shadow: 2px 3px 0px #0f0c0a;
 }
 
-/* Y-Axis Spinning & Floating Spellbook Runes */
-.rune-spin-stage {
-  perspective: 700px;
+/* Freeform Open-Book Boards for World Runes & Equipment Pool */
+.world-runes-board {
+  position: relative;
+  width: 100%;
+  min-height: 320px;
+  flex: 1;
+  touch-action: none;
+  overflow: hidden;
 }
-@keyframes runeSpinY {
-  0%   { transform: translate(var(--rx, 0px), var(--ry, 0px)) rotateY(0deg); }
-  50%  { transform: translate(var(--rx, 0px), calc(var(--ry, 0px) - 6px)) rotateY(180deg); }
-  100% { transform: translate(var(--rx, 0px), var(--ry, 0px)) rotateY(360deg); }
+
+.equip-runes-board {
+  position: relative;
+  width: 100%;
+  min-height: 220px;
+  flex: 1;
+  touch-action: none;
+  overflow: hidden;
+  border-radius: 12px;
+  background: rgba(239, 227, 204, 0.45);
+  border: 2px dashed #c9b79c;
 }
-.floating-rune-chip {
-  transform-style: preserve-3d;
-  animation: runeSpinY var(--float-dur, 4.5s) linear infinite;
+
+/* Floating Codex-Style Dominoes (World Runes & Equipment Pool) */
+.domino-float-wrap {
+  position: absolute;
+  width: 58px;
+  height: 76px;
+  cursor: grab;
+  touch-action: none;
+  user-select: none;
+}
+.domino-float-wrap.is-dragging {
+  cursor: grabbing;
+  z-index: 9999 !important;
+}
+
+@keyframes dominoFloat {
+  0%, 100% { transform: translateY(0px); }
+  50%      { transform: translateY(-7px); }
+}
+
+.domino-tile.is-floating {
+  animation: dominoFloat var(--float-dur, 3.2s) ease-in-out infinite;
   animation-delay: var(--float-delay, 0s);
 }
-.floating-rune-chip:hover {
+.domino-float-wrap:hover .domino-tile.is-floating,
+.domino-float-wrap.is-dragging .domino-tile.is-floating {
   animation-play-state: paused;
+}
+
+/* Equipped Runes: Stay completely still inside their slot */
+.equip-slot .domino-tile {
+  animation: none !important;
+  transform: none !important;
 }
 
 .equip-slot {
   background: radial-gradient(circle at 50% 35%, rgba(246, 213, 122, 0.18), rgba(45, 37, 31, 0.08));
   border: 2.5px dashed #8c704c;
   margin: 0 auto;
+  transition: transform 0.15s ease, border-color 0.15s ease, background-color 0.15s ease;
 }
 .equip-slot.filled {
   border-style: solid;
   border-color: #d49b27;
   box-shadow: 0 0 14px rgba(212, 155, 39, 0.35);
+}
+.equip-slot.drag-over {
+  border-color: #2a7b76;
+  background: rgba(79, 209, 197, 0.22);
+  transform: scale(1.06);
 }
 
 /* Sequential Shine & Fixed State */
@@ -208,27 +249,21 @@ html, body {
   animation: dominoShinePop 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards;
 }
 
-@keyframes sealSlam {
-  0% { transform: scale(2.8) rotate(-25deg); opacity: 0; }
-  55% { transform: scale(0.9) rotate(4deg); opacity: 1; }
-  75% { transform: scale(1.06) rotate(-2deg); opacity: 1; }
-  100% { transform: scale(1) rotate(-6deg); opacity: 1; }
-}
-.animate-seal { animation: sealSlam 0.55s cubic-bezier(0.22, 1, 0.36, 1) forwards; }
-
+/* 4-Point Star Sparkles on Page Completion */
 @keyframes sparkBurst {
-  0% { transform: translate(0, 0) scale(1); opacity: 1; }
-  100% { transform: translate(var(--tx), var(--ty)) scale(0); opacity: 0; }
+  0%   { transform: translate(0, 0) scale(0.4) rotate(0deg); opacity: 1; }
+  40%  { transform: translate(calc(var(--tx) * 0.55), calc(var(--ty) * 0.55)) scale(1.25) rotate(90deg); opacity: 1; }
+  100% { transform: translate(var(--tx), var(--ty)) scale(0) rotate(180deg); opacity: 0; }
 }
 .spark-dot {
   position: absolute;
-  width: 8px;
-  height: 8px;
-  border-radius: 9999px;
-  background: #f6d57a;
-  box-shadow: 0 0 8px #f6d57a;
+  width: 14px;
+  height: 14px;
+  background: radial-gradient(circle, #ffffff 15%, #f6d57a 70%, transparent 100%);
+  clip-path: polygon(50% 0%, 62% 38%, 100% 50%, 62% 62%, 50% 100%, 38% 62%, 0% 50%, 38% 38%);
+  filter: drop-shadow(0 0 6px #f6d57a);
   pointer-events: none;
-  animation: sparkBurst 0.85s ease-out forwards;
+  animation: sparkBurst 0.95s ease-out forwards;
 }
 
 /* Radical Magic Pill & Glow */

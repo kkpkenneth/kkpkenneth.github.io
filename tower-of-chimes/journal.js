@@ -141,12 +141,29 @@ function closeNoteModal() {
 }
 
 /* =========================================================================
-   JOURNAL: 2-PAGE CODEX, FREEFORM 3D WORLD RUNES & DRAGGABLE 3D EQUIPMENT
+   JOURNAL: 2-PAGE CODEX, FLOATING WORLD RUNES & DRAGGABLE EQUIPMENT
    ========================================================================= */
 let isValidatingPage = false;
 let worldRuneTopZ = 10;
 
+// Rune positions and float timing, reshuffled only when the book is opened
+let runeLayout = {};
+function getRuneLayout(key) {
+  if (!runeLayout[key]) {
+    runeLayout[key] = {
+      ...getRandomBoardPos(),
+      dur: (2.6 + Math.random() * 1.4).toFixed(2),
+      phase: Math.random() * 3
+    };
+  }
+  return runeLayout[key];
+}
+function rememberRunePos(key, el) {
+  Object.assign(getRuneLayout(key), { x: parseFloat(el.style.left), y: parseFloat(el.style.top) });
+}
+
 function openJournal() {
+  runeLayout = {};
   SoundFX.click();
   state.selectedTrayWordId = null;
   const lv = getLevel();
@@ -164,6 +181,13 @@ function closeJournal() {
   const modal = document.getElementById('journal-modal');
   modal.classList.add('hidden');
   modal.classList.remove('flex');
+
+  const lv = getLevel();
+  if (gatePendingLevel === lv.num && getLevelState(lv.num).validatedParts.length >= lv.parts.length) {
+    SoundFX.gateOpen();
+    showToast('All pages complete! The North Pagoda Gate opens — climb the stairs to ascend!');
+  }
+  gatePendingLevel = null;
 }
 
 function spawnJournalSparks() {
@@ -181,7 +205,7 @@ function spawnJournalSparks() {
     dot.style.setProperty('--ty', `${Math.sin(angle) * dist}px`);
     layer.appendChild(dot);
   }
-  setTimeout(() => { layer.innerHTML = ''; }, 950);
+  setTimeout(() => { layer.innerHTML = ''; }, 980);
 }
 
 function getAllCollectedWords() {
@@ -203,19 +227,20 @@ function getAllCollectedWords() {
   return result;
 }
 
-function build3DDominoCubeHTML(word, mag, dur, delay) {
-  const faceContent = `
-    <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
-    <span class="font-rune text-2xl font-bold leading-tight text-[#f6d57a]">${word.glyph}</span>
-  `;
+function getRandomBoardPos() {
+  return {
+    x: (4 + Math.random() * 82).toFixed(2),
+    y: (6 + Math.random() * 68).toFixed(2)
+  };
+}
+
+function buildCodexDominoHTML(word, mag, { floating = false, dur = '3.2', delay = '0' } = {}) {
+  const floatClass = floating ? 'is-floating' : '';
+  const floatStyle = floating ? `--float-dur:${dur}s; --float-delay:${delay}s;` : '';
   return `
-    <div class="domino-3d-cube" style="--rune-color:${mag.color}; --float-dur:${dur}s; --float-delay:${delay}s;">
-      <div class="domino-3d-face domino-3d-front">${faceContent}</div>
-      <div class="domino-3d-face domino-3d-back">${faceContent}</div>
-      <div class="domino-3d-face domino-3d-left"></div>
-      <div class="domino-3d-face domino-3d-right"></div>
-      <div class="domino-3d-face domino-3d-top"></div>
-      <div class="domino-3d-face domino-3d-bottom"></div>
+    <div class="domino-tile ${floatClass}" style="border-color:${mag.color}; ${floatStyle}">
+      <span class="font-rune text-[10px] font-bold px-1.5 rounded-full mb-0.5" style="background:${mag.color}33; color:${mag.color};">${mag.glyphRadical}</span>
+      <span class="font-rune text-2xl font-bold leading-tight">${word.glyph}</span>
     </div>
   `;
 }
@@ -448,15 +473,17 @@ function checkAutoValidateJournal() {
     addGold(goldReward);
     saveState();
     isValidatingPage = false;
-    SoundFX.sparkle();
-    spawnJournalSparks();
+
     fb.textContent = `Page Complete! +${goldReward} Gold!`;
     renderJournal();
     updateHUD();
     renderActiveDialogue();
+
+    SoundFX.sparkle();
+    spawnJournalSparks();
+
     if (ls.validatedParts.length >= lv.parts.length) {
-      SoundFX.gateOpen();
-      showToast('All pages complete! The North Pagoda Gate opens — climb the stairs to ascend!');
+      gatePendingLevel = lv.num;
     }
   }, part.words.length * 420 + 280);
 }
@@ -472,36 +499,26 @@ function renderJournalWorldRunes() {
     return;
   }
 
-  let dirtyPositions = false;
+  worldRuneTopZ = Math.max(worldRuneTopZ, collected.length + 10);
+
   board.innerHTML = collected.map(({ word, validated }, idx) => {
     const mag = getWordMagic(word);
-    if (!state.worldRunePositions[word.id]) {
-      const col = idx % 8;
-      const row = Math.floor(idx / 8);
-      state.worldRunePositions[word.id] = {
-        x: Math.min(86, 4 + col * 11.5),
-        y: Math.min(76, 6 + row * 24)
-      };
-      dirtyPositions = true;
-    }
-    const pos = state.worldRunePositions[word.id];
-    const dur = (4.2 + (idx % 4) * 0.55).toFixed(2);
-    const delay = (-((idx * 0.7) % 4)).toFixed(2);
+    const pos = getRuneLayout(`world:${word.id}`);
+    const { dur } = pos;
+    const delay = (-((performance.now() / 1000 + pos.phase) % dur)).toFixed(2);
     const tooltip = validated ? `${word.meaning} (${word.roman}) — Drag to move` : 'Drag to move • Tap to hear';
     return `
-      <div class="domino-3d-wrap"
+      <div class="domino-float-wrap"
         data-word-id="${word.id}"
         data-glyph="${word.glyph}"
         title="${escapeHTML(tooltip)}"
         style="left:${pos.x}%; top:${pos.y}%; z-index:${idx + 1};">
-        ${build3DDominoCubeHTML(word, mag, dur, delay)}
+        ${buildCodexDominoHTML(word, mag, { floating: true, dur, delay })}
       </div>
     `;
   }).join('');
 
-  if (dirtyPositions) saveState();
-
-  board.querySelectorAll('.domino-3d-wrap').forEach(el => {
+  board.querySelectorAll('.domino-float-wrap').forEach(el => {
     el.addEventListener('pointerdown', e => {
       e.preventDefault();
       const boardRect = board.getBoundingClientRect();
@@ -512,8 +529,10 @@ function renderJournalWorldRunes() {
       const startY = e.clientY;
       let moved = false;
 
+      // Immediately bring touched rune to the top of the stack
+      const newTopZ = ++worldRuneTopZ;
+      el.style.zIndex = newTopZ;
       el.classList.add('is-dragging');
-      el.style.zIndex = ++worldRuneTopZ;
       el.setPointerCapture?.(e.pointerId);
 
       function onMove(ev) {
@@ -523,26 +542,20 @@ function renderJournalWorldRunes() {
         const maxTop = Math.max(1, boardRect.height - elRect.height);
         const clampedLeft = Math.max(0, Math.min(maxLeft, ev.clientX - boardRect.left - offsetX));
         const clampedTop = Math.max(0, Math.min(maxTop, ev.clientY - boardRect.top - offsetY));
-        const pctX = (clampedLeft / boardRect.width) * 100;
-        const pctY = (clampedTop / boardRect.height) * 100;
-        el.style.left = `${pctX.toFixed(2)}%`;
-        el.style.top = `${pctY.toFixed(2)}%`;
+        el.style.left = `${((clampedLeft / boardRect.width) * 100).toFixed(2)}%`;
+        el.style.top = `${((clampedTop / boardRect.height) * 100).toFixed(2)}%`;
       }
 
       function onUp(ev) {
         el.classList.remove('is-dragging');
+        el.style.zIndex = newTopZ;
         el.releasePointerCapture?.(ev.pointerId);
         window.removeEventListener('pointermove', onMove);
         window.removeEventListener('pointerup', onUp);
 
-        const wordId = el.dataset.wordId;
         if (moved) {
-          state.worldRunePositions[wordId] = {
-            x: parseFloat(el.style.left),
-            y: parseFloat(el.style.top)
-          };
+          rememberRunePos(`world:${el.dataset.wordId}`, el);
           SoundFX.slot();
-          saveState();
         } else {
           SoundFX.click();
           speakChinese(el.dataset.glyph);
@@ -567,6 +580,7 @@ function renderJournalEquipment() {
     if (!entry) {
       return `
         <div class="equip-slot text-center"
+          data-equip-slot="${slotIdx}"
           ondragover="onEquipSlotDragOver(event)"
           ondragleave="onEquipSlotDragLeave(event)"
           ondrop="onEquipSlotDrop(event, ${slotIdx})">
@@ -576,48 +590,133 @@ function renderJournalEquipment() {
     }
     const { word, validated } = entry;
     const mag = getWordMagic(word);
-    const tooltip = validated ? `${word.meaning} (${word.roman}) — Drag to swap or remove` : 'Drag to swap or remove';
+    const tooltip = validated ? `${word.meaning} (${word.roman}) — Drag to swap or tap to remove` : 'Drag to swap or tap to remove';
     return `
       <div class="equip-slot filled"
+        data-equip-slot="${slotIdx}"
+        draggable="true"
+        title="${escapeHTML(tooltip)}"
+        ondragstart="onEquipDragStart(event, '${word.id}', ${slotIdx})"
         ondragover="onEquipSlotDragOver(event)"
         ondragleave="onEquipSlotDragLeave(event)"
-        ondrop="onEquipSlotDrop(event, ${slotIdx})">
-        <div class="domino-3d-inline"
-          draggable="true"
-          title="${escapeHTML(tooltip)}"
-          ondragstart="onEquipDragStart(event, '${word.id}', ${slotIdx})"
-          onclick="toggleEquipRune('${word.id}')">
-          ${build3DDominoCubeHTML(word, mag, '4.4', `-${(slotIdx * 0.65).toFixed(2)}`)}
-        </div>
+        ondrop="onEquipSlotDrop(event, ${slotIdx})"
+        onclick="toggleEquipRune('${word.id}')">
+        ${buildCodexDominoHTML(word, mag, { floating: false })}
       </div>
     `;
   }).join('');
 
   const poolEl = document.getElementById('journal-equip-pool');
+  poolEl.className = 'equip-runes-board';
   poolEl.ondragover = onEquipPoolDragOver;
   poolEl.ondrop = onEquipPoolDrop;
 
   const available = collected.filter(c => !state.equippedRunes.includes(c.word.id));
   if (available.length === 0) {
-    poolEl.innerHTML = `<span class="text-xs text-[#7a6855] italic">Collect more runes across the Tower to equip them here.</span>`;
+    poolEl.innerHTML = `<div class="w-full h-full flex items-center justify-center"><span class="text-xs text-[#7a6855] italic">Collect more runes across the Tower to equip them here.</span></div>`;
     return;
   }
 
+  worldRuneTopZ = Math.max(worldRuneTopZ, available.length + 10);
+
   poolEl.innerHTML = available.map(({ word, validated }, idx) => {
     const mag = getWordMagic(word);
-    const dur = (4.0 + (idx % 4) * 0.5).toFixed(2);
-    const delay = (-((idx * 0.6) % 4)).toFixed(2);
-    const tooltip = validated ? `${word.meaning} (${word.roman}) — Drag or tap to equip` : 'Drag or tap to equip';
+    const pos = getRuneLayout(`pool:${word.id}`);
+    const { dur } = pos;
+    const delay = (-((performance.now() / 1000 + pos.phase) % dur)).toFixed(2);
+    const tooltip = validated ? `${word.meaning} (${word.roman}) — Drag to move or drop in a slot` : 'Drag to move or drop in a slot';
     return `
-      <div class="domino-3d-inline"
-        draggable="true"
+      <div class="domino-float-wrap"
+        data-word-id="${word.id}"
         title="${escapeHTML(tooltip)}"
-        ondragstart="onEquipDragStart(event, '${word.id}', null)"
-        onclick="toggleEquipRune('${word.id}')">
-        ${build3DDominoCubeHTML(word, mag, dur, delay)}
+        style="left:${pos.x}%; top:${pos.y}%; z-index:${idx + 1};">
+        ${buildCodexDominoHTML(word, mag, { floating: true, dur, delay })}
       </div>
     `;
   }).join('');
+
+  poolEl.querySelectorAll('.domino-float-wrap').forEach(el => {
+    el.addEventListener('pointerdown', e => {
+      e.preventDefault();
+      const boardRect = poolEl.getBoundingClientRect();
+      const elRect = el.getBoundingClientRect();
+      const offsetX = e.clientX - elRect.left;
+      const offsetY = e.clientY - elRect.top;
+      const startX = e.clientX;
+      const startY = e.clientY;
+      let moved = false;
+
+      el.classList.add('is-dragging');
+      el.style.zIndex = '9999';
+      el.setPointerCapture?.(e.pointerId);
+
+      function getHoveredSlot(cx, cy) {
+        const slots = slotsEl.querySelectorAll('[data-equip-slot]');
+        for (const s of slots) {
+          const r = s.getBoundingClientRect();
+          if (cx >= r.left && cx <= r.right && cy >= r.top && cy <= r.bottom) return s;
+        }
+        return null;
+      }
+
+      function onMove(ev) {
+        if (Math.hypot(ev.clientX - startX, ev.clientY - startY) > 4) moved = true;
+        if (!moved) return;
+
+        // Lift above the entire book using fixed viewport coordinates
+        el.style.position = 'fixed';
+        el.style.zIndex = '9999';
+        el.style.left = `${ev.clientX - offsetX}px`;
+        el.style.top = `${ev.clientY - offsetY}px`;
+
+        slotsEl.querySelectorAll('[data-equip-slot]').forEach(s => s.classList.remove('drag-over'));
+        const hovered = getHoveredSlot(ev.clientX, ev.clientY);
+        if (hovered) hovered.classList.add('drag-over');
+      }
+
+      function onUp(ev) {
+        el.classList.remove('is-dragging');
+        el.releasePointerCapture?.(ev.pointerId);
+        window.removeEventListener('pointermove', onMove);
+        window.removeEventListener('pointerup', onUp);
+        slotsEl.querySelectorAll('[data-equip-slot]').forEach(s => s.classList.remove('drag-over'));
+
+        const wordId = el.dataset.wordId;
+        if (!moved) {
+          toggleEquipRune(wordId);
+          return;
+        }
+
+        const targetSlotEl = getHoveredSlot(ev.clientX, ev.clientY);
+        if (targetSlotEl) {
+          const targetIdx = parseInt(targetSlotEl.dataset.equipSlot, 10);
+          ensureEquipSlots();
+          const prevIdx = state.equippedRunes.indexOf(wordId);
+          if (prevIdx !== -1) state.equippedRunes[prevIdx] = null;
+          state.equippedRunes[targetIdx] = wordId;
+          SoundFX.equip();
+          saveState();
+          renderJournal();
+          updateHUD();
+        } else {
+          // Restore to absolute positioning inside the pool board on top of other runes
+          el.style.position = '';
+          el.style.zIndex = ++worldRuneTopZ;
+          const maxLeft = Math.max(1, boardRect.width - elRect.width);
+          const maxTop = Math.max(1, boardRect.height - elRect.height);
+          const clampedLeft = Math.max(0, Math.min(maxLeft, ev.clientX - boardRect.left - offsetX));
+          const clampedTop = Math.max(0, Math.min(maxTop, ev.clientY - boardRect.top - offsetY));
+          el.style.left = `${((clampedLeft / boardRect.width) * 100).toFixed(2)}%`;
+          el.style.top = `${((clampedTop / boardRect.height) * 100).toFixed(2)}%`;
+          rememberRunePos(`pool:${wordId}`, el);
+          SoundFX.slot();
+        }
+      }
+
+      window.addEventListener('pointermove', onMove);
+      window.addEventListener('pointerup', onUp);
+    });
+  });
 }
 
 function renderJournal() {
@@ -645,7 +744,7 @@ function renderJournal() {
   document.getElementById('journal-view-equip').classList.toggle('flex', mode === 'equip');
 
   if (mode === 'runes') {
-    document.getElementById('journal-tier-sub').textContent = 'Drag runes anywhere on the open book — they stay where you drop them.';
+    document.getElementById('journal-tier-sub').textContent = 'Drag floating runes anywhere on the open book — they reshuffle each time you open the book.';
     renderJournalWorldRunes();
     return;
   }
@@ -682,10 +781,10 @@ function renderJournal() {
     const assignedWord = assignedWordId ? allWords.find(w => w.id === assignedWordId) : null;
     const slotTooltip = isSealed ? `${targetWord.meaning} (${targetWord.roman})` : targetWord.meaning;
     return `
-      <div class="cel-card rounded-xl p-2 flex flex-col items-center justify-between text-center ${
+      <div class="cel-card rounded-xl p-2 flex flex-col items-center justify-center text-center ${
         isSealed ? 'bg-[#f6d57a]/30 border-[#d49b27]' : 'bg-white'
       }">
-        <div class="mb-1.5" title="${escapeHTML(targetWord.meaning)}">${renderConceptSVG(targetWord)}</div>
+        <div class="mb-2" title="${escapeHTML(targetWord.meaning)}">${renderConceptSVG(targetWord)}</div>
         <div id="journal-slot-${slotIdx}"
           title="${escapeHTML(slotTooltip)}"
           ${(!isSealed && assignedWord) ? `draggable="true" ondragstart="onSlotDragStart(event, ${slotIdx}, '${assignedWord.id}')"` : ''}

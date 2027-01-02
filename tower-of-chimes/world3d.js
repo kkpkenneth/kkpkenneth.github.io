@@ -308,6 +308,57 @@ function syncPlayerPet() {
     tail.position.set(0, 0.18, -0.62);
     tail.rotation.x = -Math.PI / 2.4;
     g.add(tail);
+  } else if (['duck', 'rabbit', 'panda', 'frog'].includes(pet.id)) {
+    const part = (geo, color, x, y, z) => {
+      const mesh = new THREE.Mesh(geo, flatMat(color));
+      mesh.position.set(x, y, z);
+      mesh.castShadow = true;
+      g.add(mesh);
+      return mesh;
+    };
+    const ball = (r, color, x, y, z) => part(new THREE.SphereGeometry(r, 10, 8), color, x, y, z);
+    if (pet.id === 'duck') {
+      part(new THREE.SphereGeometry(0.34, 10, 8), pet.body, 0, 0.42, -0.04).scale.set(1, 0.85, 1.3);
+      part(new THREE.SphereGeometry(0.22, 10, 8), pet.body, 0, 0.82, 0.26);
+      part(new THREE.BoxGeometry(0.22, 0.08, 0.22), pet.accent, 0, 0.78, 0.52);
+      part(new THREE.ConeGeometry(0.14, 0.3, 5), pet.body, 0, 0.56, -0.5).rotation.x = -0.9;
+      [-1, 1].forEach(side => {
+        part(new THREE.SphereGeometry(0.2, 8, 6), pet.ears, side * 0.3, 0.46, -0.08).scale.set(0.35, 0.7, 1.15);
+        part(new THREE.SphereGeometry(0.035, 6, 5), 0x1b1714, side * 0.13, 0.88, 0.43);
+        part(new THREE.BoxGeometry(0.16, 0.05, 0.24), pet.accent, side * 0.15, 0.04, 0.08);
+        part(new THREE.BoxGeometry(0.06, 0.18, 0.06), pet.accent, side * 0.15, 0.13, 0);
+      });
+    } else if (pet.id === 'rabbit') {
+      ball(0.32, pet.body, 0, 0.36, -0.05).scale.set(1, 0.9, 1.15);
+      ball(0.24, pet.body, 0, 0.72, 0.24);
+      ball(0.13, pet.accent, 0, 0.42, -0.44);
+      [-1, 1].forEach(side => {
+        ball(0.08, pet.ears, side * 0.11, 1.14, 0.2).scale.set(0.9, 3, 0.6);
+        ball(0.04, 0x1b1714, side * 0.11, 0.78, 0.45);
+        ball(0.11, pet.accent, side * 0.17, 0.09, 0.18).scale.set(1, 0.7, 1.5);
+      });
+    } else if (pet.id === 'panda') {
+      ball(0.38, pet.body, 0, 0.45, -0.05);
+      ball(0.29, pet.body, 0, 0.9, 0.2);
+      part(new THREE.CylinderGeometry(0.36, 0.37, 0.22, 10), pet.ears, 0, 0.56, -0.02);
+      ball(0.06, pet.ears, 0, 0.84, 0.48);
+      ball(0.11, pet.body, 0, 0.42, -0.45);
+      [-1, 1].forEach(side => {
+        ball(0.11, pet.ears, side * 0.22, 1.15, 0.18);
+        ball(0.08, pet.ears, side * 0.12, 0.95, 0.44);
+        ball(0.025, 0xffffff, side * 0.12, 0.96, 0.52);
+        ball(0.14, pet.ears, side * 0.28, 0.15, 0.14);
+        ball(0.14, pet.ears, side * 0.28, 0.15, -0.24);
+      });
+    } else {
+      ball(0.36, pet.body, 0, 0.32, 0).scale.set(1.1, 0.75, 1.1);
+      ball(0.24, pet.accent, 0, 0.24, 0.16).scale.y = 0.6;
+      [-1, 1].forEach(side => {
+        ball(0.13, pet.body, side * 0.18, 0.62, 0.18);
+        ball(0.055, 0x1b1714, side * 0.18, 0.65, 0.29);
+        ball(0.17, pet.ears, side * 0.36, 0.16, -0.16).scale.set(0.8, 0.7, 1.4);
+      });
+    }
   } else {
     const body = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.38, 0.72), flatMat(pet.body));
     body.position.y = 0.34;
@@ -331,6 +382,47 @@ function syncPlayerPet() {
   g.position.copy(petPos);
   scene.add(g);
   petGroup = g;
+}
+
+function snapPetBehindPlayer() {
+  if (!petGroup) return;
+  petPos.set(
+    playerPos.x - Math.sin(playerYaw) * 1.65,
+    0,
+    playerPos.z - Math.cos(playerYaw) * 1.65
+  );
+  petYaw = playerYaw;
+  petGroup.position.copy(petPos);
+  petGroup.rotation.y = petYaw;
+}
+
+function fadeTeleport(kicker, title, onMidpoint) {
+  if (isTransitioning) return;
+  isTransitioning = true;
+  playerTargetPos = null;
+  closeDialogue();
+
+  const overlay = document.getElementById('fade-overlay');
+  const numEl = document.getElementById('fade-tier-num');
+  const titleEl = document.getElementById('fade-tier-title');
+  if (numEl) numEl.textContent = kicker;
+  if (titleEl) titleEl.textContent = title;
+
+  if (overlay) {
+    overlay.classList.remove('opacity-0');
+    overlay.classList.add('opacity-100');
+  }
+
+  setTimeout(() => {
+    onMidpoint();
+    setTimeout(() => {
+      if (overlay) {
+        overlay.classList.remove('opacity-100');
+        overlay.classList.add('opacity-0');
+      }
+      isTransitioning = false;
+    }, 350);
+  }, 450);
 }
 
 function updatePlayerAura() {
@@ -610,21 +702,89 @@ function buildArchedDoorway(width, height, frameColor, glowColor = 0xf6d57a) {
   arch.castShadow = true;
   g.add(arch);
 
-  const holeMat = new THREE.MeshBasicMaterial({ color: 0x0b0908, side: THREE.DoubleSide });
-  const holeRect = new THREE.Mesh(new THREE.PlaneGeometry(width, pillarH), holeMat);
-  holeRect.position.set(0, pillarH / 2, -0.22);
-  const holeTop = new THREE.Mesh(new THREE.CircleGeometry(radius, 20, 0, Math.PI), holeMat);
-  holeTop.position.set(0, pillarH, -0.22);
-  g.add(holeRect, holeTop);
+  const archShape = r => {
+    const sh = new THREE.Shape();
+    sh.moveTo(-r, 0);
+    sh.lineTo(r, 0);
+    sh.lineTo(r, pillarH);
+    sh.absarc(0, pillarH, r, 0, Math.PI, false);
+    sh.lineTo(-r, 0);
+    return new THREE.ShapeGeometry(sh, 24);
+  };
+  const holeMat = new THREE.MeshBasicMaterial({ color: glowColor === null ? 0x4a3b34 : 0x0b0908, side: THREE.DoubleSide, fog: false });
+  const hole = new THREE.Mesh(archShape(radius), holeMat);
+  hole.position.z = -0.22;
+  g.add(hole);
 
-  const glowMat = new THREE.MeshBasicMaterial({ color: glowColor, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
-  const glowRect = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.84, pillarH * 0.94), glowMat);
-  glowRect.position.set(0, pillarH / 2, -0.18);
-  const glowTop = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.84, 20, 0, Math.PI), glowMat);
-  glowTop.position.set(0, pillarH, -0.18);
-  g.add(glowRect, glowTop);
+  if (glowColor !== null) {
+    const glowMat = new THREE.MeshBasicMaterial({ color: glowColor, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
+    const glow = new THREE.Mesh(archShape(radius), glowMat);
+    glow.position.z = -0.18;
+    g.add(glow);
+  }
 
   return g;
+}
+
+function buildDungeonSeal(m) {
+  const plane = (w, h, draw) => {
+    const c = document.createElement('canvas');
+    c.width = c.height = 512;
+    const x = c.getContext('2d');
+    x.textAlign = 'center';
+    x.textBaseline = 'middle';
+    draw(x);
+    return new THREE.Mesh(new THREE.PlaneGeometry(w, h), new THREE.MeshBasicMaterial({
+      map: new THREE.CanvasTexture(c), transparent: true, side: THREE.DoubleSide, depthWrite: false
+    }));
+  };
+  const circle = (x, r, width, color) => {
+    x.beginPath();
+    x.arc(256, 256, r, 0, Math.PI * 2);
+    x.lineWidth = width;
+    x.strokeStyle = color;
+    x.stroke();
+  };
+
+  const seal = plane(4.8, 4.8, x => {
+    const veil = x.createRadialGradient(256, 256, 40, 256, 256, 300);
+    veil.addColorStop(0, m.color + 'ee');
+    veil.addColorStop(1, m.color + '33');
+    x.fillStyle = veil;
+    x.beginPath();
+    x.arc(256, 256, 252, 0, Math.PI * 2);
+    x.fill();
+    x.beginPath();
+    x.arc(256, 256, 130, 0, Math.PI * 2);
+    x.fillStyle = '#1b1714';
+    x.fill();
+    circle(x, 130, 12, '#f6d57a');
+    circle(x, 112, 3, '#f6d57a');
+    x.fillStyle = '#b52b27';
+    x.beginPath();
+    x.arc(256, 256, 92, 0, Math.PI * 2);
+    x.fill();
+    circle(x, 80, 6, '#f6d57a');
+    x.fillStyle = '#f6efe2';
+    x.font = '900 104px "Noto Serif TC", serif';
+    x.fillText(m.char, 256, 262);
+  });
+
+  const ring = plane(4.5, 4.5, x => {
+    circle(x, 238, 6, '#f6d57a');
+    circle(x, 172, 4, '#f6d57a');
+    x.fillStyle = '#f6efe2';
+    x.font = '700 38px "Noto Serif TC", serif';
+    x.translate(256, 256);
+    [...'封印禁制封印禁制'].forEach(ch => {
+      x.fillText(ch, 0, -205);
+      x.fillRect(74, -192, 7, 30);
+      x.rotate(Math.PI / 4);
+    });
+  });
+  ring.position.z = 0.04;
+  seal.add(ring);
+  return seal;
 }
 
 function createZodiacSignMesh(glyph, colorHex) {
@@ -712,12 +872,6 @@ function buildTopicLandscape(lv) {
       canopy.position.set(tx, 3.0, tz);
       worldGroup.add(trunk, canopy);
     });
-  } else if (title.includes('water') || title.includes('fish')) {
-    [[-11.5, -10.5], [11.5, -10.5]].forEach(([px, pz]) => {
-      const pond = new THREE.Mesh(new THREE.CylinderGeometry(2.4, 2.4, 0.1, 18), flatMat(0x2d8bb8));
-      pond.position.set(px, 0.05, pz);
-      worldGroup.add(pond);
-    });
   } else if (title.includes('fire')) {
     [[-11.5, 9], [11.5, 9], [-11.5, -10.5], [11.5, -10.5]].forEach(([fx, fz]) => {
       const bowl = new THREE.Mesh(new THREE.CylinderGeometry(0.7, 0.45, 0.9, 7), flatMat(0x2c2520));
@@ -752,6 +906,127 @@ function buildTopicLandscape(lv) {
   }
 }
 
+function buildDecorations(pal) {
+  const add = (geo, mat, x, y, z) => {
+    const m = new THREE.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    m.castShadow = true;
+    worldGroup.add(m);
+    return m;
+  };
+  const wood = flatMat(0x5c3b2e), stone = flatMat(0x9a938a), red = flatMat(0xc0392b);
+  const glow = flatMat(0xffc45c, { emissive: 0xff9d2e, emissiveIntensity: 0.8 });
+
+  [[-4, -11.2], [4, -11.2], [-12.8, 3], [12.8, 3], [-4.5, 12.4], [4.5, 12.4]].forEach(([x, z]) => {
+    add(new THREE.CylinderGeometry(0.08, 0.1, 2.6, 6), wood, x, 1.3, z);
+    add(new THREE.SphereGeometry(0.36, 10, 8), red, x, 2.85, z).scale.y = 0.85;
+    [2.52, 3.18].forEach(y => add(new THREE.CylinderGeometry(0.18, 0.18, 0.08, 8), glow, x, y, z));
+  });
+
+  [[-9, -11], [9, -11], [-12.8, 11.5], [12.8, 11.5]].forEach(([x, z]) => {
+    add(new THREE.CylinderGeometry(0.16, 0.28, 0.9, 6), stone, x, 0.45, z);
+    add(new THREE.BoxGeometry(0.5, 0.42, 0.5), glow, x, 1.11, z);
+    add(new THREE.ConeGeometry(0.62, 0.42, 4), stone, x, 1.53, z).rotation.y = Math.PI / 4;
+  });
+
+  const bamboo = flatMat(0x5a9a4a), leaf = flatMat(0x7bbf5a);
+  [[-12.9, -7], [12.9, 7.5], [-12.9, 7.5]].forEach(([x, z]) => {
+    [[0, 0, 3.4], [0.4, 0.3, 2.7], [-0.2, 0.55, 2.2]].forEach(([dx, dz, h]) => {
+      add(new THREE.CylinderGeometry(0.09, 0.09, h, 6), bamboo, x + dx, h / 2, z + dz);
+      add(new THREE.ConeGeometry(0.34, 0.7, 4), leaf, x + dx, h + 0.2, z + dz);
+    });
+  });
+
+  [[-12.6, -11.3], [12.6, -11.3], [-10, 12.3], [10, 12.3]].forEach(([x, z]) => {
+    add(new THREE.DodecahedronGeometry(0.55, 0), stone, x, 0.3, z).scale.y = 0.65;
+    add(new THREE.DodecahedronGeometry(0.3, 0), leaf, x + 0.6, 0.15, z + 0.2);
+  });
+  [-7, 7].forEach(x => {
+    add(new THREE.CylinderGeometry(0.06, 0.06, 3.4, 6), wood, x, 1.7, -11.4);
+    add(new THREE.BoxGeometry(0.8, 1.8, 0.06), flatMat(pal.accent), x, 2.4, -11.28);
+  });
+
+  const bronze = flatMat(0x8a6d3b), jade = flatMat(0x2a7b76);
+
+  [-3.5, 3.5].forEach(x => {
+    add(new THREE.BoxGeometry(0.9, 0.4, 0.9), stone, x, 0.2, -10.7);
+    add(new THREE.BoxGeometry(0.55, 0.65, 0.65), stone, x, 0.72, -10.75);
+    add(new THREE.DodecahedronGeometry(0.4, 0), stone, x, 1.25, -10.55);
+    add(new THREE.SphereGeometry(0.23, 8, 6), stone, x, 1.25, -10.25);
+  });
+
+  add(new THREE.CylinderGeometry(0.6, 0.42, 0.6, 8), bronze, -11.8, 0.55, -1.2);
+  add(new THREE.CylinderGeometry(0.2, 0.34, 0.25, 6), bronze, -11.8, 0.12, -1.2);
+  [-0.2, 0, 0.2].forEach(dx => {
+    add(new THREE.CylinderGeometry(0.025, 0.025, 0.7, 4), wood, -11.8 + dx, 1.15, -1.2);
+    add(new THREE.SphereGeometry(0.05, 5, 4), glow, -11.8 + dx, 1.52, -1.2);
+  });
+
+  add(new THREE.BoxGeometry(1.1, 0.5, 0.8), wood, 11.8, 0.25, 1);
+  const drum = add(new THREE.CylinderGeometry(0.65, 0.65, 0.8, 14), red, 11.8, 1.1, 1);
+  drum.rotation.z = Math.PI / 2;
+  [-0.42, 0.42].forEach(dx => {
+    add(new THREE.CylinderGeometry(0.56, 0.56, 0.05, 14), flatMat(0xf6efe2), 11.8 + dx, 1.1, 1).rotation.z = Math.PI / 2;
+  });
+
+  add(new THREE.CylinderGeometry(0.75, 0.75, 0.12, 10), wood, -11.5, 0.75, 4.8);
+  add(new THREE.CylinderGeometry(0.14, 0.24, 0.7, 6), wood, -11.5, 0.35, 4.8);
+  add(new THREE.SphereGeometry(0.2, 8, 6), jade, -11.5, 0.98, 4.8);
+  [[-1.1, 0], [1.1, 0], [0, 1.1]].forEach(([dx, dz]) => {
+    add(new THREE.CylinderGeometry(0.28, 0.24, 0.45, 8), red, -11.5 + dx, 0.22, 4.8 + dz);
+  });
+
+  for (let i = 0; i < 3; i++) {
+    const w = 1 - i * 0.2;
+    add(new THREE.BoxGeometry(w * 0.9, 0.55, w * 0.9), red, 11.6, 0.28 + i * 0.8, 5.3);
+    add(new THREE.ConeGeometry(w, 0.32, 4), jade, 11.6, 0.7 + i * 0.8, 5.3).rotation.y = Math.PI / 4;
+  }
+
+  [-3, 3].forEach(x => {
+    add(new THREE.SphereGeometry(0.34, 10, 8), jade, x, 0.34, 11.4).scale.y = 1.1;
+    add(new THREE.CylinderGeometry(0.2, 0.12, 0.32, 8), jade, x, 0.82, 11.4);
+    add(new THREE.SphereGeometry(0.22, 6, 5), flatMat(0xe86f88), x, 1.14, 11.4);
+  });
+  [-8, 8].forEach(x => {
+    add(new THREE.BoxGeometry(1.9, 0.14, 0.6), wood, x, 0.5, 12.2);
+    [-0.75, 0.75].forEach(dx => add(new THREE.BoxGeometry(0.18, 0.44, 0.5), stone, x + dx, 0.22, 12.2));
+  });
+}
+
+function buildFlagstonePaths(pal) {
+  const rects = [[0, -0.8, 4.2, 25], [0, 0.2, 20, 2.8], [0, -7.8, 20, 2.8], [-8.2, -3.8, 2.6, 10.6], [8.2, -3.8, 2.6, 10.6]];
+  const edgeMat = flatMat(pal.dark);
+  rects.forEach(([x, z, w, d]) => {
+    const edge = new THREE.Mesh(new THREE.BoxGeometry(w + 0.36, 0.06, d + 0.36), edgeMat);
+    edge.position.set(x, -0.01, z);
+    edge.receiveShadow = true;
+    worldGroup.add(edge);
+  });
+
+  const cell = 0.7;
+  const spots = [];
+  for (let j = -19; j <= 17; j++) {
+    for (let i = -15; i <= 15; i++) {
+      const x = i * cell + (j % 2 ? cell / 2 : 0);
+      const z = j * cell;
+      if (rects.some(([rx, rz, w, d]) => Math.abs(x - rx) <= w / 2 - 0.2 && Math.abs(z - rz) <= d / 2 - 0.2)) {
+        spots.push([x, z, Math.abs(i * 7 + j * 13) % 3]);
+      }
+    }
+  }
+
+  const stones = new THREE.InstancedMesh(new THREE.BoxGeometry(cell - 0.07, 0.04, cell - 0.07), flatMat(0xffffff), spots.length);
+  const spot = new THREE.Object3D();
+  spots.forEach(([x, z, shade], n) => {
+    spot.position.set(x, 0.018, z);
+    spot.updateMatrix();
+    stones.setMatrixAt(n, spot.matrix);
+    stones.setColorAt(n, new THREE.Color(pal.tile).offsetHSL(0, 0, (shade - 1) * 0.045));
+  });
+  stones.receiveShadow = true;
+  worldGroup.add(stones);
+}
+
 function buildFloor3D(lv) {
   if (worldGroup) {
     disposeGroup(worldGroup);
@@ -783,24 +1058,7 @@ function buildFloor3D(lv) {
   groundPlane.receiveShadow = true;
   worldGroup.add(groundPlane);
 
-  const mainPath = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.06, 25), flatMat(pal.tile));
-  mainPath.position.set(0, 0.01, -0.8);
-  mainPath.receiveShadow = true;
-  worldGroup.add(mainPath);
-
-  [0.2, -7.8].forEach(pz => {
-    const cross = new THREE.Mesh(new THREE.BoxGeometry(20, 0.06, 2.8), flatMat(pal.tile));
-    cross.position.set(0, 0.01, pz);
-    cross.receiveShadow = true;
-    worldGroup.add(cross);
-  });
-
-  [-8.2, 8.2].forEach(px => {
-    const sideWalk = new THREE.Mesh(new THREE.BoxGeometry(2.6, 0.06, 10.6), flatMat(pal.tile));
-    sideWalk.position.set(px, 0.01, -3.8);
-    sideWalk.receiveShadow = true;
-    worldGroup.add(sideWalk);
-  });
+  buildFlagstonePaths(pal);
 
   const wallMat = flatMat(pal.wall);
   const darkMat = flatMat(pal.dark);
@@ -839,25 +1097,9 @@ function buildFloor3D(lv) {
     lanterns.push({ mesh: bulb, baseX: lx, phase: Math.random() * Math.PI * 2 });
   });
 
-  // Theme-matching elemental obstacles only
   const themeTitle = lv.title.toLowerCase();
-  const hasWaterTheme = themeTitle.includes('water') || themeTitle.includes('fish') || themeTitle.includes('five elements') || themeTitle.includes('weather');
   const hasFireTheme  = themeTitle.includes('fire')  || themeTitle.includes('five elements');
   const hasEarthTheme = themeTitle.includes('earth') || themeTitle.includes('rock') || themeTitle.includes('five elements');
-
-  if (hasWaterTheme) {
-    const waterPool = new THREE.Mesh(
-      new THREE.CylinderGeometry(2.2, 2.2, 0.14, 24),
-      flatMat(0x2d8bb8, { emissive: 0x1b5e80, emissiveIntensity: 0.35, transparent: true, opacity: 0.88 })
-    );
-    waterPool.position.set(-7.6, 0.05, 6.2);
-    worldGroup.add(waterPool);
-    const waterRim = new THREE.Mesh(new THREE.TorusGeometry(2.24, 0.12, 6, 24), flatMat(0x8c7a65));
-    waterRim.rotation.x = Math.PI / 2;
-    waterRim.position.set(-7.6, 0.11, 6.2);
-    worldGroup.add(waterRim);
-    hazards.push({ type: 'water', x: -7.6, z: 6.2, r: 2.2 });
-  }
 
   if (hasFireTheme) {
     const lavaPit = new THREE.Mesh(
@@ -949,12 +1191,12 @@ function buildFloor3D(lv) {
     worldGroup.add(rail);
   });
 
-  // Arched Stone Doorway at the Top of the Stairs
-  const summitArch = buildArchedDoorway(4.2, 4.4, pal.dark, 0xf6d57a);
+  const summitArch = buildArchedDoorway(4.2, 4.4, pal.dark, null);
   summitArch.position.set(0, 2.56, -19.2);
   worldGroup.add(summitArch);
 
   buildTopicLandscape(lv);
+  buildDecorations(pal);
 
   hiddenBarrierMesh = null;
   hiddenPortalPos = null;
@@ -967,17 +1209,14 @@ function buildFloor3D(lv) {
     const mInfo = RADICAL_MAGICS[hiddenReqMagic];
     hiddenPortalPos = new THREE.Vector3(13.0, 0, -3.8);
 
-    // Arched Stone Doorway for the Hidden Dungeon Entrance
     const secretArch = buildArchedDoorway(2.8, 3.8, pal.dark, 0xf6d57a);
     secretArch.rotation.y = -Math.PI / 2;
-    secretArch.position.set(13.85, 0, -3.8);
+    secretArch.position.set(13.45, 0, -3.8);
     worldGroup.add(secretArch);
 
-    hiddenBarrierMesh = new THREE.Mesh(
-      new THREE.BoxGeometry(0.65, 3.8, 3.6),
-      flatMat(mInfo.hex, { emissive: mInfo.hex, emissiveIntensity: 0.45, transparent: true, opacity: 0.88 })
-    );
+    hiddenBarrierMesh = buildDungeonSeal(mInfo);
     hiddenBarrierMesh.position.set(12.2, 1.9, -3.8);
+    hiddenBarrierMesh.rotation.y = -Math.PI / 2;
     worldGroup.add(hiddenBarrierMesh);
   }
 
@@ -1045,11 +1284,6 @@ function buildFloor3D(lv) {
   lv.parts.forEach((part, idx) => {
     const [mx, mz] = partCoords[idx % partCoords.length];
 
-    const plaza = new THREE.Mesh(new THREE.CylinderGeometry(2.6, 2.8, 0.08, 8), flatMat(pal.tile));
-    plaza.position.set(mx, 0.02, mz);
-    plaza.receiveShadow = true;
-    worldGroup.add(plaza);
-
     const mGroup = new THREE.Group();
     mGroup.position.set(mx, 0, mz);
     const partRunes = [];
@@ -1108,10 +1342,7 @@ function buildFloor3D(lv) {
   isGrounded = true;
   walkBlend = 0;
   playerGroup.position.copy(playerPos);
-  if (petGroup) {
-    petPos.set(0, 0, 11.2);
-    petGroup.position.copy(petPos);
-  }
+  snapPetBehindPlayer();
   closeDialogue();
   updatePlayerAura();
   updateSpiritVisibility();
@@ -1119,51 +1350,82 @@ function buildFloor3D(lv) {
 
 function enterHiddenLevel(magicId) {
   const def = HIDDEN_LEVELS[magicId] || HIDDEN_LEVELS.water;
-  inHiddenLevel = true;
-  activeHiddenDef = def;
-  hiddenTreasureCollected = false;
+  fadeTeleport('HIDDEN DUNGEON', def.title, () => {
+    inHiddenLevel = true;
+    activeHiddenDef = def;
+    hiddenTreasureCollected = false;
 
-  if (worldGroup) {
-    disposeGroup(worldGroup);
-    scene.remove(worldGroup);
-  }
-  worldGroup = new THREE.Group();
-  npcs = []; machines = []; floatingRunes = []; hazards = [];
+    if (worldGroup) {
+      disposeGroup(worldGroup);
+      scene.remove(worldGroup);
+    }
+    worldGroup = new THREE.Group();
+    npcs = []; machines = []; floatingRunes = []; hazards = [];
 
-  const pal = def.palette;
-  scene.background = new THREE.Color(pal.sky);
-  scene.fog = new THREE.FogExp2(pal.fog, 0.022);
+    const pal = def.palette;
+    const ls = getLevelState();
+    scene.background = new THREE.Color(pal.sky);
+    scene.fog = new THREE.FogExp2(pal.fog, 0.022);
 
-  groundPlane = new THREE.Mesh(new THREE.BoxGeometry(20, 0.5, 20), flatMat(pal.floor));
-  groundPlane.position.y = -0.25;
-  groundPlane.receiveShadow = true;
-  worldGroup.add(groundPlane);
+    groundPlane = new THREE.Mesh(new THREE.BoxGeometry(20, 0.5, 20), flatMat(pal.floor));
+    groundPlane.position.y = -0.25;
+    groundPlane.receiveShadow = true;
+    worldGroup.add(groundPlane);
 
-  hiddenTreasureMesh = new THREE.Mesh(
-    new THREE.OctahedronGeometry(0.85, 0),
-    flatMat(0xf6d57a, { emissive: 0xd49b27, emissiveIntensity: 0.7 })
-  );
-  hiddenTreasureMesh.position.set(0, 1.6, -2.0);
-  hiddenTreasureMesh.castShadow = true;
-  worldGroup.add(hiddenTreasureMesh);
+    const words = def.words || [];
+    const runeGroup = new THREE.Group();
+    runeGroup.position.set(0, 0, -2.0);
+    words.forEach((w, idx) => {
+      const mag = getWordMagic(w);
+      const runeMesh = create3DFloatingRune(w.glyph, mag.color, false);
+      runeMesh.visible = !ls.discovered.includes(w.id);
+      const a = (idx / Math.max(1, words.length)) * Math.PI * 2;
+      runeMesh.position.set(Math.cos(a) * 2.8, 1.55, Math.sin(a) * 2.8);
+      runeMesh.userData = { baseY: 1.55, phase: idx * 1.4, spinSpeed: 1.25, word: w };
+      runeGroup.add(runeMesh);
+      floatingRunes.push(runeMesh);
+    });
+    worldGroup.add(runeGroup);
+    machines.push({ group: runeGroup, runes: floatingRunes, partIdx: -1, pos: new THREE.Vector3(0, 0, -2.0) });
 
-  // Arched Stone Doorway for the Hidden Dungeon Return Exit
-  hiddenExitPos = new THREE.Vector3(0, 0, 8.2);
-  const exitArch = buildArchedDoorway(3.2, 3.8, pal.dark, 0x4fd1c5);
-  exitArch.position.set(0, 0, 9.4);
-  worldGroup.add(exitArch);
+    hiddenTreasureMesh = new THREE.Mesh(
+      new THREE.OctahedronGeometry(0.85, 0),
+      flatMat(0xf6d57a, { emissive: 0xd49b27, emissiveIntensity: 0.7 })
+    );
+    hiddenTreasureMesh.position.set(0, 1.6, -2.0);
+    hiddenTreasureMesh.castShadow = true;
+    worldGroup.add(hiddenTreasureMesh);
 
-  scene.add(worldGroup);
-  playerPos.set(0, 0, 5.8);
-  playerTargetPos = null;
-  showToast(`Entered ${def.title}! Touch the relic for +${def.reward} Gold.`);
+    hiddenExitPos = new THREE.Vector3(0, 0, 8.6);
+    const exitArch = buildArchedDoorway(2.8, 3.8, pal.dark, 0xf6d57a);
+    exitArch.position.set(0, 0, 9.4);
+    worldGroup.add(exitArch);
+
+    scene.add(worldGroup);
+
+    playerPos.set(0, 0, 5.8);
+    playerYaw = Math.PI;
+    playerGroup.position.copy(playerPos);
+    playerGroup.rotation.y = playerYaw;
+    snapPetBehindPlayer();
+    showToast(`Entered ${def.title}! Collect the rare runes & relic.`);
+  });
 }
 
 function exitHiddenLevel() {
-  inHiddenLevel = false;
-  activeHiddenDef = null;
-  buildFloor3D(getLevel());
-  showToast('Returned to the Tower.');
+  const lv = getLevel();
+  fadeTeleport(`TIER ${lv.num}`, lv.title, () => {
+    inHiddenLevel = false;
+    activeHiddenDef = null;
+    buildFloor3D(lv);
+
+    playerPos.set(10.2, 0, -3.8);
+    playerYaw = -Math.PI / 2;
+    playerGroup.position.copy(playerPos);
+    playerGroup.rotation.y = playerYaw;
+    snapPetBehindPlayer();
+    showToast('Returned to the dungeon entrance.');
+  });
 }
 
 function onWindowResize() {
@@ -1428,7 +1690,7 @@ function animate() {
 
   const lv = getLevel();
   const ls = getLevelState(lv.num);
-  const allValidated = ls.validatedParts.length >= lv.parts.length;
+  const allValidated = ls.validatedParts.length >= lv.parts.length && gatePendingLevel !== lv.num;
   const inGateCorridor = !inHiddenLevel && allValidated && Math.abs(playerPos.x) < 2.4;
 
   if (inHiddenLevel) {
@@ -1441,9 +1703,14 @@ function animate() {
 
   if (!inHiddenLevel && hiddenBarrierMesh && hiddenPortalPos) {
     const canPass = getEquippedSetMagic() === hiddenReqMagic;
-    hiddenBarrierMesh.material.opacity = canPass ? 0.18 : 0.88;
-    if (!canPass && playerPos.x > 11.4 && Math.abs(playerPos.z - hiddenPortalPos.z) < 2.2) {
-      playerPos.x = 11.4;
+    hiddenBarrierMesh.material.opacity = canPass ? 0.18 : 0.95;
+    const sealRing = hiddenBarrierMesh.children[0];
+    sealRing.material.opacity = canPass ? 0.25 : 1;
+    sealRing.rotation.z += dt * (canPass ? 1.6 : 0.35);
+    const dz = playerPos.z - hiddenPortalPos.z;
+    if (!canPass && playerPos.x > 11.4 && Math.abs(dz) < 2.4) {
+      if (playerPos.x - 11.4 < 2.4 - Math.abs(dz)) playerPos.x = 11.4;
+      else playerPos.z = hiddenPortalPos.z + (dz < 0 ? -2.4 : 2.4);
       playerTargetPos = null;
     } else if (canPass && playerPos.x > 12.6 && Math.abs(playerPos.z - hiddenPortalPos.z) < 2.0) {
       enterHiddenLevel(hiddenReqMagic);
@@ -1592,192 +1859,4 @@ function animate() {
     while (pyDiff < -Math.PI) pyDiff += Math.PI * 2;
     petGroup.rotation.y += pyDiff * Math.min(1, dt * 10);
 
-    const turtleLegs = petGroup.userData.turtleLegs;
-    if (turtleLegs && turtleLegs.length === 4) {
-      const swing = petMoving ? Math.sin(petBobTime * 1.4) * 0.42 : 0;
-      turtleLegs[0].rotation.x = swing;
-      turtleLegs[1].rotation.x = -swing;
-      turtleLegs[2].rotation.x = -swing;
-      turtleLegs[3].rotation.x = swing;
-    }
-  }
-
-  const camX = playerPos.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
-  const camY = playerPos.y + 1.6 + Math.sin(camPitch) * camDist;
-  const camZ = playerPos.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
-  _camGoal.set(camX, camY, camZ);
-  camera.position.lerp(_camGoal, Math.min(1, dt * 8));
-  camera.lookAt(playerPos.x, playerPos.y + 1.35, playerPos.z);
-
-  lanterns.forEach(l => {
-    l.mesh.position.x = l.baseX + Math.sin(elapsed * 1.9 + l.phase) * 0.08;
-  });
-  quicksandRings.forEach(qr => {
-    qr.rotation.z = elapsed * qr.userData.speed;
-  });
-
-  machines.forEach(m => {
-    if (m.group) m.group.rotation.y = elapsed * 0.65 + m.partIdx * 0.9;
-  });
-  floatingRunes.forEach(r => {
-    if (!r.visible) return;
-    r.rotation.y = elapsed * r.userData.spinSpeed + r.userData.phase;
-    r.position.y = r.userData.baseY + Math.sin(elapsed * 2.4 + r.userData.phase) * 0.2;
-  });
-
-  for (let i = flyingRunes.length - 1; i >= 0; i--) {
-    const fr = flyingRunes[i];
-    fr.t += dt * 1.9;
-    const t = Math.min(1, fr.t);
-    const ease = t * t * (3 - 2 * t);
-    _flyTarget.set(playerPos.x, playerPos.y + 1.05, playerPos.z);
-    fr.mesh.position.lerpVectors(fr.start, _flyTarget, ease);
-    fr.mesh.position.y += Math.sin(t * Math.PI) * 1.4;
-    fr.mesh.rotation.y += dt * 14;
-    const sc = (1 - ease * 0.85) * (1 + Math.sin(t * Math.PI) * 0.35);
-    fr.mesh.scale.set(sc, sc, sc);
-    if (t >= 1) {
-      scene.remove(fr.mesh);
-      flyingRunes.splice(i, 1);
-    }
-  }
-
-  if (walkMarkerGroup) {
-    if (playerTargetPos) {
-      walkMarkerGroup.visible = true;
-      walkMarkerGroup.position.set(playerTargetPos.x, 0, playerTargetPos.z);
-      const pulse = 1 + Math.sin(elapsed * 7.5) * 0.16;
-      walkMarkerGroup.userData.ring.scale.set(pulse, pulse, 1);
-      walkMarkerGroup.userData.pin.position.y = 0.82 + Math.sin(elapsed * 6.0) * 0.16;
-      walkMarkerGroup.userData.pin.rotation.y = elapsed * 2.8;
-    } else {
-      walkMarkerGroup.visible = false;
-    }
-  }
-
-  if (towerGateLeftPivot && towerGateRightPivot) {
-    const targetL = allValidated ? -1.35 : 0;
-    const targetR = allValidated ? 1.35 : 0;
-    towerGateLeftPivot.rotation.y += (targetL - towerGateLeftPivot.rotation.y) * Math.min(1, dt * 2.2);
-    towerGateRightPivot.rotation.y += (targetR - towerGateRightPivot.rotation.y) * Math.min(1, dt * 2.2);
-  }
-
-  if (highlightBeam && highlightTimer > 0) {
-    highlightTimer -= dt;
-    highlightBeam.position.set(highlightTargetPos.x, 3.1, highlightTargetPos.z);
-    highlightBeam.material.opacity = Math.max(0, Math.min(0.32, highlightTimer * 0.12)) * (0.7 + 0.3 * Math.sin(elapsed * 6));
-    highlightBeam.rotation.y = elapsed * 0.8;
-  } else if (highlightBeam) {
-    highlightBeam.material.opacity = 0;
-  }
-
-  const reach = (hasActiveMagic('earth') ? 5.2 : 3.8) + (hasActiveMagic('heart') ? 1.4 : 0);
-  let closestTarget = null;
-  let closestDist = reach;
-
-  floatingRunes.forEach(r => {
-    if (!r.visible) return;
-    r.getWorldPosition(_runeWorldPos);
-    const dist = Math.hypot(playerPos.x - _runeWorldPos.x, playerPos.z - _runeWorldPos.z);
-    if (dist < closestDist) {
-      closestDist = dist;
-      closestTarget = { type: 'rune', rune: r, label: `Pick Up Rune (E)` };
-    }
-  });
-
-  npcs.forEach(npc => {
-    if (!npc.mesh.visible) return;
-    const dist = Math.hypot(playerPos.x - npc.def.pos.x, playerPos.z - npc.def.pos.z);
-    if (dist < closestDist) {
-      closestDist = dist;
-      closestTarget = { type: 'npc', npc, label: `Talk to ${npc.def.name} (E)` };
-    }
-    const isActive = state.activeNpcId === npc.def.id;
-    npc.mesh.userData.ring.material.opacity = (dist < 4.2 || isActive) ? (0.45 + 0.25 * Math.sin(elapsed * 4)) : 0;
-
-    const orn = npc.mesh.userData.classOrnament;
-    if (orn) {
-      orn.rotation.y = elapsed * (orn.userData.spinSpeed || 2.0);
-      orn.position.y = orn.userData.baseY + Math.sin(elapsed * 3.0) * (orn.userData.bobAmp || 0.03);
-    }
-
-    const ex = npc.mesh.userData.exclaim;
-    if (ex) {
-      const showEx = dist < reach && !isActive;
-      ex.visible = showEx;
-      if (showEx) {
-        ex.position.y = 2.75 + Math.sin(elapsed * 7.5) * 0.12;
-        ex.rotation.y = elapsed * 2.4;
-      }
-    }
-
-    if (dist < 6.0 || isActive) {
-      const lookAngle = Math.atan2(playerPos.x - npc.def.pos.x, playerPos.z - npc.def.pos.z);
-      let diff = lookAngle - npc.mesh.rotation.y;
-      while (diff > Math.PI) diff -= Math.PI * 2;
-      while (diff < -Math.PI) diff += Math.PI * 2;
-      npc.mesh.rotation.y += diff * Math.min(1, dt * 6);
-    }
-
-    const arm = npc.mesh.userData.armPivot;
-    if (npc.mesh.userData.gestureTimer > 0) {
-      npc.mesh.userData.gestureTimer -= dt;
-      arm.rotation.x = -1.2 + Math.sin(elapsed * 10) * 0.35;
-      arm.rotation.z = 0.35;
-    } else {
-      arm.rotation.x += (0 - arm.rotation.x) * Math.min(1, dt * 6);
-      arm.rotation.z += (0 - arm.rotation.z) * Math.min(1, dt * 6);
-    }
-  });
-
-  state.nearbyTarget = closestTarget;
-  if (!_interactBtnEl) {
-    _interactBtnEl = document.getElementById('btn-interact');
-    _interactLabelEl = document.getElementById('btn-interact-label');
-  }
-  const nextLabel = (closestTarget && !state.activeNpcId) ? closestTarget.label : '';
-  if (nextLabel !== _lastInteractText) {
-    _lastInteractText = nextLabel;
-    if (nextLabel) {
-      _interactLabelEl.textContent = nextLabel;
-      _interactBtnEl.classList.remove('hidden');
-    } else {
-      _interactBtnEl.classList.add('hidden');
-    }
-  }
-
-  if (state.activeNpcId) {
-    const activeNpc = npcs.find(n => n.def.id === state.activeNpcId);
-    if (activeNpc && activeNpc.mesh.visible) {
-      const d = Math.hypot(playerPos.x - activeNpc.def.pos.x, playerPos.z - activeNpc.def.pos.z);
-      if (d > 7.5) closeDialogue();
-      else updateSpeechBubblePosition(activeNpc);
-    } else {
-      closeDialogue();
-    }
-  }
-
-  renderer.render(scene, camera);
-}
-
-function triggerNearbyInteraction() {
-  if (!state.nearbyTarget || isTransitioning) return;
-  if (state.nearbyTarget.type === 'npc') {
-    interactWithNPC(state.nearbyTarget.npc);
-  } else if (state.nearbyTarget.type === 'rune') {
-    collect3DRune(state.nearbyTarget.rune);
-  }
-}
-
-function updateSpeechBubblePosition(npc) {
-  const bubble = document.getElementById('speech-bubble-3d');
-  const headPos = npc.def.pos.clone();
-  headPos.y += 2.6;
-  headPos.project(camera);
-  if (headPos.z > 1) { bubble.classList.add('hidden'); return; }
-  const x = (headPos.x * 0.5 + 0.5) * window.innerWidth;
-  const y = (-headPos.y * 0.5 + 0.5) * window.innerHeight;
-  bubble.style.left = `${Math.max(150, Math.min(window.innerWidth - 150, x))}px`;
-  bubble.style.top = `${Math.max(120, Math.min(window.innerHeight - 160, y))}px`;
-  bubble.classList.remove('hidden');
-}
+    petGroup.rotation.z = (state.equippedPet === 'duck' && petMoving) ? Math.sin(petBobTime) *

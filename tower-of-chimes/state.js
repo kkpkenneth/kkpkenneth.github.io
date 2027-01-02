@@ -13,6 +13,8 @@ function createEmptyLevelState() {
   };
 }
 
+let gatePendingLevel = null; // gate stays shut until the journal closes
+
 const state = {
   levelIdx: 0,
   journalPartIdx: 0,
@@ -138,11 +140,23 @@ window.toggleMagicPower = function(magicId) {
   }
 };
 
+let lastSetMagic; // undefined until the first HUD render
+
 function renderMagicBar() {
   const bar = document.getElementById('magic-hud-bar');
   if (!bar) return;
 
   const activeId = getEquippedSetMagic();
+
+  // A newly completed set switches its magic on and announces it (not on page load)
+  if (lastSetMagic !== undefined && activeId && activeId !== lastSetMagic) {
+    state.disabledMagics[activeId] = false;
+    saveState();
+    setTimeout(() => SoundFX.validate(), 200);
+    showToast(`${RADICAL_MAGICS[activeId].char} magic activated!`);
+  }
+  lastSetMagic = activeId;
+
   if (!activeId || !RADICAL_MAGICS[activeId]) {
     bar.innerHTML = `
       <button onclick="openJournal(); switchJournalMode('equip');"

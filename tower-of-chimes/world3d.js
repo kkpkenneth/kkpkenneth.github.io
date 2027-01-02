@@ -266,6 +266,18 @@ function applyPlayerOutfit() {
   }
 }
 
+function snapPetBehindPlayer() {
+  if (!petGroup) return;
+  petPos.set(
+    playerPos.x - Math.sin(playerYaw) * 1.65,
+    0,
+    playerPos.z - Math.cos(playerYaw) * 1.65
+  );
+  petYaw = playerYaw;
+  petGroup.position.copy(petPos);
+  petGroup.rotation.y = petYaw;
+}
+
 function syncPlayerPet() {
   if (petGroup) {
     scene.remove(petGroup);
@@ -338,9 +350,12 @@ function syncPlayerPet() {
         ball(0.11, pet.accent, side * 0.17, 0.09, 0.18).scale.set(1, 0.7, 1.5);
       });
     } else if (pet.id === 'panda') {
+      // White torso & head
       ball(0.38, pet.body, 0, 0.45, -0.05);
       ball(0.29, pet.body, 0, 0.9, 0.2);
+      // Black shoulder/chest saddle band
       part(new THREE.CylinderGeometry(0.36, 0.37, 0.22, 10), pet.ears, 0, 0.56, -0.02);
+      // Black nose & white stubby tail
       ball(0.06, pet.ears, 0, 0.84, 0.48);
       ball(0.11, pet.body, 0, 0.42, -0.45);
       [-1, 1].forEach(side => {
@@ -378,51 +393,9 @@ function syncPlayerPet() {
     tail.rotation.x = -0.7;
     g.add(tail);
   }
-  petPos.set(playerPos.x, 0, playerPos.z + 1.8);
-  g.position.copy(petPos);
   scene.add(g);
   petGroup = g;
-}
-
-function snapPetBehindPlayer() {
-  if (!petGroup) return;
-  petPos.set(
-    playerPos.x - Math.sin(playerYaw) * 1.65,
-    0,
-    playerPos.z - Math.cos(playerYaw) * 1.65
-  );
-  petYaw = playerYaw;
-  petGroup.position.copy(petPos);
-  petGroup.rotation.y = petYaw;
-}
-
-function fadeTeleport(kicker, title, onMidpoint) {
-  if (isTransitioning) return;
-  isTransitioning = true;
-  playerTargetPos = null;
-  closeDialogue();
-
-  const overlay = document.getElementById('fade-overlay');
-  const numEl = document.getElementById('fade-tier-num');
-  const titleEl = document.getElementById('fade-tier-title');
-  if (numEl) numEl.textContent = kicker;
-  if (titleEl) titleEl.textContent = title;
-
-  if (overlay) {
-    overlay.classList.remove('opacity-0');
-    overlay.classList.add('opacity-100');
-  }
-
-  setTimeout(() => {
-    onMidpoint();
-    setTimeout(() => {
-      if (overlay) {
-        overlay.classList.remove('opacity-100');
-        overlay.classList.add('opacity-0');
-      }
-      isTransitioning = false;
-    }, 350);
-  }, 450);
+  snapPetBehindPlayer();
 }
 
 function updatePlayerAura() {
@@ -726,6 +699,7 @@ function buildArchedDoorway(width, height, frameColor, glowColor = 0xf6d57a) {
   return g;
 }
 
+// Talisman seal: a glowing veil with the element's character, inside a turning rune ring
 function buildDungeonSeal(m) {
   const plane = (w, h, draw) => {
     const c = document.createElement('canvas');
@@ -906,6 +880,7 @@ function buildTopicLandscape(lv) {
   }
 }
 
+// Scenery kept along the edges so it never blocks paths or runes
 function buildDecorations(pal) {
   const add = (geo, mat, x, y, z) => {
     const m = new THREE.Mesh(geo, mat);
@@ -993,6 +968,7 @@ function buildDecorations(pal) {
   });
 }
 
+// Staggered flagstones with a dark stone edging
 function buildFlagstonePaths(pal) {
   const rects = [[0, -0.8, 4.2, 25], [0, 0.2, 20, 2.8], [0, -7.8, 20, 2.8], [-8.2, -3.8, 2.6, 10.6], [8.2, -3.8, 2.6, 10.6]];
   const edgeMat = flatMat(pal.dark);
@@ -1097,6 +1073,7 @@ function buildFloor3D(lv) {
     lanterns.push({ mesh: bulb, baseX: lx, phase: Math.random() * Math.PI * 2 });
   });
 
+  // Theme-matching elemental obstacles only
   const themeTitle = lv.title.toLowerCase();
   const hasFireTheme  = themeTitle.includes('fire')  || themeTitle.includes('five elements');
   const hasEarthTheme = themeTitle.includes('earth') || themeTitle.includes('rock') || themeTitle.includes('five elements');
@@ -1191,6 +1168,7 @@ function buildFloor3D(lv) {
     worldGroup.add(rail);
   });
 
+  // Arched Stone Doorway at the Top of the Stairs
   const summitArch = buildArchedDoorway(4.2, 4.4, pal.dark, null);
   summitArch.position.set(0, 2.56, -19.2);
   worldGroup.add(summitArch);
@@ -1209,6 +1187,7 @@ function buildFloor3D(lv) {
     const mInfo = RADICAL_MAGICS[hiddenReqMagic];
     hiddenPortalPos = new THREE.Vector3(13.0, 0, -3.8);
 
+    // Arched Stone Doorway for the Hidden Dungeon Entrance
     const secretArch = buildArchedDoorway(2.8, 3.8, pal.dark, 0xf6d57a);
     secretArch.rotation.y = -Math.PI / 2;
     secretArch.position.set(13.45, 0, -3.8);
@@ -1338,14 +1317,45 @@ function buildFloor3D(lv) {
 
   playerPos.set(0, 0, 9.6);
   playerTargetPos = null;
+  playerYaw = Math.PI;
   playerVelY = 0;
   isGrounded = true;
   walkBlend = 0;
   playerGroup.position.copy(playerPos);
+  playerGroup.rotation.y = playerYaw;
   snapPetBehindPlayer();
   closeDialogue();
   updatePlayerAura();
   updateSpiritVisibility();
+}
+
+function fadeTeleport(kicker, title, onMidpoint) {
+  if (isTransitioning) return;
+  isTransitioning = true;
+  playerTargetPos = null;
+  closeDialogue();
+
+  const overlay = document.getElementById('fade-overlay');
+  const numEl = document.getElementById('fade-tier-num');
+  const titleEl = document.getElementById('fade-tier-title');
+  if (numEl) numEl.textContent = kicker;
+  if (titleEl) titleEl.textContent = title;
+
+  if (overlay) {
+    overlay.classList.remove('opacity-0');
+    overlay.classList.add('opacity-100');
+  }
+
+  setTimeout(() => {
+    onMidpoint();
+    setTimeout(() => {
+      if (overlay) {
+        overlay.classList.remove('opacity-100');
+        overlay.classList.add('opacity-0');
+      }
+      isTransitioning = false;
+    }, 350);
+  }, 450);
 }
 
 function enterHiddenLevel(magicId) {
@@ -1372,6 +1382,7 @@ function enterHiddenLevel(magicId) {
     groundPlane.receiveShadow = true;
     worldGroup.add(groundPlane);
 
+    // Spawn the rare difficult runes in a ring around the relic
     const words = def.words || [];
     const runeGroup = new THREE.Group();
     runeGroup.position.set(0, 0, -2.0);
@@ -1396,6 +1407,7 @@ function enterHiddenLevel(magicId) {
     hiddenTreasureMesh.castShadow = true;
     worldGroup.add(hiddenTreasureMesh);
 
+    // Exit archway styled identically to the dungeon entrance
     hiddenExitPos = new THREE.Vector3(0, 0, 8.6);
     const exitArch = buildArchedDoorway(2.8, 3.8, pal.dark, 0xf6d57a);
     exitArch.position.set(0, 0, 9.4);
@@ -1403,6 +1415,7 @@ function enterHiddenLevel(magicId) {
 
     scene.add(worldGroup);
 
+    // Teleport player inside facing north, pet right behind
     playerPos.set(0, 0, 5.8);
     playerYaw = Math.PI;
     playerGroup.position.copy(playerPos);
@@ -1419,6 +1432,7 @@ function exitHiddenLevel() {
     activeHiddenDef = null;
     buildFloor3D(lv);
 
+    // Spawn player back right outside the East Wall dungeon entrance facing west, pet behind
     playerPos.set(10.2, 0, -3.8);
     playerYaw = -Math.PI / 2;
     playerGroup.position.copy(playerPos);
@@ -1859,4 +1873,195 @@ function animate() {
     while (pyDiff < -Math.PI) pyDiff += Math.PI * 2;
     petGroup.rotation.y += pyDiff * Math.min(1, dt * 10);
 
-    petGroup.rotation.z = (state.equippedPet === 'duck' && petMoving) ? Math.sin(petBobTime) *
+    // Ducks waddle
+    petGroup.rotation.z = (state.equippedPet === 'duck' && petMoving) ? Math.sin(petBobTime) * 0.16 : 0;
+
+    const turtleLegs = petGroup.userData.turtleLegs;
+    if (turtleLegs && turtleLegs.length === 4) {
+      const swing = petMoving ? Math.sin(petBobTime * 1.4) * 0.42 : 0;
+      turtleLegs[0].rotation.x = swing;
+      turtleLegs[1].rotation.x = -swing;
+      turtleLegs[2].rotation.x = -swing;
+      turtleLegs[3].rotation.x = swing;
+    }
+  }
+
+  const camX = playerPos.x + Math.sin(camYaw) * Math.cos(camPitch) * camDist;
+  const camY = playerPos.y + 1.6 + Math.sin(camPitch) * camDist;
+  const camZ = playerPos.z + Math.cos(camYaw) * Math.cos(camPitch) * camDist;
+  _camGoal.set(camX, camY, camZ);
+  camera.position.lerp(_camGoal, Math.min(1, dt * 8));
+  camera.lookAt(playerPos.x, playerPos.y + 1.35, playerPos.z);
+
+  lanterns.forEach(l => {
+    l.mesh.position.x = l.baseX + Math.sin(elapsed * 1.9 + l.phase) * 0.08;
+  });
+  quicksandRings.forEach(qr => {
+    qr.rotation.z = elapsed * qr.userData.speed;
+  });
+
+  machines.forEach(m => {
+    if (m.group) m.group.rotation.y = elapsed * 0.65 + m.partIdx * 0.9;
+  });
+  floatingRunes.forEach(r => {
+    if (!r.visible) return;
+    r.rotation.y = elapsed * r.userData.spinSpeed + r.userData.phase;
+    r.position.y = r.userData.baseY + Math.sin(elapsed * 2.4 + r.userData.phase) * 0.2;
+  });
+
+  for (let i = flyingRunes.length - 1; i >= 0; i--) {
+    const fr = flyingRunes[i];
+    fr.t += dt * 1.9;
+    const t = Math.min(1, fr.t);
+    const ease = t * t * (3 - 2 * t);
+    _flyTarget.set(playerPos.x, playerPos.y + 1.05, playerPos.z);
+    fr.mesh.position.lerpVectors(fr.start, _flyTarget, ease);
+    fr.mesh.position.y += Math.sin(t * Math.PI) * 1.4;
+    fr.mesh.rotation.y += dt * 14;
+    const sc = (1 - ease * 0.85) * (1 + Math.sin(t * Math.PI) * 0.35);
+    fr.mesh.scale.set(sc, sc, sc);
+    if (t >= 1) {
+      scene.remove(fr.mesh);
+      flyingRunes.splice(i, 1);
+    }
+  }
+
+  if (walkMarkerGroup) {
+    if (playerTargetPos) {
+      walkMarkerGroup.visible = true;
+      walkMarkerGroup.position.set(playerTargetPos.x, 0, playerTargetPos.z);
+      const pulse = 1 + Math.sin(elapsed * 7.5) * 0.16;
+      walkMarkerGroup.userData.ring.scale.set(pulse, pulse, 1);
+      walkMarkerGroup.userData.pin.position.y = 0.82 + Math.sin(elapsed * 6.0) * 0.16;
+      walkMarkerGroup.userData.pin.rotation.y = elapsed * 2.8;
+    } else {
+      walkMarkerGroup.visible = false;
+    }
+  }
+
+  if (towerGateLeftPivot && towerGateRightPivot) {
+    const targetL = allValidated ? -1.35 : 0;
+    const targetR = allValidated ? 1.35 : 0;
+    towerGateLeftPivot.rotation.y += (targetL - towerGateLeftPivot.rotation.y) * Math.min(1, dt * 2.2);
+    towerGateRightPivot.rotation.y += (targetR - towerGateRightPivot.rotation.y) * Math.min(1, dt * 2.2);
+  }
+
+  if (highlightBeam && highlightTimer > 0) {
+    highlightTimer -= dt;
+    highlightBeam.position.set(highlightTargetPos.x, 3.1, highlightTargetPos.z);
+    highlightBeam.material.opacity = Math.max(0, Math.min(0.32, highlightTimer * 0.12)) * (0.7 + 0.3 * Math.sin(elapsed * 6));
+    highlightBeam.rotation.y = elapsed * 0.8;
+  } else if (highlightBeam) {
+    highlightBeam.material.opacity = 0;
+  }
+
+  const reach = (hasActiveMagic('earth') ? 5.2 : 3.8) + (hasActiveMagic('heart') ? 1.4 : 0);
+  let closestTarget = null;
+  let closestDist = reach;
+
+  floatingRunes.forEach(r => {
+    if (!r.visible) return;
+    r.getWorldPosition(_runeWorldPos);
+    const dist = Math.hypot(playerPos.x - _runeWorldPos.x, playerPos.z - _runeWorldPos.z);
+    if (dist < closestDist) {
+      closestDist = dist;
+      closestTarget = { type: 'rune', rune: r, label: `Pick Up Rune (E)` };
+    }
+  });
+
+  npcs.forEach(npc => {
+    if (!npc.mesh.visible) return;
+    const dist = Math.hypot(playerPos.x - npc.def.pos.x, playerPos.z - npc.def.pos.z);
+    if (dist < closestDist) {
+      closestDist = dist;
+      closestTarget = { type: 'npc', npc, label: `Talk to ${npc.def.name} (E)` };
+    }
+    const isActive = state.activeNpcId === npc.def.id;
+    npc.mesh.userData.ring.material.opacity = (dist < 4.2 || isActive) ? (0.45 + 0.25 * Math.sin(elapsed * 4)) : 0;
+
+    const orn = npc.mesh.userData.classOrnament;
+    if (orn) {
+      orn.rotation.y = elapsed * (orn.userData.spinSpeed || 2.0);
+      orn.position.y = orn.userData.baseY + Math.sin(elapsed * 3.0) * (orn.userData.bobAmp || 0.03);
+    }
+
+    const ex = npc.mesh.userData.exclaim;
+    if (ex) {
+      const showEx = dist < reach && !isActive;
+      ex.visible = showEx;
+      if (showEx) {
+        ex.position.y = 2.75 + Math.sin(elapsed * 7.5) * 0.12;
+        ex.rotation.y = elapsed * 2.4;
+      }
+    }
+
+    if (dist < 6.0 || isActive) {
+      const lookAngle = Math.atan2(playerPos.x - npc.def.pos.x, playerPos.z - npc.def.pos.z);
+      let diff = lookAngle - npc.mesh.rotation.y;
+      while (diff > Math.PI) diff -= Math.PI * 2;
+      while (diff < -Math.PI) diff += Math.PI * 2;
+      npc.mesh.rotation.y += diff * Math.min(1, dt * 6);
+    }
+
+    const arm = npc.mesh.userData.armPivot;
+    if (npc.mesh.userData.gestureTimer > 0) {
+      npc.mesh.userData.gestureTimer -= dt;
+      arm.rotation.x = -1.2 + Math.sin(elapsed * 10) * 0.35;
+      arm.rotation.z = 0.35;
+    } else {
+      arm.rotation.x += (0 - arm.rotation.x) * Math.min(1, dt * 6);
+      arm.rotation.z += (0 - arm.rotation.z) * Math.min(1, dt * 6);
+    }
+  });
+
+  state.nearbyTarget = closestTarget;
+  if (!_interactBtnEl) {
+    _interactBtnEl = document.getElementById('btn-interact');
+    _interactLabelEl = document.getElementById('btn-interact-label');
+  }
+  const nextLabel = (closestTarget && !state.activeNpcId) ? closestTarget.label : '';
+  if (nextLabel !== _lastInteractText) {
+    _lastInteractText = nextLabel;
+    if (nextLabel) {
+      _interactLabelEl.textContent = nextLabel;
+      _interactBtnEl.classList.remove('hidden');
+    } else {
+      _interactBtnEl.classList.add('hidden');
+    }
+  }
+
+  if (state.activeNpcId) {
+    const activeNpc = npcs.find(n => n.def.id === state.activeNpcId);
+    if (activeNpc && activeNpc.mesh.visible) {
+      const d = Math.hypot(playerPos.x - activeNpc.def.pos.x, playerPos.z - activeNpc.def.pos.z);
+      if (d > 7.5) closeDialogue();
+      else updateSpeechBubblePosition(activeNpc);
+    } else {
+      closeDialogue();
+    }
+  }
+
+  renderer.render(scene, camera);
+}
+
+function triggerNearbyInteraction() {
+  if (!state.nearbyTarget || isTransitioning) return;
+  if (state.nearbyTarget.type === 'npc') {
+    interactWithNPC(state.nearbyTarget.npc);
+  } else if (state.nearbyTarget.type === 'rune') {
+    collect3DRune(state.nearbyTarget.rune);
+  }
+}
+
+function updateSpeechBubblePosition(npc) {
+  const bubble = document.getElementById('speech-bubble-3d');
+  const headPos = npc.def.pos.clone();
+  headPos.y += 2.6;
+  headPos.project(camera);
+  if (headPos.z > 1) { bubble.classList.add('hidden'); return; }
+  const x = (headPos.x * 0.5 + 0.5) * window.innerWidth;
+  const y = (-headPos.y * 0.5 + 0.5) * window.innerHeight;
+  bubble.style.left = `${Math.max(150, Math.min(window.innerWidth - 150, x))}px`;
+  bubble.style.top = `${Math.max(120, Math.min(window.innerHeight - 160, y))}px`;
+  bubble.classList.remove('hidden');
+}

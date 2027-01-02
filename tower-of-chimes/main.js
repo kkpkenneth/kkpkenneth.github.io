@@ -297,6 +297,7 @@ function resetWholeGame() {
   state.ownedOutfits = ['jade'];
   state.equippedOutfit = 'jade';
   state.equippedRunes = [];
+  state.worldRunePositions = {};
   state.seenIntroPopup = false;
   state.seenRadicalPopup = false;
   state.levels = {};
@@ -429,6 +430,7 @@ window.onload = function() {
   animate();
   checkLevelPopups();
 };
+
 /* =========================================================================
    3D MODEL CATALOGUE — English UI, spinning preview, prev/next arrows
    ========================================================================= */
@@ -598,12 +600,20 @@ const MODEL_CATALOGUE = {
           ball(0.11, pet.accent, side * 0.17, 0.09, 0.18).scale.set(1, 0.7, 1.5);
         });
       } else if (pet.id === 'panda') {
+        // White torso & head
         ball(0.38, pet.body, 0, 0.45, -0.05);
         ball(0.29, pet.body, 0, 0.9, 0.2);
+        // Black shoulder/chest saddle band
+        part(new THREE.CylinderGeometry(0.36, 0.37, 0.22, 10), pet.ears, 0, 0.56, -0.02);
+        // Black nose & white stubby tail
+        ball(0.06, pet.ears, 0, 0.84, 0.48);
+        ball(0.11, pet.body, 0, 0.42, -0.45);
         [-1, 1].forEach(side => {
           ball(0.11, pet.ears, side * 0.22, 1.15, 0.18);
           ball(0.08, pet.ears, side * 0.12, 0.95, 0.44);
-          ball(0.14, pet.ears, side * 0.27, 0.14, 0.14);
+          ball(0.025, 0xffffff, side * 0.12, 0.96, 0.52);
+          ball(0.14, pet.ears, side * 0.28, 0.15, 0.14);
+          ball(0.14, pet.ears, side * 0.28, 0.15, -0.24);
         });
       } else {
         ball(0.36, pet.body, 0, 0.32, 0).scale.set(1.1, 0.75, 1.1);

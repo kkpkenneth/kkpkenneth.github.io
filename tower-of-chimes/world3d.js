@@ -1,5 +1,5 @@
 /* =========================================================================
-   THREE.JS 3D WORLD ENGINE (SOFT SHADOWS, ARCHED DOORS, THEMED HAZARDS & PETS)
+   THREE.JS 3D WORLD ENGINE (SOFT SHADOWS, ARCHED DOORS, ZODIAC STATUES & PETS)
    ========================================================================= */
 let scene, camera, renderer, clock;
 let worldGroup = null;
@@ -350,12 +350,9 @@ function syncPlayerPet() {
         ball(0.11, pet.accent, side * 0.17, 0.09, 0.18).scale.set(1, 0.7, 1.5);
       });
     } else if (pet.id === 'panda') {
-      // White torso & head
       ball(0.38, pet.body, 0, 0.45, -0.05);
       ball(0.29, pet.body, 0, 0.9, 0.2);
-      // Black shoulder/chest saddle band
       part(new THREE.CylinderGeometry(0.36, 0.37, 0.22, 10), pet.ears, 0, 0.56, -0.02);
-      // Black nose & white stubby tail
       ball(0.06, pet.ears, 0, 0.84, 0.48);
       ball(0.11, pet.body, 0, 0.42, -0.45);
       [-1, 1].forEach(side => {
@@ -699,7 +696,6 @@ function buildArchedDoorway(width, height, frameColor, glowColor = 0xf6d57a) {
   return g;
 }
 
-// Talisman seal: a glowing veil with the element's character, inside a turning rune ring
 function buildDungeonSeal(m) {
   const plane = (w, h, draw) => {
     const c = document.createElement('canvas');
@@ -782,6 +778,133 @@ function createZodiacSignMesh(glyph, colorHex) {
   );
 }
 
+function buildZodiacStatueMesh(idx, col) {
+  const g = new THREE.Group();
+  const mat = flatMat(col);
+  const dark = flatMat(0x231d19);
+  const accent = flatMat(0xf6efe2);
+
+  const add = (geo, m, x, y, z, rx = 0, ry = 0, rz = 0) => {
+    const mesh = new THREE.Mesh(geo, m);
+    mesh.position.set(x, y, z);
+    mesh.rotation.set(rx, ry, rz);
+    mesh.castShadow = true;
+    g.add(mesh);
+    return mesh;
+  };
+
+  const addLegs = (w, h, zF, zB, legMat = mat) => {
+    [[-w, zF], [w, zF], [-w, zB], [w, zB]].forEach(([lx, lz]) => {
+      add(new THREE.BoxGeometry(0.12, h, 0.12), legMat, lx, h / 2, lz);
+    });
+  };
+
+  switch (idx) {
+    case 0: // Rat (子)
+      add(new THREE.SphereGeometry(0.28, 8, 6), mat, 0, 0.28, -0.05).scale.set(0.95, 0.85, 1.25);
+      add(new THREE.ConeGeometry(0.16, 0.34, 6), mat, 0, 0.32, 0.34, Math.PI / 2);
+      add(new THREE.SphereGeometry(0.04, 5, 4), dark, 0, 0.32, 0.52);
+      [-0.16, 0.16].forEach(ex => add(new THREE.CylinderGeometry(0.12, 0.12, 0.04, 8), flatMat(0xf2a7b5), ex, 0.52, 0.18, Math.PI / 2));
+      add(new THREE.CylinderGeometry(0.025, 0.035, 0.65, 5), flatMat(0xf2a7b5), 0, 0.16, -0.58, Math.PI / 2.4);
+      break;
+
+    case 1: // Ox (丑)
+      addLegs(0.2, 0.34, 0.26, -0.26);
+      add(new THREE.BoxGeometry(0.56, 0.44, 0.82), mat, 0, 0.54, 0);
+      add(new THREE.BoxGeometry(0.38, 0.36, 0.34), mat, 0, 0.72, 0.46);
+      add(new THREE.BoxGeometry(0.32, 0.18, 0.16), flatMat(0xd6c7b2), 0, 0.62, 0.66);
+      [-0.22, 0.22].forEach((hx, i) => add(new THREE.ConeGeometry(0.06, 0.32, 5), accent, hx, 0.94, 0.46, 0, 0, i === 0 ? 0.55 : -0.55));
+      add(new THREE.CylinderGeometry(0.03, 0.03, 0.42, 4), mat, 0, 0.46, -0.5, -0.5);
+      break;
+
+    case 2: // Tiger (寅)
+      addLegs(0.18, 0.34, 0.28, -0.28);
+      add(new THREE.BoxGeometry(0.46, 0.38, 0.82), mat, 0, 0.52, 0);
+      [-0.2, 0.02, 0.22].forEach(sz => add(new THREE.BoxGeometry(0.48, 0.39, 0.07), dark, 0, 0.52, sz));
+      add(new THREE.SphereGeometry(0.24, 8, 6), mat, 0, 0.72, 0.46);
+      [-0.16, 0.16].forEach(ex => add(new THREE.SphereGeometry(0.07, 6, 5), mat, ex, 0.92, 0.42));
+      add(new THREE.CylinderGeometry(0.04, 0.04, 0.62, 5), mat, 0, 0.56, -0.62, -0.85);
+      break;
+
+    case 3: // Rabbit (卯)
+      add(new THREE.SphereGeometry(0.3, 8, 6), mat, 0, 0.32, -0.05).scale.set(0.95, 0.9, 1.2);
+      add(new THREE.SphereGeometry(0.21, 8, 6), mat, 0, 0.64, 0.24);
+      [-0.1, 0.1].forEach(ex => add(new THREE.SphereGeometry(0.07, 6, 5), mat, ex, 1.0, 0.2).scale.set(0.8, 3.0, 0.55));
+      add(new THREE.SphereGeometry(0.12, 6, 5), accent, 0, 0.34, -0.44);
+      break;
+
+    case 4: // Dragon (辰)
+      [[0, 0.36, -0.42, 0.18], [0.16, 0.42, -0.16, 0.2], [-0.14, 0.52, 0.12, 0.21], [0, 0.74, 0.36, 0.23]].forEach(([x, y, z, r]) => {
+        add(new THREE.SphereGeometry(r, 7, 6), mat, x, y, z);
+        add(new THREE.ConeGeometry(0.06, 0.18, 4), flatMat(0xfacc15), x, y + r + 0.06, z);
+      });
+      add(new THREE.BoxGeometry(0.26, 0.18, 0.34), mat, 0, 0.74, 0.58);
+      [-0.12, 0.12].forEach((hx, i) => add(new THREE.ConeGeometry(0.04, 0.28, 4), flatMat(0xfacc15), hx, 0.98, 0.32, -0.3, 0, i === 0 ? 0.3 : -0.3));
+      break;
+
+    case 5: // Snake (巳)
+      add(new THREE.TorusGeometry(0.32, 0.11, 7, 14), mat, 0, 0.12, 0, Math.PI / 2);
+      add(new THREE.TorusGeometry(0.22, 0.09, 7, 12), mat, 0, 0.26, 0, Math.PI / 2);
+      add(new THREE.CylinderGeometry(0.08, 0.1, 0.46, 6), mat, 0, 0.52, 0.18, 0.25);
+      add(new THREE.SphereGeometry(0.14, 7, 6), mat, 0, 0.78, 0.26).scale.set(0.9, 0.7, 1.3);
+      add(new THREE.BoxGeometry(0.04, 0.02, 0.18), flatMat(0xdc2626), 0, 0.74, 0.48);
+      break;
+
+    case 6: // Horse (午)
+      addLegs(0.17, 0.46, 0.28, -0.28);
+      add(new THREE.BoxGeometry(0.44, 0.36, 0.84), mat, 0, 0.62, 0);
+      add(new THREE.BoxGeometry(0.22, 0.48, 0.26), mat, 0, 0.94, 0.34, 0.25);
+      add(new THREE.BoxGeometry(0.22, 0.22, 0.42), mat, 0, 1.12, 0.52, 0.2);
+      add(new THREE.BoxGeometry(0.08, 0.44, 0.12), dark, 0, 0.98, 0.2, 0.25);
+      add(new THREE.ConeGeometry(0.09, 0.5, 5), dark, 0, 0.52, -0.52, -0.4);
+      break;
+
+    case 7: // Goat (未)
+      addLegs(0.16, 0.34, 0.22, -0.22, dark);
+      add(new THREE.DodecahedronGeometry(0.36, 0), mat, 0, 0.52, 0).scale.set(0.95, 0.85, 1.25);
+      add(new THREE.BoxGeometry(0.24, 0.26, 0.32), mat, 0, 0.78, 0.42);
+      add(new THREE.ConeGeometry(0.06, 0.18, 4), accent, 0, 0.58, 0.52, Math.PI);
+      [-0.1, 0.1].forEach(hx => add(new THREE.ConeGeometry(0.045, 0.26, 5), dark, hx, 0.98, 0.34, -0.6));
+      break;
+
+    case 8: // Monkey (申)
+      add(new THREE.SphereGeometry(0.28, 8, 6), mat, 0, 0.36, 0).scale.set(0.9, 1.15, 0.85);
+      add(new THREE.SphereGeometry(0.22, 8, 6), mat, 0, 0.78, 0.08);
+      add(new THREE.SphereGeometry(0.14, 7, 6), flatMat(0xf5c29b), 0, 0.74, 0.22);
+      [-0.22, 0.22].forEach(ex => add(new THREE.SphereGeometry(0.08, 6, 5), flatMat(0xf5c29b), ex, 0.8, 0.08));
+      add(new THREE.TorusGeometry(0.22, 0.04, 5, 12, Math.PI * 1.4), mat, 0, 0.42, -0.34, 0, Math.PI / 2);
+      break;
+
+    case 9: // Rooster (酉)
+      add(new THREE.SphereGeometry(0.28, 8, 6), mat, 0, 0.42, 0).scale.set(0.85, 0.9, 1.2);
+      add(new THREE.SphereGeometry(0.18, 7, 6), mat, 0, 0.76, 0.24);
+      add(new THREE.ConeGeometry(0.07, 0.2, 4), flatMat(0xf59e0b), 0, 0.74, 0.44, Math.PI / 2);
+      add(new THREE.BoxGeometry(0.06, 0.16, 0.22), flatMat(0xdc2626), 0, 0.96, 0.24);
+      [-0.08, 0.08].forEach(lx => add(new THREE.CylinderGeometry(0.03, 0.03, 0.24, 4), flatMat(0xf59e0b), lx, 0.12, 0.02));
+      add(new THREE.ConeGeometry(0.16, 0.48, 5), flatMat(0x1e293b), 0, 0.68, -0.38, -0.65);
+      break;
+
+    case 10: // Dog (戌)
+      addLegs(0.17, 0.34, 0.24, -0.24);
+      add(new THREE.BoxGeometry(0.42, 0.34, 0.74), mat, 0, 0.5, 0);
+      add(new THREE.BoxGeometry(0.32, 0.3, 0.34), mat, 0, 0.74, 0.38);
+      add(new THREE.BoxGeometry(0.18, 0.14, 0.22), accent, 0, 0.68, 0.58);
+      [-0.18, 0.18].forEach(ex => add(new THREE.BoxGeometry(0.08, 0.22, 0.12), dark, ex, 0.74, 0.34));
+      add(new THREE.ConeGeometry(0.07, 0.36, 5), mat, 0, 0.74, -0.42, -0.5);
+      break;
+
+    case 11: // Pig (亥)
+      addLegs(0.18, 0.24, 0.22, -0.22);
+      add(new THREE.SphereGeometry(0.36, 8, 6), mat, 0, 0.44, 0).scale.set(1.05, 0.9, 1.25);
+      add(new THREE.CylinderGeometry(0.11, 0.13, 0.16, 8), flatMat(0xf9a8d4), 0, 0.46, 0.48, Math.PI / 2);
+      [-0.2, 0.2].forEach((ex, i) => add(new THREE.BoxGeometry(0.14, 0.16, 0.06), mat, ex, 0.66, 0.32, 0.3, 0, i === 0 ? 0.3 : -0.3));
+      add(new THREE.TorusGeometry(0.08, 0.025, 5, 10), flatMat(0xf9a8d4), 0, 0.48, -0.46);
+      break;
+  }
+
+  return g;
+}
+
 function buildTopicLandscape(lv) {
   const pal = lv.palette;
   const title = lv.title.toLowerCase();
@@ -821,16 +944,12 @@ function buildTopicLandscape(lv) {
       ped.position.y = 0.17;
       zg.add(ped);
 
-      const body = new THREE.Mesh(new THREE.BoxGeometry(0.56, 0.44, 0.76), flatMat(z.col));
-      body.position.y = 0.62;
-      zg.add(body);
-
-      const head = new THREE.Mesh(new THREE.SphereGeometry(0.24, 7, 6), flatMat(z.col));
-      head.position.set(0, 0.96, 0.32);
-      zg.add(head);
+      const animal = buildZodiacStatueMesh(idx, z.col);
+      animal.position.y = 0.34;
+      zg.add(animal);
 
       const sign = createZodiacSignMesh(z.g, z.hex);
-      sign.position.set(0, 1.72, 0);
+      sign.position.set(0, 1.88, 0);
       zg.add(sign);
 
       worldGroup.add(zg);
@@ -880,7 +999,6 @@ function buildTopicLandscape(lv) {
   }
 }
 
-// Scenery kept along the edges so it never blocks paths or runes
 function buildDecorations(pal) {
   const add = (geo, mat, x, y, z) => {
     const m = new THREE.Mesh(geo, mat);
@@ -968,7 +1086,6 @@ function buildDecorations(pal) {
   });
 }
 
-// Staggered flagstones with a dark stone edging
 function buildFlagstonePaths(pal) {
   const rects = [[0, -0.8, 4.2, 25], [0, 0.2, 20, 2.8], [0, -7.8, 20, 2.8], [-8.2, -3.8, 2.6, 10.6], [8.2, -3.8, 2.6, 10.6]];
   const edgeMat = flatMat(pal.dark);
@@ -1073,7 +1190,6 @@ function buildFloor3D(lv) {
     lanterns.push({ mesh: bulb, baseX: lx, phase: Math.random() * Math.PI * 2 });
   });
 
-  // Theme-matching elemental obstacles only
   const themeTitle = lv.title.toLowerCase();
   const hasFireTheme  = themeTitle.includes('fire')  || themeTitle.includes('five elements');
   const hasEarthTheme = themeTitle.includes('earth') || themeTitle.includes('rock') || themeTitle.includes('five elements');
@@ -1168,7 +1284,6 @@ function buildFloor3D(lv) {
     worldGroup.add(rail);
   });
 
-  // Arched Stone Doorway at the Top of the Stairs
   const summitArch = buildArchedDoorway(4.2, 4.4, pal.dark, null);
   summitArch.position.set(0, 2.56, -19.2);
   worldGroup.add(summitArch);
@@ -1187,7 +1302,6 @@ function buildFloor3D(lv) {
     const mInfo = RADICAL_MAGICS[hiddenReqMagic];
     hiddenPortalPos = new THREE.Vector3(13.0, 0, -3.8);
 
-    // Arched Stone Doorway for the Hidden Dungeon Entrance
     const secretArch = buildArchedDoorway(2.8, 3.8, pal.dark, 0xf6d57a);
     secretArch.rotation.y = -Math.PI / 2;
     secretArch.position.set(13.45, 0, -3.8);
@@ -1382,7 +1496,6 @@ function enterHiddenLevel(magicId) {
     groundPlane.receiveShadow = true;
     worldGroup.add(groundPlane);
 
-    // Spawn the rare difficult runes in a ring around the relic
     const words = def.words || [];
     const runeGroup = new THREE.Group();
     runeGroup.position.set(0, 0, -2.0);
@@ -1407,7 +1520,6 @@ function enterHiddenLevel(magicId) {
     hiddenTreasureMesh.castShadow = true;
     worldGroup.add(hiddenTreasureMesh);
 
-    // Exit archway styled identically to the dungeon entrance
     hiddenExitPos = new THREE.Vector3(0, 0, 8.6);
     const exitArch = buildArchedDoorway(2.8, 3.8, pal.dark, 0xf6d57a);
     exitArch.position.set(0, 0, 9.4);
@@ -1415,7 +1527,6 @@ function enterHiddenLevel(magicId) {
 
     scene.add(worldGroup);
 
-    // Teleport player inside facing north, pet right behind
     playerPos.set(0, 0, 5.8);
     playerYaw = Math.PI;
     playerGroup.position.copy(playerPos);
@@ -1432,7 +1543,6 @@ function exitHiddenLevel() {
     activeHiddenDef = null;
     buildFloor3D(lv);
 
-    // Spawn player back right outside the East Wall dungeon entrance facing west, pet behind
     playerPos.set(10.2, 0, -3.8);
     playerYaw = -Math.PI / 2;
     playerGroup.position.copy(playerPos);
@@ -1873,7 +1983,6 @@ function animate() {
     while (pyDiff < -Math.PI) pyDiff += Math.PI * 2;
     petGroup.rotation.y += pyDiff * Math.min(1, dt * 10);
 
-    // Ducks waddle
     petGroup.rotation.z = (state.equippedPet === 'duck' && petMoving) ? Math.sin(petBobTime) * 0.16 : 0;
 
     const turtleLegs = petGroup.userData.turtleLegs;

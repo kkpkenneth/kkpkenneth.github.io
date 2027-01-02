@@ -600,12 +600,9 @@ const MODEL_CATALOGUE = {
           ball(0.11, pet.accent, side * 0.17, 0.09, 0.18).scale.set(1, 0.7, 1.5);
         });
       } else if (pet.id === 'panda') {
-        // White torso & head
         ball(0.38, pet.body, 0, 0.45, -0.05);
         ball(0.29, pet.body, 0, 0.9, 0.2);
-        // Black shoulder/chest saddle band
         part(new THREE.CylinderGeometry(0.36, 0.37, 0.22, 10), pet.ears, 0, 0.56, -0.02);
-        // Black nose & white stubby tail
         ball(0.06, pet.ears, 0, 0.84, 0.48);
         ball(0.11, pet.body, 0, 0.42, -0.45);
         [-1, 1].forEach(side => {
@@ -839,15 +836,16 @@ const MODEL_CATALOGUE = {
     return g;
   }
 
-  function makeZodiacMesh(color) {
+  function makeZodiacMesh(zIdx, color) {
     const g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.55, 0.9), flat(color));
-    body.position.y = 0.5;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.28, 10, 8), flat(color));
-    head.position.set(0, 0.95, 0.4);
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.55, 0.6, 0.15, 12), flat(0x5c534a));
-    base.position.y = 0.08;
-    g.add(body, head, base);
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(0.58, 0.65, 0.22, 10), flat(0x5c534a));
+    base.position.y = 0.11;
+    g.add(base);
+    if (typeof buildZodiacStatueMesh === 'function') {
+      const animal = buildZodiacStatueMesh(zIdx, color);
+      animal.position.y = 0.22;
+      g.add(animal);
+    }
     return g;
   }
 
@@ -878,11 +876,19 @@ const MODEL_CATALOGUE = {
   function buildPreviewMesh(item) {
     if (item.kind === 'mage') return makeMageMesh();
     if (item.kind === 'warrior' || item.kind === 'archer' || item.kind === 'priest') {
-      if (typeof buildNPCMesh === 'function') return buildNPCMesh(item.kind);
+      if (typeof buildNPCMesh === 'function') {
+        const npc = buildNPCMesh(item.kind);
+        if (npc.userData.ring) npc.remove(npc.userData.ring);
+        if (npc.userData.exclaim) npc.remove(npc.userData.exclaim);
+        return npc;
+      }
       return makeMageMesh();
     }
     if (item.kind === 'pet') return makePetMesh(item.petId) || makeShapeMesh('rock');
-    if (item.kind === 'zodiac') return makeZodiacMesh(item.color || 0x78716c);
+    if (item.kind === 'zodiac') {
+      const zIdx = MODEL_CATALOGUE['Zodiac statues'].findIndex(z => z.zh === item.zh);
+      return makeZodiacMesh(zIdx >= 0 ? zIdx : 0, item.color || 0x78716c);
+    }
     if (item.kind === 'shape') return makeShapeMesh(item.shape || 'rock');
     return makeShapeMesh('rock');
   }
@@ -921,10 +927,11 @@ const MODEL_CATALOGUE = {
     if (mesh) {
       const box = new THREE.Box3().setFromObject(mesh);
       const center = box.getCenter(new THREE.Vector3());
-      mesh.position.sub(center);
       const size = box.getSize(new THREE.Vector3());
       const maxDim = Math.max(size.x, size.y, size.z, 0.5);
-      mesh.scale.setScalar(2.2 / maxDim);
+      const sc = 2.15 / maxDim;
+      mesh.scale.setScalar(sc);
+      mesh.position.set(-center.x * sc, -box.min.y * sc, -center.z * sc);
       previewRoot.add(mesh);
     }
     spinAngle = 0;
@@ -1022,8 +1029,8 @@ const MODEL_CATALOGUE = {
   });
 
   const btn = document.createElement('button');
-  btn.className = 'cel-btn bg-[#f6efe2] text-[#1b1714] px-3 py-2 rounded-xl font-bold text-xs sm:text-sm';
-  btn.title = 'Model catalogue';
+  btn.className = 'cel-btn bg-[#f6efe2] text-[#1b1714] px-3 py-2 rounded-xl font-display font-bold tracking-wide text-xs sm:text-sm';
+  btn.title = 'Model Catalogue';
   btn.textContent = 'Catalogue';
   btn.addEventListener('click', openCatalogue);
   shopBtn.before(btn);

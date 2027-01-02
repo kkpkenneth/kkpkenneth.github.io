@@ -1,5 +1,5 @@
 /* =========================================================================
-   THREE.JS 3D WORLD ENGINE (TURTLE LEGS, TOPIC LANDSCAPES & HIDDEN LEVELS)
+   THREE.JS 3D WORLD ENGINE (SOFT SHADOWS, ARCHED DOORS, THEMED HAZARDS & PETS)
    ========================================================================= */
 let scene, camera, renderer, clock;
 let worldGroup = null;
@@ -86,6 +86,17 @@ function flatMat(color, extra = {}) {
   });
 }
 
+function disposeGroup(group) {
+  if (!group) return;
+  group.traverse(obj => {
+    if (obj.geometry) obj.geometry.dispose();
+    if (obj.material) {
+      if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
+      else obj.material.dispose();
+    }
+  });
+}
+
 function initThree() {
   const container = document.getElementById('canvas-container');
   scene = new THREE.Scene();
@@ -96,7 +107,7 @@ function initThree() {
   renderer.setSize(container.clientWidth, container.clientHeight);
   renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 1.25));
   renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.BasicShadowMap;
+  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   container.appendChild(renderer.domElement);
 
   const hemi = new THREE.HemisphereLight(0xfff5e4, 0x4a3b2c, 0.74);
@@ -105,14 +116,16 @@ function initThree() {
   const dirLight = new THREE.DirectionalLight(0xfff1d6, 0.96);
   dirLight.position.set(16, 26, 14);
   dirLight.castShadow = true;
-  dirLight.shadow.mapSize.width = 512;
-  dirLight.shadow.mapSize.height = 512;
-  dirLight.shadow.camera.near = 2;
-  dirLight.shadow.camera.far = 75;
-  dirLight.shadow.camera.left = -22;
-  dirLight.shadow.camera.right = 22;
-  dirLight.shadow.camera.top = 22;
-  dirLight.shadow.camera.bottom = -22;
+  dirLight.shadow.mapSize.width = 1024;
+  dirLight.shadow.mapSize.height = 1024;
+  dirLight.shadow.bias = -0.0005;
+  dirLight.shadow.normalBias = 0.02;
+  dirLight.shadow.camera.near = 4;
+  dirLight.shadow.camera.far = 65;
+  dirLight.shadow.camera.left = -18;
+  dirLight.shadow.camera.right = 18;
+  dirLight.shadow.camera.top = 18;
+  dirLight.shadow.camera.bottom = -18;
   scene.add(dirLight);
 
   buildPlayer();
@@ -277,7 +290,7 @@ function syncPlayerPet() {
     g.add(head);
 
     const legGeo = new THREE.BoxGeometry(0.18, 0.14, 0.24);
-    const legMat = flatMat(pet.ears || pet.accent);
+    const legMat = flatMat(pet.accent);
     [
       [-0.36, 0.12, 0.32],
       [0.36, 0.12, 0.32],
@@ -578,6 +591,42 @@ function isPointBlockedByHazard(x, z, y = 0) {
   return false;
 }
 
+function buildArchedDoorway(width, height, frameColor, glowColor = 0xf6d57a) {
+  const g = new THREE.Group();
+  const radius = width / 2;
+  const pillarH = Math.max(0.8, height - radius);
+  const frameMat = flatMat(frameColor);
+
+  [-radius - 0.22, radius + 0.22].forEach(px => {
+    const pillar = new THREE.Mesh(new THREE.BoxGeometry(0.48, pillarH, 0.85), frameMat);
+    pillar.position.set(px, pillarH / 2, 0);
+    pillar.castShadow = true;
+    pillar.receiveShadow = true;
+    g.add(pillar);
+  });
+
+  const arch = new THREE.Mesh(new THREE.TorusGeometry(radius + 0.22, 0.26, 8, 20, Math.PI), frameMat);
+  arch.position.set(0, pillarH, 0);
+  arch.castShadow = true;
+  g.add(arch);
+
+  const holeMat = new THREE.MeshBasicMaterial({ color: 0x0b0908, side: THREE.DoubleSide });
+  const holeRect = new THREE.Mesh(new THREE.PlaneGeometry(width, pillarH), holeMat);
+  holeRect.position.set(0, pillarH / 2, -0.22);
+  const holeTop = new THREE.Mesh(new THREE.CircleGeometry(radius, 20, 0, Math.PI), holeMat);
+  holeTop.position.set(0, pillarH, -0.22);
+  g.add(holeRect, holeTop);
+
+  const glowMat = new THREE.MeshBasicMaterial({ color: glowColor, transparent: true, opacity: 0.78, side: THREE.DoubleSide });
+  const glowRect = new THREE.Mesh(new THREE.PlaneGeometry(width * 0.84, pillarH * 0.94), glowMat);
+  glowRect.position.set(0, pillarH / 2, -0.18);
+  const glowTop = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.84, 20, 0, Math.PI), glowMat);
+  glowTop.position.set(0, pillarH, -0.18);
+  g.add(glowRect, glowTop);
+
+  return g;
+}
+
 function createZodiacSignMesh(glyph, colorHex) {
   const c = document.createElement('canvas');
   c.width = 128; c.height = 128;
@@ -705,13 +754,7 @@ function buildTopicLandscape(lv) {
 
 function buildFloor3D(lv) {
   if (worldGroup) {
-    worldGroup.traverse(obj => {
-      if (obj.geometry) obj.geometry.dispose();
-      if (obj.material) {
-        if (Array.isArray(obj.material)) obj.material.forEach(m => m.dispose());
-        else obj.material.dispose();
-      }
-    });
+    disposeGroup(worldGroup);
     scene.remove(worldGroup);
   }
   flyingRunes.forEach(fr => scene.remove(fr.mesh));
@@ -796,7 +839,13 @@ function buildFloor3D(lv) {
     lanterns.push({ mesh: bulb, baseX: lx, phase: Math.random() * Math.PI * 2 });
   });
 
-  if (lv.num >= 3) {
+  // Theme-matching elemental obstacles only
+  const themeTitle = lv.title.toLowerCase();
+  const hasWaterTheme = themeTitle.includes('water') || themeTitle.includes('fish') || themeTitle.includes('five elements') || themeTitle.includes('weather');
+  const hasFireTheme  = themeTitle.includes('fire')  || themeTitle.includes('five elements');
+  const hasEarthTheme = themeTitle.includes('earth') || themeTitle.includes('rock') || themeTitle.includes('five elements');
+
+  if (hasWaterTheme) {
     const waterPool = new THREE.Mesh(
       new THREE.CylinderGeometry(2.2, 2.2, 0.14, 24),
       flatMat(0x2d8bb8, { emissive: 0x1b5e80, emissiveIntensity: 0.35, transparent: true, opacity: 0.88 })
@@ -810,7 +859,7 @@ function buildFloor3D(lv) {
     hazards.push({ type: 'water', x: -7.6, z: 6.2, r: 2.2 });
   }
 
-  if (lv.num >= 4) {
+  if (hasFireTheme) {
     const lavaPit = new THREE.Mesh(
       new THREE.CylinderGeometry(2.2, 2.2, 0.14, 24),
       flatMat(0xd9381e, { emissive: 0xff5a14, emissiveIntensity: 0.78 })
@@ -828,7 +877,7 @@ function buildFloor3D(lv) {
     hazards.push({ type: 'fire', x: 7.6, z: 6.2, r: 2.2 });
   }
 
-  if (lv.num >= 5) {
+  if (hasEarthTheme) {
     const quicksandPit = new THREE.Mesh(new THREE.CylinderGeometry(2.2, 2.2, 0.12, 24), flatMat(0xc99c52, { roughness: 1.0 }));
     quicksandPit.position.set(0, 0.05, 4.2);
     worldGroup.add(quicksandPit);
@@ -900,12 +949,10 @@ function buildFloor3D(lv) {
     worldGroup.add(rail);
   });
 
-  const portalGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(5.4, 4.6),
-    new THREE.MeshBasicMaterial({ color: 0xf6d57a, side: THREE.DoubleSide })
-  );
-  portalGlow.position.set(0, 4.4, -19.2);
-  worldGroup.add(portalGlow);
+  // Arched Stone Doorway at the Top of the Stairs
+  const summitArch = buildArchedDoorway(4.2, 4.4, pal.dark, 0xf6d57a);
+  summitArch.position.set(0, 2.56, -19.2);
+  worldGroup.add(summitArch);
 
   buildTopicLandscape(lv);
 
@@ -920,13 +967,11 @@ function buildFloor3D(lv) {
     const mInfo = RADICAL_MAGICS[hiddenReqMagic];
     hiddenPortalPos = new THREE.Vector3(13.0, 0, -3.8);
 
-    const secretPortal = new THREE.Mesh(
-      new THREE.PlaneGeometry(3.2, 4.0),
-      new THREE.MeshBasicMaterial({ color: 0xf6d57a, side: THREE.DoubleSide })
-    );
-    secretPortal.rotation.y = -Math.PI / 2;
-    secretPortal.position.set(13.9, 2.0, -3.8);
-    worldGroup.add(secretPortal);
+    // Arched Stone Doorway for the Hidden Dungeon Entrance
+    const secretArch = buildArchedDoorway(2.8, 3.8, pal.dark, 0xf6d57a);
+    secretArch.rotation.y = -Math.PI / 2;
+    secretArch.position.set(13.85, 0, -3.8);
+    worldGroup.add(secretArch);
 
     hiddenBarrierMesh = new THREE.Mesh(
       new THREE.BoxGeometry(0.65, 3.8, 3.6),
@@ -1078,7 +1123,10 @@ function enterHiddenLevel(magicId) {
   activeHiddenDef = def;
   hiddenTreasureCollected = false;
 
-  if (worldGroup) scene.remove(worldGroup);
+  if (worldGroup) {
+    disposeGroup(worldGroup);
+    scene.remove(worldGroup);
+  }
   worldGroup = new THREE.Group();
   npcs = []; machines = []; floatingRunes = []; hazards = [];
 
@@ -1088,6 +1136,7 @@ function enterHiddenLevel(magicId) {
 
   groundPlane = new THREE.Mesh(new THREE.BoxGeometry(20, 0.5, 20), flatMat(pal.floor));
   groundPlane.position.y = -0.25;
+  groundPlane.receiveShadow = true;
   worldGroup.add(groundPlane);
 
   hiddenTreasureMesh = new THREE.Mesh(
@@ -1095,15 +1144,14 @@ function enterHiddenLevel(magicId) {
     flatMat(0xf6d57a, { emissive: 0xd49b27, emissiveIntensity: 0.7 })
   );
   hiddenTreasureMesh.position.set(0, 1.6, -2.0);
+  hiddenTreasureMesh.castShadow = true;
   worldGroup.add(hiddenTreasureMesh);
 
+  // Arched Stone Doorway for the Hidden Dungeon Return Exit
   hiddenExitPos = new THREE.Vector3(0, 0, 8.2);
-  const exitGlow = new THREE.Mesh(
-    new THREE.PlaneGeometry(3.6, 3.8),
-    new THREE.MeshBasicMaterial({ color: 0x4fd1c5, side: THREE.DoubleSide })
-  );
-  exitGlow.position.set(0, 1.9, 9.2);
-  worldGroup.add(exitGlow);
+  const exitArch = buildArchedDoorway(3.2, 3.8, pal.dark, 0x4fd1c5);
+  exitArch.position.set(0, 0, 9.4);
+  worldGroup.add(exitArch);
 
   scene.add(worldGroup);
   playerPos.set(0, 0, 5.8);
